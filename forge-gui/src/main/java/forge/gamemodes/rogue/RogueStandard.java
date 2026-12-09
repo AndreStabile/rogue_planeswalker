@@ -153,6 +153,18 @@ public final class RogueStandard {
         return new java.util.ArrayList<>(options.subList(0, Math.min(count, options.size())));
     }
 
+    /** GDD 3.4: rerolling the three stolen-card options costs 15 coins, every time. */
+    public static final int STEAL_REROLL_COST = 15;
+
+    /** Lets the player pay {@link #STEAL_REROLL_COST} for new options from the same defeated deck. */
+    public static void addStealReroll(forge.gamemodes.rogue.effect.CardRewardContext steal, RogueRun run,
+                                      Deck defeated, int count, java.util.Random rnd) {
+        int cost = (int) Math.round(STEAL_REROLL_COST / COINS_PER_GOLD);
+        steal.rerollCost = cost;
+        steal.rerollLabel = message("lblRogueStdStealReroll", cost);
+        steal.rerollOptions = () -> stealOptions(run, defeated, count, rnd);
+    }
+
     // --- Coins (GDD 3.4) ----------------------------------------------------------------------
 
     /**

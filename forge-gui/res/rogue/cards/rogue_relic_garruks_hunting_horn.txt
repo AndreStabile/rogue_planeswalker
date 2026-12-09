@@ -1,5 +1,5 @@
 Name:Rogue Relic - Garruk's Hunting Horn
 ManaCost:no cost
 Types:Trait
-S:Mode$ Continuous | Affected$ Creature.YouCtrl+powerGE4 | AddKeyword$ Trample | EffectZone$ Command | Description$ Creatures you control with power 4 or greater have trample.
-Oracle:Creatures you control with power 4 or greater have trample.
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+powerGE4 | AddPower$ 1 | AddToughness$ 1 | AddKeyword$ Trample | EffectZone$ Command | Description$ Creatures you control with power 4 or greater get +1/+1 and have trample.
+Oracle:Creatures you control with power 4 or greater get +1/+1 and have trample.

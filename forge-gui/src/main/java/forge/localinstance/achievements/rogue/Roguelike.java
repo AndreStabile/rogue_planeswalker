@@ -7,7 +7,7 @@ import forge.localinstance.achievements.Achievement;
 public class Roguelike extends Achievement {
     public Roguelike() {
         super("Roguelike", "Roguelike",
-              "Win a Rogue Commander run without active Aetherworks",
+              "Win a Rogue Planeswalker run without active Aetherworks",
               "No echoes. No shortcuts.", 0);
     }
 

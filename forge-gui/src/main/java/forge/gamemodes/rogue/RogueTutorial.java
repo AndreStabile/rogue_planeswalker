@@ -11,7 +11,7 @@ public enum RogueTutorial {
 
   MAP_NAVIGATION(
       "Map Navigation",
-      "Rogue Commander is a roguelite deckbuilding format. Start with an open-ended start deck, then " +
+      "Rogue Planeswalker is a roguelite deckbuilding format. Start with an open-ended start deck, then " +
           "embark on a Run, battling against the Planebounds to earn new cards, Gold and other rewards as " +
           "you go.",
       "Win matches to progress until the final Boss, but I have to warn you: lost life is not restored " +
@@ -241,8 +241,8 @@ public enum RogueTutorial {
 
   CODEX(
       "Codex",
-      "The Codex tracks your Rogue Commander progress.\n" +
-          "Global Stats shows run and match records, Rogue Commanders shows each commander's reward cards, " +
+      "The Codex tracks your Rogue Planeswalker progress.\n" +
+          "Global Stats shows run and match records, Characters shows each character's reward cards, " +
           "Planebounds shows encountered planes and their decks, and Traits shows discovered Run Trait cards.",
       "Entries have 3 states:\n" +
           "Unknown entries never appeared during a Run.\n" +

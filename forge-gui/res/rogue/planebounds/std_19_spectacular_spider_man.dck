@@ -5,7 +5,7 @@ avatarIndex=67
 type=2
 minRow=3
 format=standard
-relics=
+relics=std_relic_benalish_war_banner
 tier=3
 measuredHeroWinRate=30
 [Commander]

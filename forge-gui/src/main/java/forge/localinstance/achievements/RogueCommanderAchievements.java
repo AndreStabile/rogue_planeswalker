@@ -321,7 +321,7 @@ public class RogueCommanderAchievements extends AchievementCollection {
     private class RogueCommanderRunWin extends ProgressiveAchievement {
         private RogueCommanderRunWin(String cardName, String displayName, String flavorText) {
             super(cardName, displayName,
-                  "Win a Rogue Commander run with " + CardTranslation.getTranslatedName(cardName),
+                  "Win a Rogue Planeswalker run with " + CardTranslation.getTranslatedName(cardName),
                   flavorText);
             setHidden(true);
         }
@@ -347,7 +347,7 @@ public class RogueCommanderAchievements extends AchievementCollection {
 
         private RogueCommanderHighestDescensionWin(String cardName, String displayName, String flavorText) {
             super(getHighestDescensionAchievementKey(cardName), getDescensionDisplayName(displayName),
-                  "Win a Rogue Commander run with " + CardTranslation.getTranslatedName(cardName)
+                  "Win a Rogue Planeswalker run with " + CardTranslation.getTranslatedName(cardName)
                       + " on the highest Descension Level",
                   flavorText, 0);
             this.commanderName = cardName;

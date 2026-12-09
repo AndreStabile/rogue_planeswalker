@@ -280,7 +280,7 @@ public enum TeferiEncounter implements NPCEncounter {
                     "\"You still have a home here, Commander. I think I'd like to spend " +
                     "tomorrow fixing something.\"",
                 "\"Oh, and by the way, this concludes the current state of the game. Our story is not finished " +
-                    "though. Rogue Commander is still in development, with more updates and content planned, " +
+                    "though. Rogue Planeswalker is still in development, with more updates and content planned, " +
                     "including Challenges and a second Trail beyond the final boss. Stay tuned for what comes " +
                     "next.\n" +
                     "Thank you so much for playing and supporting the game!!\""

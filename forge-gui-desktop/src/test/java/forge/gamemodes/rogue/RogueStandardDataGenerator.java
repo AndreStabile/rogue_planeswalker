@@ -61,12 +61,14 @@ public class RogueStandardDataGenerator extends AITest {
         "Takenuma", "Ten Wizards Mountain", "The Dark Barony", "The Great Forest", "The Maelstrom", "The Wilds",
         "The Zephyr Maze", "Towashi", "Undercity Reaches", "Velis Vel");
 
-    /** Hand-picked starting cards where the ranked pick played badly in AI simulation (09/12/2026). */
+    /** Hand-picked starting cards: Chandra and Garruk after the first AI simulation, all five after the
+     *  character balance pass of 09/12/2026 (Rogue Planeswalker, round 3). */
     static final Map<String, List<String>> CURATED = Map.of(
-        "std_chandra", List.of("Clockwork Percussionist", "Burst Lightning", "Torch the Tower", "Reckless Detective",
-            "Shocking Sharpshooter", "Explosive Prodigy", "Imodane's Recruiter", "Battlesong Berserker"),
-        "std_garruk", List.of("Frog Butler", "Hunter's Talent", "Beastbond Outcaster", "Eager Trufflesnout",
-            "Pestbrood Sloth", "She-Hulk, Jade Defender", "Pathfinding Axejaw", "Gingerbread Hunter")
+        "std_ajani", List.of("Hero in Training", "The Mountain-king's Return", "Rayblade Trooper", "Lita, Little Orphan Amphibian", "Momo, Playful Pet", "Novice Inspector", "Cat Collector", "Guarded Heir"),
+        "std_jace", List.of("Spectral Sailor", "Faebloom Trick", "Eject", "Plunder the Trollshaws", "Sibsig Appraiser", "Floodpits Drowner", "Falcon, Winged Wonder", "S.H.I.E.L.D. Deployment Drone"),
+        "std_liliana", List.of("Dubious Delicacy", "Arbiter of Woe", "Downwind Ambusher", "The Witch's Vanity", "Candy Grapple", "Dream Beavers", "Deep-Cavern Bat", "Infernal Vessel"),
+        "std_chandra", List.of("Terrapact Intimidator", "Burst Lightning", "Torch the Tower", "Reckless Detective", "Choco-Comet", "Explosive Prodigy", "Imodane's Recruiter", "Fiery Annihilation"),
+        "std_garruk", List.of("Frog Butler", "Hunter's Talent", "Beastbond Outcaster", "Tough Cookie", "Pestbrood Sloth", "She-Hulk, Jade Defender", "Pathfinding Axejaw", "Gingerbread Hunter")
     );
 
     static final Map<String, String> STARTING_RELICS = Map.of(
@@ -74,10 +76,10 @@ public class RogueStandardDataGenerator extends AITest {
         "std_liliana", "std_relic_orzhov_debt_ledger", "std_chandra", "std_relic_mardu_war_drum",
         "std_garruk", "std_relic_garruks_hunting_horn");
 
-    /** Relics per opponent type (normal, elite, boss). Decided 09/12: start at normal 1, elite 2, boss 0; tuned by AI-vs-AI runs. */
+    /** Relics per opponent type (normal, elite, boss). Decided 09/12: start at normal 1, elite 2, boss 0; tuned by AI-vs-AI runs to normal 2, elite 2, boss 1. */
     static final int[] OPPONENT_RELICS = {
         Integer.getInteger("rogue.relics.normal", 2), Integer.getInteger("rogue.relics.elite", 2),
-        Integer.getInteger("rogue.relics.boss", 0)};
+        Integer.getInteger("rogue.relics.boss", 1)};
 
     /**
      * Gives each Standard opponent relics that fit its deck (tokens, spells, big creatures...), written to

@@ -7,7 +7,7 @@ import forge.localinstance.achievements.Achievement;
 public class GoldHoarder extends Achievement {
     public GoldHoarder() {
         super("GoldHoarder", "Gold Hoarder",
-              "Have 15 or more Gold during a Rogue Commander run",
+              "Have 15 or more Gold during a Rogue Planeswalker run",
               "Fortune favors the bold.", 0);
     }
 

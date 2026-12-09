@@ -7,7 +7,7 @@ import forge.localinstance.achievements.Achievement;
 public class AllRogueCommandersUnlocked extends Achievement {
     public AllRogueCommandersUnlocked() {
         super("AllRogueCommandersUnlocked", "Full Party",
-              "Unlock all Rogue Commanders",
+              "Unlock all characters",
               "Every legend answers the call.", 0);
     }
 

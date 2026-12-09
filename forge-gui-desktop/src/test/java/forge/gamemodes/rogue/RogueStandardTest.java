@@ -469,7 +469,7 @@ public class RogueStandardTest extends AITest {
         int withRelics = 0;
         for (RoguePlanebound pb : pbs) {
             List<String> ids = RogueConfig.loadPlaneboundRelics(pb);
-            int expected = pb.type() == RoguePlaneboundType.BOSS ? 0 : 2;
+            int expected = pb.type() == RoguePlaneboundType.BOSS ? 1 : 2; // bosses: 1 since 09/12 (round 3, at most 30%)
             assertEquals(ids.size(), expected, pb.deckPath());
             assertEquals(new java.util.HashSet<>(ids).size(), ids.size(), "no duplicate relic: " + pb.deckPath());
             for (String id : ids) {

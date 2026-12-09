@@ -7,7 +7,7 @@ import forge.localinstance.achievements.Achievement;
 public class Gifted extends Achievement {
     public Gifted() {
         super("Gifted", "Gifted",
-              "Win a Rogue Commander run with 3 or more active Traits",
+              "Win a Rogue Planeswalker run with 3 or more active Traits",
               "Power leaves its mark.", 0);
     }
 

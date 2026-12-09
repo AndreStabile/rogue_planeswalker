@@ -301,6 +301,7 @@ public class RogueWinLoseController {
         CardRewardContext steal = new CardRewardContext(1);
         steal.title = RogueStandard.message("lblRogueStdStealTitle");
         steal.rewardCards = RogueStandard.stealOptions(currentRun, defeated, count, MyRandom.getRandom());
+        RogueStandard.addStealReroll(steal, currentRun, defeated, count, MyRandom.getRandom());
         List<PaperCard> chosen = CardRewardHelper.runReward(currentRun, rewardDialog, false, null, steal);
         if (!chosen.isEmpty()) {
             view.showCards(localizer.getMessage("lblRogueCardsAdded"), chosen);

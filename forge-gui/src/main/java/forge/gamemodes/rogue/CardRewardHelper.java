@@ -94,6 +94,11 @@ public class CardRewardHelper {
         boolean rerollRequested;
         do {
             CardSelectionContext selCtx = createCardSelectionContext(run, paidRerollCount, !customReward);
+            if (customReward && rewardCtx.rerollOptions != null) {
+                // A custom reward with its own reroll (Rogue Standard: the stolen card costs a fixed 15)
+                selCtx.rerollCost = rewardCtx.rerollCost;
+                selCtx.rerollLabel = rewardCtx.rerollLabel;
+            }
             List<PaperCard> rewardOptions = buildRewardOptions(run, rogueDeck, mythicOnly, rewardCtx, selCtx,
                 customReward);
             if (rewardOptions.isEmpty()) return ImmutableList.of();
@@ -112,6 +117,9 @@ public class CardRewardHelper {
                     paidRerollCount++;
                 }
                 RogueEffectComposite.INSTANCE.onCardOfferReroll(selCtx.rerollCost, run);
+                if (customReward && rewardCtx.rerollOptions != null) {
+                    rewardCtx.rewardCards = rewardCtx.rerollOptions.get();
+                }
             }
         } while (rerollRequested);
 

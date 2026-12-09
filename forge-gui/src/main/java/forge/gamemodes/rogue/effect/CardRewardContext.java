@@ -16,6 +16,12 @@ public class CardRewardContext {
     public String title;
     public List<PaperCard> rewardCards = new ArrayList<>();
     public List<PaperCard> nonMythicCardReplacementCandidates = new ArrayList<>();
+    /** Custom rewards only: draws new options when the player pays to reroll; null means no reroll. */
+    public java.util.function.Supplier<List<PaperCard>> rerollOptions;
+    /** Price of each reroll of a custom reward, in gold. */
+    public int rerollCost;
+    /** Label of the custom reroll button, with the price already in it. */
+    public String rerollLabel;
 
     public CardRewardContext(int basePicks) {
         this.maxPicks = basePicks;

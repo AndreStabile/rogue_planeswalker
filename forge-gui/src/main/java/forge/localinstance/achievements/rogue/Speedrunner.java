@@ -7,7 +7,7 @@ import forge.localinstance.achievements.Achievement;
 public class Speedrunner extends Achievement {
     public Speedrunner() {
         super("Speedrunner", "Speedrunner",
-              "Win a Rogue Commander run in under 20 minutes",
+              "Win a Rogue Planeswalker run in under 20 minutes",
               "No time to loot.", 0);
     }
 

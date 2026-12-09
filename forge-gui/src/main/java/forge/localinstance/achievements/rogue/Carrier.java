@@ -7,7 +7,7 @@ import forge.localinstance.achievements.Achievement;
 public class Carrier extends Achievement {
     public Carrier() {
         super("Carrier", "Carrier",
-              "Win a Rogue Commander run with 4 or more Carry Cards",
+              "Win a Rogue Planeswalker run with 4 or more Carry Cards",
               "Packed for every contingency.", 0);
     }
 

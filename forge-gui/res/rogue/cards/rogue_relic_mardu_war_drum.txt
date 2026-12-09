@@ -1,6 +1,7 @@
 Name:Rogue Relic - Mardu War Drum
 ManaCost:no cost
 Types:Trait
-S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddKeyword$ Haste | EffectZone$ Command | Condition$ PlayerTurn | CheckSVar$ X | SVarCompare$ LE3 | Description$ During each of your first three turns, creatures you control have haste.
-SVar:X:Count$YourTurns
-Oracle:During each of your first three turns, creatures you control have haste.
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | AddKeyword$ Haste | EffectZone$ Command | Description$ Creatures you control get +1/+0 and have haste.
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | Execute$ TrigDamage | TriggerDescription$ At the beginning of your upkeep, this relic deals 1 damage to each opponent.
+SVar:TrigDamage:DB$ DealDamage | Defined$ Opponent | NumDmg$ 1
+Oracle:Creatures you control get +1/+0 and have haste.\nAt the beginning of your upkeep, this relic deals 1 damage to each opponent.

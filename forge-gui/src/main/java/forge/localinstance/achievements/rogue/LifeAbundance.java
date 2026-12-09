@@ -7,7 +7,7 @@ import forge.localinstance.achievements.Achievement;
 public class LifeAbundance extends Achievement {
     public LifeAbundance() {
         super("LifeAbundance", "Life Abundant",
-              "Finish a Rogue Commander match with 50 or more life",
+              "Finish a Rogue Planeswalker match with 50 or more life",
               "Overflowing with vitality.", 0);
     }
 
