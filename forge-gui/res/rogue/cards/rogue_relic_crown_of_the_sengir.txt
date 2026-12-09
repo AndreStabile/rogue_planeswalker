@@ -1,0 +1,7 @@
+Name:Rogue Relic - Crown of the Sengir
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | AddToughness$ 1 | EffectZone$ Command | Description$ Creatures you control get +1/+1.
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | Execute$ TrigLose | TriggerDescription$ At the beginning of your upkeep, you lose 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+Oracle:Creatures you control get +1/+1.\nAt the beginning of your upkeep, you lose 1 life.

@@ -1,0 +1,4 @@
+Name:Rogue Booster - Duskmourn: House of Horror
+ManaCost:no cost
+Types:Booster
+Oracle:A Play Booster of Duskmourn: House of Horror (DSK). When you buy it, open it and add any of its cards to your deck.

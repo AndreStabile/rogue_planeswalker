@@ -1,0 +1,4 @@
+Name:Boss Curse - Lim-Dul's Withering
+ManaCost:no cost
+Types:Cursed
+Oracle:Each opponent starts the game with 5 less life. (Vigor loss still counts from their full starting life.)

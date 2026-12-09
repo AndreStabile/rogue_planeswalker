@@ -1,0 +1,5 @@
+Name:Boss Curse - Teferi's Restraint
+ManaCost:no cost
+Types:Cursed
+S:Mode$ Continuous | Affected$ Opponent | RaiseMaxHandSize$ -2 | EffectZone$ Command | Description$ Each opponent's maximum hand size is reduced by two.
+Oracle:Each opponent's maximum hand size is reduced by two.

@@ -1,0 +1,5 @@
+Name:Boss Curse - Atarka's Scaled Hide
+ManaCost:no cost
+Types:Cursed
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddKeyword$ Ward:1 | EffectZone$ Command | Description$ Creatures you control have ward {1}.
+Oracle:Creatures you control have ward {1}.

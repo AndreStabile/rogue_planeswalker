@@ -1,0 +1,4 @@
+Name:Rogue Relic - Capenna Family Coin
+ManaCost:no cost
+Types:Trait
+Oracle:Shop prices are reduced by 25%, rounded down.

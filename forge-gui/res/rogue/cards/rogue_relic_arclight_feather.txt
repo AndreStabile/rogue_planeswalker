@@ -1,0 +1,4 @@
+Name:Rogue Relic - Arclight Feather
+ManaCost:no cost
+Types:Trait
+Oracle:After each victory, gain 2 additional Vigor.

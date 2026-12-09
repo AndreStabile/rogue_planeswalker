@@ -1,0 +1,5 @@
+Name:Boss Curse - Favor of Nicol Bolas
+ManaCost:no cost
+Types:Cursed
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | EffectZone$ Command | Description$ Creatures you control get +1/+0.
+Oracle:Creatures you control get +1/+0.

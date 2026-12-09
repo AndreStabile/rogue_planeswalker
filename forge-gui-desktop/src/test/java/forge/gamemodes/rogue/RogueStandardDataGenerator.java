@@ -117,6 +117,45 @@ public class RogueStandardDataGenerator extends AITest {
         }
     }
 
+    /**
+     * GDD map: 3 acts. Splits each opponent type into thirds by measured strength (the player's
+     * measured win rate, easiest first) and writes minRow = 3 * act (0, 3 or 6), which the
+     * Standard path generator reads as the act. Opt-in: -Drogue.acts=true
+     */
+    @Test
+    public void assignActs() throws IOException {
+        if (!Boolean.getBoolean("rogue.acts")) {
+            return;
+        }
+        RogueStandard.setActive(true);
+        try {
+            for (RoguePlaneboundType type : RoguePlaneboundType.values()) {
+                List<RoguePlanebound> ofType = new ArrayList<>();
+                Map<RoguePlanebound, Integer> rate = new java.util.HashMap<>();
+                for (RoguePlanebound pb : RogueConfig.loadPlanebounds()) {
+                    if (pb.type() != type) continue;
+                    ofType.add(pb);
+                    String text = Files.readString(new File(ForgeConstants.RES_DIR, pb.deckPath()).toPath(), StandardCharsets.UTF_8);
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^measuredHeroWinRate=(\\d+)").matcher(text);
+                    rate.put(pb, m.find() ? Integer.parseInt(m.group(1)) : 50);
+                }
+                ofType.sort(java.util.Comparator.comparing((RoguePlanebound pb) -> -rate.get(pb))
+                    .thenComparing(RoguePlanebound::deckPath));
+                for (int i = 0; i < ofType.size(); i++) {
+                    int act = Math.min(2, i * 3 / Math.max(1, ofType.size()));
+                    RoguePlanebound pb = ofType.get(i);
+                    File file = new File(ForgeConstants.RES_DIR, pb.deckPath());
+                    String text = Files.readString(file.toPath(), StandardCharsets.UTF_8)
+                        .replaceFirst("(?m)^minRow=\\d+$", "minRow=" + (3 * act));
+                    write(file, text);
+                    System.out.println("ROGUE-STD act " + (act + 1) + " " + type + " " + pb.planeboundName() + " (" + rate.get(pb) + "%)");
+                }
+            }
+        } finally {
+            RogueStandard.setActive(false);
+        }
+    }
+
     /** Relics whose condition the deck actually meets, most specific first. */
     private static List<String> relicFits(Deck deck) {
         int tokens = 0, spells = 0, big = 0, creatures = 0, enchantments = 0, cmc = 0, nonland = 0;

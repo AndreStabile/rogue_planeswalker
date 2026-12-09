@@ -1,0 +1,4 @@
+Name:Rogue Booster - Secrets of Strixhaven
+ManaCost:no cost
+Types:Booster
+Oracle:A Play Booster of Secrets of Strixhaven (SOS). When you buy it, open it and add any of its cards to your deck.

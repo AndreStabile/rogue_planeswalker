@@ -1,0 +1,6 @@
+Name:Boss Curse - Ob Nixilis's Levy
+ManaCost:no cost
+Types:Cursed
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ Opponent | TriggerZones$ Command | Execute$ TrigLose | TriggerDescription$ At the beginning of each opponent's end step, that player loses 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ TriggeredPlayer | LifeAmount$ 1
+Oracle:At the beginning of each opponent's end step, that player loses 1 life.

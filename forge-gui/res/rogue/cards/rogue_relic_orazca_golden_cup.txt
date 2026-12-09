@@ -1,0 +1,5 @@
+Name:Rogue Relic - Orazca Golden Cup
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ You | RaiseMaxHandSize$ -2 | EffectZone$ Command | Description$ Your starting hand size is increased by one. Your maximum hand size is reduced by two.
+Oracle:Your starting hand size is increased by one. Your maximum hand size is reduced by two.

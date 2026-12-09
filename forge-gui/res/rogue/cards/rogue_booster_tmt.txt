@@ -1,0 +1,4 @@
+Name:Rogue Booster - Teenage Mutant Ninja Turtles
+ManaCost:no cost
+Types:Booster
+Oracle:A Play Booster of Teenage Mutant Ninja Turtles (TMT). When you buy it, open it and add any of its cards to your deck.

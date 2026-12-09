@@ -1,0 +1,6 @@
+Name:Boss Curse - Mercy of Heliod
+ManaCost:no cost
+Types:Cursed
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | Execute$ TrigGain | TriggerDescription$ At the beginning of your upkeep, you gain 2 life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ 2
+Oracle:At the beginning of your upkeep, you gain 2 life.

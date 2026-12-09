@@ -152,6 +152,15 @@ class NodePlaneboundHelper {
                 : node.getPlaneboundLife(planeboundRowCount));
 
             RogueEffectComposite.INSTANCE.onMatchStart(human, ai, currentRun);
+            if (standard && node.getBossCurse() != null) {
+                // GDD: the boss's curse, revealed on the map when the act started (after relics, so
+                // curses that seal or copy relic emblems can see them)
+                forge.gamemodes.rogue.effect.StandardCurse curse =
+                    forge.gamemodes.rogue.effect.StandardCurse.fromId(node.getBossCurse());
+                if (curse != null) {
+                    curse.apply(human, ai, currentRun, forge.util.MyRandom.getRandom());
+                }
+            }
 
             List<RegisteredPlayer> players = Arrays.asList(human, ai);
             flow.decisions().startMatch(new RogueMatch(

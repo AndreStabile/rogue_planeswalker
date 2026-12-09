@@ -1,0 +1,4 @@
+Name:Rogue Relic - Vow of the One Spark
+ManaCost:no cost
+Types:Trait
+Oracle:Your deck can't contain more than one copy of each nonbasic card.\nYour minimum deck size is reduced by 10.

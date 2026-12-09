@@ -50,11 +50,13 @@ public class RogueStandardTest extends AITest {
         assertEquals(RogueStandard.vigorLoss(20, 17), 1);   // ceil(3/3)
         assertEquals(RogueStandard.vigorLoss(20, 16), 2);   // ceil(4/3)
         assertEquals(RogueStandard.vigorLoss(20, 1), 7);    // ceil(19/3)
+        // GDD 2.4: 30 in battles 1-3, 35 in 4-6, 40 in 7-9
         assertEquals(RogueStandard.minimumDeckSize(1), 30);
-        assertEquals(RogueStandard.minimumDeckSize(2), 30);
-        assertEquals(RogueStandard.minimumDeckSize(3), 35);
-        assertEquals(RogueStandard.minimumDeckSize(5), 40);
-        assertEquals(RogueStandard.minimumDeckSize(6), 40);
+        assertEquals(RogueStandard.minimumDeckSize(3), 30);
+        assertEquals(RogueStandard.minimumDeckSize(4), 35);
+        assertEquals(RogueStandard.minimumDeckSize(6), 35);
+        assertEquals(RogueStandard.minimumDeckSize(7), 40);
+        assertEquals(RogueStandard.minimumDeckSize(9), 40);
         assertEquals(RogueStandard.opponentStartingLife(RoguePlaneboundType.NORMAL), 20);
         assertEquals(RogueStandard.opponentStartingLife(RoguePlaneboundType.BOSS), 25);
         assertEquals(RogueStandard.victoryHeal(RoguePlaneboundType.NORMAL), 2);
@@ -130,9 +132,9 @@ public class RogueStandardTest extends AITest {
         run.persistMatchLife(14);                                  // ceil(6/3)=2 -> 1
         assertEquals(run.getCurrentLife(), 19);
         // Quandrix Reduction Primer: minimum -5
-        assertEquals(RogueStandard.minimumDeckSize(run, 6), 40);
+        assertEquals(RogueStandard.minimumDeckSize(run, 7), 40);
         run.addChestEffect(ChestEffect.STD_RELIC_QUANDRIX_REDUCTION_PRIMER);
-        assertEquals(RogueStandard.minimumDeckSize(run, 6), 35);
+        assertEquals(RogueStandard.minimumDeckSize(run, 7), 35);
         // Ankh of Amonkhet: +5 now, max 25
         run.setCurrentLife(18);
         ChestEffect.STD_RELIC_ANKH_OF_AMONKHET.applyEffect(run, new forge.gamemodes.rogue.effect.EffectResultContext());
@@ -182,8 +184,13 @@ public class RogueStandardTest extends AITest {
         assertEquals(RogueStandard.victoryCoins(12, 3, 4, true), 25 + 4 + 6 + 10 + 3 + 8 + 40 + 20);
         assertEquals(RogueStandard.victoryCoins(6, 2, 6, false), 25 + 4 + 3 + 12);
         assertEquals(RogueStandard.victoryCoins(0, 0, 15, false), 25 - 9);
-        assertEquals(RogueStandard.coinsToGold(25), 2);            // same as Rogue Commander's normal reward
-        assertEquals(RogueStandard.coinsToGold(100), 8);           // one Trait
+        assertEquals(RogueStandard.coinsToGold(25), 25);           // Rogue Standard keeps gold in GDD coins
+        RogueStandard.setActive(true);
+        RogueRun run = new RogueRun(standardDeck("std_ajani"));
+        assertEquals(run.getCurrentGold(), RogueStandard.STARTING_COINS);
+        assertEquals(RogueStandard.victoryCoins(run, 35), 35);
+        run.addChestEffect(ChestEffect.STD_DARK_TREASURY_OF_THE_OBZEDAT);
+        assertEquals(RogueStandard.victoryCoins(run, 35), 52);    // +50%, rounded down
     }
 
     @Test
@@ -283,7 +290,7 @@ public class RogueStandardTest extends AITest {
         // the original "Relic Of ..." Traits stay in Rogue Commander
         assertTrue(ChestEffect.getAvailableEffects(cmd, null).contains(ChestEffect.RELIC_OF_AGILITY));
         long standardRelics = Arrays.stream(ChestEffect.values()).filter(ChestEffect::isStandardRelic).count();
-        assertEquals(standardRelics, 35);
+        assertEquals(standardRelics, 48);                          // 38 relics + 10 dark relics
         assertEquals(ChestEffect.values().length - ChestEffect.getAvailableEffects(cmd, null).size(), standardRelics);
     }
 
@@ -508,6 +515,7 @@ public class RogueStandardTest extends AITest {
         }
         StringBuilder report = new StringBuilder("ROGUE-SIM character | opponent | type | result | final life | vigor loss | turns\n");
         Map<String, int[]> totals = new TreeMap<>(); // wins, losses, vigorLossOnWins, draws
+        List<String> cursesUsed = new ArrayList<>();
         for (RogueDeck c : characters) {
             for (RoguePlanebound pb : sample) {
                 for (int g = 0; g < games; g++) {
@@ -521,6 +529,15 @@ public class RogueStandardTest extends AITest {
                     RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(pb), villain);
                     if (c.getStartingRelic() != null) {
                         ChestEffect.fromId(c.getStartingRelic()).onMatchStart(hero, villain, null);
+                    }
+                    String curseName = "";
+                    if (pb.type() == RoguePlaneboundType.BOSS && !Boolean.getBoolean("rogue.sim.noCurses")) {
+                        // each boss game draws one of the 15 curses, as the map does
+                        forge.gamemodes.rogue.effect.StandardCurse[] curses = forge.gamemodes.rogue.effect.StandardCurse.values();
+                        forge.gamemodes.rogue.effect.StandardCurse curse = curses[MyRandom.getRandom().nextInt(curses.length)];
+                        curse.apply(hero, villain, null, MyRandom.getRandom());
+                        cursesUsed.add(curse.getDisplayName());
+                        curseName = " / " + curse.getDisplayName();
                     }
                     GameRules rules = new GameRules(GameType.RogueCommander);
                     rules.setGamesPerMatch(1);
@@ -554,7 +571,7 @@ public class RogueStandardTest extends AITest {
                         t[1]++;
                     }
                     report.append(String.format("ROGUE-SIM %s | %s | %s | %s | %d | %d | %d%n", c.getCommanderCardName(),
-                        pb.planeboundName(), pb.type(), result, heroLife, result.equals("win") ? loss : -1,
+                        pb.planeboundName(), pb.type() + curseName, result, heroLife, result.equals("win") ? loss : -1,
                         game.getPhaseHandler().getTurn()));
                 }
             }

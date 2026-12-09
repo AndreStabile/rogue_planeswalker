@@ -1,0 +1,4 @@
+Name:Rogue Relic - Sultai Jade Pendant
+ManaCost:no cost
+Types:Trait
+Oracle:After each elite victory, gain 6 additional Vigor.

@@ -1,0 +1,4 @@
+Name:Rogue Relic - Ravnican Curio Stamp
+ManaCost:no cost
+Types:Trait
+Oracle:Each single card you buy comes with a random card of the same rarity or lower.

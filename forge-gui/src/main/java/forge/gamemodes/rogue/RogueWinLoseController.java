@@ -109,7 +109,7 @@ public class RogueWinLoseController {
         // Rogue Standard (GDD 2.3): a win that brings Vigor to 0 still ends the run, before healing.
         if (currentRun.isStandard() && currentRun.getCurrentLife() <= 0) {
             recordMatchStats(RogueMetaProgress.getInstance(), true);
-            view.showMessage("Vigor 0: a vitoria custou o que restava. A run terminou.",
+            view.showMessage(RogueStandard.message("lblRogueStdVigorZero"),
                 localizer.getMessage("lblRogueEffect"), FSkinProp.ICO_QUEST_CHARM);
             handleRunDefeat(getDefeatedByCurrentNode(currentRun));
             return;
@@ -140,8 +140,8 @@ public class RogueWinLoseController {
             if (currentRun.isStandard()) {
                 // GDD 3.4 coin table replaces the type's base gold; curse/wrath extras and effects still add.
                 int[] stats = currentRun.getStandardMatchStats();
-                int coins = RogueStandard.victoryCoins(stats[0], stats[1], stats[2],
-                    planeboundNode.getPlaneboundType() == RoguePlaneboundType.BOSS) + rewardCtx.standardCoins;
+                int coins = RogueStandard.victoryCoins(currentRun, RogueStandard.victoryCoins(stats[0], stats[1], stats[2],
+                    planeboundNode.getPlaneboundType() == RoguePlaneboundType.BOSS) + rewardCtx.standardCoins);
                 goldReward = Math.max(0, RogueStandard.coinsToGold(coins)
                     + planeboundNode.getGoldReward() - planeboundNode.getPlaneboundType().getGoldReward()
                     + rewardCtx.goldRewardAdjustment);
@@ -194,10 +194,10 @@ public class RogueWinLoseController {
         NodePlanebound wonNode = resolvePlanebound(currentRun.getCurrentNode());
         if (currentRun.isStandard() && !isLastNode && wonNode != null) {
             int before = currentRun.getCurrentLife();
-            currentRun.gainLifeUpToMax(RogueStandard.victoryHeal(wonNode.getPlaneboundType()));
+            currentRun.gainLifeUpToMax(RogueStandard.victoryHeal(currentRun, wonNode.getPlaneboundType()));
             int healed = currentRun.getCurrentLife() - before;
             if (healed > 0) {
-                summary.add("Vigor +" + healed + " (" + currentRun.getCurrentLife() + "/" + currentRun.getMaxLife() + ")");
+                summary.add(RogueStandard.message("lblRogueStdVigorHealed", healed, currentRun.getCurrentLife(), currentRun.getMaxLife()));
             }
         }
         if (!isLastNode) {
@@ -299,7 +299,7 @@ public class RogueWinLoseController {
         int count = RogueStandard.stealOptionCount(currentRun,
             isElite ? RoguePlaneboundType.ELITE : RoguePlaneboundType.NORMAL);
         CardRewardContext steal = new CardRewardContext(1);
-        steal.title = "Escolha 1 carta do deck derrotado";
+        steal.title = RogueStandard.message("lblRogueStdStealTitle");
         steal.rewardCards = RogueStandard.stealOptions(currentRun, defeated, count, MyRandom.getRandom());
         List<PaperCard> chosen = CardRewardHelper.runReward(currentRun, rewardDialog, false, null, steal);
         if (!chosen.isEmpty()) {

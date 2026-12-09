@@ -1,0 +1,4 @@
+Name:Rogue Booster - Marvel's Spider-Man
+ManaCost:no cost
+Types:Booster
+Oracle:A Play Booster of Marvel's Spider-Man (SPM). When you buy it, open it and add any of its cards to your deck.

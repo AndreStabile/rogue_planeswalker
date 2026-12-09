@@ -1,0 +1,4 @@
+Name:Rogue Relic - Omenpath Traveler's Pass
+ManaCost:no cost
+Types:Trait
+Oracle:Shops offer one more booster.

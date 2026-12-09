@@ -1,0 +1,4 @@
+Name:Rogue Relic - Shard of the Mightstone
+ManaCost:no cost
+Types:Trait
+Oracle:Your starting hand size is increased by one.

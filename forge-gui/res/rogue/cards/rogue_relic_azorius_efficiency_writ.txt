@@ -1,0 +1,4 @@
+Name:Rogue Relic - Azorius Efficiency Writ
+ManaCost:no cost
+Types:Trait
+Oracle:Whenever you win a game with a deck at this battle's minimum size, earn 15 coins.

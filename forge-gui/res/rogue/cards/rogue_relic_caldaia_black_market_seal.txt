@@ -1,0 +1,4 @@
+Name:Rogue Relic - Caldaia Black Market Seal
+ManaCost:no cost
+Types:Trait
+Oracle:Shop prices are reduced by 40%.\nBoss victories don't restore Vigor.

@@ -20,7 +20,8 @@ import java.util.function.Predicate;
  *   - Vigor 1..20 is stored in the run's current life; Max Vigor is the run's max life.
  *   - Match starting life = 10 + Vigor / 2.
  *   - After a match, Vigor loss = ceil((starting life - final life) / 3), never negative.
- *   - Deck minimum by battle number n (1-based): 30 + 5 * floor((n - 1) / 2), capped at 40,
+ *   - Map (GDD): 3 acts of 3 battles (2 route battles + boss), 9 battles in all.
+ *   - Deck minimum by battle number n (1-based): 30 (battles 1-3), 35 (4-6), 40 (7-9),
  *     with at least 55% nonland cards. Basic lands are free.
  *
  * A Rogue deck opts in with {@code format=standard} in its .meta file; a Planebound with
@@ -106,6 +107,16 @@ public final class RogueStandard {
         return type == RoguePlaneboundType.ELITE || type == RoguePlaneboundType.BOSS ? 6 : 2;
     }
 
+    public static final String BLACK_MARKET_SEAL = "std_dark_caldaia_black_market_seal";
+
+    /** Victory heal with the run's relics: the Caldaia Black Market Seal stops boss heals. */
+    public static int victoryHeal(RogueRun run, RoguePlaneboundType type) {
+        if (type == RoguePlaneboundType.BOSS && run != null && run.hasRunEffect(BLACK_MARKET_SEAL)) {
+            return 0;
+        }
+        return victoryHeal(type);
+    }
+
     /** Puts the opponent's relic emblems in its command zone. Only relics with an emblem card apply. */
     public static void addOpponentRelics(java.util.List<String> relicIds, forge.game.player.RegisteredPlayer ai) {
         for (String id : relicIds) {
@@ -120,9 +131,13 @@ public final class RogueStandard {
 
     public static final String BOUNTY_MAP = "std_relic_thunder_junction_bounty_map";
 
+    public static final String PURSE_OF_THE_BROKERS = "std_dark_purse_of_the_brokers";
+
     public static int stealOptionCount(RogueRun run, RoguePlaneboundType type) {
         int count = type == RoguePlaneboundType.NORMAL ? 3 : 5;
-        return run != null && run.hasRunEffect(BOUNTY_MAP) ? count + 1 : count;
+        if (run != null && run.hasRunEffect(BOUNTY_MAP)) count++;
+        if (run != null && run.hasRunEffect(PURSE_OF_THE_BROKERS)) count--;
+        return Math.max(1, count);
     }
 
     /** Distinct nonbasic cards of the defeated deck (signature card included) that the run may add. */
@@ -138,10 +153,21 @@ public final class RogueStandard {
         return new java.util.ArrayList<>(options.subList(0, Math.min(count, options.size())));
     }
 
-    // --- Coins (GDD 3.4), converted to Forge gold ------------------------------------------
+    // --- Coins (GDD 3.4) ----------------------------------------------------------------------
 
-    /** GDD coins per Forge gold: a Trait costs 8 gold, a GDD relic about 100 coins. */
-    public static final double COINS_PER_GOLD = 12.5;
+    /**
+     * Rogue Standard keeps the run's gold in GDD coins (1 gold = 1 coin), since its shop uses the
+     * GDD prices (booster 35, singles 12 to 40, relics 60 to 150).
+     */
+    public static final double COINS_PER_GOLD = 1;
+    /** Coins at the start of a run, so the first shop (after battle 2) has about 110 (GDD 3.4). */
+    public static final int STARTING_COINS = 40;
+    public static final String TREASURY_OF_THE_OBZEDAT = "std_dark_treasury_of_the_obzedat";
+
+    /** Coins for a victory with the run's relics: the Treasury of the Obzedat adds 50%, rounded down. */
+    public static int victoryCoins(RogueRun run, int coins) {
+        return run != null && run.hasRunEffect(TREASURY_OF_THE_OBZEDAT) ? coins * 3 / 2 : coins;
+    }
 
     public static int victoryCoins(int spellsCast, int creatureTypes, int yourTurns, boolean boss) {
         int coins = 25;
@@ -162,20 +188,183 @@ public final class RogueStandard {
         return (int) Math.round(coins / COINS_PER_GOLD);
     }
 
+
+    // --- Shop (GDD 3.5): 2 boosters, 4 singles and 3 relics; prices in coins ------------------
+
+    public static final int BOOSTER_PRICE = 35;
+    public static final int SHOP_BOOSTERS = 2;
+    public static final int SHOP_SINGLES = 4;
+    public static final int SHOP_RELICS = 3;
+    public static final int REROLL_BASE = 10;
+    public static final int REROLL_STEP = 5;
+    public static final String BOOSTER_CARD_PREFIX = "Rogue Booster - ";
+    public static final String REBATE_TICKET = "std_relic_obscura_rebate_ticket";
+    public static final String CURIO_STAMP = "std_relic_ravnican_curio_stamp";
+    public static final String OMENPATH_PASS = "std_relic_omenpath_travelers_pass";
+
+    /** Standard sets whose booster the shop can sell (BIG has none). Order: oldest first. */
+    public static final java.util.List<String> BOOSTER_SETS = java.util.List.of(
+        "WOE", "LCI", "MKM", "OTJ", "BLB", "DSK", "FDN", "DFT", "TDM", "FIN", "EOE", "SPM", "TLA",
+        "ECL", "TMT", "SOS", "MSH", "HOB", "FRA", "TRK");
+
+    /** Single card prices: common 12, uncommon 15, rare 25, mythic 40. */
+    public static int singlePrice(PaperCard card) {
+        switch (card.getRarity()) {
+            case Common: return 12;
+            case Rare: return 25;
+            case MythicRare: return 40;
+            default: return 15;
+        }
+    }
+
+    /** GDD relic prices (table 03-reliquias-mvp.json), dark relics are never sold. */
+    private static final Map<String, Integer> RELIC_PRICES = Map.ofEntries(
+        Map.entry("std_relic_shard_of_the_blackblade", 130), Map.entry("std_relic_fragment_of_the_celestus", 140),
+        Map.entry("std_relic_banner_of_kytheons_irregulars", 90), Map.entry("std_relic_echo_of_nyx", 100),
+        Map.entry("std_relic_mardu_war_drum", 70), Map.entry("std_relic_boros_battle_standard", 95),
+        Map.entry("std_relic_teachings_of_keral_keep", 135), Map.entry("std_relic_garruks_hunting_horn", 60),
+        Map.entry("std_relic_akroan_medal_of_valor", 65), Map.entry("std_relic_benalish_war_banner", 70),
+        Map.entry("std_relic_shattered_hedron", 90), Map.entry("std_relic_serras_aegis", 70),
+        Map.entry("std_relic_kor_hedge_charm", 110), Map.entry("std_relic_watch_of_the_thraben_gate", 60),
+        Map.entry("std_relic_dragonlords_ward", 90), Map.entry("std_relic_ikorian_behemoth_hide", 90),
+        Map.entry("std_relic_vial_of_shadowmoor_mist", 75), Map.entry("std_relic_shard_of_the_mightstone", 140),
+        Map.entry("std_relic_page_of_tamiyos_journal", 110), Map.entry("std_relic_lens_of_meletis", 70),
+        Map.entry("std_relic_yavimaya_seedpod", 130), Map.entry("std_relic_shard_of_the_conflux", 60),
+        Map.entry("std_relic_biblioplex_quill", 105), Map.entry("std_relic_orzhov_debt_ledger", 70),
+        Map.entry("std_relic_ankh_of_amonkhet", 90), Map.entry("std_relic_arclight_feather", 95),
+        Map.entry("std_relic_sultai_jade_pendant", 90), Map.entry("std_relic_gaeas_lifeseed", 70),
+        Map.entry("std_relic_rakdos_escape_clause", 60), Map.entry("std_relic_ugins_scale", 130),
+        Map.entry("std_relic_ghirapur_merchant_urn", 60), Map.entry("std_relic_obscura_rebate_ticket", 60),
+        Map.entry("std_relic_ravnican_curio_stamp", 90), Map.entry("std_relic_azorius_efficiency_writ", 60),
+        Map.entry("std_relic_capenna_family_coin", 90), Map.entry("std_relic_thunder_junction_bounty_map", 65),
+        Map.entry("std_relic_quandrix_reduction_primer", 95), Map.entry("std_relic_omenpath_travelers_pass", 60));
+
+    public static int relicPrice(String relicId) {
+        return RELIC_PRICES.getOrDefault(relicId, 100);
+    }
+
+    public static int rerollPrice(int rerollsDone) {
+        return REROLL_BASE + REROLL_STEP * Math.max(0, rerollsDone);
+    }
+
+    /** Display card of a relic: the emblem card, or the text-only card with the same name. */
+    public static PaperCard relicCard(forge.gamemodes.rogue.effect.ChestEffect relic) {
+        PaperCard card = relic.getEffectCard();
+        return card != null ? card : RogueConfig.getCard("Rogue Relic - " + relic.getDisplayName(), null, 0);
+    }
+
+    /** Display card of a set's booster ("Rogue Booster - <set name>"). */
+    public static PaperCard boosterCard(String setCode) {
+        forge.card.CardEdition edition = FModel.getMagicDb().getEditions().get(setCode);
+        return edition == null ? null : RogueConfig.getCard(BOOSTER_CARD_PREFIX + edition.getName(), null, 0);
+    }
+
+    /** Set code of a booster display card, or null. */
+    public static String boosterSet(PaperCard card) {
+        if (card == null || !card.getName().startsWith(BOOSTER_CARD_PREFIX)) {
+            return null;
+        }
+        String setName = card.getName().substring(BOOSTER_CARD_PREFIX.length());
+        for (String code : BOOSTER_SETS) {
+            forge.card.CardEdition edition = FModel.getMagicDb().getEditions().get(code);
+            if (edition != null && edition.getName().equals(setName)) {
+                return code;
+            }
+        }
+        return null;
+    }
+
+    /** Opens a Play Booster of the set; only cards a run may use come out (Special Guests outside Standard and basics stay in). */
+    public static java.util.List<PaperCard> openBooster(String setCode) {
+        forge.card.CardEdition edition = FModel.getMagicDb().getEditions().get(setCode);
+        java.util.List<PaperCard> cards = new java.util.ArrayList<>();
+        if (edition == null || edition.getBoosterTemplate() == null) {
+            return cards;
+        }
+        forge.item.BoosterPack pack = new forge.item.BoosterPack(edition.getName(), edition.getBoosterTemplate());
+        for (PaperCard pc : pack.getCards()) {
+            if (!pc.getRules().getType().isBasicLand() && isLegal(pc)) {
+                cards.add(pc);
+            }
+        }
+        return cards;
+    }
+
+    private static volatile java.util.List<PaperCard> singlesPool;
+
+    /** One Standard printing per legal nonbasic card name. */
+    public static java.util.List<PaperCard> singlesPool() {
+        java.util.List<PaperCard> pool = singlesPool;
+        if (pool == null) {
+            Map<String, PaperCard> byName = new java.util.TreeMap<>();
+            for (PaperCard pc : FModel.getMagicDb().getCommonCards().getUniqueCards()) {
+                if (!pc.getRules().getType().isBasicLand() && isLegal(pc)) {
+                    byName.putIfAbsent(pc.getName(), pc);
+                }
+            }
+            pool = java.util.List.copyOf(byName.values());
+            singlesPool = pool;
+        }
+        return pool;
+    }
+
+    /** A random single: common 40%, uncommon 35%, rare 20%, mythic 5%. */
+    public static PaperCard randomSingle(java.util.Random rnd, Predicate<PaperCard> allowed) {
+        double roll = rnd.nextDouble();
+        forge.card.CardRarity rarity = roll < 0.40 ? forge.card.CardRarity.Common
+            : roll < 0.75 ? forge.card.CardRarity.Uncommon
+            : roll < 0.95 ? forge.card.CardRarity.Rare : forge.card.CardRarity.MythicRare;
+        return randomOfRarityAtMost(rnd, rarity, allowed, true);
+    }
+
+    private static int rarityRank(forge.card.CardRarity r) {
+        switch (r) {
+            case Common: return 0;
+            case Uncommon: return 1;
+            case Rare: return 2;
+            case MythicRare: return 3;
+            default: return 1;
+        }
+    }
+
+    /** Random legal card of exactly that rarity (exact) or of that rarity or lower. */
+    public static PaperCard randomOfRarityAtMost(java.util.Random rnd, forge.card.CardRarity rarity,
+                                                 Predicate<PaperCard> allowed, boolean exact) {
+        java.util.List<PaperCard> candidates = new java.util.ArrayList<>();
+        int max = rarityRank(rarity);
+        for (PaperCard pc : singlesPool()) {
+            int rank = rarityRank(pc.getRarity());
+            if ((exact ? rank == max : rank <= max) && (allowed == null || allowed.test(pc))) {
+                candidates.add(pc);
+            }
+        }
+        return candidates.isEmpty() ? null : candidates.get(rnd.nextInt(candidates.size()));
+    }
+
     // --- Deck size -----------------------------------------------------------------------
 
     public static final String UGINS_SCALE = "std_relic_ugins_scale";
     public static final String QUANDRIX_PRIMER = "std_relic_quandrix_reduction_primer";
 
     /** Minimum deck size for this run, with relics that lower it. */
+    public static final String VOW_OF_THE_ONE_SPARK = "std_dark_vow_of_the_one_spark";
+
     public static int minimumDeckSize(RogueRun run, int battleNumber) {
         int min = minimumDeckSize(battleNumber);
-        return run != null && run.hasRunEffect(QUANDRIX_PRIMER) ? min - 5 : min;
+        if (run != null && run.hasRunEffect(QUANDRIX_PRIMER)) min -= 5;
+        if (run != null && run.hasRunEffect(VOW_OF_THE_ONE_SPARK)) min -= 10;
+        return min;
     }
 
+    /** GDD 2.4: 30 in battles 1 to 3, 35 in 4 to 6, 40 in 7 to 9. */
     public static int minimumDeckSize(int battleNumber) {
         int n = Math.max(1, battleNumber);
-        return Math.min(40, 30 + 5 * ((n - 1) / 2));
+        return Math.min(40, 30 + 5 * ((n - 1) / 3));
+    }
+
+    /** Copies of a nonbasic card a deck may hold: 4, or 1 with the Vow of the One Spark. */
+    public static int maxCopies(RogueRun run) {
+        return run != null && run.hasRunEffect(VOW_OF_THE_ONE_SPARK) ? 1 : MAX_COPIES;
     }
 
     /** Whole match deck, signature card included, sideboard excluded. */
@@ -203,7 +392,7 @@ public final class RogueStandard {
         return count;
     }
 
-    /** Null when the deck may be played, otherwise a short reason in Portuguese. */
+    /** Null when the deck may be played, otherwise a short reason in the interface language. */
     public static String validateDeck(Deck deck, int battleNumber) {
         return validateDeck(null, deck, battleNumber);
     }
@@ -212,15 +401,40 @@ public final class RogueStandard {
         int size = countMain(deck);
         int min = minimumDeckSize(run, battleNumber);
         if (size < min) {
-            return "O deck tem " + size + " cartas; esta batalha exige no mínimo " + min + ".";
+            return message("lblRogueStdDeckTooSmall", size, min);
         }
         int nonland = countNonland(deck);
         int minNonland = (int) Math.ceil(size * MIN_NONLAND_RATIO);
         if (nonland < minNonland) {
-            return "O deck tem " + nonland + " mágicas (não-terrenos) de " + size
-                + "; o mínimo é 55% (" + minNonland + ").";
+            return message("lblRogueStdDeckTooFewSpells", nonland, size, minNonland);
+        }
+        int maxCopies = maxCopies(run);
+        Map<String, Integer> copies = new java.util.HashMap<>();
+        for (PaperCard pc : toMatchDeck(deck).getMain().toFlatList()) {
+            if (!pc.getRules().getType().isBasicLand()) {
+                copies.merge(pc.getName(), 1, Integer::sum);
+            }
+        }
+        for (Map.Entry<String, Integer> e : copies.entrySet()) {
+            if (e.getValue() > maxCopies) {
+                return message("lblRogueStdDeckTooManyCopies", e.getKey(), e.getValue(), maxCopies);
+            }
         }
         return null;
+    }
+
+    /** Localized text; English fallback when the key is missing (as in unit tests without a UI). */
+    public static String message(String key, Object... args) {
+        try {
+            forge.util.Localizer localizer = forge.util.Localizer.getInstance();
+            String text = localizer == null ? null : localizer.getMessage(key, args);
+            if (text != null && !text.startsWith("INVALID PROPERTY")) {
+                return text;
+            }
+        } catch (RuntimeException e) {
+            // fall through
+        }
+        return key + java.util.Arrays.toString(args);
     }
 
     /**

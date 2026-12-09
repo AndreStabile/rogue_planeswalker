@@ -174,7 +174,18 @@ public class RogueDeck {
     }
 
     public String getDescription() {
-        return description;
+        return standard ? localizedStandardText("lblRogueStdDesc_", description) : description;
+    }
+
+    /** Rogue Standard characters have their texts in the language files (English and Portuguese). */
+    private String localizedStandardText(String prefix, String fallback) {
+        String name = getCommanderCardName();
+        if (name == null) {
+            return fallback;
+        }
+        String key = prefix + name.replaceAll("[^A-Za-z0-9]", "");
+        String text = RogueStandard.message(key);
+        return text.startsWith(key) ? fallback : text;
     }
 
     public void setDescription(String description) {
@@ -182,7 +193,7 @@ public class RogueDeck {
     }
 
     public String getThemeDescription() {
-        return themeDescription;
+        return standard ? localizedStandardText("lblRogueStdTheme_", themeDescription) : themeDescription;
     }
 
     public void setThemeDescription(String themeDescription) {

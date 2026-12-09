@@ -163,6 +163,9 @@ public class RogueRun {
                 addChestEffect(relic);
             }
         }
+        if (selectedRogueDeck.isStandard()) {
+            setCurrentGold(RogueStandard.STARTING_COINS);   // gold is kept in GDD coins
+        }
     }
 
     // Timestamp management
@@ -640,7 +643,7 @@ public class RogueRun {
         String normalizedName = card.getRules().getNormalizedName();
         int existingCopies = existingCardCounts.getOrDefault(normalizedName, 0);
         if (isStandard()) {
-            return DeckFormat.canHaveAnyNumberOf(card) || existingCopies < RogueStandard.MAX_COPIES;
+            return DeckFormat.canHaveAnyNumberOf(card) || existingCopies < RogueStandard.maxCopies(this);
         }
         Integer deckLimit = DeckFormat.canHaveSpecificNumberInDeck(card);
         return DeckFormat.canHaveAnyNumberOf(card)

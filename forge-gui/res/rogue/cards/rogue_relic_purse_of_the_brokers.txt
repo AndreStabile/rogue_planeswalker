@@ -1,0 +1,4 @@
+Name:Rogue Relic - Purse of the Brokers
+ManaCost:no cost
+Types:Trait
+Oracle:Gain 150 coins now.\nCards you steal after victories show one fewer option.

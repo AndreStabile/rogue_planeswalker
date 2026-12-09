@@ -1,0 +1,6 @@
+Name:Boss Curse - Szadek's Forgetting
+ManaCost:no cost
+Types:Cursed
+T:Mode$ Phase | Phase$ Upkeep | FirstUpkeepThisGame$ True | TriggerZones$ Command | Execute$ TrigMill | TriggerDescription$ At the beginning of the first upkeep of the game, each opponent mills eight cards.
+SVar:TrigMill:DB$ Mill | Defined$ Opponent | NumCards$ 8
+Oracle:At the beginning of the first upkeep of the game, each opponent mills eight cards.

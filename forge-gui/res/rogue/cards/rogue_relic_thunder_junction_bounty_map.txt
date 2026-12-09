@@ -1,0 +1,4 @@
+Name:Rogue Relic - Thunder Junction Bounty Map
+ManaCost:no cost
+Types:Trait
+Oracle:Cards you steal after victories show one more option.

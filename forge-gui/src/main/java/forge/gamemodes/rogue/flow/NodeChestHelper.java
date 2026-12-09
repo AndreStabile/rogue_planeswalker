@@ -46,8 +46,12 @@ class NodeChestHelper {
         ChoiceRerollContext initialCtx = new ChoiceRerollContext();
         RogueEffectComposite.INSTANCE.onBeforeChestLoot(initialCtx, currentRun);
         List<ChestEffect> chestEffects = chestNode.getChestEffects();
+        boolean darkChest = !chestEffects.isEmpty() && chestEffects.stream().allMatch(ChestEffect::isDarkRelic);
         if (initialCtx.forcedChestChoices != null) {
             chestEffects = initialCtx.forcedChestChoices;
+        } else if (darkChest) {
+            // Rogue Standard: the dark relic chest after a boss keeps its own 3 choices
+            chestEffects = maybeOverrideChestChoices(chestEffects);
         } else {
             List<ChestEffect> availableEffects = ChestEffect.getAvailableEffects(currentRun, null);
             if (chestEffects.size() < CHEST_LOOT_CHOICE_COUNT
@@ -73,7 +77,9 @@ class NodeChestHelper {
                 RogueEffectComposite.INSTANCE.onBeforeChestLoot(initialCtx, currentRun);
                 chestEffects = initialCtx.forcedChestChoices != null
                     ? initialCtx.forcedChestChoices
-                    : maybeOverrideChestChoices(generateChestLootChoices(currentRun, chestEffects));
+                    : maybeOverrideChestChoices(darkChest
+                        ? generateDarkRelicChoices(currentRun, chestEffects)
+                        : generateChestLootChoices(currentRun, chestEffects));
                 chestNode.setChestEffects(chestEffects);
             }
         } while (rerollRequested);
@@ -111,6 +117,15 @@ class NodeChestHelper {
         }
         Collections.shuffle(chestEffects, MyRandom.getRandom());
         return chestEffects.subList(0, Math.min(CHEST_LOOT_CHOICE_COUNT, chestEffects.size()));
+    }
+
+    private List<ChestEffect> generateDarkRelicChoices(RogueRun currentRun, List<ChestEffect> excludedChoices) {
+        List<ChestEffect> dark = ChestEffect.getAvailableDarkRelics(currentRun);
+        if (dark.size() - excludedChoices.size() >= 3) {
+            dark.removeAll(excludedChoices);
+        }
+        Collections.shuffle(dark, MyRandom.getRandom());
+        return dark.subList(0, Math.min(3, dark.size()));
     }
 
     private List<ChestEffect> maybeOverrideChestChoices(List<ChestEffect> chestEffects) {

@@ -1,0 +1,4 @@
+Name:Rogue Booster - Tarkir: Dragonstorm
+ManaCost:no cost
+Types:Booster
+Oracle:A Play Booster of Tarkir: Dragonstorm (TDM). When you buy it, open it and add any of its cards to your deck.

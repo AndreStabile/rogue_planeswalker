@@ -1,0 +1,4 @@
+Name:Rogue Relic - Ugin's Scale
+ManaCost:no cost
+Types:Trait
+Oracle:Vigor you lose after each victory is reduced by 1.

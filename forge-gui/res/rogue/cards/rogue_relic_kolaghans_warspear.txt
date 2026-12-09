@@ -1,0 +1,7 @@
+Name:Rogue Relic - Kolaghan's Warspear
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.attacking+YouCtrl | AddKeyword$ First Strike | EffectZone$ Command | Description$ Attacking creatures you control have first strike.
+T:Mode$ Blocks | ValidCard$ Creature.YouCtrl | TriggerZones$ Command | Execute$ TrigLose | TriggerDescription$ Whenever a creature you control blocks, you lose 1 life.
+SVar:TrigLose:DB$ LoseLife | Defined$ You | LifeAmount$ 1
+Oracle:Attacking creatures you control have first strike.\nWhenever a creature you control blocks, you lose 1 life.

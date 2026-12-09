@@ -92,6 +92,10 @@ public class RegisteredPlayer {
         else
             this.extraCardsOnBattlefield = Iterables.concat(this.extraCardsOnBattlefield, extraCardsonTable);
     }
+    /** Replaces the extra command zone cards (Rogue Standard: a boss curse seals some relics). */
+    public final void setExtraCardsInCommandZone(Iterable<IPaperCard> extraCardsInCommandZone) {
+        this.extraCardsInCommandZone = extraCardsInCommandZone;
+    }
     public final void addExtraCardsInCommandZone(Iterable<IPaperCard> extraCardsInCommandZone) {
         if (this.extraCardsInCommandZone == null)
             this.extraCardsInCommandZone = extraCardsInCommandZone;

@@ -1,0 +1,4 @@
+Name:Boss Curse - Memnarch's Mirror
+ManaCost:no cost
+Types:Cursed
+Oracle:At the beginning of the game, you get a copy of one of an opponent's relic emblems, chosen at random.

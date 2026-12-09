@@ -1,0 +1,4 @@
+Name:Boss Curse - Benalish Desertion
+ManaCost:no cost
+Types:Cursed
+Oracle:Each opponent's starting hand size is reduced by one.

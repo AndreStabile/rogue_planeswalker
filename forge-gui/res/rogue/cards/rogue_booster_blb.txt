@@ -1,0 +1,4 @@
+Name:Rogue Booster - Bloomburrow
+ManaCost:no cost
+Types:Booster
+Oracle:A Play Booster of Bloomburrow (BLB). When you buy it, open it and add any of its cards to your deck.

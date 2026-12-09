@@ -1,0 +1,4 @@
+Name:Rogue Relic - Ankh of Amonkhet
+ManaCost:no cost
+Types:Trait
+Oracle:Gain 5 Vigor now. Your maximum Vigor becomes 25.

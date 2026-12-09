@@ -18,6 +18,8 @@ public class NodePlanebound extends RoguePathNode {
     private RoguePlanebound roguePlanebound;
     private int wrathfulCount;
     private int cursedCount;
+    /** Rogue Standard: id of the boss curse (StandardCurse), shown on the map from the start of the act. */
+    private String bossCurse;
     private int startingLifeModification;
     private boolean revealed;
 
@@ -49,6 +51,14 @@ public class NodePlanebound extends RoguePathNode {
 
     public int getCursedCount() {
         return cursedCount;
+    }
+
+    public String getBossCurse() {
+        return bossCurse;
+    }
+
+    public void setBossCurse(String bossCurse) {
+        this.bossCurse = bossCurse;
     }
 
     public void setCursedCount(int cursedCount) {
@@ -100,6 +110,9 @@ public class NodePlanebound extends RoguePathNode {
 
     // set life based on Planebound rows + Planebound type
     public int getPlaneboundLife(int pathRowCount) {
+        if (forge.gamemodes.rogue.RogueStandard.isActive()) {
+            return forge.gamemodes.rogue.RogueStandard.opponentStartingLife(getPlaneboundType()) + startingLifeModification;
+        }
         int rowLife = pathRowCount * 5;
         int planeboundTypeBaseLife;
 

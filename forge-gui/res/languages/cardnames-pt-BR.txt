@@ -25950,3 +25950,86 @@ Zurzoth, Chaos Rider|Zurzoth, Ginete do Caos|Criatura Lendária — Diabo|Toda v
 Éowyn, Fearless Knight|Éowyn, Cavaleira Destemida|Criatura Lendária — Humano Cavaleiro|Ímpeto\nQuando Éowyn, Cavaleira Destemida, entrar no campo de batalha, exile a criatura alvo entre as que um oponente controla com maior poder. As criaturas lendárias que você controla ganham proteção contra cada uma das cores daquela criatura até o final do turno.
 Éowyn, Lady of Rohan|Éowyn, Senhora de Rohan|Criatura Lendária — Humano Nobre|No início do combate no seu turno, a criatura alvo ganha iniciativa ou vigilância, à sua escolha, até o final do turno. Se aquela criatura estiver equipada, em vez disso, ela ganha iniciativa e vigilância até o final do turno.\nAs habilidades equipar que você ativa custam {1} a menos para serem ativadas.
 Éowyn, Shieldmaiden|Éowyn, Donzela do Escudo|Criatura Lendária — Humano Cavaleiro|Iniciativa\nNo início do combate no seu turno, se outro Humano tiver entrado no campo de batalha sob seu controle neste turno, crie duas fichas de criatura Humano Cavaleiro vermelha 2/2 com atropelar e ímpeto. Depois, se você controlar seis ou mais Humanos, compre um card.
+Rogue Relic - Akroan Medal of Valor|Relíquia - Medalha de Valor de Akros|Relíquia|No início do combate no seu terceiro turno, coloque dois marcadores +1/+1 em uma criatura alvo que você controla.
+Rogue Relic - Ankh of Amonkhet|Relíquia - Ankh de Amonkhet|Relíquia|Ganhe 5 de Vigor agora. Seu Vigor máximo passa a ser 25.
+Rogue Relic - Archive of Lost Tolaria|Relíquia - Arquivo da Tolária Perdida|Relíquia|No início da sua manutenção, vidência 2.\nSeu tamanho máximo de mão é quatro.
+Rogue Relic - Arclight Feather|Relíquia - Pena do Arco-de-Luz|Relíquia|Depois de cada vitória, ganhe 2 de Vigor a mais.
+Rogue Relic - Azorius Efficiency Writ|Relíquia - Alvará de Eficiência Azorius|Relíquia|Sempre que você vencer com o deck no tamanho mínimo da batalha, ganhe 15 moedas.
+Rogue Relic - Banner of Kytheon's Irregulars|Relíquia - Estandarte dos Irregulares de Kytheon|Relíquia|Enquanto você tiver menos vida que um oponente e controlar menos criaturas que esse jogador, as criaturas que você controla recebem +2/+0.
+Rogue Relic - Benalish War-Banner|Relíquia - Estandarte de Guerra Benaliano|Relíquia|As fichas de criatura que você controla recebem +1/+0.
+Rogue Relic - Biblioplex Quill|Relíquia - Pena do Biblioplexo|Relíquia|No início da sua etapa final, se você conjurou duas ou mais mágicas neste turno, compre um card.
+Rogue Relic - Boros Battle Standard|Relíquia - Insígnia de Batalha Boros|Relíquia|Sempre que você atacar, a criatura atacante alvo recebe +1/+0 e ganha iniciativa até o final do turno.
+Rogue Relic - Caldaia Black Market Seal|Relíquia - Selo do Mercado Negro de Caldaia|Relíquia|Os preços da loja caem 40%.\nVitórias contra chefes não restauram Vigor.
+Rogue Relic - Capenna Family Coin|Relíquia - Moeda das Famílias de Capenna|Relíquia|Os preços da loja caem 25%, arredondando para baixo.
+Rogue Relic - Crown of the Sengir|Relíquia - Coroa dos Sengir|Relíquia|As criaturas que você controla recebem +1/+1.\nNo início da sua manutenção, você perde 1 ponto de vida.
+Rogue Relic - Dragonlord's Ward|Relíquia - Proteção do Senhor-Dragão|Relíquia|Uma vez por partida, quando uma mágica ou habilidade controlada por um oponente tiver como alvo uma criatura que você controla com valor de mana 5 ou mais, anule essa mágica ou habilidade.
+Rogue Relic - Echo of Nyx|Relíquia - Eco de Nyx|Relíquia|As criaturas que você controla recebem +1/+0 para cada encantamento que você controla.
+Rogue Relic - Etherium Glass Plate|Relíquia - Placa de Vidro de Etérium|Relíquia|As criaturas que você controla recebem +2/-1.
+Rogue Relic - Fragment of the Celestus|Relíquia - Fragmento do Celestus|Relíquia|Durante o seu turno, as criaturas que você controla recebem +1/+0. Durante o turno de cada oponente, as criaturas que você controla recebem +0/+1.
+Rogue Relic - Gaea's Lifeseed|Relíquia - Semente da Vida de Gaea|Relíquia|Sempre que uma criatura que você controla entrar, você ganha 1 ponto de vida.
+Rogue Relic - Garruk's Hunting Horn|Relíquia - Trompa de Caça de Garruk|Relíquia|As criaturas que você controla com poder igual ou superior a 4 têm atropelar.
+Rogue Relic - Ghirapur Merchant Urn|Relíquia - Urna Mercante de Ghirapur|Relíquia|Ganhe 10 moedas a mais depois de cada vitória.
+Rogue Relic - Gruul Blood Pact|Relíquia - Pacto de Sangue Gruul|Relíquia|As criaturas que você controla recebem +2/+0 e atacam em todos os combates, se possível.
+Rogue Relic - Ikorian Behemoth Hide|Relíquia - Couro de Behemoth Ikoriano|Relíquia|As criaturas que você controla com poder igual ou superior a 4 têm salvaguarda {1}.
+Rogue Relic - Kolaghan's Warspear|Relíquia - Lança de Guerra de Kolaghan|Relíquia|As criaturas atacantes que você controla têm iniciativa.\nSempre que uma criatura que você controla bloquear, você perde 1 ponto de vida.
+Rogue Relic - Kor Hedge Charm|Relíquia - Amuleto de Proteção Kor|Relíquia|Se uma fonte controlada por um oponente for causar dano de combate a você, previna 1 desse dano.
+Rogue Relic - Lens of Meletis|Relíquia - Lente de Meletis|Relíquia|No início da sua manutenção, vidência 1.
+Rogue Relic - Mardu War Drum|Relíquia - Tambor de Guerra Mardu|Relíquia|Durante cada um dos seus três primeiros turnos, as criaturas que você controla têm ímpeto.
+Rogue Relic - Obscura Rebate Ticket|Relíquia - Vale-Reembolso Obscura|Relíquia|Sempre que você comprar um booster, receba 15 moedas de volta.
+Rogue Relic - Omenpath Traveler's Pass|Relíquia - Passe de Viajante da Trilha Ominosa|Relíquia|As lojas oferecem um booster a mais.
+Rogue Relic - Orazca Golden Cup|Relíquia - Taça Dourada de Orazca|Relíquia|Sua mão inicial tem uma carta a mais. Seu tamanho máximo de mão diminui em dois.
+Rogue Relic - Orzhov Debt Ledger|Relíquia - Livro de Dívidas Orzhov|Relíquia|Uma vez por turno, sempre que uma criatura que não seja ficha que você controla morrer, você pode pagar 2 pontos de vida. Se fizer isso, compre um card.
+Rogue Relic - Page of Tamiyo's Journal|Relíquia - Página do Diário de Tamiyo|Relíquia|No início da sua etapa final, se você não tiver cards na mão, compre um card.
+Rogue Relic - Purse of the Brokers|Relíquia - Bolsa dos Corretores|Relíquia|Ganhe 150 moedas agora.\nO roubo de carta depois das vitórias mostra uma opção a menos.
+Rogue Relic - Quandrix Reduction Primer|Relíquia - Cartilha de Redução Quandrix|Relíquia|O tamanho mínimo do seu deck diminui em 5.
+Rogue Relic - Rakdos Escape Clause|Relíquia - Cláusula de Escape Rakdos|Relíquia|Na primeira vez que você pagar vida em cada partida, você ganha essa quantidade de vida.
+Rogue Relic - Ravnican Curio Stamp|Relíquia - Carimbo de Curiosidades Ravnicano|Relíquia|Cada carta avulsa que você compra vem com uma carta aleatória da mesma raridade ou menor.
+Rogue Relic - Serra's Aegis|Relíquia - Égide de Serra|Relíquia|As criaturas que você controla recebem +0/+2.
+Rogue Relic - Shard of the Blackblade|Relíquia - Estilhaço da Lâmina Negra|Relíquia|As criaturas que você controla recebem +1/+0.
+Rogue Relic - Shard of the Conflux|Relíquia - Estilhaço do Conflux|Relíquia|Os terrenos que você controla têm '{T}: Adicione um mana de qualquer cor.'
+Rogue Relic - Shard of the Mightstone|Relíquia - Estilhaço da Pedra do Poder|Relíquia|Sua mão inicial tem uma carta a mais.
+Rogue Relic - Shattered Hedron|Relíquia - Hedron Estilhaçado|Relíquia|Cada oponente começa a partida com 3 de vida a menos.
+Rogue Relic - Sultai Jade Pendant|Relíquia - Pingente de Jade Sultai|Relíquia|Depois de cada vitória contra elite, ganhe 6 de Vigor a mais.
+Rogue Relic - Teachings of Keral Keep|Relíquia - Ensinamentos de Keral Keep|Relíquia|Sempre que você conjurar uma mágica instantânea ou um feitiço, este Traço causa 1 ponto de dano a cada oponente.
+Rogue Relic - Thunder Junction Bounty Map|Relíquia - Mapa de Recompensas de Thunder Junction|Relíquia|O roubo de carta depois das vitórias mostra uma opção a mais.
+Rogue Relic - Treasury of the Obzedat|Relíquia - Tesouro do Obzedat|Relíquia|Você ganha 50% a mais de moedas.\nSeu Vigor máximo diminui em 5.
+Rogue Relic - Ugin's Scale|Relíquia - Escama de Ugin|Relíquia|O Vigor que você perde depois de cada vitória diminui em 1.
+Rogue Relic - Vial of Shadowmoor Mist|Relíquia - Frasco de Névoa de Shadowmoor|Relíquia|Uma vez por partida, no início do combate no turno de um oponente, você pode prevenir todo o dano de combate que seria causado neste turno.
+Rogue Relic - Vow of the One Spark|Relíquia - Voto da Centelha Única|Relíquia|Seu deck não pode ter mais de uma cópia de cada carta que não seja terreno básico.\nO tamanho mínimo do seu deck diminui em 10.
+Rogue Relic - Watch of the Thraben Gate|Relíquia - Vigia do Portão de Thraben|Relíquia|No início da sua primeira manutenção, crie uma ficha de criatura Muralha branca 0/4 com defensor.
+Rogue Relic - Yavimaya Seedpod|Relíquia - Vagem de Sementes de Yavimaya|Relíquia|A primeira mágica de criatura que você conjurar em cada turno custa {1} a menos para ser conjurada.
+Boss Curse - Ob Nixilis's Levy|Maldição do Chefe - Tributo de Ob Nixilis|Maldição|No início da etapa final de cada oponente, esse jogador perde 1 ponto de vida.
+Boss Curse - Rending of Kaldra|Maldição do Chefe - Dilaceração de Kaldra|Maldição|Se uma fonte for causar dano de combate a um oponente, em vez disso, ela causa aquela quantidade de dano mais 1.
+Boss Curse - Mephidross Rust|Maldição do Chefe - Ferrugem de Mephidross|Maldição|As criaturas que seus oponentes controlam recebem -1/-0.
+Boss Curse - Favor of Nicol Bolas|Maldição do Chefe - Favor de Nicol Bolas|Maldição|As criaturas que você controla recebem +1/+0.
+Boss Curse - Lim-Dul's Withering|Maldição do Chefe - Definhamento de Lim-Dûl|Maldição|Cada oponente começa a partida com 5 de vida a menos. (A perda de Vigor continua contando a partir da vida inicial cheia.)
+Boss Curse - Benalish Desertion|Maldição do Chefe - Deserção Benaliana|Maldição|A mão inicial de cada oponente tem uma carta a menos.
+Boss Curse - Grand Arbiter's Decree|Maldição do Chefe - Decreto do Grão-Árbitro|Maldição|As mágicas que não sejam de criatura conjuradas por seus oponentes custam {1} a mais para serem conjuradas.
+Boss Curse - Tolarian Stasis Seal|Maldição do Chefe - Selo de Estase Tolariano|Maldição|Metade das relíquias-emblema de cada oponente, arredondando para cima e escolhidas aleatoriamente, fica fora desta partida.
+Boss Curse - Szadek's Forgetting|Maldição do Chefe - Esquecimento de Szadek|Maldição|No início da primeira manutenção da partida, cada oponente coloca os oito cards do topo do grimório no cemitério.
+Boss Curse - Mercy of Heliod|Maldição do Chefe - Misericórdia de Heliod|Maldição|No início da sua manutenção, você ganha 2 pontos de vida.
+Boss Curse - Teferi's Restraint|Maldição do Chefe - Contenção de Teferi|Maldição|O tamanho máximo de mão de cada oponente diminui em dois.
+Boss Curse - Memnarch's Mirror|Maldição do Chefe - Espelho de Memnarch|Maldição|No início da partida, você recebe uma cópia de uma das relíquias-emblema de um oponente, escolhida aleatoriamente.
+Boss Curse - Mire of the Undercity|Maldição do Chefe - Lodaçal da Subcidade|Maldição|Os terrenos que seus oponentes controlam entram virados.
+Boss Curse - Countdown of the Second Sun|Maldição do Chefe - Contagem do Segundo Sol|Maldição|No início da etapa final de cada oponente, se for o oitavo turno desse jogador ou posterior, ele perde 2 pontos de vida.
+Boss Curse - Atarka's Scaled Hide|Maldição do Chefe - Couro Escamoso de Atarka|Maldição|As criaturas que você controla têm salvaguarda {1}.
+Rogue Booster - Bloomburrow|Booster - Bloomburrow|Booster|Um Play Booster de Bloomburrow (BLB). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Aetherdrift|Booster - Aetherdrift|Booster|Um Play Booster de Aetherdrift (DFT). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Duskmourn: House of Horror|Booster - Duskmourn: Casa do Horror|Booster|Um Play Booster de Duskmourn: Casa do Horror (DSK). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Lorwyn Eclipsed|Booster - Lorwyn Eclipsado|Booster|Um Play Booster de Lorwyn Eclipsado (ECL). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Edge of Eternities|Booster - Limiar da Eternidade|Booster|Um Play Booster de Limiar da Eternidade (EOE). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Foundations|Booster - Fundamentos|Booster|Um Play Booster de Fundamentos (FDN). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Final Fantasy|Booster - Final Fantasy|Booster|Um Play Booster de Final Fantasy (FIN). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Reality Fracture|Booster - Fratura da Realidade|Booster|Um Play Booster de Fratura da Realidade (FRA). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - The Hobbit|Booster - O Hobbit|Booster|Um Play Booster de O Hobbit (HOB). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - The Lost Caverns of Ixalan|Booster - As Cavernas Perdidas de Ixalan|Booster|Um Play Booster de As Cavernas Perdidas de Ixalan (LCI). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Murders at Karlov Manor|Booster - Assassinato na Mansão Karlov|Booster|Um Play Booster de Assassinato na Mansão Karlov (MKM). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Marvel Super Heroes|Booster - Super-Heróis Marvel|Booster|Um Play Booster de Super-Heróis Marvel (MSH). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Outlaws of Thunder Junction|Booster - Foras da Lei de Thunder Junction|Booster|Um Play Booster de Foras da Lei de Thunder Junction (OTJ). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Secrets of Strixhaven|Booster - Segredos de Strixhaven|Booster|Um Play Booster de Segredos de Strixhaven (SOS). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Marvel's Spider-Man|Booster - Homem-Aranha da Marvel|Booster|Um Play Booster de Homem-Aranha da Marvel (SPM). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Tarkir: Dragonstorm|Booster - Tarkir: Tempestade Dracônica|Booster|Um Play Booster de Tarkir: Tempestade Dracônica (TDM). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Avatar: The Last Airbender|Booster - Avatar: A Lenda de Aang|Booster|Um Play Booster de Avatar: A Lenda de Aang (TLA). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Teenage Mutant Ninja Turtles|Booster - Tartarugas Ninja|Booster|Um Play Booster de Tartarugas Ninja (TMT). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Star Trek|Booster - Star Trek|Booster|Um Play Booster de Star Trek (TRK). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Booster - Wilds of Eldraine|Booster - Terras Selvagens de Eldraine|Booster|Um Play Booster de Terras Selvagens de Eldraine (WOE). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.

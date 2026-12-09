@@ -1,0 +1,6 @@
+Name:Boss Curse - Mire of the Undercity
+ManaCost:no cost
+Types:Cursed
+R:Event$ Moved | ValidCard$ Land.OppCtrl | Destination$ Battlefield | ReplaceWith$ ETBTapped | ReplacementResult$ Updated | ActiveZones$ Command | Description$ Lands your opponents control enter tapped.
+SVar:ETBTapped:DB$ Tap | ETB$ True | Defined$ ReplacedCard
+Oracle:Lands your opponents control enter tapped.

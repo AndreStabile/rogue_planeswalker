@@ -20,6 +20,16 @@ import java.util.function.Supplier;
 public class RoguePath {
 
     private List<RoguePathNode> nodes;
+    /** Rogue Standard (GDD map): every node reaches every node of the next row. */
+    private boolean fullyConnected;
+
+    public boolean isFullyConnected() {
+        return fullyConnected;
+    }
+
+    public void setFullyConnected(boolean fullyConnected) {
+        this.fullyConnected = fullyConnected;
+    }
 
     public RoguePath(List<RoguePathNode> nodes) {
         this.nodes = nodes != null ? nodes : new ArrayList<>();
@@ -193,7 +203,7 @@ public class RoguePath {
             return new ArrayList<>();
         }
 
-        if (currentRowNodes.size() == 1) {
+        if (currentRowNodes.size() == 1 || fullyConnected) {
             return nextRowNodes;
         }
 

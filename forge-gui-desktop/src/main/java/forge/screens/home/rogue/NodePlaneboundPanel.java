@@ -155,6 +155,16 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
       pnlLifeRow.add(pentagram);
     }
 
+    // Rogue Standard: the boss curse shows from the start of the act (GDD 2.8)
+    forge.gamemodes.rogue.effect.StandardCurse bossCurse = node.getBossCurse() == null ? null
+        : forge.gamemodes.rogue.effect.StandardCurse.fromId(node.getBossCurse());
+    if (bossCurse != null) {
+      JLabel curseMark = new JLabel(PENTAGRAM_ICON);
+      curseMark.setToolTipText("<html><b>" + Localizer.getInstance().getMessage("lblRogueStdBossCurse",
+          bossCurse.getTranslatedName()) + "</b><br>" + bossCurse.getDescription() + "</html>");
+      pnlLifeRow.add(curseMark);
+    }
+
     int planeboundLife = node.getPlaneboundLife(planeboundRowCount);
     lblLifeTotal = new JLabel(Integer.toString(planeboundLife));
     lblLifeTotal.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_LIFE).resize(14, 14).getIcon());

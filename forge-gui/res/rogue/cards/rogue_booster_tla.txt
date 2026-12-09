@@ -1,0 +1,4 @@
+Name:Rogue Booster - Avatar: The Last Airbender
+ManaCost:no cost
+Types:Booster
+Oracle:A Play Booster of Avatar: The Last Airbender (TLA). When you buy it, open it and add any of its cards to your deck.

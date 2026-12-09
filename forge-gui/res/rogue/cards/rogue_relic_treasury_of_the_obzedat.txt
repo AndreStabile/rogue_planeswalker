@@ -1,0 +1,4 @@
+Name:Rogue Relic - Treasury of the Obzedat
+ManaCost:no cost
+Types:Trait
+Oracle:You earn 50% more coins.\nYour maximum Vigor is reduced by 5.

@@ -1,0 +1,4 @@
+Name:Boss Curse - Tolarian Stasis Seal
+ManaCost:no cost
+Types:Cursed
+Oracle:Half of each opponent's relic emblems, rounded up and chosen at random, are left out of this game.

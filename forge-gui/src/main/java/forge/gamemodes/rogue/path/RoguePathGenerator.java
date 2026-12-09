@@ -25,6 +25,10 @@ public class RoguePathGenerator {
      * Generate a random path with multiple planes per row.
     */
     public static void generateRandomPath(RogueRun run) {
+        if (run.isStandard()) {
+            generateStandardPath(run);
+            return;
+        }
         currentRowIndex = 0;
         int planeboundRow = 1;
         int eventIndex = 0;
@@ -163,6 +167,80 @@ public class RoguePathGenerator {
 
         // Apply post-generation effects (e.g. swap Normal nodes to Elite)
         RogueEffectComposite.INSTANCE.afterPathGeneration(run);
+    }
+
+    /** Planebound rows per act in Rogue Standard: two route rows and the boss. */
+    public static final int STANDARD_BATTLES_PER_ACT = 3;
+    public static final int STANDARD_ACTS = 3;
+    public static final int STANDARD_ROUTE_CHOICES = 3;
+
+    /**
+     * Rogue Standard map (GDD 1.5, 2.4, 3.2): 9 battles in 3 acts. Each act has two route rows
+     * of 3 opponents (the second with one elite), a shop before the boss, and the boss, whose
+     * curse shows on the map from the start. After the first and second boss, a chest offers
+     * 1 of 3 dark relics. Every node reaches every node of the next row. A Planebound's act is
+     * its minRow / 3 (0, 3 or 6 in the deck metadata).
+     */
+    static void generateStandardPath(RogueRun run) {
+        currentRowIndex = 0;
+        List<RoguePlanebound> all = RogueConfig.loadPlanebounds();
+        List<forge.gamemodes.rogue.effect.StandardCurse> curses =
+            forge.gamemodes.rogue.effect.StandardCurse.pick(STANDARD_ACTS, MyRandom.getRandom());
+        List<ChestEffect> dark = ChestEffect.getAvailableDarkRelics(run);
+        Collections.shuffle(dark, MyRandom.getRandom());
+        int darkIndex = 0;
+
+        List<RoguePathNode> nodes = new ArrayList<>();
+        for (int act = 0; act < STANDARD_ACTS; act++) {
+            List<RoguePlanebound> normals = ofAct(all, RoguePlaneboundType.NORMAL, act);
+            List<RoguePlanebound> elites = ofAct(all, RoguePlaneboundType.ELITE, act);
+            List<RoguePlanebound> bosses = ofAct(all, RoguePlaneboundType.BOSS, act);
+            if (normals.size() < 2 * STANDARD_ROUTE_CHOICES - 1 || elites.isEmpty() || bosses.isEmpty()) {
+                throw new IllegalStateException("Rogue Standard act " + (act + 1)
+                    + " needs 5 normal, 1 elite and 1 boss Planebound; found "
+                    + normals.size() + "/" + elites.size() + "/" + bosses.size() + ".");
+            }
+            shufflePlanebounds(normals);
+            shufflePlanebounds(elites);
+            shufflePlanebounds(bosses);
+
+            // Route 1: three normal opponents
+            List<RoguePlanebound> route = new ArrayList<>(normals.subList(0, STANDARD_ROUTE_CHOICES));
+            addMixedPlanebundRow(nodes, route);
+            // Route 2: two normal opponents and an elite (harder, better reward)
+            route = new ArrayList<>(normals.subList(STANDARD_ROUTE_CHOICES, 2 * STANDARD_ROUTE_CHOICES - 1));
+            route.add(elites.get(0));
+            addMixedPlanebundRow(nodes, route);
+            // Shop before the boss (GDD 3.5: after battles 2, 5 and 8)
+            addSpecialNode(nodes, new NodeBazaar(), 0);
+            currentRowIndex++;
+            // Boss, with its curse
+            addPlaneboundNode(nodes, bosses.get(0), 0);
+            ((NodePlanebound) nodes.get(nodes.size() - 1)).setBossCurse(curses.get(act).getId());
+            currentRowIndex++;
+            // Dark relic: 1 of 3 after the first and second boss
+            if (act < STANDARD_ACTS - 1 && dark.size() - darkIndex >= 3) {
+                addSpecialNode(nodes, new NodeChest(dark.subList(darkIndex, darkIndex + 3)), 0);
+                darkIndex += 3;
+                currentRowIndex++;
+            }
+        }
+
+        RoguePath path = new RoguePath(nodes);
+        path.setFullyConnected(true);
+        run.setPath(path);
+        RogueEffectComposite.INSTANCE.afterPathGeneration(run);
+    }
+
+    /** Planebounds of one type in one act (act = minRow / 3). */
+    static List<RoguePlanebound> ofAct(List<RoguePlanebound> all, RoguePlaneboundType type, int act) {
+        List<RoguePlanebound> list = new ArrayList<>();
+        for (RoguePlanebound pb : all) {
+            if (pb.type() == type && Math.min(STANDARD_ACTS - 1, pb.minRow() / STANDARD_BATTLES_PER_ACT) == act) {
+                list.add(pb);
+            }
+        }
+        return list;
     }
 
     static void ensureSideNodeTypes(RoguePath path, List<RogueEvent> events,

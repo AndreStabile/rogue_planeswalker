@@ -1,0 +1,4 @@
+Name:Rogue Relic - Quandrix Reduction Primer
+ManaCost:no cost
+Types:Trait
+Oracle:Your minimum deck size is reduced by 5.

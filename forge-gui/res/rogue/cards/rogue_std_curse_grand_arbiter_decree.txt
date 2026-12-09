@@ -1,0 +1,5 @@
+Name:Boss Curse - Grand Arbiter's Decree
+ManaCost:no cost
+Types:Cursed
+S:Mode$ RaiseCost | ValidCard$ Card.nonCreature | Activator$ Opponent | Type$ Spell | Amount$ 1 | EffectZone$ Command | Description$ Noncreature spells your opponents cast cost {1} more to cast.
+Oracle:Noncreature spells your opponents cast cost {1} more to cast.

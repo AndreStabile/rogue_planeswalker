@@ -1,0 +1,4 @@
+Name:Rogue Relic - Shattered Hedron
+ManaCost:no cost
+Types:Trait
+Oracle:Each opponent starts the game with 3 less life.

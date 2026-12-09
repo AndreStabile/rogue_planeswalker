@@ -1,0 +1,6 @@
+Name:Rogue Relic - Gruul Blood Pact
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 2 | EffectZone$ Command | Description$ Creatures you control get +2/+0 and attack each combat if able.
+S:Mode$ MustAttack | ValidCreature$ Creature.YouCtrl | EffectZone$ Command | Secondary$ True | Description$ Creatures you control attack each combat if able.
+Oracle:Creatures you control get +2/+0 and attack each combat if able.

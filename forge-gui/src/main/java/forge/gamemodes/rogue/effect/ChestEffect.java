@@ -859,11 +859,97 @@ public enum ChestEffect implements RogueEffect {
         }
     },
     STD_RELIC_QUANDRIX_REDUCTION_PRIMER("std_relic_quandrix_reduction_primer", "Quandrix Reduction Primer",
-        "Your minimum deck size is reduced by 5.", EffectType.PERMANENT, null);
+        "Your minimum deck size is reduced by 5.", EffectType.PERMANENT, null),
+
+    // Shop relics (GDD E02, E03, R02), possible now that the Standard shop sells boosters and singles
+    STD_RELIC_OBSCURA_REBATE_TICKET("std_relic_obscura_rebate_ticket", "Obscura Rebate Ticket",
+        "Whenever you buy a booster, get 15 coins back.", EffectType.PERMANENT, null),
+    STD_RELIC_RAVNICAN_CURIO_STAMP("std_relic_ravnican_curio_stamp", "Ravnican Curio Stamp",
+        "Each single card you buy comes with a random card of the same rarity or lower.", EffectType.PERMANENT, null),
+    STD_RELIC_OMENPATH_TRAVELERS_PASS("std_relic_omenpath_travelers_pass", "Omenpath Traveler's Pass",
+        "Shops offer one more booster.", EffectType.PERMANENT, null),
+
+    // Dark relics (GDD: strong benefit with a drawback; choose 1 of 3 after the first and second boss)
+    STD_DARK_CROWN_OF_THE_SENGIR("std_dark_crown_of_the_sengir", "Crown of the Sengir",
+        TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT, "Rogue Relic - Crown of the Sengir") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_DARK_GRUUL_BLOOD_PACT("std_dark_gruul_blood_pact", "Gruul Blood Pact",
+        TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT, "Rogue Relic - Gruul Blood Pact") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_DARK_ETHERIUM_GLASS_PLATE("std_dark_etherium_glass_plate", "Etherium Glass Plate",
+        TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT, "Rogue Relic - Etherium Glass Plate") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_DARK_KOLAGHANS_WARSPEAR("std_dark_kolaghans_warspear", "Kolaghan's Warspear",
+        TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT, "Rogue Relic - Kolaghan's Warspear") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_DARK_ARCHIVE_OF_LOST_TOLARIA("std_dark_archive_of_lost_tolaria", "Archive of Lost Tolaria",
+        TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT, "Rogue Relic - Archive of Lost Tolaria") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_DARK_ORAZCA_GOLDEN_CUP("std_dark_orazca_golden_cup", "Orazca Golden Cup",
+        TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT, "Rogue Relic - Orazca Golden Cup") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            human.setStartingHand(human.getStartingHand() + 1);   // the emblem lowers the maximum hand size
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_DARK_VOW_OF_THE_ONE_SPARK("std_dark_vow_of_the_one_spark", "Vow of the One Spark",
+        "Your deck can't contain more than one copy of each nonbasic card. Your minimum deck size is reduced by 10.",
+        EffectType.PERMANENT, null),
+    STD_DARK_TREASURY_OF_THE_OBZEDAT("std_dark_treasury_of_the_obzedat", "Treasury of the Obzedat",
+        "You earn 50% more coins. Your maximum Vigor is reduced by 5.", EffectType.ONESHOT, null) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            int vigor = run.getCurrentLife();      // setMaxLife rescales the current value; keep it
+            run.setMaxLife(Math.max(1, run.getMaxLife() - 5));
+            run.setCurrentLife(Math.min(run.getMaxLife(), vigor));
+            run.addChestEffect(this);              // the coin bonus lasts for the run
+        }
+    },
+    STD_DARK_PURSE_OF_THE_BROKERS("std_dark_purse_of_the_brokers", "Purse of the Brokers",
+        "Gain 150 coins now. Cards you steal after victories show one fewer option.", EffectType.ONESHOT, null) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.addGold(150);
+            run.addChestEffect(this);              // the smaller steal lasts for the run
+        }
+    },
+    STD_DARK_CALDAIA_BLACK_MARKET_SEAL("std_dark_caldaia_black_market_seal", "Caldaia Black Market Seal",
+        "Shop prices are reduced by 40%. Boss victories don't restore Vigor.", EffectType.PERMANENT, null) {
+        @Override
+        public void onBeforeBazaar(BazaarContext ctx, RogueRun run) {
+            ctx.pricePercentAdjustment -= 40;
+        }
+    };
 
     /** Relics designed for 20-life Standard games; Rogue Commander runs do not offer them. */
     public boolean isStandardRelic() {
-        return id.startsWith("std_relic_");
+        return id.startsWith("std_relic_") || isDarkRelic();
+    }
+
+    /** Dark relics are offered only by the chest after a boss (1 of 3), never in shops or other chests. */
+    public boolean isDarkRelic() {
+        return id.startsWith("std_dark_");
     }
 
     private final String id;
@@ -894,7 +980,17 @@ public enum ChestEffect implements RogueEffect {
     public String getDisplayName() { return displayName; }
 
     @Override
-    public String getRawDescription() { return formatEffectCardDescription(description); }
+    public String getRawDescription() {
+        if (isStandardRelic() && effectCardReference == null) {
+            // Rogue Standard run relics have their text in the language files (English and Portuguese)
+            String key = "lblRogueStdRelic_" + id;
+            String text = forge.gamemodes.rogue.RogueStandard.message(key);
+            if (!text.startsWith(key)) {
+                return text;
+            }
+        }
+        return formatEffectCardDescription(description);
+    }
 
     @Override
     public String getEffectCardReference() { return effectCardReference; }
@@ -908,7 +1004,20 @@ public enum ChestEffect implements RogueEffect {
         for (ChestEffect chestEffect : ChestEffect.values()) {
             if ((effectType == null || chestEffect.getEffectType() == effectType)
                 && !activeChestEffectIds.contains(chestEffect.getId())
-                && (run.isStandard() || !chestEffect.isStandardRelic())) {
+                && (run.isStandard() || !chestEffect.isStandardRelic())
+                && !chestEffect.isDarkRelic()) {
+                effects.add(chestEffect);
+            }
+        }
+        return effects;
+    }
+
+    /** Dark relics the run does not have yet. */
+    public static List<ChestEffect> getAvailableDarkRelics(RogueRun run) {
+        List<String> active = run.getActiveChestEffects().stream().map(RogueEffect::getId).collect(Collectors.toList());
+        List<ChestEffect> effects = new ArrayList<>();
+        for (ChestEffect chestEffect : ChestEffect.values()) {
+            if (chestEffect.isDarkRelic() && !active.contains(chestEffect.getId())) {
                 effects.add(chestEffect);
             }
         }

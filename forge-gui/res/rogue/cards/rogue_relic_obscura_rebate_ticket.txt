@@ -1,0 +1,4 @@
+Name:Rogue Relic - Obscura Rebate Ticket
+ManaCost:no cost
+Types:Trait
+Oracle:Whenever you buy a booster, get 15 coins back.

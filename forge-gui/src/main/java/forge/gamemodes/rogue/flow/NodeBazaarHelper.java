@@ -7,6 +7,7 @@ import forge.gamemodes.rogue.RogueConfig;
 import forge.gamemodes.rogue.RogueDeck;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
+import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.RogueTutorial;
 import forge.gamemodes.rogue.effect.BazaarContext;
 import forge.gamemodes.rogue.effect.BazaarItem;
@@ -38,7 +39,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import org.tinylog.Logger;
 
-class NodeBazaarHelper {
+public class NodeBazaarHelper {
     private static final int MAX_DISPLAY_CARDS = 10;
 
     private final RogueFlow flow;
@@ -64,9 +65,128 @@ class NodeBazaarHelper {
             return List.of();
         }
 
+        if (ctx == null && currentRun.isStandard()) {
+            return runStandardShop(currentRun);
+        }
         return ctx != null
             ? runCustomBazaarShopping(currentRun, rogueDeck, ctx)
             : runOrdinaryBazaarShopping(currentRun, rogueDeck);
+    }
+
+    // --- Rogue Standard shop (GDD 3.5) --------------------------------------------------------
+
+    /** 2 boosters of Standard sets, 4 singles and 3 relics, at GDD prices; reroll 10, +5 per use. */
+    List<PaperCard> runStandardShop(RogueRun currentRun) {
+        BazaarContext bazaarCtx = new BazaarContext();
+        bazaarCtx.title = RogueStandard.message("lblRogueStdShop");
+        RogueEffectComposite.INSTANCE.onBeforeBazaar(bazaarCtx, currentRun);
+
+        int rerolls = 0;
+        ShopAnswer answer;
+        boolean rerollRequested;
+        int tab = 0;
+        do {
+            List<BazaarItem> inventory = buildStandardInventory(currentRun, MyRandom.getRandom());
+            applyActualItemPrices(bazaarCtx, inventory);
+            int rerollCost = RogueStandard.rerollPrice(rerolls);
+            boolean rerollEnabled = currentRun.hasEnoughGold(rerollCost);
+            answer = showBazaar(inventory, currentRun, bazaarCtx,
+                RogueStandard.message("lblRogueStdShopReroll", rerollCost), rerollCost, rerollEnabled, tab);
+            tab = answer.tab();
+            rerollRequested = rerollEnabled && answer.reroll();
+            if (rerollRequested) {
+                currentRun.spendGold(rerollCost);
+                rerolls++;
+            }
+        } while (rerollRequested);
+
+        return applyStandardPurchases(currentRun, answer.selected());
+    }
+
+    public static List<BazaarItem> buildStandardInventory(RogueRun run, java.util.Random rnd) {
+        List<BazaarItem> inventory = new ArrayList<>();
+        // Boosters of distinct Standard sets
+        int boosters = RogueStandard.SHOP_BOOSTERS + (run.hasRunEffect(RogueStandard.OMENPATH_PASS) ? 1 : 0);
+        List<String> sets = new ArrayList<>(RogueStandard.BOOSTER_SETS);
+        Collections.shuffle(sets, rnd);
+        for (String set : sets) {
+            if (boosters <= 0) break;
+            PaperCard card = RogueStandard.boosterCard(set);
+            if (card != null) {
+                inventory.add(BazaarItem.forCurio(card, RogueStandard.BOOSTER_PRICE));
+                boosters--;
+            }
+        }
+        // Singles the deck may still take
+        Set<String> picked = new HashSet<>();
+        Predicate<PaperCard> addable = run.getNotAlreadyInDeckPredicate();
+        for (int i = 0, tries = 0; i < RogueStandard.SHOP_SINGLES && tries < 50; tries++) {
+            PaperCard card = RogueStandard.randomSingle(rnd, addable);
+            if (card != null && picked.add(card.getName())) {
+                inventory.add(BazaarItem.forCard(card, RogueStandard.singlePrice(card)));
+                i++;
+            }
+        }
+        // Relics the run does not have (dark relics are never sold)
+        List<ChestEffect> relics = new ArrayList<>();
+        for (ChestEffect relic : ChestEffect.getAvailableEffects(run, null)) {
+            if (relic.isStandardRelic() && !relic.isDarkRelic() && RogueStandard.relicCard(relic) != null) {
+                relics.add(relic);
+            }
+        }
+        Collections.shuffle(relics, rnd);
+        for (ChestEffect relic : relics.subList(0, Math.min(RogueStandard.SHOP_RELICS, relics.size()))) {
+            inventory.add(BazaarItem.forTrait(RogueStandard.relicCard(relic), relic,
+                RogueStandard.relicPrice(relic.getId())));
+        }
+        return inventory;
+    }
+
+    private List<PaperCard> applyStandardPurchases(RogueRun run, Set<BazaarItem> selected) {
+        List<PaperCard> added = new ArrayList<>();
+        if (selected.isEmpty()) {
+            return added;
+        }
+        run.spendGold(BazaarPricing.calculateItemsTotalCost(selected));
+        for (BazaarItem item : selected) {
+            if (item.type() == BazaarItem.Type.CARD) {
+                added.add(item.card());
+                if (run.hasRunEffect(RogueStandard.CURIO_STAMP)) {
+                    PaperCard bonus = RogueStandard.randomOfRarityAtMost(MyRandom.getRandom(),
+                        item.card().getRarity(), run.getNotAlreadyInDeckPredicate(), false);
+                    if (bonus != null) added.add(bonus);
+                }
+            } else if (item.type() == BazaarItem.Type.TRAIT && item.traitEffect() instanceof ChestEffect relic) {
+                if (relic.getEffectType() == RogueEffect.EffectType.ONESHOT) {
+                    relic.applyEffect(run, new forge.gamemodes.rogue.effect.EffectResultContext());
+                } else {
+                    run.addChestEffect(relic);
+                }
+            }
+        }
+        if (!added.isEmpty()) {
+            run.addCardsToDeck(run.filterAddableCardsToDeck(added), true);
+        }
+        // Boosters: open each one and keep any of its cards
+        for (BazaarItem item : selected) {
+            String set = item.type() == BazaarItem.Type.CURIO ? RogueStandard.boosterSet(item.card()) : null;
+            if (set == null) continue;
+            if (run.hasRunEffect(RogueStandard.REBATE_TICKET)) {
+                run.addGold(15);
+            }
+            List<PaperCard> opened = run.filterAddableCardsToDeck(RogueStandard.openBooster(set));
+            if (opened.isEmpty()) continue;
+            List<PaperCard> kept = flow.decisions().chooseCards(new RogueDecisions.CardChoice(
+                RogueDecisions.CardChoiceKind.ADD,
+                item.card().getName().substring(RogueStandard.BOOSTER_CARD_PREFIX.length()),
+                RogueStandard.message("lblRogueStdBoosterKeep"),
+                opened, run, 0, opened.size(), null));
+            if (!kept.isEmpty()) {
+                run.addCardsToDeck(kept, true);
+                added.addAll(kept);
+            }
+        }
+        return added;
     }
 
     private List<PaperCard> runCustomBazaarShopping(RogueRun currentRun, RogueDeck rogueDeck,
