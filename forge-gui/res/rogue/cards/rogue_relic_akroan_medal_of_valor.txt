@@ -1,0 +1,7 @@
+Name:Rogue Relic - Akroan Medal of Valor
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Command | CheckSVar$ X | SVarCompare$ EQ3 | Execute$ TrigCounter | TriggerDescription$ At the beginning of combat on your third turn, put two +1/+1 counters on target creature you control.
+SVar:TrigCounter:DB$ PutCounter | ValidTgts$ Creature.YouCtrl | TgtPrompt$ Select target creature you control | CounterType$ P1P1 | CounterNum$ 2
+SVar:X:Count$YourTurns
+Oracle:At the beginning of combat on your third turn, put two +1/+1 counters on target creature you control.

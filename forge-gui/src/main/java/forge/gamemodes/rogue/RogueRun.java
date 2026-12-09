@@ -154,6 +154,13 @@ public class RogueRun {
         this.selectedRogueDeck = selectedRogueDeck;
         // Create deep copy of start deck
         this.currentDeck = new Deck(selectedRogueDeck.getStartDeck());
+        // Rogue Standard: each character starts with its color's relic (GDD)
+        if (selectedRogueDeck.isStandard() && selectedRogueDeck.getStartingRelic() != null) {
+            ChestEffect relic = ChestEffect.fromId(selectedRogueDeck.getStartingRelic());
+            if (relic != null) {
+                addChestEffect(relic);
+            }
+        }
     }
 
     // Timestamp management
@@ -676,7 +683,11 @@ public class RogueRun {
         if (isStandard()) {
             // Vigor: the match life total is not kept, only a third of the damage taken (rounded up).
             int start = standardMatchStartLife > 0 ? standardMatchStartLife : RogueStandard.startingLife(currentLife);
-            currentLife = life <= 0 ? 0 : Math.max(0, currentLife - RogueStandard.vigorLoss(start, life));
+            int loss = RogueStandard.vigorLoss(start, life);
+            if (hasRunEffect(RogueStandard.UGINS_SCALE)) {
+                loss = Math.max(0, loss - 1);
+            }
+            currentLife = life <= 0 ? 0 : Math.max(0, currentLife - loss);
             standardMatchStartLife = 0;
             clampCurrentLifeToMax();
             return;
@@ -964,6 +975,16 @@ public class RogueRun {
                 return;
             }
         }
+    }
+
+    public boolean hasRunEffect(String id) {
+        return findRunEffect(id) != null;
+    }
+
+    /** 1-based number of the Planebound battle at the current node (rows with Planebounds up to it). */
+    public int getCurrentBattleNumber() {
+        RoguePathNode node = getCurrentNode();
+        return path == null || node == null ? 1 : Math.max(1, path.countPlaneboundRowsUpTo(node.getRowIndex()));
     }
 
     private RogueRunEffect findRunEffect(String id) {

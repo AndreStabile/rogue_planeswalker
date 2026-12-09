@@ -103,6 +103,15 @@ public class RogueWinLoseController {
         // Persist life total and check carry card survival
         handleMatchData();
 
+        // Rogue Standard (GDD 2.3): a win that brings Vigor to 0 still ends the run, before healing.
+        if (currentRun.isStandard() && currentRun.getCurrentLife() <= 0) {
+            recordMatchStats(RogueMetaProgress.getInstance(), true);
+            view.showMessage("Vigor 0: a vitoria custou o que restava. A run terminou.",
+                localizer.getMessage("lblRogueEffect"), FSkinProp.ICO_QUEST_CHARM);
+            handleRunDefeat(getDefeatedByCurrentNode(currentRun));
+            return;
+        }
+
         // Check if this was the last node (run completed)
         boolean isLastNode = currentRun.getCurrentNodeIndex() >= currentRun.getPath().getNodeCount() - 1;
         applyVictoryLifeChanges(isLastNode);

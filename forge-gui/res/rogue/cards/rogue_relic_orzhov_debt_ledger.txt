@@ -1,0 +1,6 @@
+Name:Rogue Relic - Orzhov Debt Ledger
+ManaCost:no cost
+Types:Trait
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.nonToken+YouCtrl | TriggerZones$ Command | ActivationLimit$ 1 | OptionalDecider$ You | Execute$ TrigDraw | TriggerDescription$ Once each turn, whenever a nontoken creature you control dies, you may pay 2 life. If you do, draw a card.
+SVar:TrigDraw:AB$ Draw | Cost$ PayLife<2> | Defined$ You | NumCards$ 1
+Oracle:Once each turn, whenever a nontoken creature you control dies, you may pay 2 life. If you do, draw a card.

@@ -1,0 +1,6 @@
+Name:Rogue Relic - Echo of Nyx
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ X | EffectZone$ Command | Description$ Creatures you control get +1/+0 for each enchantment you control.
+SVar:X:Count$Valid Enchantment.YouCtrl
+Oracle:Creatures you control get +1/+0 for each enchantment you control.

@@ -166,6 +166,7 @@ class NodeBazaarHelper {
         for (int i = 0; i < inventory.size(); i++) {
             BazaarItem item = inventory.get(i);
             int basePrice = Math.max(0, item.getBasePrice() + bazaarCtx.priceAdjustment);
+            basePrice = basePrice * (100 + bazaarCtx.pricePercentAdjustment) / 100;
             int price = basePrice;
             if (discountedCardIndices.contains(i)) {
                 price = BazaarPricing.calculateDiscountedPrice(basePrice, bazaarCtx.discountAmount);

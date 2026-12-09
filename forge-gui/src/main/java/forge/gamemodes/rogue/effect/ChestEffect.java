@@ -672,7 +672,194 @@ public enum ChestEffect implements RogueEffect {
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
-    };
+    },
+    STD_RELIC_BANNER_OF_KYTHEONS_IRREGULARS("std_relic_banner_of_kytheons_irregulars", "Banner of Kytheon's Irregulars",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Banner of Kytheon's Irregulars") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_ECHO_OF_NYX("std_relic_echo_of_nyx", "Echo of Nyx",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Echo of Nyx") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_BOROS_BATTLE_STANDARD("std_relic_boros_battle_standard", "Boros Battle Standard",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Boros Battle Standard") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_AKROAN_MEDAL_OF_VALOR("std_relic_akroan_medal_of_valor", "Akroan Medal of Valor",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Akroan Medal of Valor") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_PAGE_OF_TAMIYOS_JOURNAL("std_relic_page_of_tamiyos_journal", "Page of Tamiyo's Journal",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Page of Tamiyo's Journal") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_LENS_OF_MELETIS("std_relic_lens_of_meletis", "Lens of Meletis",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Lens of Meletis") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_BIBLIOPLEX_QUILL("std_relic_biblioplex_quill", "Biblioplex Quill",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Biblioplex Quill") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_ORZHOV_DEBT_LEDGER("std_relic_orzhov_debt_ledger", "Orzhov Debt Ledger",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Orzhov Debt Ledger") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_KOR_HEDGE_CHARM("std_relic_kor_hedge_charm", "Kor Hedge Charm",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Kor Hedge Charm") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_WATCH_OF_THE_THRABEN_GATE("std_relic_watch_of_the_thraben_gate", "Watch of the Thraben Gate",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Watch of the Thraben Gate") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_DRAGONLORDS_WARD("std_relic_dragonlords_ward", "Dragonlord's Ward",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Dragonlord's Ward") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_VIAL_OF_SHADOWMOOR_MIST("std_relic_vial_of_shadowmoor_mist", "Vial of Shadowmoor Mist",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Vial of Shadowmoor Mist") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_GAEAS_LIFESEED("std_relic_gaeas_lifeseed", "Gaea's Lifeseed",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Gaea's Lifeseed") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_RAKDOS_ESCAPE_CLAUSE("std_relic_rakdos_escape_clause", "Rakdos Escape Clause",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Rakdos Escape Clause") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_SHATTERED_HEDRON("std_relic_shattered_hedron", "Shattered Hedron",
+        "Each opponent starts the game with 3 less life.", EffectType.PERMANENT, null) {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            opponent.setStartingLife(Math.max(1, opponent.getStartingLife() - 3));
+        }
+    },
+    STD_RELIC_SHARD_OF_THE_MIGHTSTONE("std_relic_shard_of_the_mightstone", "Shard of the Mightstone",
+        "Your starting hand size is increased by one.", EffectType.PERMANENT, null) {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            human.setStartingHand(human.getStartingHand() + 1);
+        }
+    },
+    STD_RELIC_ANKH_OF_AMONKHET("std_relic_ankh_of_amonkhet", "Ankh of Amonkhet",
+        "Gain 5 Vigor now. Your maximum Vigor becomes 25.", EffectType.ONESHOT, null) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            int vigor = run.getCurrentLife();      // setMaxLife rescales the current value; keep it
+            run.setMaxLife(Math.max(run.getMaxLife(), 25));
+            run.setCurrentLife(Math.min(run.getMaxLife(), vigor + 5));
+        }
+    },
+    STD_RELIC_ARCLIGHT_FEATHER("std_relic_arclight_feather", "Arclight Feather",
+        "After each victory, gain 2 additional Vigor.", EffectType.PERMANENT, null) {
+        @Override
+        public void onMatchWin(RogueRun run) {
+            run.gainLifeUpToMax(2);
+        }
+    },
+    STD_RELIC_SULTAI_JADE_PENDANT("std_relic_sultai_jade_pendant", "Sultai Jade Pendant",
+        "After each elite victory, gain 6 additional Vigor.", EffectType.PERMANENT, null) {
+        @Override
+        public void onMatchWin(RogueRun run) {
+            if (run.getCurrentNode() instanceof forge.gamemodes.rogue.path.NodePlanebound node
+                && node.getPlaneboundType() != forge.gamemodes.rogue.RoguePlaneboundType.NORMAL) {
+                run.gainLifeUpToMax(6);
+            }
+        }
+    },
+    STD_RELIC_UGINS_SCALE("std_relic_ugins_scale", "Ugin's Scale",
+        "Vigor you lose after each victory is reduced by 1.", EffectType.PERMANENT, null),
+    STD_RELIC_GHIRAPUR_MERCHANT_URN("std_relic_ghirapur_merchant_urn", "Ghirapur Merchant Urn",
+        "Earn 10 additional {{Gold}} after each victory.", EffectType.PERMANENT, null) {
+        @Override
+        public void onBeforeRewards(MatchRewardContext ctx, RogueRun run) {
+            ctx.goldRewardAdjustment += 10;
+        }
+    },
+    STD_RELIC_AZORIUS_EFFICIENCY_WRIT("std_relic_azorius_efficiency_writ", "Azorius Efficiency Writ",
+        "Whenever you win a game with a deck at this battle's minimum size, earn 15 {{Gold}}.", EffectType.PERMANENT, null) {
+        @Override
+        public void onBeforeRewards(MatchRewardContext ctx, RogueRun run) {
+            if (run.isStandard() && forge.gamemodes.rogue.RogueStandard.countMain(run.getCurrentDeck())
+                    <= forge.gamemodes.rogue.RogueStandard.minimumDeckSize(run, run.getCurrentBattleNumber())) {
+                ctx.goldRewardAdjustment += 15;
+            }
+        }
+    },
+    STD_RELIC_CAPENNA_FAMILY_COIN("std_relic_capenna_family_coin", "Capenna Family Coin",
+        "Bazaar prices are reduced by 25%, rounded down.", EffectType.PERMANENT, null) {
+        @Override
+        public void onBeforeBazaar(BazaarContext ctx, RogueRun run) {
+            ctx.pricePercentAdjustment -= 25;
+        }
+    },
+    STD_RELIC_THUNDER_JUNCTION_BOUNTY_MAP("std_relic_thunder_junction_bounty_map", "Thunder Junction Bounty Map",
+        "{{Card Reward}}s show one more option.", EffectType.PERMANENT, null) {
+        @Override
+        public void onCardReward(CardRewardContext ctx, RogueRun run) {
+            ctx.additionalNonMythicCards++;
+        }
+    },
+    STD_RELIC_QUANDRIX_REDUCTION_PRIMER("std_relic_quandrix_reduction_primer", "Quandrix Reduction Primer",
+        "Your minimum deck size is reduced by 5.", EffectType.PERMANENT, null);
 
     /** Relics designed for 20-life Standard games; Rogue Commander runs do not offer them. */
     public boolean isStandardRelic() {

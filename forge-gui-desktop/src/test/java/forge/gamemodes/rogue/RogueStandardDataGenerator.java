@@ -69,6 +69,11 @@ public class RogueStandardDataGenerator extends AITest {
             "Pestbrood Sloth", "She-Hulk, Jade Defender", "Pathfinding Axejaw", "Gingerbread Hunter")
     );
 
+    static final Map<String, String> STARTING_RELICS = Map.of(
+        "std_ajani", "std_relic_benalish_war_banner", "std_jace", "std_relic_lens_of_meletis",
+        "std_liliana", "std_relic_orzhov_debt_ledger", "std_chandra", "std_relic_mardu_war_drum",
+        "std_garruk", "std_relic_garruks_hunting_horn");
+
     private Map<String, PaperCard> pool;  // Standard-legal, one Standard printing per name
 
     @Test
@@ -202,7 +207,7 @@ public class RogueStandardDataGenerator extends AITest {
 
         write(new File(dir, c.id() + ".meta"), "format=standard\ndescription=" + c.description() + "\ntheme="
             + c.theme() + "\navatarIndex=" + c.avatar() + "\nsleeveIndex=0\nlandEdition=" + LAND_SET
-            + "\n");
+            + "\nstartingRelic=" + STARTING_RELICS.get(c.id()) + "\n");
         System.out.println("ROGUE-STD character " + c.id() + " picks " + picks.stream().map(PaperCard::getName).toList());
     }
 

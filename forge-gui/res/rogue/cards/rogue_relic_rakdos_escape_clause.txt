@@ -1,0 +1,8 @@
+Name:Rogue Relic - Rakdos Escape Clause
+ManaCost:no cost
+Types:Trait
+T:Mode$ PayLife | ValidPlayer$ You | TriggerZones$ Command | Execute$ TrigGain | TriggerDescription$ The first time you pay life each game, you gain that much life.
+SVar:TrigGain:DB$ GainLife | Defined$ You | LifeAmount$ X | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Command | Destination$ Exile
+SVar:X:TriggerCount$LifeAmount
+Oracle:The first time you pay life each game, you gain that much life.

@@ -29,6 +29,7 @@ public class RogueDeck {
     private boolean includeColorlessBasics; // Adds Wastes support for decks that need explicit {C} sources
     private boolean experimental;
     private boolean standard;               // Rogue Standard variant (format=standard in .meta)
+    private String startingRelic;           // Rogue Standard: chest effect id granted at run start
     private RogueUnlockCondition rogueUnlockCondition;  // Unlock condition
 
     // Constructors
@@ -52,6 +53,8 @@ public class RogueDeck {
         copy.landEdition = landEdition;
         copy.includeColorlessBasics = includeColorlessBasics;
         copy.experimental = experimental;
+        copy.standard = standard;
+        copy.startingRelic = startingRelic;
         copy.rogueUnlockCondition = rogueUnlockCondition;
         return copy;
     }
@@ -276,5 +279,13 @@ public class RogueDeck {
 
     public void setStandard(boolean standard) {
         this.standard = standard;
+    }
+
+    public String getStartingRelic() {
+        return startingRelic;
+    }
+
+    public void setStartingRelic(String startingRelic) {
+        this.startingRelic = startingRelic;
     }
 }

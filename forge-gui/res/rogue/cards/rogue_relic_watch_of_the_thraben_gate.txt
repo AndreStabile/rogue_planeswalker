@@ -1,0 +1,7 @@
+Name:Rogue Relic - Watch of the Thraben Gate
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | CheckSVar$ X | SVarCompare$ EQ1 | Execute$ TrigToken | TriggerDescription$ At the beginning of your first upkeep, create a 0/4 white Wall creature token with defender.
+SVar:TrigToken:DB$ Token | TokenScript$ w_0_4_wall_defender | TokenOwner$ You
+SVar:X:Count$YourTurns
+Oracle:At the beginning of your first upkeep, create a 0/4 white Wall creature token with defender.

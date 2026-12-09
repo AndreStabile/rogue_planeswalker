@@ -1,0 +1,7 @@
+Name:Rogue Relic - Biblioplex Quill
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Command | CheckSVar$ X | SVarCompare$ GE2 | Execute$ TrigDraw | TriggerDescription$ At the beginning of your end step, if you cast two or more spells this turn, draw a card.
+SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
+SVar:X:Count$ThisTurnCast_Card.YouCtrl
+Oracle:At the beginning of your end step, if you cast two or more spells this turn, draw a card.

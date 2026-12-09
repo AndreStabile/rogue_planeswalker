@@ -1,0 +1,6 @@
+Name:Rogue Relic - Boros Battle Standard
+ManaCost:no cost
+Types:Trait
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | TriggerZones$ Command | Execute$ TrigPump | TriggerDescription$ Whenever you attack, target attacking creature gets +1/+0 and gains first strike until end of turn.
+SVar:TrigPump:DB$ Pump | ValidTgts$ Creature.attacking | TgtPrompt$ Select target attacking creature | NumAtt$ +1 | KW$ First Strike
+Oracle:Whenever you attack, target attacking creature gets +1/+0 and gains first strike until end of turn.

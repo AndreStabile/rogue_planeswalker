@@ -1,0 +1,7 @@
+Name:Rogue Relic - Dragonlord's Ward
+ManaCost:no cost
+Types:Trait
+T:Mode$ BecomesTarget | ValidTarget$ Creature.YouCtrl+cmcGE5 | ValidSource$ SpellAbility.OppCtrl | TriggerZones$ Command | Execute$ TrigCounter | TriggerDescription$ Once each game, when a spell or ability an opponent controls targets a creature you control with mana value 5 or greater, counter that spell or ability.
+SVar:TrigCounter:DB$ Counter | Defined$ TriggeredSourceSA | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Command | Destination$ Exile
+Oracle:Once each game, when a spell or ability an opponent controls targets a creature you control with mana value 5 or greater, counter that spell or ability.

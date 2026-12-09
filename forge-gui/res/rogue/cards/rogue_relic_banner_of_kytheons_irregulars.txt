@@ -1,0 +1,9 @@
+Name:Rogue Relic - Banner of Kytheon's Irregulars
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 2 | EffectZone$ Command | CheckSVar$ MyLife | SVarCompare$ LTOppLife | CheckSecondSVar$ MyCreatures | SecondSVarCompare$ LTOppCreatures | Description$ As long as you have less life than an opponent and control fewer creatures than that player, creatures you control get +2/+0.
+SVar:MyLife:Count$YourLifeTotal
+SVar:OppLife:Count$OppGreatestLifeTotal
+SVar:MyCreatures:Count$Valid Creature.YouCtrl
+SVar:OppCreatures:Count$Valid Creature.OppCtrl
+Oracle:As long as you have less life than an opponent and control fewer creatures than that player, creatures you control get +2/+0.

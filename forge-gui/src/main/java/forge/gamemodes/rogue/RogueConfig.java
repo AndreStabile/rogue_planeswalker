@@ -237,6 +237,7 @@ public class RogueConfig {
             meta.getProperty("includeColorlessBasics", "false")));
         rogueDeck.setExperimental(Boolean.parseBoolean(meta.getProperty("experimental", "false")));
         rogueDeck.setStandard(RogueStandard.isFormat(meta.getProperty("format")));
+        rogueDeck.setStartingRelic(meta.getProperty("startingRelic"));
 
         // Set unlock condition
         String unlockString = meta.getProperty("unlock", null);

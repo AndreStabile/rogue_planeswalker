@@ -1,0 +1,7 @@
+Name:Rogue Relic - Vial of Shadowmoor Mist
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ Opponent | TriggerZones$ Command | IsPresent$ Creature.OppCtrl+powerGE1 | PresentCompare$ GE2 | OptionalDecider$ You | Execute$ TrigFog | TriggerDescription$ Once each game, at the beginning of combat on an opponent's turn, you may prevent all combat damage that would be dealt this turn.
+SVar:TrigFog:DB$ Fog | SubAbility$ DBExile
+SVar:DBExile:DB$ ChangeZone | Defined$ Self | Origin$ Command | Destination$ Exile
+Oracle:Once each game, at the beginning of combat on an opponent's turn, you may prevent all combat damage that would be dealt this turn.

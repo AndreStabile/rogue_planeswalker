@@ -1,0 +1,6 @@
+Name:Rogue Relic - Kor Hedge Charm
+ManaCost:no cost
+Types:Trait
+R:Event$ DamageDone | ActiveZones$ Command | ValidSource$ Card.OppCtrl,Emblem.OppCtrl | ValidTarget$ You | IsCombat$ True | ReplaceWith$ DBReplace | PreventionEffect$ True | Description$ If a source an opponent controls would deal combat damage to you, prevent 1 of that damage.
+SVar:DBReplace:DB$ ReplaceDamage | Amount$ 1
+Oracle:If a source an opponent controls would deal combat damage to you, prevent 1 of that damage.

@@ -36,4 +36,6 @@ public class BazaarContext {
 
     /** Flat adjustment applied to every final Bazaar offer price. */
     public int priceAdjustment;
+    /** Percent adjustment applied after the flat one (e.g. -25 = 25% off, rounded down). */
+    public int pricePercentAdjustment;
 }

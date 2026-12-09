@@ -48,7 +48,7 @@ class NodePlaneboundHelper {
         boolean standard = currentRun.isStandard();
         if (standard) {
             int battle = currentRun.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
-            String problem = RogueStandard.validateDeck(currentRun.getCurrentDeck(), battle);
+            String problem = RogueStandard.validateDeck(currentRun, currentRun.getCurrentDeck(), battle);
             if (problem != null) {
                 flow.decisions().showMessage(
                     Localizer.getInstance().getMessage("lblRogueRogueCommanderMap"), problem);

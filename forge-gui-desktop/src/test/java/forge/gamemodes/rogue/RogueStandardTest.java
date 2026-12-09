@@ -93,6 +93,89 @@ public class RogueStandardTest extends AITest {
         assertFalse(std.canAddCardToDeck(guardedHeir));           // 5th refused
     }
 
+    @Test
+    public void gddVigorExamples() {
+        // GDD 2.3 / Gate 2 examples: state A + action B = state C
+        RogueStandard.setActive(true);
+        RogueRun run = new RogueRun(standardDeck("std_ajani"));
+        run.setStandardMatchStartLife(20);
+        run.persistMatchLife(11);                                  // Vigor 20, win ending at 11
+        run.gainLifeUpToMax(RogueStandard.victoryHeal(RoguePlaneboundType.NORMAL));
+        assertEquals(run.getCurrentLife(), 19);                    // 20 - ceil(9/3) + 2 = 19
+        assertEquals(RogueStandard.startingLife(7), 13);           // Vigor 7 -> life 13
+        run.setCurrentLife(2);
+        run.setStandardMatchStartLife(RogueStandard.startingLife(2));
+        run.persistMatchLife(RogueStandard.startingLife(2) - 8);   // Vigor 2, lose 8 life
+        assertEquals(run.getCurrentLife(), 0);                     // -> run ends (before healing)
+        assertTrue(run.isRunFailed());
+    }
+
+    @Test
+    public void startingRelicsAndRunRelics() {
+        RogueStandard.setActive(true);
+        Map<String, String> expected = Map.of("std_ajani", "std_relic_benalish_war_banner",
+            "std_jace", "std_relic_lens_of_meletis", "std_liliana", "std_relic_orzhov_debt_ledger",
+            "std_chandra", "std_relic_mardu_war_drum", "std_garruk", "std_relic_garruks_hunting_horn");
+        for (Map.Entry<String, String> e : expected.entrySet()) {
+            RogueRun run = new RogueRun(standardDeck(e.getKey()));
+            assertTrue(run.hasRunEffect(e.getValue()), e.getKey());
+            RogueRun copied = new RogueRun(standardDeck(e.getKey()).copy());
+            assertTrue(copied.isStandard(), "copy keeps the Standard flag");
+        }
+
+        RogueRun run = new RogueRun(standardDeck("std_ajani"));
+        // Ugin's Scale: loss reduced by 1
+        run.addChestEffect(ChestEffect.STD_RELIC_UGINS_SCALE);
+        run.setStandardMatchStartLife(20);
+        run.persistMatchLife(14);                                  // ceil(6/3)=2 -> 1
+        assertEquals(run.getCurrentLife(), 19);
+        // Quandrix Reduction Primer: minimum -5
+        assertEquals(RogueStandard.minimumDeckSize(run, 6), 40);
+        run.addChestEffect(ChestEffect.STD_RELIC_QUANDRIX_REDUCTION_PRIMER);
+        assertEquals(RogueStandard.minimumDeckSize(run, 6), 35);
+        // Ankh of Amonkhet: +5 now, max 25
+        run.setCurrentLife(18);
+        ChestEffect.STD_RELIC_ANKH_OF_AMONKHET.applyEffect(run, new forge.gamemodes.rogue.effect.EffectResultContext());
+        assertEquals(run.getMaxLife(), 25);
+        assertEquals(run.getCurrentLife(), 23);
+        // Arclight Feather: +2 after a win
+        ChestEffect.STD_RELIC_ARCLIGHT_FEATHER.onMatchWin(run);
+        assertEquals(run.getCurrentLife(), 25);
+        // Merchant Urn, Bounty Map, Family Coin
+        forge.gamemodes.rogue.effect.MatchRewardContext reward = new forge.gamemodes.rogue.effect.MatchRewardContext();
+        ChestEffect.STD_RELIC_GHIRAPUR_MERCHANT_URN.onBeforeRewards(reward, run);
+        assertEquals(reward.goldRewardAdjustment, 10);
+        forge.gamemodes.rogue.effect.CardRewardContext cards = new forge.gamemodes.rogue.effect.CardRewardContext(1);
+        ChestEffect.STD_RELIC_THUNDER_JUNCTION_BOUNTY_MAP.onCardReward(cards, run);
+        assertEquals(cards.additionalNonMythicCards, 1);
+        forge.gamemodes.rogue.effect.BazaarContext bazaar = new forge.gamemodes.rogue.effect.BazaarContext();
+        ChestEffect.STD_RELIC_CAPENNA_FAMILY_COIN.onBeforeBazaar(bazaar, run);
+        assertEquals(bazaar.pricePercentAdjustment, -25);
+        // Shattered Hedron and Shard of the Mightstone change the match setup
+        RegisteredPlayer hero = new RegisteredPlayer(new Deck());
+        RegisteredPlayer villain = new RegisteredPlayer(new Deck());
+        villain.setStartingLife(20);
+        int hand = hero.getStartingHand();
+        ChestEffect.STD_RELIC_SHATTERED_HEDRON.onMatchStart(hero, villain, run);
+        ChestEffect.STD_RELIC_SHARD_OF_THE_MIGHTSTONE.onMatchStart(hero, villain, run);
+        assertEquals(villain.getStartingLife(), 17);
+        assertEquals(hero.getStartingHand(), hand + 1);
+    }
+
+    @Test
+    public void everyStandardRelicCardLoads() {
+        for (ChestEffect e : ChestEffect.values()) {
+            if (e.isStandardRelic() && e.getEffectCardReference() != null) {
+                PaperCard pc = RogueConfig.getRogueCard(e.getEffectCardReference());
+                assertNotNull(pc, e.getEffectCardReference());
+                Game game = initAndCreateGame();
+                Card c = Card.fromPaperCard(pc, game.getPlayers().get(1));
+                assertTrue(c.getStaticAbilities().size() + c.getTriggers().size() + c.getReplacementEffects().size() > 0,
+                    "rules parsed for " + pc.getName());
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ generated data
 
     @Test
@@ -169,7 +252,9 @@ public class RogueStandardTest extends AITest {
         assertTrue(ChestEffect.getAvailableEffects(cmd, null).stream().noneMatch(ChestEffect::isStandardRelic));
         // the original "Relic Of ..." Traits stay in Rogue Commander
         assertTrue(ChestEffect.getAvailableEffects(cmd, null).contains(ChestEffect.RELIC_OF_AGILITY));
-        assertEquals(ChestEffect.values().length - ChestEffect.getAvailableEffects(cmd, null).size(), 10);
+        long standardRelics = Arrays.stream(ChestEffect.values()).filter(ChestEffect::isStandardRelic).count();
+        assertEquals(standardRelics, 35);
+        assertEquals(ChestEffect.values().length - ChestEffect.getAvailableEffects(cmd, null).size(), standardRelics);
     }
 
     // ------------------------------------------------------------------ relics (Traits)
@@ -265,6 +350,56 @@ public class RogueStandardTest extends AITest {
         playUntilNextTurn(game);
         assertEquals(countCardsWithName(game, "Grizzly Bears", ZoneType.Battlefield)
             + countCardsWithName(game, "Llanowar Elves", ZoneType.Battlefield), 1);
+    }
+
+    @Test
+    public void echoOfNyxAndUnderdogBanner() {
+        Game game = initAndCreateGame();
+        Player p = game.getPlayers().get(1);
+        Player opp = game.getPlayers().get(0);
+        relic("Echo of Nyx", p);
+        relic("Banner of Kytheon's Irregulars", p);
+        Card bears = addCard("Grizzly Bears", p);
+        addCard("Glorious Anthem", p);
+        addCard("Grizzly Bears", opp);
+        addCard("Grizzly Bears", opp);
+        game.getAction().checkStateEffects(true);
+        // 2 base +1 Anthem +1 Nyx (1 enchantment); life 20 = 20, so no underdog bonus yet
+        assertEquals(bears.getNetPower(), 4);
+        p.setLife(10, null);
+        game.getAction().checkStateEffects(true);
+        assertEquals(bears.getNetPower(), 6);                     // fewer creatures and less life: +2
+    }
+
+    @Test
+    public void lifeseedAndHedgeCharm() {
+        Game game = initAndCreateGame();
+        Player p = game.getPlayers().get(1);
+        Player opp = game.getPlayers().get(0);
+        libs(p, opp);
+        relic("Gaea's Lifeseed", p);
+        relic("Kor Hedge Charm", p);
+        addCard("Forest", p);
+        addCard("Forest", p);
+        addCardToZone("Grizzly Bears", p, ZoneType.Hand);
+        game.getAction().checkStateEffects(true);
+        playUntilNextTurn(game);                                   // AI casts the Bears
+        assertEquals(countCardsWithName(game, "Grizzly Bears", ZoneType.Battlefield), 1);
+        assertEquals(p.getLife(), 21);
+    }
+
+    @Test
+    public void hedgeCharmPreventsOneCombatDamage() {
+        Game game = initAndCreateGame();
+        Player p = game.getPlayers().get(1);
+        Player opp = game.getPlayers().get(0);
+        libs(p, opp);
+        relic("Kor Hedge Charm", p);
+        addCard("Craw Wurm", opp);                                 // 6/4, p has no blockers
+        game.getAction().checkStateEffects(true);
+        playUntilNextTurn(game);
+        playUntilNextTurn(game);                                   // opponent's turn: attacks
+        assertEquals(p.getLife(), 15);                             // 6 - 1 prevented
     }
 
     // ------------------------------------------------------------------ AI vs AI (H2)

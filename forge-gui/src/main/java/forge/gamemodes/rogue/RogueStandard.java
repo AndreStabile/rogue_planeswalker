@@ -101,6 +101,15 @@ public final class RogueStandard {
 
     // --- Deck size -----------------------------------------------------------------------
 
+    public static final String UGINS_SCALE = "std_relic_ugins_scale";
+    public static final String QUANDRIX_PRIMER = "std_relic_quandrix_reduction_primer";
+
+    /** Minimum deck size for this run, with relics that lower it. */
+    public static int minimumDeckSize(RogueRun run, int battleNumber) {
+        int min = minimumDeckSize(battleNumber);
+        return run != null && run.hasRunEffect(QUANDRIX_PRIMER) ? min - 5 : min;
+    }
+
     public static int minimumDeckSize(int battleNumber) {
         int n = Math.max(1, battleNumber);
         return Math.min(40, 30 + 5 * ((n - 1) / 2));
@@ -133,8 +142,12 @@ public final class RogueStandard {
 
     /** Null when the deck may be played, otherwise a short reason in Portuguese. */
     public static String validateDeck(Deck deck, int battleNumber) {
+        return validateDeck(null, deck, battleNumber);
+    }
+
+    public static String validateDeck(RogueRun run, Deck deck, int battleNumber) {
         int size = countMain(deck);
-        int min = minimumDeckSize(battleNumber);
+        int min = minimumDeckSize(run, battleNumber);
         if (size < min) {
             return "O deck tem " + size + " cartas; esta batalha exige no mínimo " + min + ".";
         }
