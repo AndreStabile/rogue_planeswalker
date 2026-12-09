@@ -6,19 +6,14 @@ type=0
 minRow=0
 format=standard
 tier=1
-measuredHeroWinRate=100
+measuredHeroWinRate=90
 [Commander]
 1 Mysterio, Master of Illusion|SPM
 [Main]
-2 Hydraulic Helper|MSH
-2 Friendly Teddy|DSK
-2 Divining Duelist|FRA
-2 Utrom Scientists|TMT
-2 Jade-Cast Sentinel|TDM
-2 Enchanted River's Grasp|HOB
-2 Mechanical Mobster|SPM
-2 Mage Tower Referee|SOS
-18 Island|FDN
-2 Vanish from Sight|DSK
-2 Johann's Stopgap|WOE
-2 Bigfin Bouncer|FDN
+3 Sleight of Hand|WOE
+13 Island|FDN
+3 Glamer Gifter|ECL
+1 Daring Waverider|BLB
+3 Elven Raft-Steerer|HOB
+3 Braided Net|LCI
+3 Tunnel Surveyor|DSK

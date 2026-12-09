@@ -1,0 +1,19 @@
+[metadata]
+name=Koh, the Face Stealer
+planeName=Naya
+avatarIndex=43
+type=0
+minRow=3
+format=standard
+tier=2
+measuredHeroWinRate=70
+[Commander]
+1 Koh, the Face Stealer|TLA
+[Main]
+3 Massacre Girl, Known Killer|MKM
+3 Cruel Alliance|MSH
+13 Swamp|FDN
+3 Perigee Beckoner|EOE
+1 Burglar Rat|FDN
+3 Umbral Collar Zealot|EOE
+3 Gathering Stone|ECL

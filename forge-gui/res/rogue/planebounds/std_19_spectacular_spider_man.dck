@@ -1,0 +1,19 @@
+[metadata]
+name=Spectacular Spider-Man
+planeName=Takenuma
+avatarIndex=67
+type=2
+minRow=0
+format=standard
+tier=3
+measuredHeroWinRate=30
+[Commander]
+1 Spectacular Spider-Man|SPM
+[Main]
+3 Suki, Courageous Rescuer|TLA
+3 Beza, the Bounding Spring|BLB
+3 Stirring Hopesinger|SOS
+3 Lassoed by the Law|OTJ
+1 Voice of Victory|TDM
+13 Plains|FDN
+3 Virtue of Loyalty|WOE

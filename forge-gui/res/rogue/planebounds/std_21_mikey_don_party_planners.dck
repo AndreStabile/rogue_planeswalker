@@ -1,0 +1,20 @@
+[metadata]
+name=Mikey & Don, Party Planners
+planeName=The Dark Barony
+avatarIndex=73
+type=0
+minRow=0
+format=standard
+tier=3
+measuredHeroWinRate=90
+[Commander]
+1 Mikey & Don, Party Planners|TMT
+[Main]
+3 The Mechanist, Aerial Artisan|TLA
+6 Forest|FDN
+3 The Theorist, Jace Beleren|FRA
+3 Beorn the Fierce|HOB
+3 Mightform Harmonizer|EOE
+7 Island|FDN
+1 Dancing from Dark to Dawn|HOB
+3 Sylvan Scavenging|FDN

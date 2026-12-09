@@ -2,25 +2,19 @@
 name=Alesha, Who Laughs at Fate
 planeName=Izzet Steam Maze
 avatarIndex=31
-type=0
-minRow=3
+type=1
+minRow=0
 format=standard
-tier=2
-measuredHeroWinRate=70
+tier=1
+measuredHeroWinRate=60
 [Commander]
 1 Alesha, Who Laughs at Fate|FDN
 [Main]
-2 Cruel Alliance|MSH
-1 Zog, Triceraton Castaway|TMT
-2 Felonious Rage|MKM
-14 Mountain|FDN
-2 Óin the Brave|HOB
-2 Tal Shiar Analyst|TRK
-2 Mage Tower Referee|SOS
-2 Clockwork Percussionist|DSK
-2 Merry Bards|WOE
-1 Screeching Soulbreaker|FRA
-4 Swamp|FDN
-2 Bedhead Beastie|DSK
-2 Manhole Missile|TMT
-2 Cantankerous Captain|TRK
+2 Nezumi Linkbreaker|OTJ
+3 Timeline Culler|EOE
+3 Intimidation Tactics|DFT
+2 Wretched Doll|DFT
+3 Ares, God of War|MSH
+7 Swamp|FDN
+3 Scream Puff|WOE
+6 Mountain|FDN

@@ -2,23 +2,18 @@
 name=Tetsuko Umezawa, Pursuer
 planeName=Grand Ossuary
 avatarIndex=25
-type=1
+type=0
 minRow=0
 format=standard
-tier=3
-measuredHeroWinRate=50
+tier=1
+measuredHeroWinRate=80
 [Commander]
 1 Tetsuko Umezawa, Pursuer|FRA
 [Main]
-2 Oasis Gardener|OTJ
-2 Kav Landseeker|EOE
-2 Gundabad Opportunist|HOB
-2 Chrome Companion|EOE
-18 Mountain|FDN
-2 Thunderhead Gunner|DFT
-2 The Chase Is On|MKM
-2 Take Out the Trash|BLB
-2 Clockwork Percussionist|DSK
-2 Planetary Bombardment|TRK
-2 Ultron Drone|MSH
-2 Goblin Glasswright|SOS
+3 Mobile Homestead|OTJ
+1 Heartstring Puller|FRA
+3 Spider-Slayer, Hatred Honed|SPM
+3 Vicious Clown|DSK
+3 Monument to Endurance|DFT
+3 Quaketusk Boar|BLB
+13 Mountain|FDN

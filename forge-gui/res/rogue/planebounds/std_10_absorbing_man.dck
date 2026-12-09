@@ -1,0 +1,20 @@
+[metadata]
+name=Absorbing Man
+planeName=Minamo
+avatarIndex=40
+type=0
+minRow=0
+format=standard
+tier=2
+measuredHeroWinRate=90
+[Commander]
+1 Absorbing Man|MSH
+[Main]
+6 Forest|FDN
+3 Smuggler's Surprise|OTJ
+1 Scotty, Miracle Worker|TRK
+7 Island|FDN
+3 Bejeweled Warg|HOB
+3 Bigfin Bouncer|FDN
+3 Loki, God of Mischief|MSH
+3 Inverted Iceberg|LCI

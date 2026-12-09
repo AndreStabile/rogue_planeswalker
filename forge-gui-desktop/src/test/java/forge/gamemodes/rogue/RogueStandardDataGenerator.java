@@ -258,21 +258,24 @@ public class RogueStandardDataGenerator extends AITest {
             .filter(RogueStandardDataGenerator::playable)
             .filter(pc -> !pc.getName().equals(face.getName()))
             .filter(pc -> colors.containsAllColorsFrom(pc.getRules().getColor().getColor()))
-            .filter(pc -> switch (tier) {
-                case 1 -> pc.getRarity() == forge.card.CardRarity.Common;
-                case 2 -> pc.getRarity() == forge.card.CardRarity.Common || pc.getRarity() == forge.card.CardRarity.Uncommon;
-                case 3 -> pc.getRarity() != forge.card.CardRarity.MythicRare;
-                default -> true;
-            })
+            .sorted(Comparator.comparingDouble(RogueStandardDataGenerator::rank))
             .collect(Collectors.toList());
-        if (tier >= 4) {
-            candidates.sort(Comparator.comparingDouble(RogueStandardDataGenerator::rank));
-            candidates = new ArrayList<>(candidates.subList(0, Math.min(60, candidates.size())));
-        }
+        // Balance pass 3 (09/12): difficulty follows the draft-rank window the cards are drawn from.
+        // Earlier passes showed rarity barely moves AI win rates, while a best-ranked pool did (bosses 33%).
+        double[] window = switch (tier) {
+            case 1 -> new double[] {0.25, 0.65};   // skip the best quarter
+            case 2 -> new double[] {0.10, 0.50};
+            case 3 -> new double[] {0.00, 0.35};
+            default -> new double[] {0.00, 0.15};  // bosses: the best cards in their colors
+        };
+        int from = (int) (candidates.size() * window[0]);
+        int to = Math.max(from + 30, (int) (candidates.size() * window[1]));
+        candidates = new ArrayList<>(candidates.subList(from, Math.min(to, candidates.size())));
         Collections.shuffle(candidates, rnd);
         // 2 copies of each of ~24 sampled cards, as a 60-card environment would have duplicates
         List<PaperCard> sample = new ArrayList<>();
         for (PaperCard pc : candidates.subList(0, Math.min(24, candidates.size()))) {
+            sample.add(pc);
             sample.add(pc);
             sample.add(pc);
         }
@@ -283,8 +286,33 @@ public class RogueStandardDataGenerator extends AITest {
         // keep at least 15 nonland: LimitedDeckBuilder may pad with lands
         int nonland = main.toFlatList().stream().filter(pc -> !pc.getRules().getType().isLand()).toList().size();
         if (nonland < 21) return null;
+        trimTo30(main);
         deck.getOrCreate(DeckSection.Commander).add(face);
         return deck;
+    }
+
+    /**
+     * Balance pass 2 (09/12): a 40-card Limited deck against the player's 30-card deck lost ~75% of games.
+     * Opponents now play 29 + signature = 30 cards like the player: the 6 worst-ranked spells and 5 basics go.
+     */
+    private static void trimTo30(CardPool main) {
+        List<PaperCard> spells = main.toFlatList().stream().filter(pc -> !pc.getRules().getType().isLand())
+            .sorted(Comparator.comparingDouble(RogueStandardDataGenerator::rank).reversed()).collect(Collectors.toList());
+        for (int i = 0; i < 6 && i < spells.size(); i++) {
+            main.remove(spells.get(i));
+        }
+        List<PaperCard> basics = main.toFlatList().stream().filter(pc -> pc.getRules().getType().isBasicLand())
+            .collect(Collectors.toList());
+        Collections.shuffle(basics, new Random(SEED));
+        // remove from the most common basic first so the color split stays
+        Map<String, Long> byName = basics.stream().collect(Collectors.groupingBy(PaperCard::getName, Collectors.counting()));
+        for (int i = 0; i < 5; i++) {
+            String most = byName.entrySet().stream().max(Map.Entry.comparingByValue()).get().getKey();
+            PaperCard land = basics.stream().filter(pc -> pc.getName().equals(most)).findFirst().get();
+            main.remove(land);
+            basics.remove(land);
+            byName.merge(most, -1L, Long::sum);
+        }
     }
 
     private static void write(File f, String s) throws IOException {

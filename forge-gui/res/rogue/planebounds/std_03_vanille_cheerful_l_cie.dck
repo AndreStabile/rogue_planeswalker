@@ -3,22 +3,17 @@ name=Vanille, Cheerful l'Cie
 planeName=Esper
 avatarIndex=19
 type=0
-minRow=0
+minRow=3
 format=standard
 tier=1
-measuredHeroWinRate=80
+measuredHeroWinRate=70
 [Commander]
 1 Vanille, Cheerful l'Cie|FIN
 [Main]
-2 Rebellious Captives|TLA
-2 Wakandan Royal Guard|MSH
-2 Flesh Burrower|DSK
-2 Bite Down on Crime|MKM
-2 Ant-Man's Army|MSH
-18 Forest|FDN
-2 Walltop Sentries|TLA
-2 Dance of the Tumbleweeds|OTJ
-2 River Herald Guide|LCI
-2 Chocobo Kick|FIN
-2 Savage Land Dinosaur|MSH
-2 Ainok Wayfarer|TDM
+13 Forest|FDN
+3 Selfless Safewright|ECL
+3 White Tiger, Ava Ayala|MSH
+3 Diplomatic Relations|EOE
+1 Compel Brutality|FRA
+3 Hollow Scavenger|WOE
+3 Hellcat, Undying Vigilante|MSH

@@ -6,20 +6,14 @@ type=2
 minRow=0
 format=standard
 tier=4
-measuredHeroWinRate=20
+measuredHeroWinRate=50
 [Commander]
 1 Aclazotz, Deepest Betrayal|LCI
 [Main]
-1 Arcane Omens|SOS
-2 General Chang, Cold Warrior|TRK
-2 Gisa, the Hellraiser|OTJ
-2 Sephiroth, Fabled SOLDIER|FIN
-2 Ugin, Eye of the Storms|TDM
-2 Unholy Annex // Ritual Chamber|DSK
-1 Maha, Its Feathers Night|BLB
-2 Virtue of Persistence|WOE
-2 Qarsi Revenant|TDM
-18 Swamp|FDN
-2 Georgiou, Terran Emperor|TRK
-2 Sunset Saboteur|EOE
-2 Gumdrop Poisoner|WOE
+3 Lord Skitter, Sewer King|WOE
+3 Overflow Submatrix|TRK
+3 Maha, Its Feathers Night|BLB
+3 Liliana, Dreadhorde General|FDN
+3 Virtue of Persistence|WOE
+13 Swamp|FDN
+1 Deep-Cavern Bat|LCI

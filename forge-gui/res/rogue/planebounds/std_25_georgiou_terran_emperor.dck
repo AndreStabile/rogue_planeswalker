@@ -2,23 +2,18 @@
 name=Georgiou, Terran Emperor
 planeName=The Zephyr Maze
 avatarIndex=85
-type=2
+type=0
 minRow=0
 format=standard
 tier=4
-measuredHeroWinRate=20
+measuredHeroWinRate=90
 [Commander]
 1 Georgiou, Terran Emperor|TRK
 [Main]
-2 Morlun, Devourer of Spiders|SPM
-2 Liliana, Dreadhorde General|FDN
-2 Gisa, the Hellraiser|OTJ
-2 Elegy Acolyte|EOE
-2 Postmortem Professor|SOS
-2 Ugin, Eye of the Storms|TDM
-2 Unstoppable Slasher|DSK
-2 Virtue of Persistence|WOE
-2 Ardyn, the Usurper|FIN
-2 Dream Beavers|TMT
-18 Swamp|FDN
-2 Gumdrop Poisoner|WOE
+3 Overflow Submatrix|TRK
+2 General Chang, Cold Warrior|TRK
+3 Deep Space 9|TRK
+13 Swamp|FDN
+3 Preacher of the Schism|LCI
+2 Crystalline Entity|TRK
+3 U.S.S. Enterprise-D, Galaxy-Class|TRK

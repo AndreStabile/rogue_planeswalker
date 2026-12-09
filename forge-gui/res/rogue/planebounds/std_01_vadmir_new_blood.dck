@@ -2,23 +2,18 @@
 name=Vadmir, New Blood
 planeName=Bant
 avatarIndex=13
-type=0
+type=1
 minRow=0
 format=standard
 tier=1
-measuredHeroWinRate=90
+measuredHeroWinRate=50
 [Commander]
 1 Vadmir, New Blood|OTJ
 [Main]
-2 Foraging Wickermaw|ECL
-2 Grim Javelineer|DFT
-2 Soul-Shackled Zombie|FDN
-2 Cybernetic Specialist|TRK
-2 Heirloom Auntie|ECL
-2 Potioner's Trove|SOS
-2 Rogue Artificial Intelligence|TRK
-2 Compass Gnome|LCI
-2 Eject the Warp Core|TRK
-18 Swamp|FDN
-2 Fugitive Listener|TRK
-2 Sephiroth's Intervention|FIN
+3 Twilight Diviner|ECL
+3 Jecht, Reluctant Guardian|FIN
+3 Demon Wall|FIN
+3 Tinybones, Pocket Nuisance|FRA
+13 Swamp|FDN
+3 The Final Days|FIN
+1 Undercity Eliminator|MKM

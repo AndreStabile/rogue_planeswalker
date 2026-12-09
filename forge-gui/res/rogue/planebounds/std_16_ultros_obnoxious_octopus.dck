@@ -1,0 +1,19 @@
+[metadata]
+name=Ultros, Obnoxious Octopus
+planeName=Selesnya Loft Gardens
+avatarIndex=58
+type=0
+minRow=0
+format=standard
+tier=2
+measuredHeroWinRate=90
+[Commander]
+1 Ultros, Obnoxious Octopus|FIN
+[Main]
+3 Surveillance Monitor|MKM
+3 Scotty, Miracle Worker|TRK
+13 Island|FDN
+2 Stature, Size Shifter|MSH
+3 Ice Magic|FIN
+2 Geist of Saint Thalia|FRA
+3 Amazing Acrobatics|SPM

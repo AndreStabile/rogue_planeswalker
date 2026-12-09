@@ -1,0 +1,19 @@
+[metadata]
+name=Black Widow, Super Spy
+planeName=Raven's Run
+avatarIndex=55
+type=0
+minRow=0
+format=standard
+tier=2
+measuredHeroWinRate=90
+[Commander]
+1 Black Widow, Super Spy|MSH
+[Main]
+3 Eriette's Tempting Apple|WOE
+3 Gollum, Riddle Master|HOB
+13 Swamp|FDN
+3 Valley Rotcaller|BLB
+3 Down, Down to Goblin-town|HOB
+3 Darklight Phoenix|FRA
+1 Scrawling Crawler|FDN

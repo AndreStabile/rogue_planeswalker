@@ -1,0 +1,20 @@
+[metadata]
+name=Ygra, Eater of All
+planeName=Stronghold Furnace
+avatarIndex=64
+type=1
+minRow=0
+format=standard
+tier=3
+measuredHeroWinRate=50
+[Commander]
+1 Ygra, Eater of All|BLB
+[Main]
+6 Forest|FDN
+3 Taster of Wares|ECL
+3 Beorn the Fierce|HOB
+2 Environmental Scientist|SOS
+3 Pugnacious Hammerskull|LCI
+7 Swamp|FDN
+3 Elektra, Daughter of the Hand|MSH
+2 Izoni, Center of the Web|MKM

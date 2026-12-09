@@ -1,0 +1,20 @@
+[metadata]
+name=Arabella, Abandoned Doll
+planeName=Nyx
+avatarIndex=46
+type=0
+minRow=3
+format=standard
+tier=2
+measuredHeroWinRate=80
+[Commander]
+1 Arabella, Abandoned Doll|DSK
+[Main]
+3 Sunset Strikemaster|TDM
+3 Saheeli, Consul of Oversight|FRA
+3 Dauntless Scrapbot|EOE
+3 Getaway Glamer|OTJ
+7 Plains|FDN
+1 Fugitive Codebreaker|MKM
+6 Mountain|FDN
+3 Thrumming Hivepool|EOE

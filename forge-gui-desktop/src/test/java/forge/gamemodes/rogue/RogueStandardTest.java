@@ -239,7 +239,7 @@ public class RogueStandardTest extends AITest {
         for (RoguePlanebound pb : pbs) {
             Deck deck = RogueConfig.loadPlaneboundDeck(pb);
             assertNotNull(deck, pb.deckPath());
-            assertTrue(deck.getMain().countAll() >= 39, pb.deckPath());
+            assertTrue(deck.getMain().countAll() >= 29, pb.deckPath());
             for (PaperCard pc : RogueStandard.toMatchDeck(deck).getMain().toFlatList()) {
                 assertTrue(pc.getRules().getType().isBasicLand() || RogueStandard.isLegal(pc), pb.deckPath() + " " + pc.getName());
             }

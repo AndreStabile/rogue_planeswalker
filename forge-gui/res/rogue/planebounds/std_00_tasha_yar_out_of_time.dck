@@ -5,21 +5,15 @@ avatarIndex=10
 type=0
 minRow=3
 format=standard
-tier=2
-measuredHeroWinRate=80
+tier=1
+measuredHeroWinRate=70
 [Commander]
 1 Tasha Yar, Out of Time|TRK
 [Main]
-2 Sunshot Militia|LCI
-2 Oasis Gardener|OTJ
-2 Glimmerlight|DSK
-2 Grand Ball Guest|WOE
-18 Mountain|FDN
-2 Minecart Daredevil|WOE
-2 Tal Shiar Analyst|TRK
-2 Take Out the Trash|BLB
-1 Biblioplex Tomekeeper|SOS
-1 Vicious Clown|DSK
-2 Clockwork Percussionist|DSK
-2 Glassworks // Shattered Yard|DSK
-2 Expressive Firedancer|SOS
+3 Kindle the Inner Flame|ECL
+3 War Effort|TDM
+3 Plundering Pirate|LCI
+3 Krenko, Mob Boss|FDN
+1 Strongbox Raider|FDN
+3 Rancorous Archaic|SOS
+13 Mountain|FDN

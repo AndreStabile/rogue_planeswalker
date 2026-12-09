@@ -1,0 +1,20 @@
+[metadata]
+name=Aang, Swift Savior
+planeName=The Great Forest
+avatarIndex=76
+type=0
+minRow=3
+format=standard
+tier=3
+measuredHeroWinRate=70
+[Commander]
+1 Aang, Swift Savior|TLA
+[Main]
+3 Katara, Water Tribe's Hope|TLA
+3 The Theorist, Jace Beleren|FRA
+2 Abhorrent Oculus|DSK
+9 Island|FDN
+3 Seasoned Cryomancer|FRA
+4 Plains|FDN
+3 Valley Questcaller|BLB
+2 Marang River Regent|TDM

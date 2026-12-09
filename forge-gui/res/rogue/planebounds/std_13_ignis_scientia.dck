@@ -1,0 +1,21 @@
+[metadata]
+name=Ignis Scientia
+planeName=Onakke Catacomb
+avatarIndex=49
+type=1
+minRow=0
+format=standard
+tier=2
+measuredHeroWinRate=60
+[Commander]
+1 Ignis Scientia|FIN
+[Main]
+6 Forest|FDN
+3 Ultros, Obnoxious Octopus|FIN
+7 Island|FDN
+1 Pestbrood Sloth|SOS
+3 Spider-Byte, Web Warden|SPM
+3 Overprotect|BLB
+1 Michelangelo, Improviser|TMT
+2 Edge Rover|EOE
+3 Thrumming Hivepool|EOE

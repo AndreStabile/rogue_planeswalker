@@ -1,0 +1,20 @@
+[metadata]
+name=Captain Storm, Cosmium Raider
+planeName=Orzhova
+avatarIndex=52
+type=1
+minRow=0
+format=standard
+tier=2
+measuredHeroWinRate=60
+[Commander]
+1 Captain Storm, Cosmium Raider|LCI
+[Main]
+2 Knowledge Seeker|TLA
+2 Hired Claw|BLB
+3 Tractor Beam|EOE
+3 Duelist of the Mind|OTJ
+7 Island|FDN
+3 Shantotto, Tactician Magician|FIN
+3 Combat Tutorial|FIN
+6 Mountain|FDN

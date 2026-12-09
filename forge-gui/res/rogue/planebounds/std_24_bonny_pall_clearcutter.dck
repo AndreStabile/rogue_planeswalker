@@ -6,21 +6,15 @@ type=2
 minRow=0
 format=standard
 tier=4
-measuredHeroWinRate=30
+measuredHeroWinRate=20
 [Commander]
 1 Bonny Pall, Clearcutter|OTJ
 [Main]
-1 Fecund Greenshell|BLB
-2 Valgavoth's Onslaught|DSK
-2 Pugnacious Hammerskull|LCI
-2 Ugin, Eye of the Storms|TDM
-11 Forest|FDN
-2 Kitesail Larcenist|LCI
-2 The Goose Mother|WOE
-2 Gruff Triplets|WOE
-2 The Earth King|TLA
-2 Quantum Riddler|EOE
+3 Innkeeper's Talent|BLB
+6 Forest|FDN
+3 The Goose Mother|WOE
+3 Esper Origins|FIN
 7 Island|FDN
-2 Ornery Tumblewagg|OTJ
-1 Scavenging Ooze|FDN
-2 Garruk, Curse Breaker|FRA
+3 Justice, Vance Astrovik|MSH
+3 Pugnacious Hammerskull|LCI
+1 Ornery Tumblewagg|OTJ

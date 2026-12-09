@@ -1,0 +1,20 @@
+[metadata]
+name=Lagorin, Soul of Alacria
+planeName=Shiv
+avatarIndex=61
+type=0
+minRow=3
+format=standard
+tier=2
+measuredHeroWinRate=70
+[Commander]
+1 Lagorin, Soul of Alacria|DFT
+[Main]
+2 Clarion Conqueror|TDM
+6 Forest|FDN
+2 Ruin-Lurker Bat|LCI
+3 Three Blind Mice|WOE
+3 Mightform Harmonizer|EOE
+3 Hopeful Vigil|WOE
+7 Plains|FDN
+3 Outcaster Trailblazer|OTJ

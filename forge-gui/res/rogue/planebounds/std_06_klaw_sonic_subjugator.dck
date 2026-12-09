@@ -3,23 +3,17 @@ name=Klaw, Sonic Subjugator
 planeName=Grixis
 avatarIndex=28
 type=0
-minRow=0
+minRow=3
 format=standard
 tier=1
-measuredHeroWinRate=90
+measuredHeroWinRate=70
 [Commander]
 1 Klaw, Sonic Subjugator|MSH
 [Main]
-2 Found Footage|DSK
-2 Undercity Dire Rat|FIN
-2 Soul-Shackled Zombie|FDN
-2 Hecteyes|FIN
-2 Conceited Witch|WOE
-1 Foggy Swamp Hunters|TLA
-2 Dragon's Prey|TDM
-2 Rooftop Percher|ECL
-2 Wreckage Wickerfolk|DFT
-2 He's Dead, Jim|TRK
-2 Canyon Crawler|TLA
-18 Swamp|FDN
-1 Primordial Gnawer|LCI
+3 Iron Spider, Stark Upgrade|SPM
+2 Tonberry|FIN
+3 Corpses of the Lost|LCI
+3 Corrupt Court Official|TLA
+3 Cost of Brilliance|SOS
+2 Great Ugly-Looking Goblin|HOB
+13 Swamp|FDN
