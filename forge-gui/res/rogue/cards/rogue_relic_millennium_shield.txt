@@ -1,0 +1,5 @@
+Name:Rogue Relic - Millennium Shield
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddToughness$ 2 | EffectZone$ Command | Description$ Creatures you control get +0/+2.
+Oracle:Creatures you control get +0/+2.

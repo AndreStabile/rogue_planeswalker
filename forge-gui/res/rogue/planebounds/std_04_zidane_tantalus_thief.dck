@@ -1,0 +1,24 @@
+[metadata]
+name=Zidane, Tantalus Thief
+planeName=Feeding Grounds
+avatarIndex=22
+type=0
+minRow=0
+format=standard
+tier=1
+[Commander]
+1 Zidane, Tantalus Thief|FIN
+[Main]
+2 Bridled Bighorn|OTJ
+2 Rubble Rouser|SOS
+2 Yuyan Archers|TLA
+2 Rubblebelt Braggart|MKM
+2 Cunning Maneuver|TLA
+2 DOT-7 Repair Squad|TRK
+11 Mountain|FDN
+2 Magitek Infantry|FIN
+2 Mouser Foundry|TMT
+7 Plains|FDN
+2 Broadcast Rambler|DFT
+2 Savvy Profiteer|TRK
+2 Goblin Glasswright|SOS

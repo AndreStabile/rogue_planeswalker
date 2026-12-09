@@ -1,0 +1,23 @@
+[metadata]
+name=Elim Garak, Simple Tailor
+planeName=Ten Wizards Mountain
+avatarIndex=70
+type=1
+minRow=0
+format=standard
+tier=3
+[Commander]
+1 Elim Garak, Simple Tailor|TRK
+[Main]
+2 News Helicopter|SPM
+2 Leyline Axe|FDN
+2 Campus Guide|FDN
+2 Tombstone, Career Criminal|SPM
+2 Sweettooth Witch|WOE
+2 Leering Onlooker|MKM
+2 Dawnhand Dissident|ECL
+2 Sandskitter Outrider|TDM
+2 Demonic Junker|DFT
+2 Multiply by Zero|FRA
+2 Crossbones, Malicious Mercenary|MSH
+18 Swamp|FDN

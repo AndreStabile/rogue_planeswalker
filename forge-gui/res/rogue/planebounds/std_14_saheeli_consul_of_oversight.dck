@@ -1,0 +1,23 @@
+[metadata]
+name=Saheeli, Consul of Oversight
+planeName=Orzhova
+avatarIndex=52
+type=0
+minRow=3
+format=standard
+tier=2
+[Commander]
+1 Saheeli, Consul of Oversight|FRA
+[Main]
+2 Sun-Blessed Healer|FDN
+2 News Helicopter|SPM
+2 Unsettling Twins|DSK
+2 Oasis Gardener|OTJ
+2 Builder's Talent|BLB
+2 Wanderbrine Trapper|ECL
+2 Sterling Keykeeper|OTJ
+2 Teyo, Lightshield Expert|FRA
+2 Fear of Immobility|DSK
+18 Plains|FDN
+2 Celebrate the Mountain-king|HOB
+2 Dimensional Exile|TMT

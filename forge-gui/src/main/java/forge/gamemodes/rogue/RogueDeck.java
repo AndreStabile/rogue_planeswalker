@@ -28,6 +28,7 @@ public class RogueDeck {
     private String landEdition;             // Land edition code for basic lands in Deck Editor (optional)
     private boolean includeColorlessBasics; // Adds Wastes support for decks that need explicit {C} sources
     private boolean experimental;
+    private boolean standard;               // Rogue Standard variant (format=standard in .meta)
     private RogueUnlockCondition rogueUnlockCondition;  // Unlock condition
 
     // Constructors
@@ -267,5 +268,13 @@ public class RogueDeck {
     @Override
     public String toString() {
         return name + " (" + commanderCardName + ")";
+    }
+
+    public boolean isStandard() {
+        return standard;
+    }
+
+    public void setStandard(boolean standard) {
+        this.standard = standard;
     }
 }

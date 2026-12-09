@@ -308,7 +308,8 @@ class NodeBazaarHelper {
         Set<String> activeChestEffectIds = getActiveEffectIds(currentRun.getActiveChestEffects());
         for (ChestEffect effect : ChestEffect.values()) {
             if (effect.getEffectType() != RogueEffect.EffectType.PERMANENT
-                || activeChestEffectIds.contains(effect.getId())) {
+                || activeChestEffectIds.contains(effect.getId())
+                || effect.isStandardRelic() && !currentRun.isStandard()) {
                 continue;
             }
             addTraitOffer(offers, effect, price);

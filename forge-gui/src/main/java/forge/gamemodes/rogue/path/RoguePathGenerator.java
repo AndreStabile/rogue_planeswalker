@@ -36,6 +36,7 @@ public class RoguePathGenerator {
             if (e.isAvailable()) events.add(e);
         }
         List<ChestEffect> chestEffect = new ArrayList<>(ImmutableList.copyOf(ChestEffect.values()));
+        chestEffect.removeIf(effect -> effect.isStandardRelic() && !run.isStandard());
 
         // Split planebounds into normal, elite and boss lists
         List<RoguePlanebound> normalPlanebounds = getPlaneboundsOfType(

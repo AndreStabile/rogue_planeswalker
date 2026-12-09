@@ -236,6 +236,7 @@ public class RogueConfig {
         rogueDeck.setIncludeColorlessBasics(Boolean.parseBoolean(
             meta.getProperty("includeColorlessBasics", "false")));
         rogueDeck.setExperimental(Boolean.parseBoolean(meta.getProperty("experimental", "false")));
+        rogueDeck.setStandard(RogueStandard.isFormat(meta.getProperty("format")));
 
         // Set unlock condition
         String unlockString = meta.getProperty("unlock", null);
@@ -371,6 +372,9 @@ public class RogueConfig {
     }
 
     private static boolean passesOrdinaryCardRestrictions(PaperCard card) {
+        if (RogueStandard.isActive()) {
+            return passesRogueCardExclusions(card) && RogueStandard.isLegal(card);
+        }
         return passesRogueCardExclusions(card) && DeckFormat.RogueCommander.isLegalCard(card);
     }
 
@@ -447,6 +451,10 @@ public class RogueConfig {
 
         // Saved paths still load retired decks directly.
         if (metadata.getBoolean("retired")) {
+            return null;
+        }
+        // Rogue Standard and Rogue Commander keep separate Planebound lists.
+        if (RogueStandard.isFormat(metadata.get("format")) != RogueStandard.isActive()) {
             return null;
         }
 

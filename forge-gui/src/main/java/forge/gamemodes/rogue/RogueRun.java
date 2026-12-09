@@ -133,6 +133,8 @@ public class RogueRun {
     private transient HostedMatch hostedMatch = null;
     @XStreamOmitField
     private transient Integer lastMatchRawLife = null;
+    // Rogue Standard: the match's starting life before match-start effects changed it (0 = unknown)
+    private int standardMatchStartLife;
 
     // Constructors
     public RogueRun() {
@@ -262,12 +264,18 @@ public class RogueRun {
 
     public List<PaperCard> getGamechangerCardsForActiveCommander() {
         List<PaperCard> candidateCards = RogueConfig.getGamechangerCards();
+        if (isStandard()) {
+            candidateCards = candidateCards.stream().filter(RogueStandard::isLegal).collect(java.util.stream.Collectors.toList());
+        }
         List<PaperCard> commanderLegalCards = filterCardsByCommanderColorIdentity(candidateCards);
         return filterDuplicateCards(commanderLegalCards);
     }
 
     public List<PaperCard> getBanlistCardsForActiveCommander() {
         List<PaperCard> candidateCards = RogueConfig.getCommanderBanlistCards();
+        if (isStandard()) {
+            candidateCards = candidateCards.stream().filter(RogueStandard::isLegal).collect(java.util.stream.Collectors.toList());
+        }
         List<PaperCard> commanderLegalCards = filterCardsByCommanderColorIdentity(candidateCards);
         return filterDuplicateCards(commanderLegalCards);
     }
@@ -608,9 +616,12 @@ public class RogueRun {
         return existingCardCounts;
     }
 
-    private static boolean canAddCardByCardCountRules(PaperCard card, Map<String, Integer> existingCardCounts) {
+    private boolean canAddCardByCardCountRules(PaperCard card, Map<String, Integer> existingCardCounts) {
         String normalizedName = card.getRules().getNormalizedName();
         int existingCopies = existingCardCounts.getOrDefault(normalizedName, 0);
+        if (isStandard()) {
+            return DeckFormat.canHaveAnyNumberOf(card) || existingCopies < RogueStandard.MAX_COPIES;
+        }
         Integer deckLimit = DeckFormat.canHaveSpecificNumberInDeck(card);
         return DeckFormat.canHaveAnyNumberOf(card)
             || deckLimit != null && deckLimit > 0 && existingCopies < deckLimit
@@ -662,8 +673,25 @@ public class RogueRun {
 
     public void persistMatchLife(int life) {
         lastMatchRawLife = life;
+        if (isStandard()) {
+            // Vigor: the match life total is not kept, only a third of the damage taken (rounded up).
+            int start = standardMatchStartLife > 0 ? standardMatchStartLife : RogueStandard.startingLife(currentLife);
+            currentLife = life <= 0 ? 0 : Math.max(0, currentLife - RogueStandard.vigorLoss(start, life));
+            standardMatchStartLife = 0;
+            clampCurrentLifeToMax();
+            return;
+        }
         currentLife = life;
         clampCurrentLifeToMax();
+    }
+
+    public boolean isStandard() {
+        return selectedRogueDeck != null && selectedRogueDeck.isStandard();
+    }
+
+    /** Rogue Standard: the starting life of the match about to begin, before match-start effects. */
+    public void setStandardMatchStartLife(int life) {
+        this.standardMatchStartLife = life;
     }
 
     public int getLastMatchRawLife() {

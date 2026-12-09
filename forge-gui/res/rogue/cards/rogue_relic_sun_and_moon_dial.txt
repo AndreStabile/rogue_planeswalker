@@ -1,0 +1,6 @@
+Name:Rogue Relic - Sun and Moon Dial
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | EffectZone$ Command | Condition$ PlayerTurn | Description$ During your turn, creatures you control get +1/+0.
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddToughness$ 1 | EffectZone$ Command | Condition$ NotPlayerTurn | Description$ During each opponent's turn, creatures you control get +0/+1.
+Oracle:During your turn, creatures you control get +1/+0. During each opponent's turn, creatures you control get +0/+1.

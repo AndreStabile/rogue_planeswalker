@@ -1,0 +1,23 @@
+[metadata]
+name=Mysterio, Master of Illusion
+planeName=Bloodhill Bastion
+avatarIndex=16
+type=0
+minRow=0
+format=standard
+tier=1
+[Commander]
+1 Mysterio, Master of Illusion|SPM
+[Main]
+2 Hydraulic Helper|MSH
+2 Friendly Teddy|DSK
+2 Divining Duelist|FRA
+2 Utrom Scientists|TMT
+2 Jade-Cast Sentinel|TDM
+2 Enchanted River's Grasp|HOB
+2 Mechanical Mobster|SPM
+2 Mage Tower Referee|SOS
+18 Island|FDN
+2 Vanish from Sight|DSK
+2 Johann's Stopgap|WOE
+2 Bigfin Bouncer|FDN

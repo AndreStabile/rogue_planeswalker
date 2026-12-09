@@ -1,0 +1,5 @@
+Name:Rogue Relic - Pack Leaders Horn
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+powerGE4 | AddKeyword$ Trample | EffectZone$ Command | Description$ Creatures you control with power 4 or greater have trample.
+Oracle:Creatures you control with power 4 or greater have trample.

@@ -1,0 +1,24 @@
+[metadata]
+name=Katara, Water Tribe's Hope
+planeName=Jund
+avatarIndex=34
+type=0
+minRow=0
+format=standard
+tier=1
+[Commander]
+1 Katara, Water Tribe's Hope|TLA
+[Main]
+2 Archon's Glory|WOE
+2 Crumb and Get It|BLB
+2 Interstellar Effigy|TRK
+2 Deconstruction Hammer|LCI
+2 Cogwork Wrestler|LCI
+2 Watcher of the Wayside|TDM
+2 Silvergill Peddler|ECL
+2 Sun-Dappled Celebrant|ECL
+2 Interface Ace|DFT
+2 Bearer of Glory|TDM
+6 Island|FDN
+12 Plains|FDN
+2 Dockworker Drone|EOE

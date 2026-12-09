@@ -1,0 +1,5 @@
+Name:Rogue Relic - Warded Hide
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl+powerGE4 | AddKeyword$ Ward:1 | EffectZone$ Command | Description$ Creatures you control with power 4 or greater have ward {1}.
+Oracle:Creatures you control with power 4 or greater have ward {1}.

@@ -12,6 +12,7 @@ import forge.gamemodes.rogue.RogueConfig;
 import forge.gamemodes.rogue.RogueIO;
 import forge.gamemodes.rogue.RoguePlanebound;
 import forge.gamemodes.rogue.RogueRun;
+import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.RogueRun.CarryCard;
 import forge.gamemodes.rogue.RogueRun.CommanderDisplay;
 import forge.gamemodes.rogue.effect.*;
@@ -44,6 +45,18 @@ class NodePlaneboundHelper {
             return;
         }
 
+        boolean standard = currentRun.isStandard();
+        if (standard) {
+            int battle = currentRun.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
+            String problem = RogueStandard.validateDeck(currentRun.getCurrentDeck(), battle);
+            if (problem != null) {
+                flow.decisions().showMessage(
+                    Localizer.getInstance().getMessage("lblRogueRogueCommanderMap"), problem);
+                abortMatchStart(currentRun);
+                return;
+            }
+        }
+
         handlePlaneboundEffects(node, currentRun);
 
         if (ForgePreferences.DEV_MODE && !node.getRoguePlanebound().hasGeneratedDeck()) {
@@ -61,17 +74,29 @@ class NodePlaneboundHelper {
             RogueEffectComposite.INSTANCE.onBeforeMatchSetup(setupCtx, currentRun);
 
             RoguePlanebound planebound = node.getRoguePlanebound();
-            List<PaperCard> sharedPlaneDeck = getSharedPlaneDeck(planebound, setupCtx.includePlanes);
+            // Rogue Standard: no Planechase, no Commander; the signature card shuffles into the deck.
+            List<PaperCard> sharedPlaneDeck = standard ? new ArrayList<>()
+                : getSharedPlaneDeck(planebound, setupCtx.includePlanes);
 
-            Set<GameType> appliedVariants = sharedPlaneDeck.isEmpty()
+            Set<GameType> appliedVariants = standard ? EnumSet.noneOf(GameType.class)
+                : sharedPlaneDeck.isEmpty()
                 ? EnumSet.of(GameType.Commander)
                 : EnumSet.of(GameType.Commander, GameType.Planechase);
 
+            Deck humanDeck = standard ? RogueStandard.toMatchDeck(currentRun.getCurrentDeck())
+                : currentRun.getCurrentDeck();
             RegisteredPlayer human = RegisteredPlayer.forVariants(
-                2, appliedVariants, currentRun.getCurrentDeck(),
+                2, appliedVariants, humanDeck,
                 null, false, sharedPlaneDeck, null
             );
-            human.setStartingLife(currentRun.getCurrentLife());
+            if (standard) {
+                // Vigor: starting life = 10 + Vigor / 2; the loss is measured from this, before curses.
+                int startingLife = RogueStandard.startingLife(currentRun.getCurrentLife());
+                human.setStartingLife(startingLife);
+                currentRun.setStandardMatchStartLife(startingLife);
+            } else {
+                human.setStartingLife(currentRun.getCurrentLife());
+            }
 
             // RogueWinLoseController recognises the winner by this player
             LobbyPlayer humanLobbyPlayer = GamePlayerUtil.getGuiPlayer();
@@ -103,6 +128,9 @@ class NodePlaneboundHelper {
             CodexHelper.recordPlaneboundEncounter(planebound);
             CodexHelper.recordPlaneboundCommanderCards(planebound, planeboundDeck.getCommanders());
 
+            if (standard) {
+                planeboundDeck = RogueStandard.toMatchDeck(planeboundDeck);
+            }
             RegisteredPlayer ai = RegisteredPlayer.forVariants(
                 2, appliedVariants, planeboundDeck,
                 null, false, sharedPlaneDeck, null
@@ -114,7 +142,8 @@ class NodePlaneboundHelper {
             ai.setPlayer(aiLobbyPlayer);
 
             int planeboundRowCount = currentRun.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
-            ai.setStartingLife(node.getPlaneboundLife(planeboundRowCount));
+            ai.setStartingLife(standard ? RogueStandard.opponentStartingLife(node.getPlaneboundType())
+                : node.getPlaneboundLife(planeboundRowCount));
 
             RogueEffectComposite.INSTANCE.onMatchStart(human, ai, currentRun);
 
@@ -129,14 +158,18 @@ class NodePlaneboundHelper {
             ));
         } catch (Exception e) {
             Logger.error(e, "Could not start Rogue match for Planebound {}", node.getRoguePlanebound());
-            // Charges and event effects are spent before a match exists, so the last save is the only state to return to
-            currentRun.setHostedMatch(null);
-            flow.setRun(RogueIO.loadRun(RogueIO.getRogueFile(currentRun)));
             flow.decisions().showMessage(
                 Localizer.getInstance().getMessage("lblRogueRogueCommanderMap"),
                 Localizer.getInstance().getMessage("lblRogueMatchNotStarted"));
-            flow.decisions().mapChanged(flow.run());
+            abortMatchStart(currentRun);
         }
+    }
+
+    /** Charges and event effects are spent before a match exists, so the last save is the only state to return to. */
+    private void abortMatchStart(RogueRun currentRun) {
+        currentRun.setHostedMatch(null);
+        flow.setRun(RogueIO.loadRun(RogueIO.getRogueFile(currentRun)));
+        flow.decisions().mapChanged(flow.run());
     }
 
     /** The human plays as the commander only during the match. */

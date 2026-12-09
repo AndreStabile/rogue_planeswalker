@@ -170,6 +170,15 @@ public class RogueWinLoseController {
             summary.add(localizer.getMessage("lblRogueWonAtLowLife", currentRun.getLastMatchRawLife()));
             currentRun.setCurrentLife(1);
         }
+        NodePlanebound wonNode = resolvePlanebound(currentRun.getCurrentNode());
+        if (currentRun.isStandard() && !isLastNode && wonNode != null) {
+            int before = currentRun.getCurrentLife();
+            currentRun.gainLifeUpToMax(RogueStandard.victoryHeal(wonNode.getPlaneboundType()));
+            int healed = currentRun.getCurrentLife() - before;
+            if (healed > 0) {
+                summary.add("Vigor +" + healed + " (" + currentRun.getCurrentLife() + "/" + currentRun.getMaxLife() + ")");
+            }
+        }
         if (!isLastNode) {
             RogueEffectComposite.INSTANCE.onMatchWin(currentRun, (effect, gainedLife) -> {
                 String name = effect.getDisplayName();

@@ -4,6 +4,7 @@ import forge.game.GameView;
 import forge.gamemodes.rogue.CodexHelper;
 import forge.gamemodes.rogue.PreviewReference;
 import forge.gamemodes.rogue.PreviewReferenceType;
+import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.RogueConfig;
 import forge.gamemodes.rogue.RogueDeck;
 import forge.gamemodes.rogue.RogueIO;
@@ -82,6 +83,7 @@ public final class RogueFlow {
         nodePlaneboundHelper.restoreHuman();
         this.currentRun = run;
         this.starting = null;
+        RogueStandard.activateFor(run);
     }
 
     /** The run whose time is counting: the one begin is asking its start-of-run questions for, else the current one. */
@@ -93,6 +95,7 @@ public final class RogueFlow {
     public Optional<RogueRun> load() {
         if (currentRun == null) {
             currentRun = RogueIO.loadMostRecentContinuableRun().orElse(null);
+            RogueStandard.activateFor(currentRun);
         }
         return Optional.ofNullable(currentRun);
     }
@@ -495,6 +498,7 @@ public final class RogueFlow {
 
         // Create new run and snapshot active Aetherworks
         RogueRun newRun = new RogueRun(runDeck);
+        RogueStandard.activateFor(newRun);
         for (CustomRunModification modification : modifications) {
             newRun.addCustomRunModification(modification);
         }

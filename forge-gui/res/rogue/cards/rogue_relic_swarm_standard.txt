@@ -1,0 +1,5 @@
+Name:Rogue Relic - Swarm Standard
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.token+YouCtrl | AddPower$ 1 | EffectZone$ Command | Description$ Creature tokens you control get +1/+0.
+Oracle:Creature tokens you control get +1/+0.

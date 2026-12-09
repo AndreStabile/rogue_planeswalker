@@ -590,7 +590,94 @@ public enum ChestEffect implements RogueEffect {
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
+    },
+
+    // Rogue Standard relics (tested in RogueStandardTest); offered only in Rogue Standard runs
+    RELIC_DEMONIC_SWORD("relic_demonic_sword", "Demonic Sword",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Demonic Sword") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_SUN_AND_MOON_DIAL("relic_sun_and_moon_dial", "Sun and Moon Dial",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Sun and Moon Dial") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_OPENING_CHARGE("relic_opening_charge", "Opening Charge",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Opening Charge") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_EMBER_TALISMAN("relic_ember_talisman", "Ember Talisman",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Ember Talisman") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_PACK_LEADERS_HORN("relic_pack_leaders_horn", "Pack Leaders Horn",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Pack Leaders Horn") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_SWARM_STANDARD("relic_swarm_standard", "Swarm Standard",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Swarm Standard") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_MILLENNIUM_SHIELD("relic_millennium_shield", "Millennium Shield",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Millennium Shield") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_WARDED_HIDE("relic_warded_hide", "Warded Hide",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Warded Hide") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_WANING_STAR("relic_waning_star", "Waning Star",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Waning Star") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    RELIC_PRISM_LANDS("relic_prism_lands", "Prism Lands",
+        TRAIT_GAIN_DESCRIPTION,
+        EffectType.PERMANENT, "Rogue Relic - Prism Lands") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
     };
+
+    /** Relics designed for 20-life Standard games; Rogue Commander runs do not offer them. */
+    public boolean isStandardRelic() {
+        return id.startsWith("relic_");
+    }
 
     private final String id;
     private final String displayName;
@@ -633,7 +720,8 @@ public enum ChestEffect implements RogueEffect {
         List<ChestEffect> effects = new ArrayList<>();
         for (ChestEffect chestEffect : ChestEffect.values()) {
             if ((effectType == null || chestEffect.getEffectType() == effectType)
-                && !activeChestEffectIds.contains(chestEffect.getId())) {
+                && !activeChestEffectIds.contains(chestEffect.getId())
+                && (run.isStandard() || !chestEffect.isStandardRelic())) {
                 effects.add(chestEffect);
             }
         }

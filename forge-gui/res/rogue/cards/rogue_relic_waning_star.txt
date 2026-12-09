@@ -1,0 +1,5 @@
+Name:Rogue Relic - Waning Star
+ManaCost:no cost
+Types:Trait
+S:Mode$ ReduceCost | ValidCard$ Creature | Type$ Spell | OnlyFirstSpell$ True | Activator$ You | Amount$ 1 | EffectZone$ Command | Description$ The first creature spell you cast each turn costs {1} less to cast.
+Oracle:The first creature spell you cast each turn costs {1} less to cast.

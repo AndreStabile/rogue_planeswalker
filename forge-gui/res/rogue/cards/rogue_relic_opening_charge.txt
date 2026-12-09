@@ -1,0 +1,6 @@
+Name:Rogue Relic - Opening Charge
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddKeyword$ Haste | EffectZone$ Command | Condition$ PlayerTurn | CheckSVar$ X | SVarCompare$ LE3 | Description$ During each of your first three turns, creatures you control have haste.
+SVar:X:Count$YourTurns
+Oracle:During each of your first three turns, creatures you control have haste.
