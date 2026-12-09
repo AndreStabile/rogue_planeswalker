@@ -828,19 +828,19 @@ public enum ChestEffect implements RogueEffect {
     STD_RELIC_UGINS_SCALE("std_relic_ugins_scale", "Ugin's Scale",
         "Vigor you lose after each victory is reduced by 1.", EffectType.PERMANENT, null),
     STD_RELIC_GHIRAPUR_MERCHANT_URN("std_relic_ghirapur_merchant_urn", "Ghirapur Merchant Urn",
-        "Earn 10 additional {{Gold}} after each victory.", EffectType.PERMANENT, null) {
+        "Earn 10 additional coins after each victory.", EffectType.PERMANENT, null) {
         @Override
         public void onBeforeRewards(MatchRewardContext ctx, RogueRun run) {
-            ctx.goldRewardAdjustment += 10;
+            ctx.standardCoins += 10;
         }
     },
     STD_RELIC_AZORIUS_EFFICIENCY_WRIT("std_relic_azorius_efficiency_writ", "Azorius Efficiency Writ",
-        "Whenever you win a game with a deck at this battle's minimum size, earn 15 {{Gold}}.", EffectType.PERMANENT, null) {
+        "Whenever you win a game with a deck at this battle's minimum size, earn 15 coins.", EffectType.PERMANENT, null) {
         @Override
         public void onBeforeRewards(MatchRewardContext ctx, RogueRun run) {
             if (run.isStandard() && forge.gamemodes.rogue.RogueStandard.countMain(run.getCurrentDeck())
                     <= forge.gamemodes.rogue.RogueStandard.minimumDeckSize(run, run.getCurrentBattleNumber())) {
-                ctx.goldRewardAdjustment += 15;
+                ctx.standardCoins += 15;
             }
         }
     },

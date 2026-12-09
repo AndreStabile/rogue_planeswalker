@@ -30,6 +30,13 @@ import java.util.function.Predicate;
 public final class RogueStandard {
     public static final String FORMAT_ID = "standard";
     public static final int MAX_COPIES = 4;
+    public static final String POWER_PLAY = "Power Play";
+
+    /** The conspiracy Power Play ("You are the starting player"), which lives with the variant cards. */
+    public static PaperCard powerPlay() {
+        PaperCard card = FModel.getMagicDb().getVariantCards().getCard(POWER_PLAY);
+        return card != null ? card : FModel.getMagicDb().getCommonCards().getCard(POWER_PLAY);
+    }
     public static final double MIN_NONLAND_RATIO = 0.55;
 
     /** Cards banned for the roguelike in addition to Standard's own banlist. */
@@ -97,6 +104,52 @@ public final class RogueStandard {
     /** Vigor restored after a won battle: +2, or +6 after an elite or boss. */
     public static int victoryHeal(RoguePlaneboundType type) {
         return type == RoguePlaneboundType.ELITE || type == RoguePlaneboundType.BOSS ? 6 : 2;
+    }
+
+    // --- Rewards (GDD 2.1: choose 1 of 3 cards from the defeated deck, 5 after an elite or boss) --------
+
+    public static final String BOUNTY_MAP = "std_relic_thunder_junction_bounty_map";
+
+    public static int stealOptionCount(RogueRun run, RoguePlaneboundType type) {
+        int count = type == RoguePlaneboundType.NORMAL ? 3 : 5;
+        return run != null && run.hasRunEffect(BOUNTY_MAP) ? count + 1 : count;
+    }
+
+    /** Distinct nonbasic cards of the defeated deck (signature card included) that the run may add. */
+    public static java.util.List<PaperCard> stealOptions(RogueRun run, Deck defeated, int count, java.util.Random rnd) {
+        java.util.Map<String, PaperCard> distinct = new java.util.LinkedHashMap<>();
+        for (PaperCard pc : toMatchDeck(defeated).getMain().toFlatList()) {
+            if (!pc.getRules().getType().isBasicLand() && isLegal(pc)) {
+                distinct.putIfAbsent(pc.getName(), pc);
+            }
+        }
+        java.util.List<PaperCard> options = new java.util.ArrayList<>(run.filterAddableCardsToDeck(distinct.values()));
+        java.util.Collections.shuffle(options, rnd);
+        return new java.util.ArrayList<>(options.subList(0, Math.min(count, options.size())));
+    }
+
+    // --- Coins (GDD 3.4), converted to Forge gold ------------------------------------------
+
+    /** GDD coins per Forge gold: a Trait costs 8 gold, a GDD relic about 100 coins. */
+    public static final double COINS_PER_GOLD = 12.5;
+
+    public static int victoryCoins(int spellsCast, int creatureTypes, int yourTurns, boolean boss) {
+        int coins = 25;
+        if (spellsCast >= 6) coins += 4;
+        if (spellsCast >= 9) coins += 6;
+        if (spellsCast >= 12) coins += 10;
+        if (creatureTypes >= 2) coins += 3;
+        if (creatureTypes >= 3) coins += 8;
+        if (yourTurns <= 4) coins += 40;
+        else if (yourTurns <= 5) coins += 25;
+        else if (yourTurns <= 6) coins += 12;
+        if (yourTurns > 12) coins -= 3 * (yourTurns - 12);
+        if (boss) coins += 20;
+        return Math.max(0, coins);
+    }
+
+    public static int coinsToGold(int coins) {
+        return (int) Math.round(coins / COINS_PER_GOLD);
     }
 
     // --- Deck size -----------------------------------------------------------------------

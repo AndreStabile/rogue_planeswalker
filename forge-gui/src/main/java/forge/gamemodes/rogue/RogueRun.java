@@ -135,6 +135,8 @@ public class RogueRun {
     private transient Integer lastMatchRawLife = null;
     // Rogue Standard: the match's starting life before match-start effects changed it (0 = unknown)
     private int standardMatchStartLife;
+    // Rogue Standard: last match statistics for the coin table (not saved)
+    private transient int[] standardMatchStats = {0, 0, 99};
 
     // Constructors
     public RogueRun() {
@@ -404,6 +406,17 @@ public class RogueRun {
     public List<PaperCard> filterCardsByCommanderColorIdentity(List<PaperCard> cards) {
         if (cards == null || cards.isEmpty()) {
             return ImmutableList.of();
+        }
+
+        if (isStandard()) {
+            // Rogue Standard has no color identity: stolen off-color cards are allowed (splash with basics).
+            List<PaperCard> legal = new ArrayList<>();
+            for (PaperCard card : cards) {
+                if (card.getRules().getType().isBasicLand() || RogueStandard.isLegal(card)) {
+                    legal.add(card);
+                }
+            }
+            return legal;
         }
 
         List<PaperCard> commanders = getActiveCommanders();
@@ -694,6 +707,15 @@ public class RogueRun {
         }
         currentLife = life;
         clampCurrentLifeToMax();
+    }
+
+    /** spells cast, distinct creature types, your turns. */
+    public void setStandardMatchStats(int spellsCast, int creatureTypes, int yourTurns) {
+        standardMatchStats = new int[] {spellsCast, creatureTypes, yourTurns};
+    }
+
+    public int[] getStandardMatchStats() {
+        return standardMatchStats == null ? new int[] {0, 0, 99} : standardMatchStats;
     }
 
     public boolean isStandard() {

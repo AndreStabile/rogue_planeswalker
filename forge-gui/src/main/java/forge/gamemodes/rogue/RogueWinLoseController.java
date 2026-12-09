@@ -8,6 +8,8 @@ import forge.game.player.Player;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.rogue.RogueRun.CarryCard;
 import forge.gamemodes.rogue.RogueRun.CarryCardType;
+import forge.deck.Deck;
+import forge.gamemodes.rogue.effect.CardRewardContext;
 import forge.gamemodes.rogue.effect.DefeatContext;
 import forge.gamemodes.rogue.effect.MatchRewardContext;
 import forge.gamemodes.rogue.effect.RogueEffectComposite;
@@ -18,6 +20,7 @@ import forge.gui.interfaces.IButton;
 import forge.gui.interfaces.IWinLoseView;
 import forge.item.PaperCard;
 import forge.util.Localizer;
+import forge.util.MyRandom;
 import forge.localinstance.achievements.RogueCommanderAchievements;
 import forge.localinstance.skin.FSkinProp;
 import forge.player.GamePlayerUtil;
@@ -134,6 +137,15 @@ public class RogueWinLoseController {
         // Award gold and echo rewards for ALL planebound nodes (including Boss)
         if (planeboundNode != null && !rewardCtx.skipRewards) {
             goldReward = Math.max(0, planeboundNode.getGoldReward() + rewardCtx.goldRewardAdjustment);
+            if (currentRun.isStandard()) {
+                // GDD 3.4 coin table replaces the type's base gold; curse/wrath extras and effects still add.
+                int[] stats = currentRun.getStandardMatchStats();
+                int coins = RogueStandard.victoryCoins(stats[0], stats[1], stats[2],
+                    planeboundNode.getPlaneboundType() == RoguePlaneboundType.BOSS) + rewardCtx.standardCoins;
+                goldReward = Math.max(0, RogueStandard.coinsToGold(coins)
+                    + planeboundNode.getGoldReward() - planeboundNode.getPlaneboundType().getGoldReward()
+                    + rewardCtx.goldRewardAdjustment);
+            }
             echoReward = planeboundNode.getEchoReward();
 
             // Gold is run-specific (spent at Bazaar during the run)
@@ -257,6 +269,11 @@ public class RogueWinLoseController {
             view.showMessage(localizer.getMessage("lblRogueEchoesWon", echoReward), localizer.getMessage("lblRogueEchoReward"), FSkinProp.ICO_QUEST_GOLD);
         }
 
+        if (currentRun.isStandard()) {
+            awardStandardSteal(isElite);
+            return;
+        }
+
         List<PaperCard> chosenCards = new ArrayList<>(CardRewardHelper.runReward(currentRun,
                 rewardDialog, false, rewardCtx, null));
 
@@ -269,6 +286,24 @@ public class RogueWinLoseController {
 
         if (!chosenCards.isEmpty()) {
             view.showCards(localizer.getMessage("lblRogueCardsAdded"), chosenCards);
+        }
+    }
+
+    /** Rogue Standard: take 1 of 3 cards from the defeated deck (5 after an elite). */
+    private void awardStandardSteal(boolean isElite) {
+        NodePlanebound node = resolvePlanebound(currentRun.getCurrentNode());
+        Deck defeated = node == null ? null : RogueConfig.loadPlaneboundDeck(node.getRoguePlanebound());
+        if (defeated == null) {
+            return;
+        }
+        int count = RogueStandard.stealOptionCount(currentRun,
+            isElite ? RoguePlaneboundType.ELITE : RoguePlaneboundType.NORMAL);
+        CardRewardContext steal = new CardRewardContext(1);
+        steal.title = "Escolha 1 carta do deck derrotado";
+        steal.rewardCards = RogueStandard.stealOptions(currentRun, defeated, count, MyRandom.getRandom());
+        List<PaperCard> chosen = CardRewardHelper.runReward(currentRun, rewardDialog, false, null, steal);
+        if (!chosen.isEmpty()) {
+            view.showCards(localizer.getMessage("lblRogueCardsAdded"), chosen);
         }
     }
 
@@ -390,6 +425,15 @@ public class RogueWinLoseController {
         for (Player p : game.getRegisteredPlayers()) {
             if (p.getLobbyPlayer() == humanLobbyPlayer) {
                 humanPlayer = p;
+                if (currentRun.isStandard()) {
+                    java.util.Set<String> types = new java.util.HashSet<>();
+                    for (forge.game.card.Card c : p.getCardsIn(java.util.List.of(ZoneType.Battlefield, ZoneType.Graveyard))) {
+                        if (c.isCreature() && c.getOwner() == p && !c.isToken()) {
+                            types.addAll(c.getType().getCreatureTypes());
+                        }
+                    }
+                    currentRun.setStandardMatchStats(p.getSpellsCastThisGame(), types.size(), p.getTurn());
+                }
                 currentRun.persistMatchLife(p.getLife());
                 checkCarryCardSurvival(p);
             } else {

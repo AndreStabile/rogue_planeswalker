@@ -144,7 +144,7 @@ public class RogueStandardTest extends AITest {
         // Merchant Urn, Bounty Map, Family Coin
         forge.gamemodes.rogue.effect.MatchRewardContext reward = new forge.gamemodes.rogue.effect.MatchRewardContext();
         ChestEffect.STD_RELIC_GHIRAPUR_MERCHANT_URN.onBeforeRewards(reward, run);
-        assertEquals(reward.goldRewardAdjustment, 10);
+        assertEquals(reward.standardCoins, 10);
         forge.gamemodes.rogue.effect.CardRewardContext cards = new forge.gamemodes.rogue.effect.CardRewardContext(1);
         ChestEffect.STD_RELIC_THUNDER_JUNCTION_BOUNTY_MAP.onCardReward(cards, run);
         assertEquals(cards.additionalNonMythicCards, 1);
@@ -174,6 +174,36 @@ public class RogueStandardTest extends AITest {
                     "rules parsed for " + pc.getName());
             }
         }
+    }
+
+    @Test
+    public void coinTable() {
+        assertEquals(RogueStandard.victoryCoins(0, 0, 8, false), 25);
+        assertEquals(RogueStandard.victoryCoins(12, 3, 4, true), 25 + 4 + 6 + 10 + 3 + 8 + 40 + 20);
+        assertEquals(RogueStandard.victoryCoins(6, 2, 6, false), 25 + 4 + 3 + 12);
+        assertEquals(RogueStandard.victoryCoins(0, 0, 15, false), 25 - 9);
+        assertEquals(RogueStandard.coinsToGold(25), 2);            // same as Rogue Commander's normal reward
+        assertEquals(RogueStandard.coinsToGold(100), 8);           // one Trait
+    }
+
+    @Test
+    public void stealFromDefeatedDeck() {
+        RogueStandard.setActive(true);
+        RogueRun run = new RogueRun(standardDeck("std_jace"));
+        RoguePlanebound pb = RogueConfig.loadPlanebounds().get(0);
+        Deck defeated = RogueConfig.loadPlaneboundDeck(pb);
+        List<PaperCard> three = RogueStandard.stealOptions(run, defeated,
+            RogueStandard.stealOptionCount(run, RoguePlaneboundType.NORMAL), new Random(1));
+        assertEquals(three.size(), 3);
+        assertEquals(three.stream().map(PaperCard::getName).distinct().count(), 3);
+        assertTrue(three.stream().noneMatch(pc -> pc.getRules().getType().isBasicLand()));
+        assertEquals(RogueStandard.stealOptionCount(run, RoguePlaneboundType.ELITE), 5);
+        run.addChestEffect(ChestEffect.STD_RELIC_THUNDER_JUNCTION_BOUNTY_MAP);
+        assertEquals(RogueStandard.stealOptionCount(run, RoguePlaneboundType.NORMAL), 4);
+        // off-color cards may be taken in Rogue Standard (splash), and other basics are allowed
+        PaperCard bolt = forge.model.FModel.getMagicDb().getCommonCards().getCard("Burst Lightning");
+        assertTrue(run.canAddCardToDeck(bolt));
+        assertEquals(run.basicLands().stream().map(PaperCard::getName).distinct().count(), 5);
     }
 
     // ------------------------------------------------------------------ generated data
@@ -402,6 +432,26 @@ public class RogueStandardTest extends AITest {
         assertEquals(p.getLife(), 15);                             // 6 - 1 prevented
     }
 
+    @Test
+    public void powerPlayMakesThePlayerGoFirst() {
+        for (int i = 0; i < 6; i++) {
+            RegisteredPlayer villain = new RegisteredPlayer(basics("Swamp")).setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
+            RegisteredPlayer hero = new RegisteredPlayer(basics("Plains")).setPlayer(GamePlayerUtil.createAiPlayer("Hero", 0));
+            hero.addExtraCardsInCommandZone(List.of(RogueStandard.powerPlay()));
+            GameRules rules = new GameRules(GameType.RogueCommander);
+            Match match = new Match(rules, List.of(villain, hero), "PowerPlay");
+            Game game = match.createGame();
+            match.startGame(game);
+            assertEquals(game.getStartingPlayer().getName(), "Hero");
+        }
+    }
+
+    private static Deck basics(String land) {
+        Deck d = new Deck();
+        d.getMain().add(forge.model.FModel.getMagicDb().getCommonCards().getCard(land), 30);
+        return d;
+    }
+
     // ------------------------------------------------------------------ AI vs AI (H2)
 
     /**
@@ -434,9 +484,13 @@ public class RogueStandardTest extends AITest {
                     RegisteredPlayer hero = new RegisteredPlayer(RogueStandard.toMatchDeck(c.getStartDeck()));
                     hero.setStartingLife(RogueStandard.startingLife(20));
                     hero.setPlayer(GamePlayerUtil.createAiPlayer("Hero", 0));
+                    hero.addExtraCardsInCommandZone(List.of(RogueStandard.powerPlay()));
                     RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
                     villain.setStartingLife(RogueStandard.opponentStartingLife(pb.type()));
                     villain.setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
+                    if (c.getStartingRelic() != null) {
+                        ChestEffect.fromId(c.getStartingRelic()).onMatchStart(hero, villain, null);
+                    }
                     GameRules rules = new GameRules(GameType.RogueCommander);
                     rules.setGamesPerMatch(1);
                     rules.setSimTimeout(90);

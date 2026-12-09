@@ -94,6 +94,8 @@ class NodePlaneboundHelper {
                 int startingLife = RogueStandard.startingLife(currentRun.getCurrentLife());
                 human.setStartingLife(startingLife);
                 currentRun.setStandardMatchStartLife(startingLife);
+                // GDD 2.4: the player always goes first (the conspiracy Power Play does exactly that)
+                RogueEffect.addCardToCommandZone(RogueStandard.powerPlay(), human);
             } else {
                 human.setStartingLife(currentRun.getCurrentLife());
             }
