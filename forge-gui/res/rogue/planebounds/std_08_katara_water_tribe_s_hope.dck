@@ -2,10 +2,11 @@
 name=Katara, Water Tribe's Hope
 planeName=Jund
 avatarIndex=34
-type=0
+type=1
 minRow=0
 format=standard
-tier=1
+tier=3
+measuredHeroWinRate=60
 [Commander]
 1 Katara, Water Tribe's Hope|TLA
 [Main]

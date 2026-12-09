@@ -2,10 +2,11 @@
 name=Lumra, Bellow of the Woods
 planeName=The Dark Barony
 avatarIndex=73
-type=1
-minRow=0
+type=0
+minRow=3
 format=standard
-tier=3
+tier=2
+measuredHeroWinRate=80
 [Commander]
 1 Lumra, Bellow of the Woods|BLB
 [Main]

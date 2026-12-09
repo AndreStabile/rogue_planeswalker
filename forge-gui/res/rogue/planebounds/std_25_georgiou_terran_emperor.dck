@@ -6,6 +6,7 @@ type=2
 minRow=0
 format=standard
 tier=4
+measuredHeroWinRate=20
 [Commander]
 1 Georgiou, Terran Emperor|TRK
 [Main]

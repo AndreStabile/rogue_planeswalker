@@ -3,9 +3,10 @@ name=Totentanz, Swarm Piper
 planeName=Nyx
 avatarIndex=46
 type=0
-minRow=3
+minRow=0
 format=standard
-tier=2
+tier=1
+measuredHeroWinRate=90
 [Commander]
 1 Totentanz, Swarm Piper|WOE
 [Main]

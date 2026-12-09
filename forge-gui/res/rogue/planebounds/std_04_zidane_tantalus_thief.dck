@@ -6,6 +6,7 @@ type=0
 minRow=0
 format=standard
 tier=1
+measuredHeroWinRate=80
 [Commander]
 1 Zidane, Tantalus Thief|FIN
 [Main]

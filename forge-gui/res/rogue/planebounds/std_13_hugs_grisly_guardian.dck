@@ -3,9 +3,10 @@ name=Hugs, Grisly Guardian
 planeName=Onakke Catacomb
 avatarIndex=49
 type=0
-minRow=3
+minRow=0
 format=standard
-tier=2
+tier=1
+measuredHeroWinRate=90
 [Commander]
 1 Hugs, Grisly Guardian|BLB
 [Main]

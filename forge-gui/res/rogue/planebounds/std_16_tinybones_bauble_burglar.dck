@@ -2,10 +2,11 @@
 name=Tinybones, Bauble Burglar
 planeName=Selesnya Loft Gardens
 avatarIndex=58
-type=0
-minRow=3
+type=1
+minRow=0
 format=standard
-tier=2
+tier=3
+measuredHeroWinRate=60
 [Commander]
 1 Tinybones, Bauble Burglar|FDN
 [Main]

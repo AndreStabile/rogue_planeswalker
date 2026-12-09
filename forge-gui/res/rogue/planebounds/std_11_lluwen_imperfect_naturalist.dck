@@ -3,9 +3,10 @@ name=Lluwen, Imperfect Naturalist
 planeName=Naya
 avatarIndex=43
 type=0
-minRow=3
+minRow=0
 format=standard
-tier=2
+tier=1
+measuredHeroWinRate=100
 [Commander]
 1 Lluwen, Imperfect Naturalist|ECL
 [Main]

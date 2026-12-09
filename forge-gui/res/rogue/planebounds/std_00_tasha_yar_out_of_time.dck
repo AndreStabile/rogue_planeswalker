@@ -3,9 +3,10 @@ name=Tasha Yar, Out of Time
 planeName=Akoum
 avatarIndex=10
 type=0
-minRow=0
+minRow=3
 format=standard
-tier=1
+tier=2
+measuredHeroWinRate=80
 [Commander]
 1 Tasha Yar, Out of Time|TRK
 [Main]

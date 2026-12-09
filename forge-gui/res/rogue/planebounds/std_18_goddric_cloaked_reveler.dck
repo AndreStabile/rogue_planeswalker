@@ -2,10 +2,11 @@
 name=Goddric, Cloaked Reveler
 planeName=Stronghold Furnace
 avatarIndex=64
-type=1
-minRow=0
+type=0
+minRow=3
 format=standard
-tier=3
+tier=2
+measuredHeroWinRate=70
 [Commander]
 1 Goddric, Cloaked Reveler|WOE
 [Main]

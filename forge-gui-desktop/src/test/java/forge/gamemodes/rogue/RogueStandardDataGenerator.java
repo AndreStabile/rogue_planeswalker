@@ -61,6 +61,14 @@ public class RogueStandardDataGenerator extends AITest {
         "Takenuma", "Ten Wizards Mountain", "The Dark Barony", "The Great Forest", "The Maelstrom", "The Wilds",
         "The Zephyr Maze", "Towashi", "Undercity Reaches", "Velis Vel");
 
+    /** Hand-picked starting cards where the ranked pick played badly in AI simulation (09/12/2026). */
+    static final Map<String, List<String>> CURATED = Map.of(
+        "std_chandra", List.of("Clockwork Percussionist", "Burst Lightning", "Torch the Tower", "Reckless Detective",
+            "Shocking Sharpshooter", "Explosive Prodigy", "Imodane's Recruiter", "Battlesong Berserker"),
+        "std_garruk", List.of("Frog Butler", "Hunter's Talent", "Beastbond Outcaster", "Eager Trufflesnout",
+            "Pestbrood Sloth", "She-Hulk, Jade Defender", "Pathfinding Axejaw", "Gingerbread Hunter")
+    );
+
     private Map<String, PaperCard> pool;  // Standard-legal, one Standard printing per name
 
     @Test
@@ -140,6 +148,11 @@ public class RogueStandardDataGenerator extends AITest {
             .sorted(Comparator.comparingDouble(pc -> rank(pc) - 0.12 * Math.min(3, themeHits(pc, c.words()))))
             .collect(Collectors.toList());
 
+        if (Boolean.getBoolean("rogue.list")) {
+            candidates.stream().limit(45).forEach(pc -> System.out.printf("ROGUE-LIST %s | %s | %s | mv%d | rank %.2f | theme %d%n",
+                c.id(), pc.getName(), pc.getRarity().name().charAt(0), pc.getRules().getManaCost().getCMC(), rank(pc),
+                themeHits(pc, c.words())));
+        }
         // 8 different cards x2 by curve: 3 at MV<=2, 3 at MV3, 1 at MV4, 1 at MV5+; at least 5 creatures.
         int[] want = {3, 3, 1, 1};
         int[] have = new int[4];
@@ -158,6 +171,14 @@ public class RogueStandardDataGenerator extends AITest {
                 picks.add(pc);
                 have[b]++;
                 if (creature) creatures++;
+            }
+        }
+        if (CURATED.containsKey(c.id())) {
+            picks = new ArrayList<>();
+            for (String name : CURATED.get(c.id())) {
+                PaperCard pc = pool.get(name);
+                if (pc == null) throw new IllegalStateException("Curated card not in pool: " + name);
+                picks.add(pc);
             }
         }
         StringBuilder main = new StringBuilder();

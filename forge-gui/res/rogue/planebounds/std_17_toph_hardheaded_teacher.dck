@@ -3,9 +3,10 @@ name=Toph, Hardheaded Teacher
 planeName=Shiv
 avatarIndex=61
 type=0
-minRow=3
+minRow=0
 format=standard
-tier=2
+tier=1
+measuredHeroWinRate=80
 [Commander]
 1 Toph, Hardheaded Teacher|TLA
 [Main]

@@ -3,9 +3,10 @@ name=Alesha, Who Laughs at Fate
 planeName=Izzet Steam Maze
 avatarIndex=31
 type=0
-minRow=0
+minRow=3
 format=standard
-tier=1
+tier=2
+measuredHeroWinRate=70
 [Commander]
 1 Alesha, Who Laughs at Fate|FDN
 [Main]

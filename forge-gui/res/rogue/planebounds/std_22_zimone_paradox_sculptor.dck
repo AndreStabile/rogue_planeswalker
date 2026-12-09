@@ -6,6 +6,7 @@ type=1
 minRow=0
 format=standard
 tier=3
+measuredHeroWinRate=40
 [Commander]
 1 Zimone, Paradox Sculptor|FDN
 [Main]

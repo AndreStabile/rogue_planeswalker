@@ -2,10 +2,11 @@
 name=Aurelia, the Law Above
 planeName=Llanowar
 avatarIndex=37
-type=0
+type=1
 minRow=0
 format=standard
-tier=1
+tier=3
+measuredHeroWinRate=60
 [Commander]
 1 Aurelia, the Law Above|MKM
 [Main]

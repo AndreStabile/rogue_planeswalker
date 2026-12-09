@@ -2,10 +2,11 @@
 name=Saheeli, Consul of Oversight
 planeName=Orzhova
 avatarIndex=52
-type=0
-minRow=3
+type=1
+minRow=0
 format=standard
-tier=2
+tier=3
+measuredHeroWinRate=50
 [Commander]
 1 Saheeli, Consul of Oversight|FRA
 [Main]

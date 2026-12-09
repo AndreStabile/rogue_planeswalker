@@ -6,6 +6,7 @@ type=0
 minRow=0
 format=standard
 tier=1
+measuredHeroWinRate=100
 [Commander]
 1 Mysterio, Master of Illusion|SPM
 [Main]

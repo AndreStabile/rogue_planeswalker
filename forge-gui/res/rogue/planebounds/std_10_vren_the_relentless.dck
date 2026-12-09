@@ -6,6 +6,7 @@ type=0
 minRow=3
 format=standard
 tier=2
+measuredHeroWinRate=70
 [Commander]
 1 Vren, the Relentless|BLB
 [Main]

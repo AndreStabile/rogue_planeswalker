@@ -6,6 +6,7 @@ type=0
 minRow=0
 format=standard
 tier=1
+measuredHeroWinRate=90
 [Commander]
 1 Klaw, Sonic Subjugator|MSH
 [Main]

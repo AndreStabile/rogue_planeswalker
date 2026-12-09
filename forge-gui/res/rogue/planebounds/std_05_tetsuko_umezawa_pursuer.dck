@@ -2,10 +2,11 @@
 name=Tetsuko Umezawa, Pursuer
 planeName=Grand Ossuary
 avatarIndex=25
-type=0
+type=1
 minRow=0
 format=standard
-tier=1
+tier=3
+measuredHeroWinRate=50
 [Commander]
 1 Tetsuko Umezawa, Pursuer|FRA
 [Main]

@@ -2,10 +2,11 @@
 name=Gisa, the Hellraiser
 planeName=Takenuma
 avatarIndex=67
-type=1
+type=0
 minRow=0
 format=standard
-tier=3
+tier=1
+measuredHeroWinRate=90
 [Commander]
 1 Gisa, the Hellraiser|OTJ
 [Main]
