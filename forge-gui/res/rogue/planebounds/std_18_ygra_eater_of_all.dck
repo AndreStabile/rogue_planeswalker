@@ -5,6 +5,7 @@ avatarIndex=64
 type=1
 minRow=0
 format=standard
+relics=std_relic_garruks_hunting_horn,std_relic_shard_of_the_blackblade
 tier=3
 measuredHeroWinRate=50
 [Commander]

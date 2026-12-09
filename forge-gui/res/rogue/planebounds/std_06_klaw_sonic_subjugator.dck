@@ -5,6 +5,7 @@ avatarIndex=28
 type=0
 minRow=3
 format=standard
+relics=std_relic_boros_battle_standard,std_relic_serras_aegis
 tier=1
 measuredHeroWinRate=70
 [Commander]

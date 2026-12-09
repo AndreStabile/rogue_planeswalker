@@ -106,6 +106,16 @@ public final class RogueStandard {
         return type == RoguePlaneboundType.ELITE || type == RoguePlaneboundType.BOSS ? 6 : 2;
     }
 
+    /** Puts the opponent's relic emblems in its command zone. Only relics with an emblem card apply. */
+    public static void addOpponentRelics(java.util.List<String> relicIds, forge.game.player.RegisteredPlayer ai) {
+        for (String id : relicIds) {
+            forge.gamemodes.rogue.effect.ChestEffect relic = forge.gamemodes.rogue.effect.ChestEffect.fromId(id);
+            if (relic != null && relic.getEffectCardReference() != null) {
+                relic.addEffectCardToCommandZone(ai);
+            }
+        }
+    }
+
     // --- Rewards (GDD 2.1: choose 1 of 3 cards from the defeated deck, 5 after an elite or boss) --------
 
     public static final String BOUNTY_MAP = "std_relic_thunder_junction_bounty_map";

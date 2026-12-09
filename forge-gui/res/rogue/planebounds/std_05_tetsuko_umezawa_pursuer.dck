@@ -5,6 +5,7 @@ avatarIndex=25
 type=0
 minRow=0
 format=standard
+relics=std_relic_benalish_war_banner,std_relic_akroan_medal_of_valor
 tier=1
 measuredHeroWinRate=80
 [Commander]

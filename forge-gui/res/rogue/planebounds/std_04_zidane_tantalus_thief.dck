@@ -5,6 +5,7 @@ avatarIndex=22
 type=0
 minRow=0
 format=standard
+relics=std_relic_garruks_hunting_horn,std_relic_serras_aegis
 tier=1
 measuredHeroWinRate=90
 [Commander]

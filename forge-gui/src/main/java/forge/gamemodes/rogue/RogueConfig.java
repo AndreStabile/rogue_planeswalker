@@ -473,6 +473,29 @@ public class RogueConfig {
         return new RoguePlanebound(planeName, planeboundName, deckPath, avatarIndex, type, minRow);
     }
 
+    /** Rogue Standard: chest effect ids in the Planebound deck's [metadata] relics= line (comma separated). */
+    public static List<String> loadPlaneboundRelics(RoguePlanebound planebound) {
+        if (planebound == null || StringUtils.isBlank(planebound.deckPath())) {
+            return new ArrayList<>();
+        }
+        File deckFile = new File(ForgeConstants.RES_DIR, planebound.deckPath());
+        if (!deckFile.exists()) {
+            return new ArrayList<>();
+        }
+        List<String> metadataLines = FileSection.parseSections(FileUtil.readFile(deckFile)).get("metadata");
+        if (metadataLines == null) {
+            return new ArrayList<>();
+        }
+        String relics = FileSection.parse(metadataLines, FileSection.EQUALS_KV_SEPARATOR).get("relics", "");
+        List<String> ids = new ArrayList<>();
+        for (String id : relics.split(",")) {
+            if (!id.isBlank()) {
+                ids.add(id.trim());
+            }
+        }
+        return ids;
+    }
+
     public static Deck loadPlaneboundDeck(RoguePlanebound planebound) {
         if (planebound == null) {
             return null;

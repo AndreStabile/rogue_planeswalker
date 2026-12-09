@@ -5,6 +5,7 @@ avatarIndex=43
 type=0
 minRow=3
 format=standard
+relics=std_relic_garruks_hunting_horn,std_relic_akroan_medal_of_valor
 tier=2
 measuredHeroWinRate=70
 [Commander]

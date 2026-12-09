@@ -5,6 +5,7 @@ avatarIndex=58
 type=0
 minRow=0
 format=standard
+relics=std_relic_mardu_war_drum,std_relic_fragment_of_the_celestus
 tier=2
 measuredHeroWinRate=90
 [Commander]

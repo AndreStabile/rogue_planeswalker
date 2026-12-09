@@ -452,6 +452,36 @@ public class RogueStandardTest extends AITest {
         return d;
     }
 
+    // ------------------------------------------------------------------ opponent relics (balance lever)
+
+    @Test
+    public void opponentRelicsAreValidAndReachTheCommandZone() {
+        RogueStandard.setActive(true);
+        List<RoguePlanebound> pbs = RogueConfig.loadPlanebounds();
+        assertEquals(pbs.size(), 27);
+        int withRelics = 0;
+        for (RoguePlanebound pb : pbs) {
+            List<String> ids = RogueConfig.loadPlaneboundRelics(pb);
+            int expected = pb.type() == RoguePlaneboundType.BOSS ? 0 : 2;
+            assertEquals(ids.size(), expected, pb.deckPath());
+            assertEquals(new java.util.HashSet<>(ids).size(), ids.size(), "no duplicate relic: " + pb.deckPath());
+            for (String id : ids) {
+                ChestEffect relic = ChestEffect.fromId(id);
+                assertTrue(relic != null && relic.isStandardRelic(), id);
+                assertTrue(relic.getEffectCardReference() != null, "relic has an emblem card: " + id);
+            }
+            RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
+            RogueStandard.addOpponentRelics(ids, villain);
+            int inCommand = 0;
+            for (Object ignored : villain.getExtraCardsInCommandZone()) {
+                inCommand++;
+            }
+            assertEquals(inCommand, expected, pb.deckPath());
+            withRelics += ids.isEmpty() ? 0 : 1;
+        }
+        assertTrue(withRelics > 0);
+    }
+
     // ------------------------------------------------------------------ AI vs AI (H2)
 
     /**
@@ -488,6 +518,7 @@ public class RogueStandardTest extends AITest {
                     RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
                     villain.setStartingLife(RogueStandard.opponentStartingLife(pb.type()));
                     villain.setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
+                    RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(pb), villain);
                     if (c.getStartingRelic() != null) {
                         ChestEffect.fromId(c.getStartingRelic()).onMatchStart(hero, villain, null);
                     }

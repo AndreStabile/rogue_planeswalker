@@ -74,6 +74,76 @@ public class RogueStandardDataGenerator extends AITest {
         "std_liliana", "std_relic_orzhov_debt_ledger", "std_chandra", "std_relic_mardu_war_drum",
         "std_garruk", "std_relic_garruks_hunting_horn");
 
+    /** Relics per opponent type (normal, elite, boss). Decided 09/12: start at normal 1, elite 2, boss 0; tuned by AI-vs-AI runs. */
+    static final int[] OPPONENT_RELICS = {
+        Integer.getInteger("rogue.relics.normal", 2), Integer.getInteger("rogue.relics.elite", 2),
+        Integer.getInteger("rogue.relics.boss", 0)};
+
+    /**
+     * Gives each Standard opponent relics that fit its deck (tokens, spells, big creatures...), written to
+     * its [metadata] as relics=. Run with -Drogue.relics=true; it changes only that line.
+     */
+    @Test
+    public void assignOpponentRelics() throws IOException {
+        if (!Boolean.getBoolean("rogue.relics")) {
+            return;
+        }
+        RogueStandard.setActive(true);
+        try {
+            for (RoguePlanebound pb : RogueConfig.loadPlanebounds()) {
+                Deck deck = RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb));
+                List<String> fits = relicFits(deck);
+                Random rnd = new Random(SEED ^ pb.planeboundName().hashCode());
+                int n = OPPONENT_RELICS[pb.type().ordinal()];
+                List<String> chosen = new ArrayList<>();
+                // at most one deck-specific relic; the rest are general bonuses (round 1 showed the
+                // conditional ones alone barely change the result)
+                if (n > 0 && !fits.isEmpty()) chosen.add(fits.get(0));
+                List<String> universal = new ArrayList<>(List.of("std_relic_shard_of_the_blackblade",
+                    "std_relic_serras_aegis", "std_relic_fragment_of_the_celestus", "std_relic_boros_battle_standard",
+                    "std_relic_akroan_medal_of_valor", "std_relic_kor_hedge_charm"));
+                Collections.shuffle(universal, rnd);
+                for (String id : universal) {
+                    if (chosen.size() < n && !chosen.contains(id)) chosen.add(id);
+                }
+                File file = new File(ForgeConstants.RES_DIR, pb.deckPath());
+                String text = Files.readString(file.toPath(), StandardCharsets.UTF_8).replaceAll("(?m)^relics=.*\\n", "");
+                text = text.replaceFirst("(?m)^format=standard$", "format=standard\nrelics=" + String.join(",", chosen));
+                write(file, text);
+                System.out.println("ROGUE-STD relics " + pb.planeboundName() + " (" + pb.type() + "): " + chosen);
+            }
+        } finally {
+            RogueStandard.setActive(false);
+        }
+    }
+
+    /** Relics whose condition the deck actually meets, most specific first. */
+    private static List<String> relicFits(Deck deck) {
+        int tokens = 0, spells = 0, big = 0, creatures = 0, enchantments = 0, cmc = 0, nonland = 0;
+        for (PaperCard pc : deck.getMain().toFlatList()) {
+            CardRules r = pc.getRules();
+            if (r.getType().isLand()) continue;
+            nonland++;
+            cmc += r.getManaCost().getCMC();
+            String text = String.valueOf(r.getOracleText()).toLowerCase(Locale.ROOT);
+            if (text.contains("create") && text.contains("creature token")) tokens++;
+            if (r.getType().isInstant() || r.getType().isSorcery()) spells++;
+            if (r.getType().isEnchantment()) enchantments++;
+            if (r.getType().isCreature()) {
+                creatures++;
+                if (r.getIntPower() >= 4) big++;
+            }
+        }
+        List<String> fits = new ArrayList<>();
+        if (tokens >= 4) fits.add("std_relic_benalish_war_banner");
+        if (spells >= 8) fits.add("std_relic_teachings_of_keral_keep");
+        if (big >= 4) fits.add("std_relic_garruks_hunting_horn");
+        if (enchantments >= 4) fits.add("std_relic_echo_of_nyx");
+        if (nonland > 0 && cmc / (double) nonland <= 2.6 && creatures >= 10) fits.add("std_relic_mardu_war_drum");
+        if (creatures >= 13) fits.add("std_relic_yavimaya_seedpod");
+        return fits;
+    }
+
     private Map<String, PaperCard> pool;  // Standard-legal, one Standard printing per name
 
     @Test

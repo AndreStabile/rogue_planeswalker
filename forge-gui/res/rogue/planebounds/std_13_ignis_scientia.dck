@@ -5,6 +5,7 @@ avatarIndex=49
 type=1
 minRow=0
 format=standard
+relics=std_relic_benalish_war_banner,std_relic_serras_aegis
 tier=2
 measuredHeroWinRate=60
 [Commander]

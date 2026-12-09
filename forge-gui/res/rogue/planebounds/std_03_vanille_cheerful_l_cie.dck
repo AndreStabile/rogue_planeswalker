@@ -5,6 +5,7 @@ avatarIndex=19
 type=0
 minRow=3
 format=standard
+relics=std_relic_yavimaya_seedpod,std_relic_fragment_of_the_celestus
 tier=1
 measuredHeroWinRate=70
 [Commander]

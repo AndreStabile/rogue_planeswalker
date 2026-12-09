@@ -5,6 +5,7 @@ avatarIndex=31
 type=1
 minRow=0
 format=standard
+relics=std_relic_garruks_hunting_horn,std_relic_boros_battle_standard
 tier=1
 measuredHeroWinRate=60
 [Commander]

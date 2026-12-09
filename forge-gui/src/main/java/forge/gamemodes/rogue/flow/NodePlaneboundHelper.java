@@ -142,6 +142,10 @@ class NodePlaneboundHelper {
                 availableAvatar(planebound.avatarIndex()),
                 0);
             ai.setPlayer(aiLobbyPlayer);
+            if (standard) {
+                // Opponents carry relics too (normal 2, elite 2, boss none), read from the deck's [metadata] relics=
+                RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(planebound), ai);
+            }
 
             int planeboundRowCount = currentRun.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
             ai.setStartingLife(standard ? RogueStandard.opponentStartingLife(node.getPlaneboundType())
