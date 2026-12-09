@@ -1,4 +1,4 @@
-Name:Rogue Relic - Demonic Sword
+Name:Rogue Relic - Shard of the Blackblade
 ManaCost:no cost
 Types:Trait
 S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | EffectZone$ Command | Description$ Creatures you control get +1/+0.

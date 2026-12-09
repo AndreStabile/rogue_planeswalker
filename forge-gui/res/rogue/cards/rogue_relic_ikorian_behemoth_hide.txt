@@ -1,4 +1,4 @@
-Name:Rogue Relic - Warded Hide
+Name:Rogue Relic - Ikorian Behemoth Hide
 ManaCost:no cost
 Types:Trait
 S:Mode$ Continuous | Affected$ Creature.YouCtrl+powerGE4 | AddKeyword$ Ward:1 | EffectZone$ Command | Description$ Creatures you control with power 4 or greater have ward {1}.

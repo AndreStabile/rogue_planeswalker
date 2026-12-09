@@ -1,4 +1,4 @@
-Name:Rogue Relic - Ember Talisman
+Name:Rogue Relic - Teachings of Keral Keep
 ManaCost:no cost
 Types:Trait
 T:Mode$ SpellCast | ValidCard$ Instant,Sorcery | ValidActivatingPlayer$ You | TriggerZones$ Command | Execute$ TrigDmg | TriggerDescription$ Whenever you cast an instant or sorcery spell, this Trait deals 1 damage to each opponent.

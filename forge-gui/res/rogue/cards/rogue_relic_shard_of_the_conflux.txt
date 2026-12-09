@@ -1,4 +1,4 @@
-Name:Rogue Relic - Prism Lands
+Name:Rogue Relic - Shard of the Conflux
 ManaCost:no cost
 Types:Trait
 S:Mode$ Continuous | Affected$ Land.YouCtrl | AddAbility$ AnyMana | EffectZone$ Command | Description$ Lands you control have "{T}: Add one mana of any color."

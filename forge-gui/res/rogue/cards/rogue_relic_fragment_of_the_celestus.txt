@@ -1,4 +1,4 @@
-Name:Rogue Relic - Sun and Moon Dial
+Name:Rogue Relic - Fragment of the Celestus
 ManaCost:no cost
 Types:Trait
 S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddPower$ 1 | EffectZone$ Command | Condition$ PlayerTurn | Description$ During your turn, creatures you control get +1/+0.

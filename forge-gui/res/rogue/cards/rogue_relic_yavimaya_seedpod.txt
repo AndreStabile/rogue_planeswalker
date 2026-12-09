@@ -1,4 +1,4 @@
-Name:Rogue Relic - Waning Star
+Name:Rogue Relic - Yavimaya Seedpod
 ManaCost:no cost
 Types:Trait
 S:Mode$ ReduceCost | ValidCard$ Creature | Type$ Spell | OnlyFirstSpell$ True | Activator$ You | Amount$ 1 | EffectZone$ Command | Description$ The first creature spell you cast each turn costs {1} less to cast.

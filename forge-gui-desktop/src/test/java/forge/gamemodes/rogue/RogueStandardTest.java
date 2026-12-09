@@ -167,6 +167,9 @@ public class RogueStandardTest extends AITest {
         RogueDeck commander = RogueConfig.loadRogueDecks().stream().filter(d -> !d.isStandard()).findFirst().orElseThrow();
         RogueRun cmd = new RogueRun(commander);
         assertTrue(ChestEffect.getAvailableEffects(cmd, null).stream().noneMatch(ChestEffect::isStandardRelic));
+        // the original "Relic Of ..." Traits stay in Rogue Commander
+        assertTrue(ChestEffect.getAvailableEffects(cmd, null).contains(ChestEffect.RELIC_OF_AGILITY));
+        assertEquals(ChestEffect.values().length - ChestEffect.getAvailableEffects(cmd, null).size(), 10);
     }
 
     // ------------------------------------------------------------------ relics (Traits)
@@ -191,12 +194,12 @@ public class RogueStandardTest extends AITest {
     public void staticRelics() {
         Game game = initAndCreateGame();
         Player p = game.getPlayers().get(1);
-        relic("Demonic Sword", p);
-        relic("Millennium Shield", p);
-        relic("Pack Leaders Horn", p);
-        relic("Warded Hide", p);
-        relic("Swarm Standard", p);
-        relic("Prism Lands", p);
+        relic("Shard of the Blackblade", p);
+        relic("Serra's Aegis", p);
+        relic("Garruk's Hunting Horn", p);
+        relic("Ikorian Behemoth Hide", p);
+        relic("Benalish War-Banner", p);
+        relic("Shard of the Conflux", p);
         Card bears = addCard("Grizzly Bears", p);
         Card wurm = addCard("Craw Wurm", p);
         Card token = addToken("w_1_1_soldier", p);
@@ -217,7 +220,7 @@ public class RogueStandardTest extends AITest {
         Player p = game.getPlayers().get(1);
         Player opp = game.getPlayers().get(0);
         libs(p, opp);
-        relic("Sun and Moon Dial", p);
+        relic("Fragment of the Celestus", p);
         Card bears = addCard("Grizzly Bears", p);
         game.getAction().checkStateEffects(true);
         for (int i = 0; i < 4 && !game.isGameOver(); i++) {
@@ -238,7 +241,7 @@ public class RogueStandardTest extends AITest {
         Player p = game.getPlayers().get(1);
         Player opp = game.getPlayers().get(0);
         libs(p, opp);
-        relic("Ember Talisman", p);
+        relic("Teachings of Keral Keep", p);
         for (int i = 0; i < 5; i++) addCard("Mountain", p);
         addCardToZone("Lava Axe", p, ZoneType.Hand);
         game.getAction().checkStateEffects(true);
@@ -253,7 +256,7 @@ public class RogueStandardTest extends AITest {
         Player p = game.getPlayers().get(1);
         Player opp = game.getPlayers().get(0);
         libs(p, opp);
-        relic("Waning Star", p);
+        relic("Yavimaya Seedpod", p);
         addCard("Forest", p);
         addCardToZone("Grizzly Bears", p, ZoneType.Hand);
         addCardToZone("Grizzly Bears", p, ZoneType.Hand);

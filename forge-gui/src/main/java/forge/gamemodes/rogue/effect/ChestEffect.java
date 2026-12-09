@@ -593,81 +593,81 @@ public enum ChestEffect implements RogueEffect {
     },
 
     // Rogue Standard relics (tested in RogueStandardTest); offered only in Rogue Standard runs
-    RELIC_DEMONIC_SWORD("relic_demonic_sword", "Demonic Sword",
+    STD_RELIC_SHARD_OF_THE_BLACKBLADE("std_relic_shard_of_the_blackblade", "Shard of the Blackblade",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Demonic Sword") {
+        EffectType.PERMANENT, "Rogue Relic - Shard of the Blackblade") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_SUN_AND_MOON_DIAL("relic_sun_and_moon_dial", "Sun and Moon Dial",
+    STD_RELIC_FRAGMENT_OF_THE_CELESTUS("std_relic_fragment_of_the_celestus", "Fragment of the Celestus",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Sun and Moon Dial") {
+        EffectType.PERMANENT, "Rogue Relic - Fragment of the Celestus") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_OPENING_CHARGE("relic_opening_charge", "Opening Charge",
+    STD_RELIC_MARDU_WAR_DRUM("std_relic_mardu_war_drum", "Mardu War Drum",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Opening Charge") {
+        EffectType.PERMANENT, "Rogue Relic - Mardu War Drum") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_EMBER_TALISMAN("relic_ember_talisman", "Ember Talisman",
+    STD_RELIC_TEACHINGS_OF_KERAL_KEEP("std_relic_teachings_of_keral_keep", "Teachings of Keral Keep",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Ember Talisman") {
+        EffectType.PERMANENT, "Rogue Relic - Teachings of Keral Keep") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_PACK_LEADERS_HORN("relic_pack_leaders_horn", "Pack Leaders Horn",
+    STD_RELIC_GARRUKS_HUNTING_HORN("std_relic_garruks_hunting_horn", "Garruk's Hunting Horn",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Pack Leaders Horn") {
+        EffectType.PERMANENT, "Rogue Relic - Garruk's Hunting Horn") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_SWARM_STANDARD("relic_swarm_standard", "Swarm Standard",
+    STD_RELIC_BENALISH_WAR_BANNER("std_relic_benalish_war_banner", "Benalish War-Banner",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Swarm Standard") {
+        EffectType.PERMANENT, "Rogue Relic - Benalish War-Banner") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_MILLENNIUM_SHIELD("relic_millennium_shield", "Millennium Shield",
+    STD_RELIC_SERRAS_AEGIS("std_relic_serras_aegis", "Serra's Aegis",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Millennium Shield") {
+        EffectType.PERMANENT, "Rogue Relic - Serra's Aegis") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_WARDED_HIDE("relic_warded_hide", "Warded Hide",
+    STD_RELIC_IKORIAN_BEHEMOTH_HIDE("std_relic_ikorian_behemoth_hide", "Ikorian Behemoth Hide",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Warded Hide") {
+        EffectType.PERMANENT, "Rogue Relic - Ikorian Behemoth Hide") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_WANING_STAR("relic_waning_star", "Waning Star",
+    STD_RELIC_YAVIMAYA_SEEDPOD("std_relic_yavimaya_seedpod", "Yavimaya Seedpod",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Waning Star") {
+        EffectType.PERMANENT, "Rogue Relic - Yavimaya Seedpod") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
         }
     },
-    RELIC_PRISM_LANDS("relic_prism_lands", "Prism Lands",
+    STD_RELIC_SHARD_OF_THE_CONFLUX("std_relic_shard_of_the_conflux", "Shard of the Conflux",
         TRAIT_GAIN_DESCRIPTION,
-        EffectType.PERMANENT, "Rogue Relic - Prism Lands") {
+        EffectType.PERMANENT, "Rogue Relic - Shard of the Conflux") {
         @Override
         public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
             addEffectCardToCommandZone(human);
@@ -676,7 +676,7 @@ public enum ChestEffect implements RogueEffect {
 
     /** Relics designed for 20-life Standard games; Rogue Commander runs do not offer them. */
     public boolean isStandardRelic() {
-        return id.startsWith("relic_");
+        return id.startsWith("std_relic_");
     }
 
     private final String id;

@@ -1,4 +1,4 @@
-Name:Rogue Relic - Millennium Shield
+Name:Rogue Relic - Serra's Aegis
 ManaCost:no cost
 Types:Trait
 S:Mode$ Continuous | Affected$ Creature.YouCtrl | AddToughness$ 2 | EffectZone$ Command | Description$ Creatures you control get +0/+2.
