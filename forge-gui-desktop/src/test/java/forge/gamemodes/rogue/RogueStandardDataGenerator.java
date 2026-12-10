@@ -68,7 +68,7 @@ public class RogueStandardDataGenerator extends AITest {
         "std_jace", List.of("Spectral Sailor", "Faebloom Trick", "Eject", "Plunder the Trollshaws", "Sibsig Appraiser", "Floodpits Drowner", "Falcon, Winged Wonder", "S.H.I.E.L.D. Deployment Drone"),
         "std_liliana", List.of("Dubious Delicacy", "Arbiter of Woe", "Downwind Ambusher", "The Witch's Vanity", "Candy Grapple", "Dream Beavers", "Deep-Cavern Bat", "Infernal Vessel"),
         "std_chandra", List.of("Terrapact Intimidator", "Burst Lightning", "Torch the Tower", "Reckless Detective", "Choco-Comet", "Explosive Prodigy", "Imodane's Recruiter", "Fiery Annihilation"),
-        "std_garruk", List.of("Frog Butler", "Hunter's Talent", "Beastbond Outcaster", "Tough Cookie", "Pestbrood Sloth", "She-Hulk, Jade Defender", "Pathfinding Axejaw", "Gingerbread Hunter")
+        "std_garruk", List.of("Frog Butler", "Hunter's Talent", "Beastbond Outcaster", "Longstalk Brawl", "Sentinel of the Nameless City", "She-Hulk, Jade Defender", "Pathfinding Axejaw", "Gingerbread Hunter")
     );
 
     static final Map<String, String> STARTING_RELICS = Map.of(
