@@ -1,7 +1,6 @@
 package forge.gamemodes.rogue;
 
 import forge.ai.AITest;
-import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
 import forge.game.Game;
@@ -14,7 +13,6 @@ import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.rogue.effect.ChestEffect;
-import forge.gamemodes.rogue.path.NodeChest;
 import forge.gamemodes.rogue.path.NodePlanebound;
 import forge.gamemodes.rogue.path.RoguePathGenerator;
 import forge.gamemodes.rogue.path.RoguePathNode;

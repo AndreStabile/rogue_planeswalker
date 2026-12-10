@@ -1,0 +1,7 @@
+# HTTPS automático (Let's Encrypt) e login com usuário e senha na frente do jogo.
+{$DOMINIO} {
+	basic_auth {
+		{$USUARIO} {$SENHA_HASH}
+	}
+	reverse_proxy rogue-planeswalker:8080
+}

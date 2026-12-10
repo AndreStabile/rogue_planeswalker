@@ -1,0 +1,21 @@
+# Uso: na raiz do repositório,  docker compose -f docker/navegador/docker-compose.yml up -d --build
+# Depois abra http://localhost:8080
+services:
+  rogue-planeswalker:
+    build:
+      context: ../..
+      dockerfile: docker/navegador/Dockerfile
+    image: rogue-planeswalker
+    ports:
+      - "8080:8080"
+    environment:
+      SENHA: "mudar123"     # até 8 caracteres; deixe vazio só no seu PC
+      RESOLUCAO: "1600x900x24"
+      FORGE_MEMORIA: "3g"
+    volumes:
+      - forge-dados:/root/.forge
+      - forge-cache:/root/.cache/forge
+    restart: unless-stopped
+volumes:
+  forge-dados:
+  forge-cache:

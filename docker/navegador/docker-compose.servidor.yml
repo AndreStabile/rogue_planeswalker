@@ -1,0 +1,37 @@
+# Servidor com link web (HTTPS + login). Ver LEIA-ME.md, seção "Num servidor".
+# Na raiz do repositório:
+#   docker compose -f docker/navegador/docker-compose.servidor.yml --env-file docker/navegador/.env up -d --build
+services:
+  rogue-planeswalker:
+    build:
+      context: ../..
+      dockerfile: docker/navegador/Dockerfile
+    image: rogue-planeswalker
+    environment:
+      SENHA: "${SENHA_VNC}"
+      RESOLUCAO: "1600x900x24"
+      FORGE_MEMORIA: "3g"
+    volumes:
+      - forge-dados:/root/.forge
+      - forge-cache:/root/.cache/forge
+    restart: unless-stopped
+    # Sem "ports": o jogo só é alcançado através do Caddy.
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: "${DOMINIO}"
+      USUARIO: "${USUARIO}"
+      SENHA_HASH: "${SENHA_HASH}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-dados:/data
+    restart: unless-stopped
+
+volumes:
+  forge-dados:
+  forge-cache:
+  caddy-dados:
