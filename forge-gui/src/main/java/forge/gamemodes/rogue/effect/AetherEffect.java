@@ -405,9 +405,22 @@ public enum AetherEffect implements RogueEffect {
     @Override
     public String getRawDescription() { return description; }
 
+    /** For the Aether screen and the start of a run: Rogue Planeswalker plays Standard, so its values (GDD 3.12). */
     public String getDescriptionForRank(int rank) {
-        int value = getEffectValueAtRank(rank);
-        return String.format(description, value > 0 ? Integer.toString(value) : "?");
+        int[] values = displayValues();
+        int value = rank < 1 || rank > values.length ? 0 : values[rank - 1];
+        return String.format(description, value > 0 ? Integer.toString(value) : "?") + getStandardNote();
+    }
+
+    /** The values shown out of a run: Rogue Standard's where it has its own, else the Commander ones. */
+    private int[] displayValues() {
+        int[] standard = STANDARD_VALUES.get(id);
+        return standard != null ? standard : rankContext.effectValues();
+    }
+
+    /** A note for the Aetherworks that do nothing in Rogue Standard; empty for the others. */
+    public String getStandardNote() {
+        return appliesInStandard() ? "" : " " + Localizer.getInstance().getMessage("lblRogueAetherNotInStandard");
     }
 
     @Override
@@ -508,15 +521,16 @@ public enum AetherEffect implements RogueEffect {
         for (int value : getRankValues(upgradeLevel)) {
             values.add(Integer.toString(value));
         }
-        return String.format(description, String.join(" / ", values));
+        return String.format(description, String.join(" / ", values)) + getStandardNote();
     }
 
     /** The value at each rank up to the effective maximum; rank r is at index r - 1. */
     public List<Integer> getRankValues(int upgradeLevel) {
         int effectiveMax = getEffectiveMaxRank(upgradeLevel);
         List<Integer> values = new ArrayList<>();
-        for (int i = 0; i < rankContext.effectValues().length && i < effectiveMax; i++) {
-            values.add(rankContext.effectValues()[i]);
+        int[] shown = displayValues();
+        for (int i = 0; i < shown.length && i < effectiveMax; i++) {
+            values.add(shown[i]);
         }
         return values;
     }

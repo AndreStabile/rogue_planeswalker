@@ -584,7 +584,8 @@ public enum VSubmenuRogueAether implements IVSubmenu<CSubmenuRogueAether> {
       for (int i = 0; i < rankValues.size(); i++) {
         values.add(i + 1 == rank ? "<b><u>" + rankValues.get(i) + "</u></b>" : String.valueOf(rankValues.get(i)));
       }
-      return "<html>" + String.format(aetherEffect.getRawDescription(), String.join(" / ", values)) + "</html>";
+      return "<html>" + String.format(aetherEffect.getRawDescription(), String.join(" / ", values))
+          + aetherEffect.getStandardNote() + "</html>";
     }
 
     public void update(int rank, boolean active, int upgradeLevel) {

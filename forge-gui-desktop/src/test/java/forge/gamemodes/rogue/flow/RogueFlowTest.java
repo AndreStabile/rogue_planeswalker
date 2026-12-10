@@ -373,5 +373,14 @@ public class RogueFlowTest extends AITest {
         Assert.assertEquals(AetherEffect.RESTORATION_CHAMBER.getValueAtRank(standard, 2), 2);
         Assert.assertFalse(AetherEffect.BRACKET_BREAKER.appliesInStandard());
         Assert.assertFalse(AetherEffect.MEMORY_CACHE.appliesInStandard());
+
+        // The Aether screen shows the Standard numbers and marks what does nothing there
+        Assert.assertEquals(AetherEffect.ZHALFIRIN_SANCTUARY.getRankValues(4), List.of(2, 4, 6, 8));
+        Assert.assertTrue(AetherEffect.ZHALFIRIN_SANCTUARY.getDescriptionForRank(4).contains("+8 "));
+        Assert.assertTrue(AetherEffect.AETHER_EXCHANGE.getDescriptionWithAllRanks(1, 0).contains("5 / 10 / 15"));
+        Assert.assertEquals(AetherEffect.ZHALFIRIN_SANCTUARY.getStandardNote(), "");
+        Assert.assertFalse(AetherEffect.BRACKET_BREAKER.getStandardNote().isBlank());
+        Assert.assertTrue(AetherEffect.BRACKET_BREAKER.getDescriptionWithAllRanks(0, 2)
+            .endsWith(AetherEffect.BRACKET_BREAKER.getStandardNote()));
     }
 }
