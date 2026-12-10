@@ -17,6 +17,7 @@ import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.rogue.RogueRun;
+import forge.gamemodes.rogue.RogueStandard;
 import forge.item.PaperCard;
 import forge.model.FModel;
 import forge.util.ImageUtil;
@@ -74,5 +75,56 @@ public class EndlessModeTest extends SimulationTest {
             assertEquals(damageMap.get(opponentSource, opponent).intValue(), 1);
             assertEquals(damageMap.get(humanSource, human).intValue(), 1);
         }
+    }
+
+    /** GDD loops: Rogue Standard loops add +5 life and +1 opening card per loop, and nothing else. */
+    @Test
+    public void standardLoopsOnlyAddLifeAndCards() {
+        RogueStandard.setActive(true);
+        try {
+            for (int level = 1; level <= 8; level++) {
+                assertEquals(EndlessMode.getLifeBonus(level), 5 * level);
+                assertEquals(EndlessMode.getHandBonus(level), level);
+                assertEquals(EndlessMode.getCostReduction(level), 0);
+                assertEquals(EndlessMode.getDamageBonus(level), 0);
+            }
+            PaperCard loop3 = EndlessMode.createMatchCard(3);
+            assertEquals(loop3.getName(), "Endless Mode (Standard) - Level 3");
+            String oracle = loop3.getRules().getOracleText();
+            assertTrue(oracle.contains("15 additional life"));
+            assertFalse(oracle.contains("less to cast"));
+            assertFalse(oracle.contains("plus"));
+            assertFalse(EndlessMode.getModifiersDescription(3).contains("Their spells cost"));
+            assertFalse(EndlessMode.getModifiersDescription(3).contains("damage to you"));
+        } finally {
+            RogueStandard.setActive(false);
+        }
+        // Rogue Commander keeps its own scaling
+        assertEquals(EndlessMode.getCostReduction(3), 3);
+        assertEquals(EndlessMode.getDamageBonus(3), 3);
+    }
+
+    /** A Standard loop card in the command zone leaves an opponent's damage unchanged. */
+    @Test(timeOut = 5000)
+    public void standardLoopAddsNoDamage() {
+        RogueStandard.setActive(true);
+        PaperCard loop5;
+        try {
+            loop5 = EndlessMode.createMatchCard(5);
+        } finally {
+            RogueStandard.setActive(false);
+        }
+        Game game = initAndCreateGame();
+        Player human = game.getPlayers().get(0);
+        Player opponent = game.getPlayers().get(1);
+        human.getZone(ZoneType.Command).add(Card.fromPaperCard(loop5, human));
+        Card opponentSource = addCard("Runeclaw Bear", opponent);
+        game.getAction().checkStateEffects(true);
+
+        CardDamageTable damageMap = new CardDamageTable();
+        damageMap.put(opponentSource, human, 2);
+        game.getReplacementHandler().runReplaceDamage(true, damageMap,
+            new CardDamageTable(), new GameEntityCounterTable(), null);
+        assertEquals(damageMap.get(opponentSource, human).intValue(), 2);
     }
 }

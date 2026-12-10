@@ -148,8 +148,8 @@ class NodePlaneboundHelper {
             }
 
             int planeboundRowCount = currentRun.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
-            ai.setStartingLife(standard ? RogueStandard.opponentStartingLife(node.getPlaneboundType())
-                : node.getPlaneboundLife(planeboundRowCount));
+            // Rogue Standard's base life comes from getPlaneboundLife too, so Hardened and Endless life bonuses apply
+            ai.setStartingLife(node.getPlaneboundLife(planeboundRowCount));
 
             RogueEffectComposite.INSTANCE.onMatchStart(human, ai, currentRun);
             if (standard && node.getBossCurse() != null) {
