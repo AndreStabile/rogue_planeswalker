@@ -12,6 +12,7 @@ import forge.game.player.RegisteredPlayer;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.limited.DraftRankCache;
 import forge.gamemodes.rogue.effect.ChestEffect;
+import forge.gamemodes.rogue.effect.EndlessMode;
 import forge.gamemodes.rogue.effect.StandardCurse;
 import forge.item.PaperCard;
 import forge.model.FModel;
@@ -35,6 +36,7 @@ import java.util.stream.Collectors;
  * </ul>
  * Filters: {@code -Drogue.sim.chars=ajani,liliana} (start of the character's name) and
  * {@code -Drogue.sim.types=BOSS} (opponent types, matches only). {@code -Drogue.sim.seed} changes the seed.
+ * {@code -Drogue.sim.endless=N} plays the matches at Endless Level N (loop N after a won run).
  * Every line of the report starts with ROGUE-SIM, so it can be pulled out of the surefire output with grep.
  */
 public class RogueStandardSimulation extends AITest {
@@ -60,6 +62,7 @@ public class RogueStandardSimulation extends AITest {
             return;
         }
         Random rnd = setUp();
+        int endless = Integer.getInteger("rogue.sim.endless", 0);
         Set<String> types = filter("rogue.sim.types");
         List<RoguePlanebound> opponents = planebounds().stream()
             .filter(pb -> types.isEmpty() || types.contains(pb.type().name().toLowerCase(Locale.ROOT)))
@@ -71,7 +74,7 @@ public class RogueStandardSimulation extends AITest {
                 for (int g = 0; g < games; g++) {
                     StandardCurse curse = pb.type() == RoguePlaneboundType.BOSS && !Boolean.getBoolean("rogue.sim.noCurses")
                         ? StandardCurse.values()[rnd.nextInt(StandardCurse.values().length)] : null;
-                    MatchResult r = play(c, RogueStandard.toMatchDeck(c.getStartDeck()), 20, pb, curse, rnd);
+                    MatchResult r = play(c, RogueStandard.toMatchDeck(c.getStartDeck()), 20, pb, curse, endless, rnd);
                     report.append(String.format("ROGUE-SIM match | %s | %s | %s%s | %s | life %d | turns %d%n",
                         name(c), pb.planeboundName(), pb.type(), curse == null ? "" : " / " + curse.getDisplayName(),
                         r.outcome(), r.heroLife(), r.turns()));
@@ -81,7 +84,7 @@ public class RogueStandardSimulation extends AITest {
                 }
             }
         }
-        report.append("ROGUE-SIM matches summary: character | opponent type | W-L-D | hero win %\n");
+        report.append("ROGUE-SIM matches summary (Endless Level " + endless + "): character | opponent type | W-L-D | hero win %\n");
         byCharType.forEach((k, t) -> report.append(String.format("ROGUE-SIM total | %s | %d-%d-%d | %.0f%%%n",
             k, t[0], t[1], t[2], 100.0 * t[0] / Math.max(1, t[0] + t[1] + t[2]))));
         System.out.println(report);
@@ -165,7 +168,7 @@ public class RogueStandardSimulation extends AITest {
                         basicsAdded += fillToMinimum(deck, colors, RogueStandard.minimumDeckSize(battle));
                         StandardCurse curse = pb.type() == RoguePlaneboundType.BOSS
                             ? StandardCurse.values()[rnd.nextInt(StandardCurse.values().length)] : null;
-                        MatchResult r = play(c, deck, vigor, pb, curse, rnd);
+                        MatchResult r = play(c, deck, vigor, pb, curse, 0, rnd);
                         count(byCharType, name(c) + " | " + pb.type(), r);
                         count(byCharType, "ALL | " + pb.type(), r);
                         path.append(String.format(" %d:%s(%s)=%s", battle, pb.type().name().charAt(0), vigor, r.outcome()));
@@ -289,17 +292,21 @@ public class RogueStandardSimulation extends AITest {
 
     // ------------------------------------------------------------------ one match
 
-    private static MatchResult play(RogueDeck c, Deck heroDeck, int vigor, RoguePlanebound pb, StandardCurse curse, Random rnd) {
+    private static MatchResult play(RogueDeck c, Deck heroDeck, int vigor, RoguePlanebound pb, StandardCurse curse,
+                                    int endless, Random rnd) {
         RegisteredPlayer hero = new RegisteredPlayer(new Deck(heroDeck));
         hero.setStartingLife(RogueStandard.startingLife(vigor));
         hero.setPlayer(GamePlayerUtil.createAiPlayer("Hero", 0));
         hero.addExtraCardsInCommandZone(List.of(RogueStandard.powerPlay()));
         RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
-        villain.setStartingLife(RogueStandard.opponentStartingLife(pb.type()));
+        villain.setStartingLife(RogueStandard.opponentStartingLife(pb.type()) + EndlessMode.getLifeBonus(endless));
         villain.setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
         RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(pb), villain);
         if (c.getStartingRelic() != null) {
             ChestEffect.fromId(c.getStartingRelic()).onMatchStart(hero, villain, null);
+        }
+        if (endless > 0) {
+            EndlessMode.applyToMatch(hero, villain, endless);
         }
         if (curse != null) {
             curse.apply(hero, villain, null, rnd);
