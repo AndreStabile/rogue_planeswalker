@@ -18,7 +18,13 @@ public enum RogueEffectComposite implements RogueEffect {
 
     /** Returns all active effects from all sources */
     public static List<RogueEffect> getAllEffects(RogueRun run) {
-        List<RogueEffect> effects = new ArrayList<>(run.getActiveAetherEffects());
+        List<RogueEffect> effects = new ArrayList<>();
+        for (RogueEffect aether : run.getActiveAetherEffects()) {
+            // Rogue Standard keeps only the Aetherworks that fit it (GDD 3.12)
+            if (!run.isStandard() || aether instanceof AetherEffect a && a.appliesInStandard()) {
+                effects.add(aether);
+            }
+        }
         int descLevel = run.getDescensionLevel();
         for (int l = 1; l <= descLevel; l++) {
             DescensionLevel dl = DescensionLevel.forLevel(l);

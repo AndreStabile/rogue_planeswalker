@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -43,7 +44,7 @@ public enum AetherEffect implements RogueEffect {
         EffectType.PERMANENT, null) {
         @Override
         public void onRunStart(RogueRun run, Consumer<EffectResultContext> handleResult) {
-            int bonus = getEffectValueAtRank(run.getRunEffectRank(getId()));
+            int bonus = getValueAtRank(run, run.getRunEffectRank(getId()));
             if (bonus > 0) run.addMaxLife(bonus);
         }
 
@@ -62,7 +63,7 @@ public enum AetherEffect implements RogueEffect {
         EffectType.PERMANENT, null) {
         @Override
         public void onRunStart(RogueRun run, Consumer<EffectResultContext> handleResult) {
-            int bonus = getEffectValueAtRank(run.getRunEffectRank(getId()));
+            int bonus = getValueAtRank(run, run.getRunEffectRank(getId()));
             if (bonus > 0) run.addGold(bonus);
         }
     },
@@ -86,7 +87,7 @@ public enum AetherEffect implements RogueEffect {
         @Override
         public void onMatchWin(RogueRun run) {
             if (run.getCurrentLife() >= run.getMaxLife()) return;
-            int heal = getEffectValueAtRank(run.getRunEffectRank(getId()));
+            int heal = getValueAtRank(run, run.getRunEffectRank(getId()));
             if (heal > 0) run.gainLifeUpToMax(heal);
         }
     },
@@ -411,7 +412,35 @@ public enum AetherEffect implements RogueEffect {
 
     @Override
     public String getActiveDescription(RogueRun run) {
-        return getDescriptionForRank(run.getRunEffectRank(getId()));
+        int value = getValueAtRank(run, run.getRunEffectRank(getId()));
+        return String.format(description, value > 0 ? Integer.toString(value) : "?");
+    }
+
+    /**
+     * Rogue Standard (GDD 3.12): the Aetherworks that apply there, each with its value per rank.
+     * The others (Commander card pools, card rewards that Standard replaces with the steal) do nothing.
+     */
+    private static final Map<String, int[]> STANDARD_VALUES = Map.of(
+        "zhalfirin_sanctuary", new int[]{2, 4, 6, 8},   // +Vigor cap, so +1 to +4 starting life
+        "aether_exchange", new int[]{5, 10, 15, 20},    // starting coins (the run starts with 40)
+        "restoration_chamber", new int[]{1, 2, 3, 4},   // Vigor after each win, on top of +3 / +8
+        "spectral_expander", new int[]{1, 2, 3, 4},     // free rerolls of the steal and the shop
+        "fatebender", new int[]{1, 2, 3, 4},            // rerolls of the dark relic chest
+        "planebender", new int[]{1, 2, 3, 4},           // rerolls of the next route row
+        "continuum_engine", new int[]{5, 10, 15});      // once per run, a defeat revives at this Vigor (André, 10/12/2026)
+
+    /** Whether this Aetherwork does anything in a Rogue Standard run. */
+    public boolean appliesInStandard() {
+        return STANDARD_VALUES.containsKey(id);
+    }
+
+    /** The effect value at a rank, with Rogue Standard's value in a Standard run. */
+    public int getValueAtRank(RogueRun run, int rank) {
+        int[] standard = run != null && run.isStandard() ? STANDARD_VALUES.get(id) : null;
+        if (standard == null) {
+            return getEffectValueAtRank(rank);
+        }
+        return rank < 1 || rank > standard.length ? 0 : standard[rank - 1];
     }
 
     @Override

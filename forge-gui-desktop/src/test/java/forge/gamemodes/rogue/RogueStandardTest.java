@@ -585,6 +585,15 @@ public class RogueStandardTest extends AITest {
 
     // ------------------------------------------------------------------ helpers
 
+    /** GDD 3.11: a won battle pays its type's Echoes times (1 + loop). */
+    @Test
+    public void loopsMultiplyEchoes() {
+        assertEquals(RogueStandard.echoReward(RoguePlaneboundType.NORMAL, 0), 2);
+        assertEquals(RogueStandard.echoReward(RoguePlaneboundType.BOSS, 0), 10);
+        assertEquals(RogueStandard.echoReward(RoguePlaneboundType.BOSS, 1), 20);
+        assertEquals(RogueStandard.echoReward(RoguePlaneboundType.ELITE, 2), 12);
+    }
+
     private static RogueDeck standardDeck(String id) {
         return RogueConfig.loadRogueDecks().stream()
             .filter(d -> d.isStandard() && d.getStartDeck().getName().toLowerCase(Locale.ROOT)

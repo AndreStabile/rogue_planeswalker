@@ -97,6 +97,14 @@ public final class RogueStandard {
         return Math.max(0, damage);
     }
 
+    /**
+     * Echoes for a won battle (GDD 3.11 and 3.12): the type's Echoes times (1 + loop), so a loop pays
+     * double, the next one triple, and the loops feed the Aether's permanent upgrades.
+     */
+    public static int echoReward(RoguePlaneboundType type, int loop) {
+        return type.getEchoReward() * (1 + Math.max(0, loop));
+    }
+
     /** Opponents play a normal 20-life game; the boss gets 25. */
     public static int opponentStartingLife(RoguePlaneboundType type) {
         return type == RoguePlaneboundType.BOSS ? 25 : 20;
