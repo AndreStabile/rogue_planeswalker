@@ -19,7 +19,7 @@ import java.util.function.Predicate;
  * Rules (from the Rogue MtG GDD):
  *   - Vigor 1..20 is stored in the run's current life; Max Vigor is the run's max life.
  *   - Match starting life = 10 + Vigor / 2.
- *   - After a match, Vigor loss = ceil((starting life - final life) / 3), never negative.
+ *   - After a match, Vigor loss = starting life - final life (1 for 1, like Magic life), never negative.
  *   - Map (GDD): 3 acts of 3 battles (2 route battles + boss), 9 battles in all.
  *   - Deck minimum by battle number n (1-based): 30 (battles 1-3), 35 (4-6), 40 (7-9),
  *     with at least 55% nonland cards. Basic lands are free.
@@ -94,7 +94,7 @@ public final class RogueStandard {
 
     public static int vigorLoss(int startingLife, int finalLife) {
         int damage = startingLife - finalLife;
-        return damage <= 0 ? 0 : (damage + 2) / 3;
+        return Math.max(0, damage);
     }
 
     /** Opponents play a normal 20-life game; the boss gets 25. */
@@ -102,9 +102,9 @@ public final class RogueStandard {
         return type == RoguePlaneboundType.BOSS ? 25 : 20;
     }
 
-    /** Vigor restored after a won battle: +2, or +6 after an elite or boss. */
+    /** Vigor restored after a won battle: +3, or +8 after an elite or boss (decided 10/12/2026). */
     public static int victoryHeal(RoguePlaneboundType type) {
-        return type == RoguePlaneboundType.ELITE || type == RoguePlaneboundType.BOSS ? 6 : 2;
+        return type == RoguePlaneboundType.ELITE || type == RoguePlaneboundType.BOSS ? 8 : 3;
     }
 
     public static final String BLACK_MARKET_SEAL = "std_dark_caldaia_black_market_seal";

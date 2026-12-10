@@ -240,7 +240,7 @@ public class RogueStandardActsTest extends AITest {
         run.setStandardMatchStartLife(20);
         int vigor = run.getCurrentLife();
         run.persistMatchLife(14);                                  // lost 1 of 15 = 6 below 20
-        assertEquals(run.getCurrentLife(), vigor - 2);
+        assertEquals(run.getCurrentLife(), vigor - 6);
 
         // Stasis Seal: 4 relic emblems -> 2 stay; the Power Play is not a relic and stays
         RegisteredPlayer sealed = new RegisteredPlayer(new Deck());
@@ -303,7 +303,7 @@ public class RogueStandardActsTest extends AITest {
         ChestEffect.STD_DARK_CALDAIA_BLACK_MARKET_SEAL.onBeforeBazaar(ctx, run);
         assertEquals(ctx.pricePercentAdjustment, -40);
         assertEquals(RogueStandard.victoryHeal(run, RoguePlaneboundType.BOSS), 0);
-        assertEquals(RogueStandard.victoryHeal(run, RoguePlaneboundType.ELITE), 6);
+        assertEquals(RogueStandard.victoryHeal(run, RoguePlaneboundType.ELITE), 8);
         // Vow of the One Spark: one copy, minimum -10
         RogueRun vow = newRun();
         assertNull(RogueStandard.validateDeck(vow, vow.getCurrentDeck(), 1));

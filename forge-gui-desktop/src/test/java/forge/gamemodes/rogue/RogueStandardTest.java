@@ -44,10 +44,10 @@ public class RogueStandardTest extends AITest {
         assertEquals(RogueStandard.startingLife(1), 10);
         assertEquals(RogueStandard.vigorLoss(20, 20), 0);
         assertEquals(RogueStandard.vigorLoss(20, 25), 0);   // life gain never restores Vigor
-        assertEquals(RogueStandard.vigorLoss(20, 19), 1);   // ceil(1/3)
-        assertEquals(RogueStandard.vigorLoss(20, 17), 1);   // ceil(3/3)
-        assertEquals(RogueStandard.vigorLoss(20, 16), 2);   // ceil(4/3)
-        assertEquals(RogueStandard.vigorLoss(20, 1), 7);    // ceil(19/3)
+        assertEquals(RogueStandard.vigorLoss(20, 19), 1);   // 1 for 1
+        assertEquals(RogueStandard.vigorLoss(20, 17), 3);
+        assertEquals(RogueStandard.vigorLoss(20, 16), 4);
+        assertEquals(RogueStandard.vigorLoss(20, 1), 19);
         // GDD 2.4: 30 in battles 1-3, 35 in 4-6, 40 in 7-9
         assertEquals(RogueStandard.minimumDeckSize(1), 30);
         assertEquals(RogueStandard.minimumDeckSize(3), 30);
@@ -57,8 +57,8 @@ public class RogueStandardTest extends AITest {
         assertEquals(RogueStandard.minimumDeckSize(9), 40);
         assertEquals(RogueStandard.opponentStartingLife(RoguePlaneboundType.NORMAL), 20);
         assertEquals(RogueStandard.opponentStartingLife(RoguePlaneboundType.BOSS), 25);
-        assertEquals(RogueStandard.victoryHeal(RoguePlaneboundType.NORMAL), 2);
-        assertEquals(RogueStandard.victoryHeal(RoguePlaneboundType.ELITE), 6);
+        assertEquals(RogueStandard.victoryHeal(RoguePlaneboundType.NORMAL), 3);
+        assertEquals(RogueStandard.victoryHeal(RoguePlaneboundType.ELITE), 8);
     }
 
     @Test
@@ -68,11 +68,11 @@ public class RogueStandardTest extends AITest {
         assertTrue(run.isStandard());
         assertEquals(run.getCurrentLife(), 20);
         run.setStandardMatchStartLife(20);
-        run.persistMatchLife(12);                 // took 8 -> lose 3 Vigor
-        assertEquals(run.getCurrentLife(), 17);
-        run.setStandardMatchStartLife(RogueStandard.startingLife(17)); // 18
-        run.persistMatchLife(18);                 // untouched
-        assertEquals(run.getCurrentLife(), 17);
+        run.persistMatchLife(12);                 // took 8 -> lose 8 Vigor
+        assertEquals(run.getCurrentLife(), 12);
+        run.setStandardMatchStartLife(RogueStandard.startingLife(12)); // 16
+        run.persistMatchLife(16);                 // untouched
+        assertEquals(run.getCurrentLife(), 12);
         run.gainLifeUpToMax(RogueStandard.victoryHeal(RoguePlaneboundType.ELITE));
         assertEquals(run.getCurrentLife(), 20);   // capped at Max Vigor
         run.setStandardMatchStartLife(20);
@@ -101,7 +101,7 @@ public class RogueStandardTest extends AITest {
         run.setStandardMatchStartLife(20);
         run.persistMatchLife(11);                                  // Vigor 20, win ending at 11
         run.gainLifeUpToMax(RogueStandard.victoryHeal(RoguePlaneboundType.NORMAL));
-        assertEquals(run.getCurrentLife(), 19);                    // 20 - ceil(9/3) + 2 = 19
+        assertEquals(run.getCurrentLife(), 14);                    // 20 - 9 + 3 = 14
         assertEquals(RogueStandard.startingLife(7), 13);           // Vigor 7 -> life 13
         run.setCurrentLife(2);
         run.setStandardMatchStartLife(RogueStandard.startingLife(2));
@@ -127,8 +127,8 @@ public class RogueStandardTest extends AITest {
         // Ugin's Scale: loss reduced by 1
         run.addChestEffect(ChestEffect.STD_RELIC_UGINS_SCALE);
         run.setStandardMatchStartLife(20);
-        run.persistMatchLife(14);                                  // ceil(6/3)=2 -> 1
-        assertEquals(run.getCurrentLife(), 19);
+        run.persistMatchLife(14);                                  // 6 -> 5
+        assertEquals(run.getCurrentLife(), 15);
         // Quandrix Reduction Primer: minimum -5
         assertEquals(RogueStandard.minimumDeckSize(run, 7), 40);
         run.addChestEffect(ChestEffect.STD_RELIC_QUANDRIX_REDUCTION_PRIMER);

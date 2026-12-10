@@ -697,7 +697,7 @@ public class RogueRun {
     public void persistMatchLife(int life) {
         lastMatchRawLife = life;
         if (isStandard()) {
-            // Vigor: the match life total is not kept, only a third of the damage taken (rounded up).
+            // Vigor: the match life total is not kept; the damage taken comes off Vigor 1 for 1.
             int start = standardMatchStartLife > 0 ? standardMatchStartLife : RogueStandard.startingLife(currentLife);
             int loss = RogueStandard.vigorLoss(start, life);
             if (hasRunEffect(RogueStandard.UGINS_SCALE)) {
