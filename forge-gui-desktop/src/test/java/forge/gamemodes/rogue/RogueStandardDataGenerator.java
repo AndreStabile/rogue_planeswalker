@@ -76,10 +76,10 @@ public class RogueStandardDataGenerator extends AITest {
         "std_liliana", "std_relic_orzhov_debt_ledger", "std_chandra", "std_relic_mardu_war_drum",
         "std_garruk", "std_relic_garruks_hunting_horn");
 
-    /** Relics per opponent type (normal, elite, boss). Decided 09/12: start at normal 1, elite 2, boss 0; tuned by AI-vs-AI runs to normal 2, elite 2, boss 1. */
+    /** Relics per opponent type (normal, elite, boss). Decided 09/12: start at normal 1, elite 2, boss 0; tuned by AI-vs-AI runs to normal 2, elite 2, boss 1, then boss 3 when opponent life went by act (13/12: bosses 38% with 1 relic, 35% with 2, 23% with 3). */
     static final int[] OPPONENT_RELICS = {
         Integer.getInteger("rogue.relics.normal", 2), Integer.getInteger("rogue.relics.elite", 2),
-        Integer.getInteger("rogue.relics.boss", 1)};
+        Integer.getInteger("rogue.relics.boss", 3)};
 
     /**
      * Gives each Standard opponent relics that fit its deck (tokens, spells, big creatures...), written to

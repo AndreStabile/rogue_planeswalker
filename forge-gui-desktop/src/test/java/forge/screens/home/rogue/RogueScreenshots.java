@@ -1,0 +1,219 @@
+package forge.screens.home.rogue;
+
+import forge.Singletons;
+import forge.gamemodes.rogue.RogueConfig;
+import forge.gamemodes.rogue.RoguePlanebound;
+import forge.gamemodes.rogue.RogueRun;
+import forge.gamemodes.rogue.RogueStandard;
+import forge.gamemodes.rogue.effect.ChestEffect;
+import forge.gamemodes.rogue.effect.ChoiceRerollContext;
+import forge.gamemodes.rogue.flow.NodeBazaarHelper;
+import forge.gamemodes.rogue.flow.RogueFlow;
+import forge.gamemodes.rogue.path.NodePlanebound;
+import forge.gamemodes.rogue.path.RoguePathNode;
+import forge.gui.framework.EDocID;
+import forge.item.PaperCard;
+import forge.screens.home.CHomeUI;
+
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Random;
+import java.util.function.Supplier;
+
+/**
+ * Starts the real Forge window and saves screenshots of the Rogue Planeswalker screens, so the
+ * interface can be reviewed. Needs a display (Xvfb works), for example:
+ * {@code xvfb-run -s "-screen 0 1600x900x24" java -cp ... forge.screens.home.rogue.RogueScreenshots OUT_DIR}
+ * Not a test: nothing in the suite calls it. The run it starts is a real Rogue Standard run with Ajani.
+ */
+public final class RogueScreenshots {
+
+    private static File out;
+    private static int dialogShots;
+
+    public static void main(String[] args) throws Exception {
+        out = new File(args.length > 0 ? args[0] : "rogue-screenshots");
+        out.mkdirs();
+        new Thread(() -> forge.view.Main.main(new String[0]), "forge-main").start();
+        waitFor("main window", () -> Singletons.getView() != null && Singletons.getView().getFrame() != null
+            && Singletons.getView().getFrame().isShowing(), 180);
+        sleep(6000);
+        later(() -> {
+            JFrame f = Singletons.getView().getFrame();
+            f.setBounds(new Rectangle(Toolkit.getDefaultToolkit().getScreenSize()));
+            f.setExtendedState(Frame.MAXIMIZED_BOTH);
+        });
+        sleep(3000);
+        captureDialogs("00-ao-abrir");
+        shot("01-tela-inicial");
+
+        // start screen: an NPC may greet first
+        later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUESTART));
+        sleep(5000);
+        captureDialogs("02-ao-entrar-no-modo");
+        shot("03-escolha-de-personagem");
+
+        CommanderCardPanel ajani = null;
+        for (CommanderCardPanel p : VSubmenuRogueStart.SINGLETON_INSTANCE.getCommanderPanels()) {
+            if (p.getCommander().isStandard() && p.getCommander().getCommanderCardName().startsWith("Ajani")) ajani = p;
+        }
+        if (ajani == null) throw new IllegalStateException("Ajani not on the start screen");
+        CommanderCardPanel chosen = ajani;
+        edt(() -> invoke(CSubmenuRogueStart.SINGLETON_INSTANCE, "onCommanderSelected",
+            new Class<?>[] {CommanderCardPanel.class}, chosen));
+        shot("04-ajani-selecionado");
+
+        // begin the run; it may ask or announce things before the map shows
+        later(() -> invoke(CSubmenuRogueStart.SINGLETON_INSTANCE, "beginNewRun", new Class<?>[0]));
+        RogueFlow flow = CSubmenuRogueMap.SINGLETON_INSTANCE.getFlow();
+        for (int i = 0; i < 8 && (flow.run() == null || dialogShowing()); i++) {
+            sleep(4000);
+            captureDialogs("05-inicio-da-run");
+        }
+        RogueRun run = flow.run();
+        if (run == null) throw new IllegalStateException("the run did not start");
+        later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUEMAP));
+        sleep(5000);
+        captureDialogs("06-ao-abrir-o-mapa");
+        shot("07-mapa");
+
+        // the tutorials were captured above; the dialogs below are shown without them
+        forge.gamemodes.rogue.RogueMetaProgress.getInstance().markAllTutorialsSeen();
+        // the dialogs of a run, opened with real data from this run
+        RoguePlanebound defeated = RogueConfig.loadPlanebounds().get(0);
+        List<PaperCard> steal = RogueStandard.stealOptions(run, RogueConfig.loadPlaneboundDeck(defeated), 3, new Random(1));
+        modal("08-carta-roubada", () -> new CardRewardDialog(RogueStandard.message("lblRogueStdStealTitle"), steal, 1,
+            RogueStandard.message("lblRogueStdStealReroll", 15), 15, true, run.getCurrentGold()).show());
+        modal("09-loja", () -> {
+            BazaarDialog d = new BazaarDialog(NodeBazaarHelper.buildStandardInventory(run, new Random(2)), run, 110,
+                RogueStandard.message("lblRogueStdShop"), RogueStandard.message("lblRogueStdShopReroll", 10), 10, 0);
+            d.setRerollEnabled(true);
+            d.show();
+        });
+        List<PaperCard> booster = RogueStandard.openBooster("FDN");
+        modal("10-booster-aberto", () -> new CardSelectionDialog(RogueStandard.message("lblRogueStdBoosterKeep"),
+            "Foundations", booster, run, 0, booster.size(), null).show());
+        List<ChestEffect> dark = ChestEffect.getAvailableDarkRelics(run);
+        modal("11-bau-de-reliquias-sombrias", () -> new ChestDialog(dark.subList(0, Math.min(3, dark.size())), run,
+            new ChoiceRerollContext()).show());
+
+        // last: enter the first battle, which opens the match screen
+        RoguePathNode target = null;
+        for (RoguePathNode n : run.getPath().getNodesInRow(run.getCurrentNode().getRowIndex() + 1)) {
+            if (n instanceof NodePlanebound) { target = n; break; }
+        }
+        if (target == null) {
+            for (RoguePathNode n : run.getPath().getNodesInRow(run.getCurrentNode().getRowIndex())) {
+                if (n instanceof NodePlanebound) { target = n; break; }
+            }
+        }
+        if (target != null) {
+            int index = run.getPath().getNodes().indexOf(target);
+            edt(() -> flow.select(index));
+            shot("12-mapa-com-no-escolhido");
+            later(flow::enter);
+            sleep(20000);
+            captureDialogs("13-antes-da-partida");
+            shot("14-partida");
+            sleep(8000);
+            shot("15-partida-depois");
+        }
+        System.out.println("SHOTS done");
+        System.exit(0);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static void modal(String name, Runnable open) throws Exception {
+        later(() -> {
+            try {
+                open.run();
+            } catch (RuntimeException e) {
+                e.printStackTrace();
+            }
+        });
+        sleep(5000);
+        shot(name);
+        closeDialogs();
+        sleep(1000);
+    }
+
+    private static void invoke(Object target, String method, Class<?>[] types, Object... args) {
+        try {
+            Method m = target.getClass().getDeclaredMethod(method, types);
+            m.setAccessible(true);
+            m.invoke(target, args);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void edt(Runnable r) throws Exception {
+        SwingUtilities.invokeAndWait(r);
+    }
+
+    private static void later(Runnable r) {
+        SwingUtilities.invokeLater(r);
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void waitFor(String what, Supplier<Boolean> ok, int seconds) {
+        for (int i = 0; i < seconds * 2; i++) {
+            try {
+                if (ok.get()) return;
+            } catch (RuntimeException ignored) {
+                // not ready yet
+            }
+            sleep(500);
+        }
+        throw new IllegalStateException("timed out waiting for " + what);
+    }
+
+    private static void shot(String name) throws Exception {
+        sleep(1500);
+        BufferedImage img = new Robot().createScreenCapture(new Rectangle(Toolkit.getDefaultToolkit().getScreenSize()));
+        File f = new File(out, name + ".png");
+        ImageIO.write(img, "png", f);
+        System.out.println("SHOT " + f.getAbsolutePath());
+    }
+
+    /** Saves and closes every dialog that is showing, one at a time. */
+    private static void captureDialogs(String prefix) throws Exception {
+        for (int i = 0; i < 6 && dialogShowing(); i++) {
+            shot(prefix + "-" + (++dialogShots));
+            closeDialogs();
+            sleep(3000);
+        }
+    }
+
+    private static void closeDialogs() throws Exception {
+        edt(() -> {
+            for (Window w : Window.getWindows()) {
+                if (w instanceof Dialog && w.isShowing()) {
+                    w.dispose();
+                }
+            }
+        });
+    }
+
+    private static boolean dialogShowing() {
+        for (Window w : Window.getWindows()) {
+            if (w instanceof Dialog && w.isShowing()) return true;
+        }
+        return false;
+    }
+
+    private RogueScreenshots() { }
+}

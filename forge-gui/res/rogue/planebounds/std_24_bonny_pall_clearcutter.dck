@@ -5,7 +5,7 @@ avatarIndex=82
 type=2
 minRow=6
 format=standard
-relics=std_relic_garruks_hunting_horn
+relics=std_relic_garruks_hunting_horn,std_relic_akroan_medal_of_valor,std_relic_shard_of_the_blackblade
 tier=4
 measuredHeroWinRate=20
 [Commander]

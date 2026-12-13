@@ -137,6 +137,30 @@ public class RoguePlaneswalkerTest extends AITest {
         assertEquals(p.getLife(), life);
     }
 
+    /** 13/12/2026: only the deck size counts (30/35/40); any mix of lands and spells is allowed. */
+    @Test
+    public void deckSizeHasNoLandRatio() {
+        RogueStandard.setActive(true);
+        PaperCard plains = forge.model.FModel.getMagicDb().getCommonCards().getCard("Plains");
+        PaperCard spell = forge.model.FModel.getMagicDb().getCommonCards().getCard("Burst Lightning");
+        Deck lands = new Deck();
+        lands.getMain().add(plains, 28);
+        lands.getMain().add(spell, 2);
+        assertNull(RogueStandard.validateDeck(lands, 1), "28 lands of 30 is fine");
+        Deck spells = new Deck();
+        spells.getMain().add(spell, 4);
+        for (String name : List.of("Choco-Comet", "Fiery Annihilation", "Torch the Tower", "Imodane's Recruiter",
+                "Reckless Detective", "Explosive Prodigy", "Terrapact Intimidator")) {
+            spells.getMain().add(forge.model.FModel.getMagicDb().getCommonCards().getCard(name), 4);
+        }
+        spells.getMain().add(plains, 2);
+        assertEquals(spells.getMain().countAll(), 34);
+        assertNull(RogueStandard.validateDeck(spells, 1), "2 lands of 34 is fine");
+        assertNotNull(RogueStandard.validateDeck(spells, 4), "but act 2 still needs 35 cards");
+        lands.getMain().remove(plains, 1);
+        assertNotNull(RogueStandard.validateDeck(lands, 1), "29 cards is too few");
+    }
+
     /** The starter decks keep the GDD shape after the balance swaps: 30 cards, 13 basics, 4 copies at most. */
     @Test
     public void starterDecksStayLegal() {
