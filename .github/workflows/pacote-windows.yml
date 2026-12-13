@@ -40,6 +40,8 @@ jobs:
           mv jre-tmp/* "$D/jre"
           test -f "$D/jre/bin/javaw.exe"
           cp windows/Jogar.bat windows/LEIA-ME.txt "$D/"
+          # O git guarda com LF; o Windows prefere CRLF
+          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt"
           du -sh "$D"
 
       - uses: actions/upload-artifact@v7
