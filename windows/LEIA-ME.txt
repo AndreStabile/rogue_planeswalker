@@ -1,0 +1,21 @@
+ROGUE PLANESWALKER - PACOTE PARA WINDOWS
+========================================
+
+Nada para instalar: o Java ja vem na pasta "jre".
+
+1. Descompacte o zip inteiro numa pasta (por exemplo, D:\Jogos\RoguePlaneswalker).
+   Nao abra direto de dentro do zip.
+2. Clique duas vezes em Jogar.bat.
+   Se o Windows mostrar "O Windows protegeu o computador", clique em
+   "Mais informacoes" e depois em "Executar assim mesmo".
+3. Na primeira vez, o jogo pergunta se pode baixar o indice de imagens das
+   cartas. Escolha "Download Now" (precisa de internet).
+4. No menu da esquerda, va em Rogue Planeswalker > Start New Run.
+
+Seus saves ficam em %APPDATA%\Forge. Para atualizar o jogo, troque esta pasta
+pela nova; os saves continuam.
+
+O jogo usa ate 3 GB de memoria. Se o PC tiver pouca memoria e o jogo nao abrir,
+edite Jogar.bat e troque -Xmx3g por -Xmx2g.
+
+Para o playtest: anote cada partida em playtest/partidas.csv (projeto Jogos).

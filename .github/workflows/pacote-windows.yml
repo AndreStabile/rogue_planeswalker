@@ -1,0 +1,49 @@
+# Monta o Rogue Planeswalker para Windows: o jogo, os recursos e um Java 17 portatil,
+# com um Jogar.bat de dois cliques. Nada para instalar no PC de quem joga.
+# Roda ao enviar a branch pacote-windows ou pelo botao "Run workflow".
+# O zip sai em Artifacts, na pagina da execucao.
+
+name: Pacote Windows (Rogue Planeswalker)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pacote-windows]
+
+permissions:
+  contents: read
+
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      - name: Compilar o jogo
+        run: mvn -B -q -pl forge-gui-desktop -am package -DskipTests -Dcheckstyle.skip -Dlaunch4j.skip=true
+
+      - name: Montar a pasta
+        run: |
+          D=pacote/RoguePlaneswalker
+          mkdir -p "$D/jogo"
+          cp forge-gui-desktop/target/forge-gui-desktop-*-jar-with-dependencies.jar "$D/jogo/forge.jar"
+          # O Forge procura os recursos em res/, ao lado do jar
+          cp -r forge-gui/res "$D/jogo/res"
+          curl -fsSL -o jre.zip "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk"
+          unzip -q jre.zip -d jre-tmp
+          mv jre-tmp/* "$D/jre"
+          test -f "$D/jre/bin/javaw.exe"
+          cp windows/Jogar.bat windows/LEIA-ME.txt "$D/"
+          du -sh "$D"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RoguePlaneswalker-Windows
+          path: pacote/
+          retention-days: 14
