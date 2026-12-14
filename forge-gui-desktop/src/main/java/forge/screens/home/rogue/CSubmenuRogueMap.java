@@ -90,7 +90,17 @@ public enum CSubmenuRogueMap implements ICDoc {
 
   private void updateView() {
     view.updateDisplay(flow.run());
+    colorButtons(flow.run() != null && flow.run().isStandard());
     updateViewWithSelection();
+  }
+
+  /** Rogue Planeswalker's own button colours on the map; Rogue Commander keeps the skin. */
+  private void colorButtons(boolean standard) {
+    RogueMatchLook.colorButton(view.getBtnEnterNode(), RogueMatchLook.BUTTON_PRIMARY, standard);
+    RogueMatchLook.colorButton(view.getBtnEditDeck(), RogueMatchLook.BUTTON_SECONDARY, standard);
+    RogueMatchLook.colorButton(view.getBtnRerollPlane(), RogueMatchLook.BUTTON_SECONDARY, standard);
+    RogueMatchLook.colorButton(view.getBtnBackToHome(), RogueMatchLook.BUTTON_SECONDARY, standard);
+    RogueMatchLook.colorButton(view.getBtnAbandonRun(), RogueMatchLook.BUTTON_DANGER, standard);
   }
 
   /**

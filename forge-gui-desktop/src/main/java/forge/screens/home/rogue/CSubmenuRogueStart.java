@@ -342,6 +342,14 @@ public enum CSubmenuRogueStart implements ICDoc {
     }
   }
 
+  /** Rogue Planeswalker's own button colours; Rogue Commander keeps the skin. */
+  private void colorButtons(boolean standard) {
+    RogueMatchLook.colorButton(view.getBtnBeginRun(), RogueMatchLook.BUTTON_PRIMARY, standard);
+    RogueMatchLook.colorButton(view.getBtnStats(), RogueMatchLook.BUTTON_SECONDARY, standard);
+    RogueMatchLook.colorButton(view.getBtnAether(), RogueMatchLook.BUTTON_SECONDARY, standard);
+    RogueMatchLook.colorButton(view.getBtnHistory(), RogueMatchLook.BUTTON_SECONDARY, standard);
+  }
+
   private boolean isGeneratedCommanderSelected() {
     return view.getChkRandomRogueCommander().isSelected() || view.getChkChooseRogueCommander().isSelected();
   }
@@ -356,6 +364,7 @@ public enum CSubmenuRogueStart implements ICDoc {
 
   private void updateCommanderDetails(CommanderCardPanel panel) {
     RogueDeck deck = panel.getCommander();
+    colorButtons(deck.isStandard());
 
     if (panel.isLocked()) {
       // Show unlock condition for locked commanders
