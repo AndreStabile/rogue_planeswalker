@@ -185,6 +185,9 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       lblCommanderName.setText(run.isStandard()
           ? forge.gamemodes.rogue.RogueStandard.displayName(commander.name()) : commander.name());
       lblCommanderAvatar.setIcon(FSkin.getAvatars().get(RogueUIHelper.getAvailableAvatarIndex(commander.avatarIndex())));
+      if (run.isStandard()) {
+        showPlaneswalkerPortrait(commander.name(), true);
+      }
       boolean standard = run.isStandard();
       lblLife.setText(localizer.getMessage(standard ? "lblRogueStdVigorTotal" : LIFE_TOTAL_KEY,
           run.getCurrentLife(), run.getMaxLife()));
@@ -223,6 +226,35 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       mapPanel.clearPath();
     }
   }
+
+  /**
+   * Rogue Planeswalker: the header portrait is the planeswalker card's art, cropped square
+   * (phase 2 of the new look, 14/12/2026). It refreshes when the card image arrives.
+   */
+  private void showPlaneswalkerPortrait(String cardName, boolean fetch) {
+    forge.item.PaperCard card = forge.model.FModel.getMagicDb().getCommonCards().getCard(cardName);
+    if (card == null) {
+      return;
+    }
+    // fetch at most once, so a missing image cannot loop
+    java.awt.image.BufferedImage image = fetch
+        ? CardUtil.getCardImageAndFetchIfNeeded(card.getImageKey(false),
+            () -> javax.swing.SwingUtilities.invokeLater(() -> showPlaneswalkerPortrait(cardName, false)))
+        : forge.ImageCache.getCardOriginalImageInfo(card.getImageKey(false), true).getLeft();
+    if (image == null) {
+      return;
+    }
+    java.awt.image.BufferedImage art = NodePlaneboundPanel.cropArt(image);
+    int side = Math.min(art.getWidth(), art.getHeight());
+    java.awt.image.BufferedImage square = art.getSubimage((art.getWidth() - side) / 2, 0, side, side);
+    java.awt.Image scaled = square.getScaledInstance(PORTRAIT_SIZE, PORTRAIT_SIZE, java.awt.Image.SCALE_SMOOTH);
+    lblCommanderAvatar.setIcon(new javax.swing.ImageIcon(scaled));
+    lblCommanderAvatar.setPreferredSize(new Dimension(PORTRAIT_SIZE, PORTRAIT_SIZE));
+    lblCommanderAvatar.revalidate();
+    lblCommanderAvatar.repaint();
+  }
+
+  private static final int PORTRAIT_SIZE = 56;
 
   private void updateDescension(int descLevel) {
     lblDescension.setVisible(descLevel > 0);

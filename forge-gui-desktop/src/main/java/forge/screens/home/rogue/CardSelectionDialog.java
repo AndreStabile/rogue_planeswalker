@@ -33,7 +33,11 @@ public class CardSelectionDialog {
   private static final int BASE_CARD_WIDTH = 240;
   private static final int CARD_SPACING = 15;
   private static final int PADDING = 20;
-  private static final int CARDS_PER_ROW = 4;
+  private static final int CARDS_PER_ROW_FEW = 4;
+  /** An opened booster (14 cards) fits in 2 rows of 7, with no scrolling (decided 14/12/2026). */
+  private static final int CARDS_PER_ROW_MANY = 7;
+  private static final int MANY_CARDS = 8;
+  private static final int BASE_CARD_WIDTH_MANY = 180;
   private static final int HEADER_HEIGHT = 65;
 
   private final String title;
@@ -49,6 +53,8 @@ public class CardSelectionDialog {
   private final FLabel lblInfo;
   private FOptionPane optionPane;
   private CardUtil zoomUtil;
+  private final int cardsPerRow;
+  private final int baseCardWidth;
 
   public CardSelectionDialog(String title, String subtitle, List<PaperCard> cards,
       RogueRun currentRun, int minSelections, int maxSelections,
@@ -61,6 +67,9 @@ public class CardSelectionDialog {
     this.maxSelections = maxSelections;
     this.selectedCards = new HashSet<>();
     this.cardPanels = new ArrayList<>();
+    boolean many = cards.size() > MANY_CARDS;
+    this.cardsPerRow = many ? CARDS_PER_ROW_MANY : CARDS_PER_ROW_FEW;
+    this.baseCardWidth = many ? BASE_CARD_WIDTH_MANY : BASE_CARD_WIDTH;
 
     lblTitle = new FLabel.Builder()
         .text(title)
@@ -84,9 +93,9 @@ public class CardSelectionDialog {
     }
 
     // Calculate grid preferred size
-    int numRows = (int) Math.ceil(cards.size() / (double) CARDS_PER_ROW);
-    int cardHeight = Math.round(BASE_CARD_WIDTH * CardPanel.ASPECT_RATIO);
-    int gridWidth = CARDS_PER_ROW * (BASE_CARD_WIDTH + CARD_SPACING) - CARD_SPACING + 2 * PADDING;
+    int numRows = (int) Math.ceil(cards.size() / (double) cardsPerRow);
+    int cardHeight = Math.round(baseCardWidth * CardPanel.ASPECT_RATIO);
+    int gridWidth = cardsPerRow * (baseCardWidth + CARD_SPACING) - CARD_SPACING + 2 * PADDING;
     int gridHeight = numRows * (cardHeight + CARD_SPACING) - CARD_SPACING + PADDING;
     gridPanel.setPreferredSize(new Dimension(gridWidth, gridHeight));
   }
@@ -113,7 +122,7 @@ public class CardSelectionDialog {
     // Dialog size — fit screen
     Dimension screenSize = RogueUIHelper.getUsableDefaultScreenSize();
     int dialogWidth = Math.min((int) (screenSize.width * 0.9),
-        CARDS_PER_ROW * (BASE_CARD_WIDTH + CARD_SPACING) + 2 * PADDING + 30); // +30 for scrollbar
+        cardsPerRow * (baseCardWidth + CARD_SPACING) + 2 * PADDING + 30); // +30 for scrollbar
     int dialogHeight = (int) (screenSize.height * 0.85) - 80;
 
     Dimension dialogSize = new Dimension(dialogWidth, dialogHeight);
@@ -180,16 +189,16 @@ public class CardSelectionDialog {
       int availableWidth = totalWidth - 2 * PADDING;
 
       // Scale cards to fit available width
-      int desiredRowWidth = CARDS_PER_ROW * (BASE_CARD_WIDTH + CARD_SPACING) - CARD_SPACING;
+      int desiredRowWidth = cardsPerRow * (baseCardWidth + CARD_SPACING) - CARD_SPACING;
       float scale = Math.min(1.0f, (float) availableWidth / desiredRowWidth);
-      int cardWidth = Math.round(BASE_CARD_WIDTH * scale);
+      int cardWidth = Math.round(baseCardWidth * scale);
       int cardHeight = Math.round(cardWidth * CardPanel.ASPECT_RATIO);
       int spacing = Math.round(CARD_SPACING * scale);
 
       int y = PADDING / 2;
       int cardIndex = 0;
       while (cardIndex < cardPanels.size()) {
-        int cardsInRow = Math.min(CARDS_PER_ROW, cardPanels.size() - cardIndex);
+        int cardsInRow = Math.min(cardsPerRow, cardPanels.size() - cardIndex);
         int rowWidth = cardsInRow * cardWidth + (cardsInRow - 1) * spacing;
         int x = (totalWidth - rowWidth) / 2;
 

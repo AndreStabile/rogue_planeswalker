@@ -170,6 +170,23 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
       pnlLifeRow.add(curseMark);
     }
 
+    if (standardOpponent && type != null) {
+      // Rogue Planeswalker: say what kind of opponent this is, next to its life
+      String typeKey = switch (type) {
+        case ELITE -> "lblRogueStdTypeElite";
+        case BOSS -> "lblRogueStdTypeBoss";
+        default -> "lblRogueStdTypeNormal";
+      };
+      JLabel lblType = new JLabel(Localizer.getInstance().getMessage(typeKey));
+      lblType.setFont(FSkin.getRelativeBoldFont(12).getBaseFont());
+      Color typeColor = type == RoguePlaneboundType.BOSS ? new Color(235, 90, 80)
+          : type == RoguePlaneboundType.ELITE ? new Color(240, 200, 70)
+          : FSkin.getColor(FSkin.Colors.CLR_TEXT).getColor();
+      lblType.setForeground(typeColor);
+      lblType.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 0, 0, 8));
+      pnlLifeRow.add(lblType);
+    }
+
     int planeboundLife = node.getPlaneboundLife(planeboundRowCount);
     lblLifeTotal = new JLabel(Integer.toString(planeboundLife));
     lblLifeTotal.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_LIFE).resize(14, 14).getIcon());
