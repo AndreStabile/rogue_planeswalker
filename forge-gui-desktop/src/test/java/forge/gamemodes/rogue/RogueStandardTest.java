@@ -55,8 +55,15 @@ public class RogueStandardTest extends AITest {
         assertEquals(RogueStandard.minimumDeckSize(6), 35);
         assertEquals(RogueStandard.minimumDeckSize(7), 40);
         assertEquals(RogueStandard.minimumDeckSize(9), 40);
-        assertEquals(RogueStandard.opponentStartingLife(RoguePlaneboundType.NORMAL), 20);
-        assertEquals(RogueStandard.opponentStartingLife(RoguePlaneboundType.BOSS), 25);
+        // opponents' life by act (13/12/2026): 10, 15, 20, and each act's boss 5 more
+        assertEquals(RogueStandard.opponentStartingLife(1, RoguePlaneboundType.NORMAL), 10);
+        assertEquals(RogueStandard.opponentStartingLife(2, RoguePlaneboundType.ELITE), 10);
+        assertEquals(RogueStandard.opponentStartingLife(3, RoguePlaneboundType.BOSS), 15);
+        assertEquals(RogueStandard.opponentStartingLife(4, RoguePlaneboundType.NORMAL), 15);
+        assertEquals(RogueStandard.opponentStartingLife(6, RoguePlaneboundType.BOSS), 20);
+        assertEquals(RogueStandard.opponentStartingLife(7, RoguePlaneboundType.NORMAL), 20);
+        assertEquals(RogueStandard.opponentStartingLife(9, RoguePlaneboundType.BOSS), 25);
+        assertEquals(RogueStandard.opponentStartingLife(12, RoguePlaneboundType.BOSS), 25);
         assertEquals(RogueStandard.victoryHeal(RoguePlaneboundType.NORMAL), 3);
         assertEquals(RogueStandard.victoryHeal(RoguePlaneboundType.ELITE), 8);
     }
@@ -467,7 +474,7 @@ public class RogueStandardTest extends AITest {
         int withRelics = 0;
         for (RoguePlanebound pb : pbs) {
             List<String> ids = RogueConfig.loadPlaneboundRelics(pb);
-            int expected = pb.type() == RoguePlaneboundType.BOSS ? 1 : 2; // bosses: 1 since 09/12 (round 3, at most 30%)
+            int expected = pb.type() == RoguePlaneboundType.BOSS ? 3 : 2; // bosses: 1 since 09/12, 3 since 13/12 (life by act; at most 30%)
             assertEquals(ids.size(), expected, pb.deckPath());
             assertEquals(new java.util.HashSet<>(ids).size(), ids.size(), "no duplicate relic: " + pb.deckPath());
             for (String id : ids) {
@@ -522,7 +529,7 @@ public class RogueStandardTest extends AITest {
                     hero.setPlayer(GamePlayerUtil.createAiPlayer("Hero", 0));
                     hero.addExtraCardsInCommandZone(List.of(RogueStandard.powerPlay()));
                     RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
-                    villain.setStartingLife(RogueStandard.opponentStartingLife(pb.type()));
+                    villain.setStartingLife(RogueStandard.opponentStartingLife(pb.minRow() / 3 * 3 + 1, pb.type()));
                     villain.setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
                     RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(pb), villain);
                     if (c.getStartingRelic() != null) {

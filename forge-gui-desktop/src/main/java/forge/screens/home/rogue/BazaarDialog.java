@@ -55,6 +55,12 @@ public class BazaarDialog {
   private static final int MAX_ROWS = 2;
   private static final int HEADER_HEIGHT = 95;
   private static final int TABBED_HEADER_HEIGHT = 30;
+  private static final int SECTION_TITLE_HEIGHT = 26;
+  private static final int SHELF_GAP = 50;
+
+  /** A titled group of offers in Rogue Planeswalker's shop. */
+  private record Shelf(String title, List<BazaarItem> items) {
+  }
 
   private final MainPanel panel;
   private CardUtil zoomUtil;
@@ -140,6 +146,12 @@ public class BazaarDialog {
 
     int cardsPerRow = getMaxCardsPerRow();
     int numRows = getMaxRowCount();
+    boolean vitrine = isStandardVitrine();
+    if (vitrine) {
+      // two shelves: boosters and relics side by side, then the single cards
+      cardsPerRow = Math.max(boosterItems().size() + relicItems().size(), singleItems().size()) + 1;
+      numRows = 2;
+    }
 
     GraphicsConfiguration gc = GraphicsEnvironment.getLocalGraphicsEnvironment()
         .getDefaultScreenDevice().getDefaultConfiguration();
@@ -155,7 +167,9 @@ public class BazaarDialog {
     int baseCardHeight = baseCardImageHeight + PRICE_LABEL_HEIGHT;
     int desiredWidth = cardsPerRow * (BASE_CARD_WIDTH + CARD_SPACING) - CARD_SPACING + 40;
     int desiredHeight = numRows * (baseCardHeight + 15) - 15 + HEADER_HEIGHT + 15;
-    if (!specialItems.isEmpty()) {
+    if (vitrine) {
+      desiredHeight += 2 * SECTION_TITLE_HEIGHT;
+    } else if (!specialItems.isEmpty()) {
       desiredHeight += TABBED_HEADER_HEIGHT;
     }
 
@@ -175,6 +189,31 @@ public class BazaarDialog {
 
   public void setRerollEnabled(boolean enabled) {
     this.rerollEnabled = enabled;
+  }
+
+  /** Rogue Planeswalker's shop shows shelves with titles instead of tabs (decided 14/12/2026). */
+  private boolean isStandardVitrine() {
+    return run != null && run.isStandard() && !boosterItems().isEmpty();
+  }
+
+  private List<BazaarItem> boosterItems() {
+    List<BazaarItem> items = new ArrayList<>();
+    for (BazaarItem item : cardItems) {
+      if (forge.gamemodes.rogue.RogueStandard.boosterSet(item.card()) != null) {
+        items.add(item);
+      }
+    }
+    return items;
+  }
+
+  private List<BazaarItem> singleItems() {
+    List<BazaarItem> items = new ArrayList<>(cardItems);
+    items.removeAll(boosterItems());
+    return items;
+  }
+
+  private List<BazaarItem> relicItems() {
+    return new ArrayList<>(specialItems);
   }
 
   private void splitItems() {
@@ -332,6 +371,22 @@ public class BazaarDialog {
     }
 
     private void setupShopPanels(int selectedTabIndex) {
+      if (isStandardVitrine()) {
+        Localizer localizer = Localizer.getInstance();
+        List<List<Shelf>> shelfRows = new ArrayList<>();
+        List<Shelf> top = new ArrayList<>();
+        top.add(new Shelf(localizer.getMessage("lblRogueStdShopBoosters"), boosterItems()));
+        if (!relicItems().isEmpty()) {
+          top.add(new Shelf(localizer.getMessage("lblRogueStdRelicsTab"), relicItems()));
+        }
+        shelfRows.add(top);
+        if (!singleItems().isEmpty()) {
+          shelfRows.add(List.of(new Shelf(localizer.getMessage("lblRogueStdShopSingles"), singleItems())));
+        }
+        cardGridPanel = new ShopGridPanel(shelfRows, true);
+        add(cardGridPanel);
+        return;
+      }
       cardGridPanel = new ShopGridPanel(buildRows(cardItems));
       if (specialItems.isEmpty()) {
         add(cardGridPanel);
@@ -354,7 +409,8 @@ public class BazaarDialog {
       ShopGridPanel specialGridPanel = new ShopGridPanel(specialRows);
       tabbedPane = new FTabbedPane();
       tabbedPane.addTab(Localizer.getInstance().getMessage("lblCards"), cardGridPanel);
-      tabbedPane.addTab(Localizer.getInstance().getMessage("lblRogueTraitsAndCarryCards"), specialGridPanel);
+      tabbedPane.addTab(Localizer.getInstance().getMessage(forge.gamemodes.rogue.RogueStandard.isActive()
+          ? "lblRogueStdRelicsTab" : "lblRogueTraitsAndCarryCards"), specialGridPanel);
       tabbedPane.setSelectedIndex(Math.max(0, Math.min(selectedTabIndex, tabbedPane.getTabCount() - 1)));
       add(tabbedPane);
     }
@@ -406,6 +462,43 @@ public class BazaarDialog {
 
     private class ShopGridPanel extends SkinnedPanel {
       private final List<List<SelectableCardPanel>> rows = new ArrayList<>();
+      /** Vitrine mode: per row, the shelves (a title over its cards). */
+      private final List<List<Shelf>> shelfRows = new ArrayList<>();
+      private final List<List<List<SelectableCardPanel>>> shelfPanels = new ArrayList<>();
+      private final List<List<FLabel>> shelfTitles = new ArrayList<>();
+
+      private ShopGridPanel(List<List<Shelf>> shelves, boolean vitrine) {
+        super(null);
+        setOpaque(false);
+        for (List<Shelf> shelfRow : shelves) {
+          List<List<SelectableCardPanel>> rowPanels = new ArrayList<>();
+          List<FLabel> rowTitles = new ArrayList<>();
+          List<SelectableCardPanel> flat = new ArrayList<>();
+          for (Shelf shelf : shelfRow) {
+            FLabel title = new FLabel.Builder().text(shelf.title()).fontSize(15).fontStyle(Font.BOLD)
+                .fontAlign(SwingConstants.LEFT).build();
+            add(title);
+            rowTitles.add(title);
+            List<SelectableCardPanel> panels = new ArrayList<>();
+            for (BazaarItem item : shelf.items()) {
+              SelectableCardPanel cardPanel = new SelectableCardPanel(item);
+              cardPanels.add(cardPanel);
+              panels.add(cardPanel);
+              flat.add(cardPanel);
+              add(cardPanel);
+            }
+            rowPanels.add(panels);
+          }
+          shelfRows.add(shelfRow);
+          shelfPanels.add(rowPanels);
+          shelfTitles.add(rowTitles);
+          rows.add(flat);
+        }
+      }
+
+      private boolean isVitrine() {
+        return !shelfRows.isEmpty();
+      }
 
       private ShopGridPanel(List<List<BazaarItem>> itemRows) {
         super(null);
@@ -429,10 +522,40 @@ public class BazaarDialog {
         }
 
         calculateCardSize();
+        if (isVitrine()) {
+          layoutShelves();
+          return;
+        }
         int y = 0;
         for (List<SelectableCardPanel> row : rows) {
           layoutRow(row, y);
           y += cardHeight + 15;
+        }
+      }
+
+      /** Each row centers its shelves, with a gap between them and the shelf title above its cards. */
+      private void layoutShelves() {
+        int y = 0;
+        for (int r = 0; r < shelfPanels.size(); r++) {
+          List<List<SelectableCardPanel>> rowShelves = shelfPanels.get(r);
+          int rowWidth = 0;
+          for (List<SelectableCardPanel> shelf : rowShelves) {
+            rowWidth += shelf.size() * cardWidth + Math.max(0, shelf.size() - 1) * CARD_SPACING;
+          }
+          rowWidth += Math.max(0, rowShelves.size() - 1) * SHELF_GAP;
+          int x = (getWidth() - rowWidth) / 2;
+          for (int s = 0; s < rowShelves.size(); s++) {
+            List<SelectableCardPanel> shelf = rowShelves.get(s);
+            int shelfWidth = shelf.size() * cardWidth + Math.max(0, shelf.size() - 1) * CARD_SPACING;
+            shelfTitles.get(r).get(s).setBounds(x, y, Math.max(shelfWidth, 160), SECTION_TITLE_HEIGHT);
+            int cx = x;
+            for (SelectableCardPanel cardPanel : shelf) {
+              cardPanel.setBounds(cx, y + SECTION_TITLE_HEIGHT, cardWidth, cardHeight);
+              cx += cardWidth + CARD_SPACING;
+            }
+            x += shelfWidth + SHELF_GAP;
+          }
+          y += SECTION_TITLE_HEIGHT + cardHeight + 15;
         }
       }
 
@@ -444,6 +567,19 @@ public class BazaarDialog {
             .max()
             .orElse(1);
         int numRows = Math.min(MAX_ROWS, rows.size());
+        if (isVitrine()) {
+          // the widest shelf row decides the card size; titles take their own height
+          cardsPerRow = 0;
+          for (List<List<SelectableCardPanel>> rowShelves : shelfPanels) {
+            int count = 0;
+            for (List<SelectableCardPanel> shelf : rowShelves) {
+              count += shelf.size();
+            }
+            cardsPerRow = Math.max(cardsPerRow, count + (rowShelves.size() - 1) * SHELF_GAP / BASE_CARD_WIDTH + 1);
+          }
+          numRows = shelfPanels.size();
+          availableHeight -= numRows * SECTION_TITLE_HEIGHT;
+        }
 
         int baseCardImageHeight = Math.round(BASE_CARD_WIDTH * CardPanel.ASPECT_RATIO);
         int baseCardHeight = baseCardImageHeight + PRICE_LABEL_HEIGHT;
@@ -480,6 +616,19 @@ public class BazaarDialog {
 
     public void reveal() {
       flip();
+    }
+
+    /** Rogue Planeswalker boosters show a drawn pack, not the generic card frame. */
+    @Override
+    protected void updateCardDisplay() {
+      String set = run != null && run.isStandard() ? forge.gamemodes.rogue.RogueStandard.boosterSet(card) : null;
+      if (!faceDown && set != null) {
+        cardPicture.setItem(BoosterArt.render(set,
+            forge.gamemodes.rogue.RogueStandard.displayName(card.getName()),
+            Localizer.getInstance().getMessage("lblRogueStdPlayBooster")));
+        return;
+      }
+      super.updateCardDisplay();
     }
 
     @Override

@@ -372,8 +372,9 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
     pnlActions.add(btnAether);
     pnlActions.add(btnHistory);
     pnlActions.add(btnStats);
-    pnlActions.add(btnGeneratePlanebound);
     if (ForgePreferences.DEV_MODE) {
+      // A tool for making opponent decks: only in developer mode (decided 14/12/2026)
+      pnlActions.add(btnGeneratePlanebound);
       pnlActions.add(btnDevUnlockAll);
       pnlActions.add(btnDevNPCProgress);
     }

@@ -88,6 +88,26 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       .fontStyle(Font.BOLD)
       .build();
 
+  /** Rogue Planeswalker: the chosen opponent's colors and relics, under the header. */
+  private final FLabel lblOpponentPreview = new FLabel.Builder()
+      .text("")
+      .fontSize(13)
+      .build();
+
+  /** Shows the chosen opponent's preview; null hides the line. */
+  public void setOpponentPreview(String[] preview) {
+    lblOpponentPreview.setVisible(preview != null);
+    lblOpponentPreview.setText(preview == null ? "" : preview[0]);
+    lblOpponentPreview.setToolTipText(preview == null ? null : preview[1]);
+  }
+
+  /** Rogue Planeswalker: "Act 1 - Battle 2 of 9". */
+  private final FLabel lblProgress = new FLabel.Builder()
+      .text("")
+      .fontSize(14)
+      .fontStyle(Font.BOLD)
+      .build();
+
   private final FLabel lblDescension = new FLabel.Builder()
       .text("")
       .fontSize(14)
@@ -124,6 +144,8 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     lblDescension.setVisible(false);
     lblEndless.setIcon(FSkin.getIcon(FSkinProp.ICO_QUEST_CHARM));
     lblEndless.setVisible(false);
+    lblProgress.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_MAP).resize(16, 16).getIcon());
+    lblProgress.setVisible(false);
 
     // Setup buttons with icons
     btnEditDeck = new FButton(localizer.getMessage("lblRogueEditDeck"));
@@ -160,7 +182,16 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
         ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
         ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
     scrollCarryCards.setVisible(false);
-    mapPanel = new RogueMapPanel(createInfoRow());
+    JPanel header = new JPanel();
+    header.setOpaque(false);
+    header.setLayout(new javax.swing.BoxLayout(header, javax.swing.BoxLayout.Y_AXIS));
+    header.add(createInfoRow());
+    JPanel previewRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+    previewRow.setOpaque(false);
+    lblOpponentPreview.setVisible(false);
+    previewRow.add(lblOpponentPreview);
+    header.add(previewRow);
+    mapPanel = new RogueMapPanel(header);
   }
 
   /**
@@ -173,9 +204,18 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
 
     if (run != null) {
       CommanderDisplay commander = run.getCommanderDisplay();
-      lblCommanderName.setText(commander.name());
+      lblCommanderName.setText(run.isStandard()
+          ? forge.gamemodes.rogue.RogueStandard.displayName(commander.name()) : commander.name());
       lblCommanderAvatar.setIcon(FSkin.getAvatars().get(RogueUIHelper.getAvailableAvatarIndex(commander.avatarIndex())));
-      lblLife.setText(localizer.getMessage(LIFE_TOTAL_KEY, run.getCurrentLife(), run.getMaxLife()));
+      if (run.isStandard()) {
+        showPlaneswalkerPortrait(commander.name(), true);
+      }
+      boolean standard = run.isStandard();
+      lblLife.setText(localizer.getMessage(standard ? "lblRogueStdVigorTotal" : LIFE_TOTAL_KEY,
+          run.getCurrentLife(), run.getMaxLife()));
+      lblLife.setToolTipText(standard ? localizer.getMessage("lblRogueTut_MAP_NAVIGATION_4") : null);
+      lblProgress.setVisible(standard);
+      lblProgress.setText(standard ? forge.gamemodes.rogue.RogueStandard.progressText(run) : "");
       lblGold.setText(localizer.getMessage(GOLD_TOTAL_KEY, run.getCurrentGold()));
       lblRemovalCredits.setText(localizer.getMessage(REMOVAL_CREDITS_KEY, run.getRemovalCredits()));
       updateDescension(run.getDescensionLevel());
@@ -208,6 +248,35 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       mapPanel.clearPath();
     }
   }
+
+  /**
+   * Rogue Planeswalker: the header portrait is the planeswalker card's art, cropped square
+   * (phase 2 of the new look, 14/12/2026). It refreshes when the card image arrives.
+   */
+  private void showPlaneswalkerPortrait(String cardName, boolean fetch) {
+    forge.item.PaperCard card = forge.model.FModel.getMagicDb().getCommonCards().getCard(cardName);
+    if (card == null) {
+      return;
+    }
+    // fetch at most once, so a missing image cannot loop
+    java.awt.image.BufferedImage image = fetch
+        ? CardUtil.getCardImageAndFetchIfNeeded(card.getImageKey(false),
+            () -> javax.swing.SwingUtilities.invokeLater(() -> showPlaneswalkerPortrait(cardName, false)))
+        : forge.ImageCache.getCardOriginalImageInfo(card.getImageKey(false), true).getLeft();
+    if (image == null) {
+      return;
+    }
+    java.awt.image.BufferedImage art = NodePlaneboundPanel.cropArt(image);
+    int side = Math.min(art.getWidth(), art.getHeight());
+    java.awt.image.BufferedImage square = art.getSubimage((art.getWidth() - side) / 2, 0, side, side);
+    java.awt.Image scaled = square.getScaledInstance(PORTRAIT_SIZE, PORTRAIT_SIZE, java.awt.Image.SCALE_SMOOTH);
+    lblCommanderAvatar.setIcon(new javax.swing.ImageIcon(scaled));
+    lblCommanderAvatar.setPreferredSize(new Dimension(PORTRAIT_SIZE, PORTRAIT_SIZE));
+    lblCommanderAvatar.revalidate();
+    lblCommanderAvatar.repaint();
+  }
+
+  private static final int PORTRAIT_SIZE = 56;
 
   private void updateDescension(int descLevel) {
     lblDescension.setVisible(descLevel > 0);
@@ -404,6 +473,7 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     lblCommanderAvatar.setPreferredSize(new Dimension(45, 45));
     infoRow.add(lblCommanderAvatar);
     infoRow.add(lblCommanderName);
+    infoRow.add(lblProgress);
     infoRow.add(lblLife);
     infoRow.add(lblGold);
     infoRow.add(lblEchoes);

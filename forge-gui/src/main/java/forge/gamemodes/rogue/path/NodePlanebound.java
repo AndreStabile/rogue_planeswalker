@@ -111,7 +111,8 @@ public class NodePlanebound extends RoguePathNode {
     // set life based on Planebound rows + Planebound type
     public int getPlaneboundLife(int pathRowCount) {
         if (forge.gamemodes.rogue.RogueStandard.isActive()) {
-            return forge.gamemodes.rogue.RogueStandard.opponentStartingLife(getPlaneboundType()) + startingLifeModification;
+            // pathRowCount counts the battle rows up to this one, so it is the battle number
+            return forge.gamemodes.rogue.RogueStandard.opponentStartingLife(pathRowCount, getPlaneboundType()) + startingLifeModification;
         }
         int rowLife = pathRowCount * 5;
         int planeboundTypeBaseLife;

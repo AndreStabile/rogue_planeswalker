@@ -133,6 +133,10 @@ public interface RogueDecisions extends CardRewardHelper.RewardDialog {
     int choosePortrait(PaperCard commander, int current);
     List<PaperCard> chooseCards(CardChoice choice);
     boolean confirmReplaceRun();
+    /** Asks before abandoning the given runs; a view can name them. */
+    default boolean confirmReplaceRun(List<RogueRun> runs) {
+        return confirmReplaceRun();
+    }
     /** A story is a context with no choices. */
     Pick<NPCEffect> chooseBoon(NPCContext context, ChoiceRerollContext rerolls);
     Pick<ChestEffect> chooseChest(List<ChestEffect> loot, RogueRun run, ChoiceRerollContext rerolls);

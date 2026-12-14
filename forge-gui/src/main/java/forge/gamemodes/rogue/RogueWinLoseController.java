@@ -100,11 +100,15 @@ public class RogueWinLoseController {
             return;
         }
 
+        // Rogue Planeswalker's battle summary: Vigor before the battle
+        int vigorBefore = currentRun.getCurrentLife();
+
         // Record the victory (this also marks the node as completed)
         currentRun.recordMatchResult(true);
 
         // Persist life total and check carry card survival
         handleMatchData();
+        int vigorAfterBattle = currentRun.getCurrentLife();
 
         // Rogue Standard (GDD 2.3): a win that brings Vigor to 0 still ends the run, before healing.
         if (currentRun.isStandard() && currentRun.getCurrentLife() <= 0) {
@@ -159,6 +163,10 @@ public class RogueWinLoseController {
             }
         }
 
+        if (currentRun.isStandard()) {
+            showStandardSummary(planeboundNode, vigorBefore, vigorAfterBattle, goldReward, echoReward);
+        }
+
         if (currentRun.isRunComplete()) {
             handleTrailVictory(echoReward);
             return;
@@ -195,27 +203,62 @@ public class RogueWinLoseController {
         }
         NodePlanebound wonNode = resolvePlanebound(currentRun.getCurrentNode());
         if (currentRun.isStandard() && !isLastNode && wonNode != null) {
-            int before = currentRun.getCurrentLife();
+            // the battle summary shows the healing in its Vigor line
             currentRun.gainLifeUpToMax(RogueStandard.victoryHeal(currentRun, wonNode.getPlaneboundType()));
-            int healed = currentRun.getCurrentLife() - before;
-            if (healed > 0) {
-                summary.add(RogueStandard.message("lblRogueStdVigorHealed", healed, currentRun.getCurrentLife(), currentRun.getMaxLife()));
-            }
         }
         if (!isLastNode) {
             RogueEffectComposite.INSTANCE.onMatchWin(currentRun, (effect, gainedLife) -> {
                 String name = effect.getDisplayName();
-                summary.add(name.isEmpty() ? localizer.getMessage("lblRogueGainedLife", gainedLife)
-                    : localizer.getMessage("lblRogueLifeRestoredByEffect", name, gainedLife));
+                if (currentRun.isStandard()) {
+                    // Rogue Planeswalker: the run's life is its Vigor
+                    summary.add(name.isEmpty() ? RogueStandard.message("lblRogueStdVigorGained", gainedLife)
+                        : RogueStandard.message("lblRogueStdVigorGainedBy", RogueStandard.displayName(name), gainedLife));
+                } else {
+                    summary.add(name.isEmpty() ? localizer.getMessage("lblRogueGainedLife", gainedLife)
+                        : localizer.getMessage("lblRogueLifeRestoredByEffect", name, gainedLife));
+                }
             });
         }
-        if (!summary.isEmpty()) {
+        if (currentRun.isStandard()) {
+            // shown with the rest of the battle summary
+            standardEffects.addAll(summary);
+        } else if (!summary.isEmpty()) {
             view.showMessage(String.join("\n", summary), localizer.getMessage("lblRogueEffect"), FSkinProp.ICO_QUEST_CHARM);
         }
     }
 
+    /** Rogue Planeswalker: the relics' messages of this victory, for the battle summary. */
+    private final List<String> standardEffects = new ArrayList<>();
+
+    /** Rogue Planeswalker: one section with everything a won battle changed. */
+    private void showStandardSummary(NodePlanebound node, int vigorBefore, int vigorAfterBattle, int coins, int echoes) {
+        RoguePlaneboundType type = node == null ? RoguePlaneboundType.NORMAL : node.getPlaneboundType();
+        int[] stats = currentRun.getStandardMatchStats();
+        java.util.Map<String, Integer> parts = RogueStandard.victoryCoinParts(stats[0], stats[1], stats[2],
+            type == RoguePlaneboundType.BOSS);
+        int fromParts = parts.values().stream().mapToInt(Integer::intValue).sum();
+        if (coins - fromParts != 0) {
+            // relics such as the Treasury of the Obzedat, curses and other effects
+            parts.put("lblRogueStdCoinsOther", coins - fromParts);
+        }
+        String next = null;
+        if (!currentRun.isRunComplete()) {
+            int battle = Math.min(RogueStandard.BATTLES, RogueStandard.nextBattleNumber(currentRun));
+            next = RogueStandard.message("lblRogueStdProgress", RogueStandard.actOf(battle), battle, RogueStandard.BATTLES);
+        }
+        String opponent = node == null ? null : node.getRoguePlanebound().planeboundName();
+        List<String> lines = RogueStandard.victorySummary(opponent, type, vigorBefore, vigorAfterBattle,
+            currentRun.getCurrentLife(), currentRun.getMaxLife(), coins, currentRun.getCurrentGold(), parts,
+            standardEffects, echoes, next);
+        view.showMessage(String.join("\n", lines), RogueStandard.message("lblRogueStdSummaryTitle"), FSkinProp.ICO_QUEST_COIN);
+    }
+
     private void handleTrailVictory(int echoReward) {
-        if (echoReward > 0) {
+        if (currentRun.isStandard()) {
+            view.showMessage(String.join("\n", RogueStandard.runEndSummary(currentRun, true, null)),
+                RogueStandard.message("lblRogueStdRunEndTitle"), FSkinProp.ICO_QUEST_MAP);
+        }
+        if (echoReward > 0 && !currentRun.isStandard()) {
             view.showMessage(localizer.getMessage("lblRogueEchoesWon", echoReward), localizer.getMessage("lblRogueEchoReward"), FSkinProp.ICO_QUEST_GOLD);
         }
 
@@ -263,11 +306,12 @@ public class RogueWinLoseController {
 
     private void awardCardRewards(boolean isElite, int goldReward, int echoReward, MatchRewardContext rewardCtx) {
         // The gold and Echoes come before the card choice, so a view can show them with it
-        if (goldReward > 0) {
+        // (Rogue Planeswalker shows them in its battle summary)
+        if (goldReward > 0 && !currentRun.isStandard()) {
             view.showMessage(localizer.getMessage("lblRogueGoldWon", goldReward), localizer.getMessage("lblRogueGoldReward"), FSkinProp.ICO_QUEST_COIN);
         }
 
-        if (echoReward > 0) {
+        if (echoReward > 0 && !currentRun.isStandard()) {
             view.showMessage(localizer.getMessage("lblRogueEchoesWon", echoReward), localizer.getMessage("lblRogueEchoReward"), FSkinProp.ICO_QUEST_GOLD);
         }
 
@@ -339,6 +383,10 @@ public class RogueWinLoseController {
     }
 
     private void handleRunDefeat(String defeatedBy) {
+        if (currentRun != null && currentRun.isStandard()) {
+            view.showMessage(String.join("\n", RogueStandard.runEndSummary(currentRun, false, defeatedBy)),
+                RogueStandard.message("lblRogueStdRunEndTitle"), FSkinProp.ICO_QUEST_MAP);
+        }
         if (finalizeRunDefeat(currentRun, defeatedBy)) {
             view.showMessage(localizer.getMessage("lblRogueSparkWon"), localizer.getMessage("lblRogueSparkReward"), FSkinProp.ICO_QUEST_ELIXIR);
         }

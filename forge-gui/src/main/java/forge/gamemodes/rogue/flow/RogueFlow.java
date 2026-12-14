@@ -145,6 +145,26 @@ public final class RogueFlow {
         return pathCtx;
     }
 
+    /**
+     * Rogue Planeswalker: the chosen opponent's preview line and its tooltip (HTML), or null when
+     * the chosen node is not a revealed opponent.
+     */
+    public String[] opponentPreview() {
+        RoguePathNode node = currentRun == null ? null : currentRun.getCurrentNode();
+        if (!(node instanceof NodePlanebound battle) || !currentRun.isStandard() || battle.isCompleted()
+                || (pathContext().hidePlanes && !battle.isRevealed())) {
+            return null;
+        }
+        forge.gamemodes.rogue.RoguePlanebound planebound = battle.getRoguePlanebound();
+        java.util.List<String> colors = forge.gamemodes.rogue.RogueStandard.deckColors(
+            forge.gamemodes.rogue.RogueConfig.loadPlaneboundDeck(planebound));
+        java.util.List<String> relics = forge.gamemodes.rogue.RogueConfig.loadPlaneboundRelics(planebound);
+        return new String[] {
+            forge.gamemodes.rogue.RogueStandard.opponentPreviewLine(planebound.planeboundName(), colors, relics),
+            forge.gamemodes.rogue.RogueStandard.opponentPreview(colors, relics)
+        };
+    }
+
     public String enterText() {
         RoguePathNode node = currentRun.getCurrentNode();
         if (node == null) {
@@ -153,6 +173,12 @@ public final class RogueFlow {
         return switch (node.getType()) {
             case PLANEBOUND -> {
                 NodePlanebound nodePlanebound = (NodePlanebound) node;
+                if (currentRun.isStandard()) {
+                    // Rogue Planeswalker has no planes: the button names the opponent
+                    String opponent = pathContext().hidePlanes && !nodePlanebound.isRevealed() ? "???"
+                        : forge.gamemodes.rogue.RogueStandard.displayName(nodePlanebound.getRoguePlanebound().planeboundName());
+                    yield Localizer.getInstance().getMessage("lblRogueStdFaceOpponent", opponent);
+                }
                 String planeName = pathContext().hidePlanes && !nodePlanebound.isRevealed()
                     ? "???" : nodePlanebound.getRoguePlanebound().planeName();
                 yield Localizer.getInstance().getMessage("lblRogueEnterPlane", planeName);
@@ -489,7 +515,7 @@ public final class RogueFlow {
         }
 
         List<RogueRun> runsToAbandon = getContinuableRunsToAbandon();
-        if (!runsToAbandon.isEmpty() && !decisions.confirmReplaceRun()) {
+        if (!runsToAbandon.isEmpty() && !decisions.confirmReplaceRun(runsToAbandon)) {
             return false;
         }
         for (RogueRun run : runsToAbandon) {

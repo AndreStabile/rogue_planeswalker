@@ -1,0 +1,172 @@
+package forge.screens.home.rogue;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.File;
+
+import javax.imageio.ImageIO;
+
+import forge.game.player.PlayerView;
+import forge.game.zone.ZoneType;
+import forge.gamemodes.rogue.RogueRun;
+import forge.gamemodes.rogue.RogueStandard;
+import forge.gui.framework.DragCell;
+import forge.gui.framework.EDocID;
+import forge.gui.framework.ICDoc;
+import forge.gui.framework.IVDoc;
+import forge.localinstance.properties.ForgeConstants;
+import forge.localinstance.properties.ForgePreferences.FPref;
+import forge.model.FModel;
+import forge.screens.match.CMatchUI;
+import forge.toolbox.FPanel;
+import forge.view.FView;
+import forge.view.arcane.FloatingZone;
+
+/**
+ * The match screen's look in a Rogue Planeswalker run: the run's progress in the tab caption,
+ * both sides' relics docked beside the battlefield, and the mode's own background.
+ */
+public final class RogueMatchLook {
+    /** The mode's match background, drawn for this fork (not taken from any other game). */
+    public static final String BACKGROUND_FILE = ForgeConstants.RES_DIR + "rogue" + File.separator + "ui"
+            + File.separator + "bg_match.jpg";
+
+    private static Image background;
+    private static boolean backgroundLoaded;
+
+    private RogueMatchLook() { }
+
+    public static boolean isActive() {
+        return RogueStandard.isActive();
+    }
+
+    /** The match tab's caption: the run's act, battle and opponent type before the game's title. */
+    public static String caption(final String gameTitle) {
+        if (!isActive()) {
+            return gameTitle;
+        }
+        final RogueRun run = CSubmenuRogueMap.SINGLETON_INSTANCE.getCurrentRun();
+        return RogueStandard.matchCaption(run, gameTitle);
+    }
+
+    /** The mode's background image, or null when the file is missing or unreadable. */
+    public static synchronized Image background() {
+        if (!backgroundLoaded) {
+            backgroundLoaded = true;
+            try {
+                final File file = new File(BACKGROUND_FILE);
+                background = file.isFile() ? ImageIO.read(file) : null;
+            } catch (final Exception e) {
+                background = null;
+            }
+        }
+        return background;
+    }
+
+    /**
+     * Puts the mode's background behind the match, when the player keeps match backgrounds on.
+     * Returns false when another background should be used instead.
+     */
+    public static boolean applyBackground() {
+        if (!isActive() || !FModel.getPreferences().getPrefBoolean(FPref.UI_MATCH_IMAGE_VISIBLE)) {
+            return false;
+        }
+        final Image image = background();
+        if (image == null) {
+            return false;
+        }
+        final FPanel insets = FView.SINGLETON_INSTANCE.getPnlInsets();
+        insets.setForegroundImage(image);
+        insets.setForegroundStretch(true);
+        insets.repaint();
+        return true;
+    }
+
+    /**
+     * Docks each player's command zone, where the relics are, as a tab of the cell that the
+     * mode's layout keeps for them (the one holding the dependencies report). The local player's
+     * relics are shown first.
+     */
+    public static void dockRelics(final CMatchUI matchUI, final Iterable<PlayerView> players) {
+        if (!isActive() || players == null) {
+            return;
+        }
+        final IVDoc<? extends ICDoc> host = EDocID.REPORT_DEPENDENCIES.getDoc();
+        final DragCell cell = host == null ? null : host.getParentCell();
+        if (cell == null) {
+            return;
+        }
+        PlayerView own = null;
+        for (final PlayerView player : players) {
+            if (matchUI.isLocalPlayer(player)) {
+                if (own == null) {
+                    own = player;
+                }
+            } else {
+                FloatingZone.dockAsTab(matchUI, player, ZoneType.Command, cell, false);
+            }
+        }
+        if (own != null) {
+            FloatingZone.dockAsTab(matchUI, own, ZoneType.Command, cell, true);
+        }
+        // the dependencies report stays in the cell, so a saved layout still finds it, but without
+        // a tab: two relic tabs fit the narrow column, three do not
+        host.getTabLabel().setHidden(true);
+        cell.refresh();
+    }
+
+    private static BufferedImage hiddenOpponent;
+
+    /**
+     * The map's picture for an opponent not revealed yet: the middle of the mode's background with
+     * a question mark, in the 250x180 shape of a map node. Null when the background is missing.
+     */
+    public static synchronized BufferedImage hiddenOpponentArt() {
+        if (hiddenOpponent == null) {
+            final Image bg = background();
+            if (bg == null) {
+                return null;
+            }
+            final int w = 500;
+            final int h = 360;
+            final BufferedImage art = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            final Graphics2D g = art.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            // the arcane circle sits around the middle of the background
+            final int bw = bg.getWidth(null);
+            final int bh = bg.getHeight(null);
+            final int cw = (int) (bh * 0.95 * w / h);
+            final int ch = (int) (bh * 0.95);
+            final int cx = (bw - cw) / 2;
+            final int cy = Math.max(0, (int) (bh * 0.55) - ch / 2);
+            g.drawImage(bg, 0, 0, w, h, cx, cy, cx + cw, Math.min(bh, cy + ch), null);
+            g.setFont(new Font(Font.SERIF, Font.BOLD, 170));
+            final String mark = "?";
+            final FontMetrics fm = g.getFontMetrics();
+            final int tx = (w - fm.stringWidth(mark)) / 2;
+            final int ty = (h - fm.getHeight()) / 2 + fm.getAscent();
+            g.setColor(new Color(120, 140, 255, 70));
+            for (int d = 6; d > 0; d -= 2) {
+                g.drawString(mark, tx - d, ty);
+                g.drawString(mark, tx + d, ty);
+            }
+            g.setColor(new Color(205, 212, 255, 210));
+            g.drawString(mark, tx, ty);
+            g.dispose();
+            hiddenOpponent = art;
+        }
+        return hiddenOpponent;
+    }
+
+    /** The tab name of a player's relics: "Your relics" or "Opponent's relics". */
+    public static String relicsTabName(final boolean own) {
+        return RogueStandard.message(own ? "lblRogueStdYourRelics" : "lblRogueStdFoeRelics");
+    }
+}

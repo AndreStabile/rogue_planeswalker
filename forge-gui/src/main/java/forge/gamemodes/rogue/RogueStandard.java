@@ -7,9 +7,12 @@ import forge.game.GameFormat;
 import forge.item.PaperCard;
 import forge.model.FModel;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * "Rogue Standard": a variant of Rogue Commander played with the current Standard pool
@@ -22,7 +25,7 @@ import java.util.function.Predicate;
  *   - After a match, Vigor loss = starting life - final life (1 for 1, like Magic life), never negative.
  *   - Map (GDD): 3 acts of 3 battles (2 route battles + boss), 9 battles in all.
  *   - Deck minimum by battle number n (1-based): 30 (battles 1-3), 35 (4-6), 40 (7-9),
- *     with at least 55% nonland cards. Basic lands are free.
+ *     with no land ratio required (decided 13/12/2026). Basic lands are free.
  *
  * A Rogue deck opts in with {@code format=standard} in its .meta file; a Planebound with
  * {@code format=standard} in its [metadata] section. The active format is a static flag set
@@ -38,7 +41,6 @@ public final class RogueStandard {
         PaperCard card = FModel.getMagicDb().getVariantCards().getCard(POWER_PLAY);
         return card != null ? card : FModel.getMagicDb().getCommonCards().getCard(POWER_PLAY);
     }
-    public static final double MIN_NONLAND_RATIO = 0.55;
 
     /** Cards banned for the roguelike in addition to Standard's own banlist. */
     public static final Set<String> RUN_BANS = Set.of(
@@ -105,9 +107,21 @@ public final class RogueStandard {
         return type.getEchoReward() * (1 + Math.max(0, loop));
     }
 
-    /** Opponents play a normal 20-life game; the boss gets 25. */
-    public static int opponentStartingLife(RoguePlaneboundType type) {
-        return type == RoguePlaneboundType.BOSS ? 25 : 20;
+    /** Opponent life in the first act (decided 13/12/2026). */
+    public static final int OPPONENT_FIRST_LIFE = 10;
+    /** Opponent life added in each later act, and the boss's extra life over its act. */
+    public static final int OPPONENT_LIFE_STEP = 5;
+
+    /**
+     * Opponents' life grows act by act (decided 13/12/2026): normals and elites start at 10 in act 1,
+     * 15 in act 2 and 20 in act 3; each act's boss has 5 more (15, 20, 25). battleNumber is 1-based;
+     * battles past the 9th (Endless loops) keep the third act's base, and the loop bonus is added on
+     * top by {@link forge.gamemodes.rogue.effect.EndlessMode}.
+     */
+    public static int opponentStartingLife(int battleNumber, RoguePlaneboundType type) {
+        int act = (Math.max(1, Math.min(9, battleNumber)) - 1) / 3;
+        int life = OPPONENT_FIRST_LIFE + OPPONENT_LIFE_STEP * act;
+        return type == RoguePlaneboundType.BOSS ? life + OPPONENT_LIFE_STEP : life;
     }
 
     /** Vigor restored after a won battle: +3, or +8 after an elite or boss (decided 10/12/2026). */
@@ -190,18 +204,72 @@ public final class RogueStandard {
     }
 
     public static int victoryCoins(int spellsCast, int creatureTypes, int yourTurns, boolean boss) {
-        int coins = 25;
-        if (spellsCast >= 6) coins += 4;
-        if (spellsCast >= 9) coins += 6;
-        if (spellsCast >= 12) coins += 10;
-        if (creatureTypes >= 2) coins += 3;
-        if (creatureTypes >= 3) coins += 8;
-        if (yourTurns <= 4) coins += 40;
-        else if (yourTurns <= 5) coins += 25;
-        else if (yourTurns <= 6) coins += 12;
-        if (yourTurns > 12) coins -= 3 * (yourTurns - 12);
-        if (boss) coins += 20;
+        int coins = 0;
+        for (int part : victoryCoinParts(spellsCast, creatureTypes, yourTurns, boss).values()) {
+            coins += part;
+        }
         return Math.max(0, coins);
+    }
+
+    /**
+     * The parts of a victory's coins (GDD 3.4), by the interface key that names each one:
+     * the base, spells cast, creature types, a quick win (or a slow one) and the boss bonus.
+     * Parts worth nothing are left out, except the base.
+     */
+    public static Map<String, Integer> victoryCoinParts(int spellsCast, int creatureTypes, int yourTurns, boolean boss) {
+        Map<String, Integer> parts = new java.util.LinkedHashMap<>();
+        parts.put("lblRogueStdCoinsBase", 25);
+        int spells = (spellsCast >= 6 ? 4 : 0) + (spellsCast >= 9 ? 6 : 0) + (spellsCast >= 12 ? 10 : 0);
+        if (spells > 0) parts.put("lblRogueStdCoinsSpells", spells);
+        int types = (creatureTypes >= 2 ? 3 : 0) + (creatureTypes >= 3 ? 8 : 0);
+        if (types > 0) parts.put("lblRogueStdCoinsTypes", types);
+        int speed = yourTurns <= 4 ? 40 : yourTurns <= 5 ? 25 : yourTurns <= 6 ? 12 : 0;
+        if (yourTurns > 12) speed = -3 * (yourTurns - 12);
+        if (speed != 0) parts.put(speed > 0 ? "lblRogueStdCoinsFast" : "lblRogueStdCoinsSlow", speed);
+        if (boss) parts.put("lblRogueStdCoinsBoss", 20);
+        return parts;
+    }
+
+    /**
+     * The summary of a won battle, one line each: the opponent, Vigor (what the battle cost and
+     * what the win gave back), the coins and where they came from, the relics that acted, the
+     * Echoes and the next battle.
+     */
+    public static List<String> victorySummary(String opponent, RoguePlaneboundType type, int vigorBefore,
+            int vigorAfterBattle, int vigorNow, int maxVigor, int coins, int coinsTotal,
+            Map<String, Integer> coinParts, List<String> effects, int echoes, String next) {
+        List<String> lines = new ArrayList<>();
+        if (opponent != null && !opponent.isEmpty()) {
+            lines.add(message("lblRogueStdSummaryOpponent", displayName(opponent), message(typeKey(type))));
+        }
+        List<String> vigorParts = new ArrayList<>();
+        int lost = Math.max(0, vigorBefore - vigorAfterBattle);
+        int healed = Math.max(0, vigorNow - vigorAfterBattle);
+        vigorParts.add(message("lblRogueStdSummaryVigorLost", lost));
+        if (healed > 0) {
+            vigorParts.add(message("lblRogueStdSummaryVigorHealed", healed));
+        }
+        lines.add(message("lblRogueStdSummaryVigor", vigorNow, maxVigor, String.join(", ", vigorParts)));
+        if (coins > 0) {
+            List<String> parts = new ArrayList<>();
+            if (coinParts != null) {
+                for (Map.Entry<String, Integer> part : coinParts.entrySet()) {
+                    parts.add(message(part.getKey(), (part.getValue() > 0 ? "+" : "") + part.getValue()));
+                }
+            }
+            lines.add(message("lblRogueStdSummaryCoins", coins, coinsTotal)
+                + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"));
+        }
+        if (effects != null) {
+            lines.addAll(effects);
+        }
+        if (echoes > 0) {
+            lines.add(message("lblRogueStdSummaryEchoes", echoes));
+        }
+        if (next != null && !next.isEmpty()) {
+            lines.add(message("lblRogueStdSummaryNext", next));
+        }
+        return lines;
     }
 
     public static int coinsToGold(int coins) {
@@ -394,23 +462,6 @@ public final class RogueStandard {
         return commanders == null ? total : total + commanders.countAll();
     }
 
-    public static int countNonland(Deck deck) {
-        int count = 0;
-        for (Map.Entry<PaperCard, Integer> e : deck.getMain()) {
-            if (!e.getKey().getRules().getType().isLand()) {
-                count += e.getValue();
-            }
-        }
-        CardPool commanders = deck.get(DeckSection.Commander);
-        if (commanders != null) {
-            for (Map.Entry<PaperCard, Integer> e : commanders) {
-                if (!e.getKey().getRules().getType().isLand()) {
-                    count += e.getValue();
-                }
-            }
-        }
-        return count;
-    }
 
     /** Null when the deck may be played, otherwise a short reason in the interface language. */
     public static String validateDeck(Deck deck, int battleNumber) {
@@ -422,11 +473,6 @@ public final class RogueStandard {
         int min = minimumDeckSize(run, battleNumber);
         if (size < min) {
             return message("lblRogueStdDeckTooSmall", size, min);
-        }
-        int nonland = countNonland(deck);
-        int minNonland = (int) Math.ceil(size * MIN_NONLAND_RATIO);
-        if (nonland < minNonland) {
-            return message("lblRogueStdDeckTooFewSpells", nonland, size, minNonland);
         }
         int maxCopies = maxCopies(run);
         Map<String, Integer> copies = new java.util.HashMap<>();
@@ -441,6 +487,324 @@ public final class RogueStandard {
             }
         }
         return null;
+    }
+
+    // --- Interface (decided 14/12/2026: phase 1 of the new look) --------------------------
+
+    /** Battles in a run's map: 9 (3 acts of 3). */
+    public static final int BATTLES = 9;
+    public static final int BATTLES_PER_ACT = 3;
+
+    /** The act (1 to 3) of a 1-based battle number; Endless loops stay in the third act. */
+    public static int actOf(int battleNumber) {
+        return (Math.max(1, Math.min(BATTLES, battleNumber)) - 1) / BATTLES_PER_ACT + 1;
+    }
+
+    /**
+     * The 1-based number of the next battle to play: the current node's battle while it is not won,
+     * otherwise the one after it. Shops and chests count as the way to the next battle.
+     */
+    public static int nextBattleNumber(RogueRun run) {
+        if (run == null || run.getPath() == null || run.getCurrentNode() == null) {
+            return 1;
+        }
+        forge.gamemodes.rogue.path.RoguePathNode node = run.getCurrentNode();
+        int upToHere = run.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
+        boolean battleAhead = node instanceof forge.gamemodes.rogue.path.NodePlanebound && !node.isCompleted();
+        return Math.max(1, battleAhead ? upToHere : upToHere + 1);
+    }
+
+    /** The map header's "Act 1 - Battle 2 of 9" text. */
+    public static String progressText(RogueRun run) {
+        int battle = Math.min(BATTLES, nextBattleNumber(run));
+        return message("lblRogueStdProgress", actOf(battle), battle, BATTLES);
+    }
+
+    /**
+     * One line that tells a run apart from others: the character, and for a Rogue Planeswalker
+     * run where it stands and its Vigor ("Ajani: Act 2 · Battle 4 of 9, Vigor 14/20").
+     */
+    public static String runSummary(RogueRun run) {
+        if (run == null) {
+            return "";
+        }
+        String name = characterName(run);
+        if (!run.isStandard()) {
+            return name;
+        }
+        return message("lblRogueStdRunSummary", name, progressText(run), run.getCurrentLife(), run.getMaxLife());
+    }
+
+    /**
+     * The colors of a deck's main cards, in WUBRG order, as their one-letter codes ("W", "U", ...).
+     * Lands and colorless cards add nothing.
+     */
+    public static List<String> deckColors(Deck deck) {
+        List<String> colors = new ArrayList<>();
+        if (deck == null) {
+            return colors;
+        }
+        int mask = 0;
+        for (Map.Entry<PaperCard, Integer> entry : deck.getMain()) {
+            mask |= entry.getKey().getRules().getColor().getColor();
+        }
+        for (byte color : forge.card.MagicColor.WUBRG) {
+            if ((mask & color) != 0) {
+                colors.add(forge.card.MagicColor.toShortString(color));
+            }
+        }
+        return colors;
+    }
+
+    /**
+     * What the map tells about a revealed opponent before the battle, as HTML for a tooltip: its
+     * colors and each relic it brings, with its text. Its curse, if it is a boss, has its own mark.
+     */
+    public static String opponentPreview(List<String> colors, List<String> relicIds) {
+        StringBuilder html = new StringBuilder("<html>");
+        String names = colors == null || colors.isEmpty() ? message("lblRogueStdColorless")
+            : String.join(", ", colors.stream().map(RogueStandard::colorName).collect(Collectors.toList()));
+        html.append("<b>").append(message("lblRogueStdPreviewColors", names)).append("</b>");
+        List<String> relics = relicIds == null ? List.of() : relicIds;
+        html.append("<br><b>").append(relics.isEmpty() ? message("lblRogueStdPreviewNoRelics")
+            : message("lblRogueStdPreviewRelics", relics.size())).append("</b>");
+        for (String id : relics) {
+            String[] relic = relicNameAndText(id);
+            if (relic != null) {
+                html.append("<br>• <b>").append(escapeHtml(relic[0])).append("</b>: ").append(escapeHtml(relic[1]));
+            }
+        }
+        return html.append("</html>").toString();
+    }
+
+    /**
+     * The map's line about the chosen opponent: its name, colors and relic names
+     * ("Next opponent: Katara · white, blue · Relics: A, B").
+     */
+    public static String opponentPreviewLine(String opponent, List<String> colors, List<String> relicIds) {
+        String names = colors == null || colors.isEmpty() ? message("lblRogueStdColorless")
+            : String.join(", ", colors.stream().map(RogueStandard::colorName).collect(Collectors.toList()));
+        List<String> relicNames = new ArrayList<>();
+        for (String id : relicIds == null ? List.<String>of() : relicIds) {
+            String[] relic = relicNameAndText(id);
+            if (relic != null) {
+                relicNames.add(relic[0]);
+            }
+        }
+        String relics = relicNames.isEmpty() ? message("lblRogueStdPreviewNoRelics")
+            : message("lblRogueStdPreviewRelicNames", String.join(", ", relicNames));
+        return message("lblRogueStdPreviewLine", displayName(opponent), names, relics);
+    }
+
+    /**
+     * The summary of a finished Rogue Planeswalker run, one line each: the character and the
+     * result, the battles won (with elites and bosses), where it stopped, Vigor and coins at the
+     * end, the relics gathered, the cards added to the deck and the time played.
+     */
+    public static List<String> runEndSummary(RogueRun run, boolean won, String defeatedBy) {
+        List<String> lines = new ArrayList<>();
+        if (run == null) {
+            return lines;
+        }
+        String character = characterName(run);
+        lines.add(won ? message("lblRogueStdRunEndWon", character)
+            : message("lblRogueStdRunEndLost", character, displayName(defeatedBy == null ? "" : defeatedBy)));
+
+        int battles = 0;
+        int elites = 0;
+        int bosses = 0;
+        if (run.getPath() != null) {
+            for (forge.gamemodes.rogue.path.RoguePathNode node : run.getPath().getNodes()) {
+                if (node instanceof forge.gamemodes.rogue.path.NodePlanebound battle && battle.isCompleted()) {
+                    battles++;
+                    if (battle.getPlaneboundType() == RoguePlaneboundType.ELITE) elites++;
+                    if (battle.getPlaneboundType() == RoguePlaneboundType.BOSS) bosses++;
+                }
+            }
+        }
+        lines.add(message("lblRogueStdRunEndBattles", battles, BATTLES, elites, bosses));
+        if (!won) {
+            lines.add(message("lblRogueStdRunEndStopped", progressText(run)));
+        }
+        lines.add(message("lblRogueStdRunEndVigorCoins", run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold()));
+
+        List<String> relics = new ArrayList<>();
+        for (forge.gamemodes.rogue.effect.RogueEffect effect : run.getActiveChestEffects()) {
+            String[] relic = relicNameAndText(effect.getId());
+            if (relic != null) {
+                relics.add(relic[0]);
+            }
+        }
+        lines.add(relics.isEmpty() ? message("lblRogueStdPreviewNoRelics")
+            : message("lblRogueStdPreviewRelicNames", String.join(", ", relics)));
+
+        int added = cardsAdded(run.getSelectedRogueDeck() == null ? null : run.getSelectedRogueDeck().getStartDeck(),
+            run.getCurrentDeck());
+        lines.add(message("lblRogueStdRunEndDeck", run.getCurrentDeck() == null ? 0 : countMain(run.getCurrentDeck()), added));
+
+        long seconds = run.getRunTimeMillis() / 1000;
+        lines.add(message("lblRogueStdRunEndTime", seconds / 3600 > 0
+            ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+            : String.format("%d:%02d", seconds / 60, seconds % 60)));
+        return lines;
+    }
+
+    /** The run's character as the map header names it: the planeswalker card's translated name. */
+    public static String characterName(RogueRun run) {
+        if (run == null) {
+            return "";
+        }
+        RogueRun.CommanderDisplay commander = run.getCommanderDisplay();
+        if (commander != null && commander.name() != null && !commander.name().isEmpty()) {
+            return displayName(commander.name());
+        }
+        String name = run.getSelectedRogueDeck() != null ? run.getSelectedRogueDeck().getName() : run.getDisplayName();
+        return displayName(name == null ? "" : name);
+    }
+
+    /** How many main-deck cards the current deck has beyond the starting one (copy by copy). */
+    public static int cardsAdded(Deck start, Deck now) {
+        if (now == null) {
+            return 0;
+        }
+        Map<String, Integer> startCounts = new java.util.HashMap<>();
+        if (start != null) {
+            for (Map.Entry<PaperCard, Integer> e : start.getMain()) {
+                startCounts.merge(e.getKey().getName(), e.getValue(), Integer::sum);
+            }
+        }
+        int added = 0;
+        Map<String, Integer> nowCounts = new java.util.HashMap<>();
+        for (Map.Entry<PaperCard, Integer> e : now.getMain()) {
+            nowCounts.merge(e.getKey().getName(), e.getValue(), Integer::sum);
+        }
+        for (Map.Entry<String, Integer> e : nowCounts.entrySet()) {
+            added += Math.max(0, e.getValue() - startCounts.getOrDefault(e.getKey(), 0));
+        }
+        return added;
+    }
+
+    /** A color's name from its one-letter code. */
+    public static String colorName(String code) {
+        return switch (code) {
+            case "W" -> message("lblRogueStdColorW");
+            case "U" -> message("lblRogueStdColorU");
+            case "B" -> message("lblRogueStdColorB");
+            case "R" -> message("lblRogueStdColorR");
+            case "G" -> message("lblRogueStdColorG");
+            default -> message("lblRogueStdColorless");
+        };
+    }
+
+    private static String escapeHtml(String text) {
+        return text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\n", "<br>");
+    }
+
+    /** The interface key of an opponent type's name: Normal, Elite or Boss. */
+    public static String typeKey(RoguePlaneboundType type) {
+        if (type == null) {
+            return "lblRogueStdTypeNormal";
+        }
+        return switch (type) {
+            case ELITE -> "lblRogueStdTypeElite";
+            case BOSS -> "lblRogueStdTypeBoss";
+            default -> "lblRogueStdTypeNormal";
+        };
+    }
+
+    /**
+     * The match tab's caption in a Rogue Planeswalker run: where the run is and what kind of
+     * opponent this is, before the game's own title ("Act 1 · Battle 2 of 9 · Elite | A vs B (0-0)").
+     */
+    public static String matchCaption(RogueRun run, String gameTitle) {
+        String title = gameTitle == null ? "" : gameTitle;
+        if (run == null) {
+            return title;
+        }
+        StringBuilder caption = new StringBuilder(progressText(run));
+        if (run.getCurrentNode() instanceof forge.gamemodes.rogue.path.NodePlanebound battle
+                && battle.getPlaneboundType() != null) {
+            caption.append(" · ").append(message(typeKey(battle.getPlaneboundType())));
+        }
+        if (!title.isEmpty()) {
+            caption.append(" | ").append(title);
+        }
+        return caption.toString();
+    }
+
+    /**
+     * A relic, booster or opponent card's name as the player reads it: translated to the interface
+     * language, and without the "Rogue Relic - " / "Relíquia - " prefix of the mode's own cards.
+     */
+    public static String displayName(String cardName) {
+        if (cardName == null) {
+            return "";
+        }
+        String name = cardName;
+        try {
+            name = forge.util.CardTranslation.getTranslatedName(cardName);
+        } catch (RuntimeException e) {
+            // no translation loaded (unit tests)
+        }
+        if (name == null || name.isEmpty()) {
+            name = cardName;
+        }
+        int dash = name.indexOf(" - ");
+        return cardName.startsWith("Rogue ") && dash > 0 ? name.substring(dash + 3) : name;
+    }
+
+    /** Vigor at the start of a run, before Aether upgrades. */
+    public static final int STARTING_VIGOR = 20;
+
+    /** A relic's name and rules text as the player reads them, or null for an unknown relic id. */
+    public static String[] relicNameAndText(String relicId) {
+        forge.gamemodes.rogue.effect.ChestEffect relic = relicId == null ? null
+            : forge.gamemodes.rogue.effect.ChestEffect.fromId(relicId);
+        if (relic == null) {
+            return null;
+        }
+        PaperCard card = relic.getEffectCard();
+        String name = card != null ? displayName(card.getName()) : relic.getDisplayName();
+        String text = card != null ? displayText(card) : relic.getRawDescription();
+        return new String[] {name, text == null ? "" : text.trim()};
+    }
+
+    /** The character screen's extra lines: starting relic, Vigor and coins. */
+    public static String characterSummary(RogueDeck deck) {
+        if (deck == null || !deck.isStandard()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        String[] relic = relicNameAndText(deck.getStartingRelic());
+        if (relic != null) {
+            String text = relic[1].replace("\n", " ");
+            if (text.endsWith(".")) {
+                text = text.substring(0, text.length() - 1);
+            }
+            sb.append(message("lblRogueStdStartingRelic", relic[0], text));
+        }
+        if (sb.length() > 0) {
+            sb.append("\n");
+        }
+        sb.append(message("lblRogueStdStartingStats", STARTING_VIGOR, STARTING_COINS));
+        return sb.toString();
+    }
+
+    /** A relic or opponent card's rules text in the interface language. */
+    public static String displayText(PaperCard card) {
+        if (card == null) {
+            return "";
+        }
+        try {
+            String text = forge.util.CardTranslation.getTranslatedOracle(card.getName());
+            if (text != null && !text.isEmpty()) {
+                return text.replace("\\n", "\n");
+            }
+        } catch (RuntimeException e) {
+            // no translation loaded (unit tests)
+        }
+        return card.getRules() == null ? "" : card.getRules().getOracleText().replace("\\n", "\n");
     }
 
     /** Localized text; English fallback when the key is missing (as in unit tests without a UI). */

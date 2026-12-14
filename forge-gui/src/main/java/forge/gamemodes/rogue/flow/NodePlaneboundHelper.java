@@ -143,7 +143,7 @@ class NodePlaneboundHelper {
                 0);
             ai.setPlayer(aiLobbyPlayer);
             if (standard) {
-                // Opponents carry relics too (normal 2, elite 2, boss 1), read from the deck's [metadata] relics=
+                // Opponents carry relics too (normal 2, elite 2, boss 3), read from the deck's [metadata] relics=
                 RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(planebound), ai);
             }
 
