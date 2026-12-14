@@ -115,6 +115,7 @@ public enum CSubmenuRogueMap implements ICDoc {
     if (currentNode == null) {
       view.getBtnEnterNode().setEnabled(false);
       view.getBtnEnterNode().setText(flow.enterText());
+      view.setOpponentPreview(null);
       view.getBtnRerollPlane().setVisible(false);
       view.updateActionButtonLayout();
       return;
@@ -124,6 +125,7 @@ public enum CSubmenuRogueMap implements ICDoc {
     view.getBtnEnterNode().setEnabled(!matchInProgress);
     view.getBtnEditDeck().setEnabled(!matchInProgress);
     view.getBtnEnterNode().setText(flow.enterText());
+    view.setOpponentPreview(flow.opponentPreview());
     updatePlaneboundRerollButton();
     view.updateActionButtonLayout();
   }
