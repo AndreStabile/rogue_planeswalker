@@ -170,6 +170,36 @@ public class FloatingZone extends FloatingCardArea {
         showDockedTab(vZone);
     }
 
+    /**
+     * Docks a player's zone as a tab of the given cell and keeps it registered, so it refreshes
+     * with the game and closes with the match like any other docked zone.
+     */
+    public static VZone dockAsTab(final CMatchUI matchUI, final PlayerView player, final ZoneType zone,
+            final DragCell target, final boolean select) {
+        if (target == null) {
+            return null;
+        }
+        final int key = getKey(player, zone);
+        VZone vZone = dockedZones.get(key);
+        if (vZone == null) {
+            final EDocID docID = EDocID.fromZoneType(zone);
+            if (docID == null) {
+                return null;
+            }
+            vZone = new VZone(matchUI, player, zone);
+            docID.setDoc(vZone);
+            dockedZones.put(key, vZone);
+        }
+        if (vZone.getParentCell() == null) {
+            target.addDoc(vZone);
+        }
+        if (select) {
+            vZone.getParentCell().setSelected(vZone);
+        }
+        vZone.refresh();
+        return vZone;
+    }
+
     /** Add a docked VZone as a tab on the hand panel's cell. */
     private static void showDockedTab(final VZone vZone) {
         DragCell target = null;

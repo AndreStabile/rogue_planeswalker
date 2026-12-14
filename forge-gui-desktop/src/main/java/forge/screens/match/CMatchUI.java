@@ -232,7 +232,7 @@ public final class CMatchUI
         if (gameView0 == null) { return; }
 
         cDetailPicture.setGameView(gameView0);
-        screen.setTabCaption(gameView0.getTitle());
+        screen.setTabCaption(forge.screens.home.rogue.RogueMatchLook.caption(gameView0.getTitle()));
         refreshAllViews();
     }
 
@@ -1277,7 +1277,11 @@ public final class CMatchUI
         SOverlayUtils.hideOverlay();
         //reset every match
         getScreen().setDaytime(null);
-        if (FModel.getPreferences().getPrefBoolean(FPref.UI_MATCH_IMAGE_VISIBLE))
+        // Rogue Planeswalker: both sides' relics beside the battlefield
+        forge.screens.home.rogue.RogueMatchLook.dockRelics(this, players);
+        if (forge.screens.home.rogue.RogueMatchLook.applyBackground()) {
+            // the mode's own background is in place
+        } else if (FModel.getPreferences().getPrefBoolean(FPref.UI_MATCH_IMAGE_VISIBLE))
             FView.SINGLETON_INSTANCE.getPnlInsets().setForegroundImage(FSkin.getIcon(FSkinProp.BG_MATCH), true);
         else
             FView.SINGLETON_INSTANCE.getPnlInsets().setForegroundImage((Image)null);

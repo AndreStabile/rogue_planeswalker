@@ -455,6 +455,38 @@ public final class RogueStandard {
         return message("lblRogueStdProgress", actOf(battle), battle, BATTLES);
     }
 
+    /** The interface key of an opponent type's name: Normal, Elite or Boss. */
+    public static String typeKey(RoguePlaneboundType type) {
+        if (type == null) {
+            return "lblRogueStdTypeNormal";
+        }
+        return switch (type) {
+            case ELITE -> "lblRogueStdTypeElite";
+            case BOSS -> "lblRogueStdTypeBoss";
+            default -> "lblRogueStdTypeNormal";
+        };
+    }
+
+    /**
+     * The match tab's caption in a Rogue Planeswalker run: where the run is and what kind of
+     * opponent this is, before the game's own title ("Act 1 · Battle 2 of 9 · Elite | A vs B (0-0)").
+     */
+    public static String matchCaption(RogueRun run, String gameTitle) {
+        String title = gameTitle == null ? "" : gameTitle;
+        if (run == null) {
+            return title;
+        }
+        StringBuilder caption = new StringBuilder(progressText(run));
+        if (run.getCurrentNode() instanceof forge.gamemodes.rogue.path.NodePlanebound battle
+                && battle.getPlaneboundType() != null) {
+            caption.append(" · ").append(message(typeKey(battle.getPlaneboundType())));
+        }
+        if (!title.isEmpty()) {
+            caption.append(" | ").append(title);
+        }
+        return caption.toString();
+    }
+
     /**
      * A relic, booster or opponent card's name as the player reads it: translated to the interface
      * language, and without the "Rogue Relic - " / "Relíquia - " prefix of the mode's own cards.

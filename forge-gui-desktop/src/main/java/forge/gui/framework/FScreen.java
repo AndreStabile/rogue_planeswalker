@@ -185,7 +185,9 @@ public class FScreen {
                 FSkin.getIcon(FSkinProp.ICO_ALPHASTRIKE), //TODO: Create icon for match screen
                 true,
                 "lblConcedeGame",
-                ForgeConstants.MATCH_LAYOUT_FILE,
+                forge.gamemodes.rogue.RogueStandard.isActive()
+                        ? ForgeConstants.ROGUE_MATCH_LAYOUT_FILE
+                        : ForgeConstants.MATCH_LAYOUT_FILE,
                 true);
     }
 
