@@ -94,6 +94,11 @@ public class ControlWinLose {
         return true;
     }
 
+    /** Whether the result screen shows the game log under the buttons. */
+    public boolean shouldShowGameLog() {
+        return true;
+    }
+
     /** @return ViewWinLose object this controller is in charge of */
     public ViewWinLose getView() {
         return this.view;

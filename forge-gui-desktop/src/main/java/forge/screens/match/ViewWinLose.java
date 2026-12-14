@@ -206,7 +206,9 @@ public class ViewWinLose implements IWinLoseView<FButton> {
 
         pnlLog.add(scrLog, "w 300px!, h 100px!, gap 0 0 10 10");
         pnlLog.add(btnCopyLog, "center, w pref+16, h pref+8");
-        pnlLeft.add(pnlLog, "w 100%!");
+        if (control.shouldShowGameLog()) {
+            pnlLeft.add(pnlLog, "w 100%!");
+        }
 
         final String titleOverride = control.getOutcomeTitleOverride();
         lblTitle.setText(titleOverride == null ? (replay ? "Replay: " : "") + composeTitle(game0) : titleOverride);
