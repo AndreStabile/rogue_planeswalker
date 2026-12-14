@@ -43,6 +43,7 @@ public class RogueRunEndSummaryTest extends AITest {
         // win the first act: two battles on the way and its boss
         int won = 0;
         int bosses = 0;
+        int elites = 0;
         RoguePathNode stop = null;
         for (int row = 0; row <= path.getMaxRow() && stop == null; row++) {
             RoguePathNode node = path.getNodesInRow(row).get(0);
@@ -54,6 +55,7 @@ public class RogueRunEndSummaryTest extends AITest {
                 battle.setCompleted(true);
                 won++;
                 if (battle.getPlaneboundType() == RoguePlaneboundType.BOSS) bosses++;
+                if (battle.getPlaneboundType() == RoguePlaneboundType.ELITE) elites++;
             }
         }
         assertNotNull(stop);
@@ -65,7 +67,7 @@ public class RogueRunEndSummaryTest extends AITest {
         String all = String.join("\n", lines);
         assertTrue(lines.get(0).toLowerCase(Locale.ROOT).contains("chandra"), all);
         assertTrue(lines.get(0).contains("Absorbing Man") && !lines.get(0).contains("Rogue Planebound"), all);
-        assertEquals(lines.get(1), RogueStandard.message("lblRogueStdRunEndBattles", 3, 9, 0, bosses), all);
+        assertEquals(lines.get(1), RogueStandard.message("lblRogueStdRunEndBattles", 3, 9, elites, bosses), all);
         assertEquals(bosses, 1, all);
         assertTrue(lines.get(2).contains(RogueStandard.progressText(run)), all);
         assertTrue(all.contains(RogueStandard.message("lblRogueStdRunEndDeck",
