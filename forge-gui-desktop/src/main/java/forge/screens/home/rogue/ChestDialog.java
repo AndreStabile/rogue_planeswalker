@@ -52,7 +52,7 @@ public class ChestDialog {
     panel = new MainPanel();
 
     FLabel lblTitle = new FLabel.Builder()
-        .text(Localizer.getInstance().getMessage("lblRogueChooseYourLoot"))
+        .text(Localizer.getInstance().getMessage(standard() ? "lblRogueStdChooseDarkRelic" : "lblRogueChooseYourLoot"))
         .fontSize(20).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build();
 
     int choiceButtonWidth = (DIALOG_WIDTH - 2 * PANEL_INSETS) * 4 / 5;
@@ -64,8 +64,18 @@ public class ChestDialog {
 
     for (ChestEffect loot : lootChoices) {
       List<PreviewReference> previewReferences = loot.getPreviewReferences();
-      FButton btnReward = RogueButtonHelper.createChoiceButton(
-          loot.getDisplayName(), loot.getDescription(), previewReferences);
+      String label = loot.getDisplayName();
+      String description = loot.getDescription();
+      if (standard() && loot.getEffectCard() != null) {
+        // Rogue Planeswalker: the dark relic's translated name and text, and only its card as preview
+        label = forge.gamemodes.rogue.RogueStandard.displayName(loot.getEffectCard().getName());
+        String text = forge.gamemodes.rogue.RogueStandard.displayText(loot.getEffectCard());
+        description = text.isEmpty() ? description : text.replace("\n", " ");
+        previewReferences = previewReferences.stream()
+            .filter(reference -> reference.type() != forge.gamemodes.rogue.PreviewReferenceType.KEYWORD)
+            .collect(java.util.stream.Collectors.toList());
+      }
+      FButton btnReward = RogueButtonHelper.createChoiceButton(label, description, previewReferences);
       RogueButtonHelper.setChoiceButtonSizeHint(btnReward, choiceButtonWidth);
       btnReward.addActionListener(e -> {
         selectedLoot = loot;
@@ -78,7 +88,8 @@ public class ChestDialog {
       desiredHeight += btnReward.getPreferredSize().height + 10 + 10;
     }
 
-    FButton btnSkip = RogueButtonHelper.createChoiceButton(Localizer.getInstance().getMessage("lblRogueSkipLoot"), "");
+    FButton btnSkip = RogueButtonHelper.createChoiceButton(
+        Localizer.getInstance().getMessage(standard() ? "lblRogueStdSkip" : "lblRogueSkipLoot"), "");
     RogueButtonHelper.setChoiceButtonSizeHint(btnSkip, choiceButtonWidth);
     btnSkip.addActionListener(e -> {
       selectedLoot = null;
@@ -93,6 +104,10 @@ public class ChestDialog {
     Dimension dialogSize = new Dimension(DIALOG_WIDTH, dialogHeight);
     panel.setPreferredSize(dialogSize);
     panel.setMinimumSize(dialogSize);
+  }
+
+  private static boolean standard() {
+    return forge.gamemodes.rogue.RogueStandard.isActive();
   }
 
   public Pick<ChestEffect> show() {

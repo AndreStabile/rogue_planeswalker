@@ -311,7 +311,17 @@ public final class RogueUIHelper {
       RogueEffect effect = effects.get(i);
       int col = (i / 3) % 2;
       int row = (i / 6) * 3 + i % 3;
-      addEffectLabel(panel, effect.getUIDisplayText(), effect.getActiveDescription(run), col, row);
+      String text = effect.getUIDisplayText();
+      String tooltip = effect.getActiveDescription(run);
+      if (run != null && run.isStandard() && effect.getEffectCard() != null) {
+        // Rogue Planeswalker relics: the card's translated name and text, not "Rogue Relic - ..."
+        text = forge.gamemodes.rogue.RogueStandard.displayName(effect.getEffectCard().getName());
+        String cardText = forge.gamemodes.rogue.RogueStandard.displayText(effect.getEffectCard());
+        if (!cardText.isEmpty()) {
+          tooltip = "<b>" + text + "</b><br>" + cardText.replace("\n", "<br>");
+        }
+      }
+      addEffectLabel(panel, text, tooltip, col, row);
     }
     panel.revalidate();
     panel.repaint();

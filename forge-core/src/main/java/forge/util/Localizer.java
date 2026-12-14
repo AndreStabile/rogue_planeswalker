@@ -64,6 +64,7 @@ public class Localizer {
     }
 
     public String getMessageorUseDefault(final String key, final String defaultValue, final Object... messageArguments) {
+        boolean wasSilent = silent;
         try {
             silent = true;
             String value = getMessage(key, messageArguments);
@@ -72,6 +73,8 @@ public class Localizer {
             return value;
         } catch (Exception e) {
             return defaultValue;
+        } finally {
+            silent = wasSilent;
         }
     }
     public String getEnglishMessage(final String key, final Object... messageArguments) {

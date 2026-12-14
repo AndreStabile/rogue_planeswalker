@@ -153,6 +153,12 @@ public final class RogueFlow {
         return switch (node.getType()) {
             case PLANEBOUND -> {
                 NodePlanebound nodePlanebound = (NodePlanebound) node;
+                if (currentRun.isStandard()) {
+                    // Rogue Planeswalker has no planes: the button names the opponent
+                    String opponent = pathContext().hidePlanes && !nodePlanebound.isRevealed() ? "???"
+                        : forge.gamemodes.rogue.RogueStandard.displayName(nodePlanebound.getRoguePlanebound().planeboundName());
+                    yield Localizer.getInstance().getMessage("lblRogueStdFaceOpponent", opponent);
+                }
                 String planeName = pathContext().hidePlanes && !nodePlanebound.isRevealed()
                     ? "???" : nodePlanebound.getRoguePlanebound().planeName();
                 yield Localizer.getInstance().getMessage("lblRogueEnterPlane", planeName);
