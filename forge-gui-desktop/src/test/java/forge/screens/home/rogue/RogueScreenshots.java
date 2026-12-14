@@ -123,11 +123,13 @@ public final class RogueScreenshots {
             shot("14-partida");
             sleep(8000);
             shot("15-partida-depois");
-            if (Arrays.asList(args).contains("--resultado")) {
-                // the opponent concedes, so the screens after a won match show up
+            boolean lose = Arrays.asList(args).contains("--derrota");
+            if (lose || Arrays.asList(args).contains("--resultado")) {
+                // one side concedes, so the screens after the match show up: the opponent with
+                // --resultado (a won battle), the player with --derrota (the end of the run)
                 forge.game.Game game = run.getHostedMatch().getGame();
                 for (forge.game.player.Player p : game.getPlayers()) {
-                    if (p.getController().isAI()) {
+                    if (p.getController().isAI() != lose) {
                         p.concede();
                     }
                 }
