@@ -1,6 +1,12 @@
 package forge.screens.home.rogue;
 
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.io.File;
 
 import javax.imageio.ImageIO;
@@ -112,6 +118,51 @@ public final class RogueMatchLook {
         // a tab: two relic tabs fit the narrow column, three do not
         host.getTabLabel().setHidden(true);
         cell.refresh();
+    }
+
+    private static BufferedImage hiddenOpponent;
+
+    /**
+     * The map's picture for an opponent not revealed yet: the middle of the mode's background with
+     * a question mark, in the 250x180 shape of a map node. Null when the background is missing.
+     */
+    public static synchronized BufferedImage hiddenOpponentArt() {
+        if (hiddenOpponent == null) {
+            final Image bg = background();
+            if (bg == null) {
+                return null;
+            }
+            final int w = 500;
+            final int h = 360;
+            final BufferedImage art = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            final Graphics2D g = art.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            // the arcane circle sits around the middle of the background
+            final int bw = bg.getWidth(null);
+            final int bh = bg.getHeight(null);
+            final int cw = (int) (bh * 0.95 * w / h);
+            final int ch = (int) (bh * 0.95);
+            final int cx = (bw - cw) / 2;
+            final int cy = Math.max(0, (int) (bh * 0.55) - ch / 2);
+            g.drawImage(bg, 0, 0, w, h, cx, cy, cx + cw, Math.min(bh, cy + ch), null);
+            g.setFont(new Font(Font.SERIF, Font.BOLD, 170));
+            final String mark = "?";
+            final FontMetrics fm = g.getFontMetrics();
+            final int tx = (w - fm.stringWidth(mark)) / 2;
+            final int ty = (h - fm.getHeight()) / 2 + fm.getAscent();
+            g.setColor(new Color(120, 140, 255, 70));
+            for (int d = 6; d > 0; d -= 2) {
+                g.drawString(mark, tx - d, ty);
+                g.drawString(mark, tx + d, ty);
+            }
+            g.setColor(new Color(205, 212, 255, 210));
+            g.drawString(mark, tx, ty);
+            g.dispose();
+            hiddenOpponent = art;
+        }
+        return hiddenOpponent;
     }
 
     /** The tab name of a player's relics: "Your relics" or "Opponent's relics". */

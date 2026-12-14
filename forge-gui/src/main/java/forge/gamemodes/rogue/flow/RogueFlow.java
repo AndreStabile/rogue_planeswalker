@@ -495,7 +495,7 @@ public final class RogueFlow {
         }
 
         List<RogueRun> runsToAbandon = getContinuableRunsToAbandon();
-        if (!runsToAbandon.isEmpty() && !decisions.confirmReplaceRun()) {
+        if (!runsToAbandon.isEmpty() && !decisions.confirmReplaceRun(runsToAbandon)) {
             return false;
         }
         for (RogueRun run : runsToAbandon) {

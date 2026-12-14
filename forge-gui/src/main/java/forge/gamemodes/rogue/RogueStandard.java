@@ -455,6 +455,22 @@ public final class RogueStandard {
         return message("lblRogueStdProgress", actOf(battle), battle, BATTLES);
     }
 
+    /**
+     * One line that tells a run apart from others: the character, and for a Rogue Planeswalker
+     * run where it stands and its Vigor ("Ajani: Act 2 · Battle 4 of 9, Vigor 14/20").
+     */
+    public static String runSummary(RogueRun run) {
+        if (run == null) {
+            return "";
+        }
+        String name = run.getSelectedRogueDeck() != null ? run.getSelectedRogueDeck().getName() : run.getDisplayName();
+        name = displayName(name == null ? "" : name);
+        if (!run.isStandard()) {
+            return name;
+        }
+        return message("lblRogueStdRunSummary", name, progressText(run), run.getCurrentLife(), run.getMaxLife());
+    }
+
     /** The interface key of an opponent type's name: Normal, Elite or Boss. */
     public static String typeKey(RoguePlaneboundType type) {
         if (type == null) {

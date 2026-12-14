@@ -410,6 +410,10 @@ public class FSkin {
         }
     }
 
+    /** The fork's background texture, drawn for Rogue Planeswalker; used with the default skin. */
+    public static final String ROGUE_TEXTURE_FILE = ForgeConstants.RES_DIR + "rogue" + File.separator + "ui"
+            + File.separator + "bg_texture.jpg";
+
     public enum Colors {
         CLR_THEME(FSkinProp.CLR_THEME),
         CLR_BORDERS(FSkinProp.CLR_BORDERS),
@@ -1340,6 +1344,11 @@ public class FSkin {
         // Put various images into map (except sprite and splash).
         // Exceptions handled inside method.
         SkinIcon.setIcon(FSkinProp.BG_TEXTURE, preferredDir + ForgeConstants.TEXTURE_BG_FILE);
+        // Rogue Planeswalker: with the default skin, the fork's own texture behind every screen
+        final File rogueTexture = new File(ROGUE_TEXTURE_FILE);
+        if (preferredDir.equals(defaultDir) && rogueTexture.isFile()) {
+            SkinIcon.setIcon(FSkinProp.BG_TEXTURE, rogueTexture.getPath());
+        }
         SkinIcon.setIcon(FSkinProp.BG_MATCH, preferredDir + ForgeConstants.MATCH_BG_FILE);
         //daynight bg
         SkinIcon.setIcon(FSkinProp.BG_DAY, defaultDir + ForgeConstants.MATCH_BG_DAY_FILE);
