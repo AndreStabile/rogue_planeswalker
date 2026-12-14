@@ -361,7 +361,9 @@ public enum FControl implements KeyEventDispatcher {
 
         if (screen.isMatchScreen()) {
             if (isMatchBackgroundImageVisible()) {
-                if (screen.getDaytime() == null)
+                if (forge.screens.home.rogue.RogueMatchLook.applyBackground()) {
+                    // Rogue Planeswalker's own background
+                } else if (screen.getDaytime() == null)
                     FView.SINGLETON_INSTANCE.getPnlInsets().setForegroundImage(FSkin.getIcon(FSkinProp.BG_MATCH), true);
                 else if ("Day".equals(screen.getDaytime()))
                     FView.SINGLETON_INSTANCE.getPnlInsets().setForegroundImage(FSkin.getIcon(FSkinProp.BG_DAY), true);

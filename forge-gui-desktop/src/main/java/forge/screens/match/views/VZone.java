@@ -127,10 +127,14 @@ public class VZone implements IVDoc<CZone> {
     private void updateTabLabel(final int count) {
         final int delta = tabDiff.update(count, tab);
         String label = capitalizedName();
-        if (!matchUI.isLocalPlayer(player)) {
+        final boolean relics = zone == ZoneType.Command && forge.screens.home.rogue.RogueMatchLook.isActive();
+        if (relics) {
+            // Rogue Planeswalker keeps the relics in the command zone: name the tab after them
+            label = forge.screens.home.rogue.RogueMatchLook.relicsTabName(matchUI.isLocalPlayer(player));
+        } else if (!matchUI.isLocalPlayer(player)) {
             label = player.getName() + " " + label;
         }
-        if (delta != 0) {
+        if (delta != 0 && !relics) {
             label += " (" + delta + " new)";
         }
         tab.setText(label);
