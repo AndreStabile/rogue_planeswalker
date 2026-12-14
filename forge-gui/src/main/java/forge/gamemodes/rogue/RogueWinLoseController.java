@@ -203,8 +203,14 @@ public class RogueWinLoseController {
         if (!isLastNode) {
             RogueEffectComposite.INSTANCE.onMatchWin(currentRun, (effect, gainedLife) -> {
                 String name = effect.getDisplayName();
-                summary.add(name.isEmpty() ? localizer.getMessage("lblRogueGainedLife", gainedLife)
-                    : localizer.getMessage("lblRogueLifeRestoredByEffect", name, gainedLife));
+                if (currentRun.isStandard()) {
+                    // Rogue Planeswalker: the run's life is its Vigor
+                    summary.add(name.isEmpty() ? RogueStandard.message("lblRogueStdVigorGained", gainedLife)
+                        : RogueStandard.message("lblRogueStdVigorGainedBy", RogueStandard.displayName(name), gainedLife));
+                } else {
+                    summary.add(name.isEmpty() ? localizer.getMessage("lblRogueGainedLife", gainedLife)
+                        : localizer.getMessage("lblRogueLifeRestoredByEffect", name, gainedLife));
+                }
             });
         }
         if (!summary.isEmpty()) {

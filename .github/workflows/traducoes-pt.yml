@@ -1,0 +1,50 @@
+name: Traduções PT das cartas do Standard
+
+# Rogue Planeswalker: fills forge-gui/res/languages/cardnames-pt-BR.txt with the cards printed in
+# Portuguese (from Scryfall) that Forge has no translation for, and opens a pull request with them.
+# Run it by hand: Actions > "Traduções PT das cartas do Standard" > Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: "Coleções (códigos separados por espaço). Vazio = todo o Standard."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  traduzir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir o script
+        run: python3 tools/traducoes-pt/atualizar_traducoes.py --self-test
+      - name: Buscar as traduções
+        env:
+          SETS: ${{ github.event.inputs.sets }}
+        run: python3 tools/traducoes-pt/atualizar_traducoes.py $SETS
+      - name: Abrir pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "Nenhuma tradução nova."
+            exit 0
+          fi
+          branch="traducoes-pt-$(date +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "Traduções PT de cartas do Standard (Scryfall)"
+          git push -u origin "$branch"
+          gh pr create --base "${{ github.ref_name }}" --head "$branch" \
+            --title "Traduções PT de cartas do Standard" \
+            --body "Linhas novas em cardnames-pt-BR.txt, geradas por tools/traducoes-pt/atualizar_traducoes.py a partir das cartas impressas em português (Scryfall). Linhas que já existiam não mudam." \
+            || echo "O branch $branch foi enviado; abra o PR por ele se o GitHub não deixar o Actions abrir PRs."

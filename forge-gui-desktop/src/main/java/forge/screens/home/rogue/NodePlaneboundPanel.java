@@ -375,6 +375,16 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     if (cardBack == null || isFaceUp) {
       return;
     }
+    if (standardOpponent) {
+      // Rogue Planeswalker: an opponent not yet revealed, drawn for the mode
+      BufferedImage hidden = RogueMatchLook.hiddenOpponentArt();
+      if (hidden != null) {
+        cardImage.setItem(hidden);
+        cardImage.revalidate();
+        cardImage.repaint();
+        return;
+      }
+    }
     cardImage.setItem(rotateImage90Clockwise(cardBack));
     cardImage.revalidate();
     cardImage.repaint();

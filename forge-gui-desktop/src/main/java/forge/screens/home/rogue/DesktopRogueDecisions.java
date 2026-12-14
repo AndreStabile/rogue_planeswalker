@@ -78,6 +78,28 @@ class DesktopRogueDecisions implements RogueDecisions {
     }
 
     @Override
+    public boolean confirmReplaceRun(List<RogueRun> runs) {
+        StringBuilder names = new StringBuilder();
+        for (RogueRun run : runs) {
+            String summary = forge.gamemodes.rogue.RogueStandard.runSummary(run);
+            if (!summary.isEmpty()) {
+                names.append(names.length() == 0 ? "" : "\n").append(summary);
+            }
+        }
+        if (names.length() == 0) {
+            return confirmReplaceRun();
+        }
+        Localizer localizer = Localizer.getInstance();
+        return FOptionPane.showConfirmDialog(
+            localizer.getMessage("lblRogueStdAbandonForNewRun", names.toString()),
+            localizer.getMessage("lblRogueAbandonCurrentRun"),
+            localizer.getMessage("lblRogueStartNewRun"),
+            localizer.getMessage("lblCancel"),
+            false
+        );
+    }
+
+    @Override
     public boolean confirmReplaceRun() {
         Localizer localizer = Localizer.getInstance();
         return FOptionPane.showConfirmDialog(
