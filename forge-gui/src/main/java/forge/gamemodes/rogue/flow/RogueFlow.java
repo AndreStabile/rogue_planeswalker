@@ -145,6 +145,26 @@ public final class RogueFlow {
         return pathCtx;
     }
 
+    /**
+     * Rogue Planeswalker: the chosen opponent's preview line and its tooltip (HTML), or null when
+     * the chosen node is not a revealed opponent.
+     */
+    public String[] opponentPreview() {
+        RoguePathNode node = currentRun == null ? null : currentRun.getCurrentNode();
+        if (!(node instanceof NodePlanebound battle) || !currentRun.isStandard() || battle.isCompleted()
+                || (pathContext().hidePlanes && !battle.isRevealed())) {
+            return null;
+        }
+        forge.gamemodes.rogue.RoguePlanebound planebound = battle.getRoguePlanebound();
+        java.util.List<String> colors = forge.gamemodes.rogue.RogueStandard.deckColors(
+            forge.gamemodes.rogue.RogueConfig.loadPlaneboundDeck(planebound));
+        java.util.List<String> relics = forge.gamemodes.rogue.RogueConfig.loadPlaneboundRelics(planebound);
+        return new String[] {
+            forge.gamemodes.rogue.RogueStandard.opponentPreviewLine(planebound.planeboundName(), colors, relics),
+            forge.gamemodes.rogue.RogueStandard.opponentPreview(colors, relics)
+        };
+    }
+
     public String enterText() {
         RoguePathNode node = currentRun.getCurrentNode();
         if (node == null) {

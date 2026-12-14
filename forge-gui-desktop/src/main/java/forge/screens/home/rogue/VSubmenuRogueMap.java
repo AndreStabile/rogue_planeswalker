@@ -88,6 +88,19 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       .fontStyle(Font.BOLD)
       .build();
 
+  /** Rogue Planeswalker: the chosen opponent's colors and relics, under the header. */
+  private final FLabel lblOpponentPreview = new FLabel.Builder()
+      .text("")
+      .fontSize(13)
+      .build();
+
+  /** Shows the chosen opponent's preview; null hides the line. */
+  public void setOpponentPreview(String[] preview) {
+    lblOpponentPreview.setVisible(preview != null);
+    lblOpponentPreview.setText(preview == null ? "" : preview[0]);
+    lblOpponentPreview.setToolTipText(preview == null ? null : preview[1]);
+  }
+
   /** Rogue Planeswalker: "Act 1 - Battle 2 of 9". */
   private final FLabel lblProgress = new FLabel.Builder()
       .text("")
@@ -169,7 +182,16 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
         ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
         ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
     scrollCarryCards.setVisible(false);
-    mapPanel = new RogueMapPanel(createInfoRow());
+    JPanel header = new JPanel();
+    header.setOpaque(false);
+    header.setLayout(new javax.swing.BoxLayout(header, javax.swing.BoxLayout.Y_AXIS));
+    header.add(createInfoRow());
+    JPanel previewRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+    previewRow.setOpaque(false);
+    lblOpponentPreview.setVisible(false);
+    previewRow.add(lblOpponentPreview);
+    header.add(previewRow);
+    mapPanel = new RogueMapPanel(header);
   }
 
   /**

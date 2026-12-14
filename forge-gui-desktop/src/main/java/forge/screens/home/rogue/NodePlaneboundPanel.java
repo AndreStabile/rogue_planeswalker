@@ -170,6 +170,10 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
       pnlLifeRow.add(curseMark);
     }
 
+    if (standardOpponent && isFaceUp) {
+      addOpponentPreview(node);
+    }
+
     if (standardOpponent && type != null) {
       // Rogue Planeswalker: say what kind of opponent this is, next to its life
       String typeKey = switch (type) {
@@ -197,6 +201,53 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     lblLifeTotal.setToolTipText(Localizer.getInstance().getMessage("lblRoguePlaneboundStartingLife", planeboundLife));
     pnlLifeRow.add(lblLifeTotal);
     add(pnlLifeRow);
+  }
+
+  /**
+   * Rogue Planeswalker: a revealed opponent shows its deck's colors and how many relics it brings,
+   * with each relic's text in the tooltip, so the player can plan before the battle.
+   */
+  private void addOpponentPreview(NodePlanebound node) {
+    List<String> colors;
+    List<String> relics;
+    try {
+      colors = forge.gamemodes.rogue.RogueStandard.deckColors(RogueConfig.loadPlaneboundDeck(node.getRoguePlanebound()));
+      relics = RogueConfig.loadPlaneboundRelics(node.getRoguePlanebound());
+    } catch (RuntimeException e) {
+      Logger.warn(e, "Could not load the preview of {}", node.getRoguePlanebound().planeboundName());
+      return;
+    }
+    String tooltip = forge.gamemodes.rogue.RogueStandard.opponentPreview(colors, relics);
+    for (String color : colors) {
+      FSkinProp mana = switch (color) {
+        case "W" -> FSkinProp.IMG_MANA_W;
+        case "U" -> FSkinProp.IMG_MANA_U;
+        case "B" -> FSkinProp.IMG_MANA_B;
+        case "R" -> FSkinProp.IMG_MANA_R;
+        case "G" -> FSkinProp.IMG_MANA_G;
+        default -> null;
+      };
+      if (mana != null) {
+        JLabel pip = new JLabel(FSkin.getImage(mana).resize(14, 14).getIcon());
+        pip.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 0, 0, 0));
+        pip.setToolTipText(tooltip);
+        pnlLifeRow.add(pip);
+      }
+    }
+    if (!relics.isEmpty()) {
+      JLabel relicMark = new JLabel(Integer.toString(relics.size()));
+      relicMark.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_CHARM).resize(16, 16).getIcon());
+      relicMark.setFont(FSkin.getRelativeBoldFont(12).getBaseFont());
+      relicMark.setForeground(FSkin.getColor(FSkin.Colors.CLR_TEXT).getColor());
+      relicMark.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 6, 0, 10));
+      relicMark.setToolTipText(tooltip);
+      pnlLifeRow.add(relicMark);
+    }
+    if (relics.isEmpty() && !colors.isEmpty()) {
+      ((JComponent) pnlLifeRow.getComponent(pnlLifeRow.getComponentCount() - 1))
+          .setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 0, 0, 10));
+    }
+    pnlNameRow.setToolTipText(tooltip);
   }
 
   void attachCommanderPreview(RoguePreviewPopup preview) {

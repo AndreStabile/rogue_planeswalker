@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * "Rogue Standard": a variant of Rogue Commander played with the current Standard pool
@@ -525,6 +526,84 @@ public final class RogueStandard {
             return name;
         }
         return message("lblRogueStdRunSummary", name, progressText(run), run.getCurrentLife(), run.getMaxLife());
+    }
+
+    /**
+     * The colors of a deck's main cards, in WUBRG order, as their one-letter codes ("W", "U", ...).
+     * Lands and colorless cards add nothing.
+     */
+    public static List<String> deckColors(Deck deck) {
+        List<String> colors = new ArrayList<>();
+        if (deck == null) {
+            return colors;
+        }
+        int mask = 0;
+        for (Map.Entry<PaperCard, Integer> entry : deck.getMain()) {
+            mask |= entry.getKey().getRules().getColor().getColor();
+        }
+        for (byte color : forge.card.MagicColor.WUBRG) {
+            if ((mask & color) != 0) {
+                colors.add(forge.card.MagicColor.toShortString(color));
+            }
+        }
+        return colors;
+    }
+
+    /**
+     * What the map tells about a revealed opponent before the battle, as HTML for a tooltip: its
+     * colors and each relic it brings, with its text. Its curse, if it is a boss, has its own mark.
+     */
+    public static String opponentPreview(List<String> colors, List<String> relicIds) {
+        StringBuilder html = new StringBuilder("<html>");
+        String names = colors == null || colors.isEmpty() ? message("lblRogueStdColorless")
+            : String.join(", ", colors.stream().map(RogueStandard::colorName).collect(Collectors.toList()));
+        html.append("<b>").append(message("lblRogueStdPreviewColors", names)).append("</b>");
+        List<String> relics = relicIds == null ? List.of() : relicIds;
+        html.append("<br><b>").append(relics.isEmpty() ? message("lblRogueStdPreviewNoRelics")
+            : message("lblRogueStdPreviewRelics", relics.size())).append("</b>");
+        for (String id : relics) {
+            String[] relic = relicNameAndText(id);
+            if (relic != null) {
+                html.append("<br>• <b>").append(escapeHtml(relic[0])).append("</b>: ").append(escapeHtml(relic[1]));
+            }
+        }
+        return html.append("</html>").toString();
+    }
+
+    /**
+     * The map's line about the chosen opponent: its name, colors and relic names
+     * ("Next opponent: Katara · white, blue · Relics: A, B").
+     */
+    public static String opponentPreviewLine(String opponent, List<String> colors, List<String> relicIds) {
+        String names = colors == null || colors.isEmpty() ? message("lblRogueStdColorless")
+            : String.join(", ", colors.stream().map(RogueStandard::colorName).collect(Collectors.toList()));
+        List<String> relicNames = new ArrayList<>();
+        for (String id : relicIds == null ? List.<String>of() : relicIds) {
+            String[] relic = relicNameAndText(id);
+            if (relic != null) {
+                relicNames.add(relic[0]);
+            }
+        }
+        String relics = relicNames.isEmpty() ? message("lblRogueStdPreviewNoRelics")
+            : message("lblRogueStdPreviewRelicNames", String.join(", ", relicNames));
+        return message("lblRogueStdPreviewLine", displayName(opponent), names, relics);
+    }
+
+    /** A color's name from its one-letter code. */
+    public static String colorName(String code) {
+        return switch (code) {
+            case "W" -> message("lblRogueStdColorW");
+            case "U" -> message("lblRogueStdColorU");
+            case "B" -> message("lblRogueStdColorB");
+            case "R" -> message("lblRogueStdColorR");
+            case "G" -> message("lblRogueStdColorG");
+            default -> message("lblRogueStdColorless");
+        };
+    }
+
+    private static String escapeHtml(String text) {
+        return text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\n", "<br>");
     }
 
     /** The interface key of an opponent type's name: Normal, Elite or Boss. */
