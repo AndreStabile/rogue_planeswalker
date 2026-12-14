@@ -7,6 +7,7 @@ import forge.gamemodes.rogue.path.RoguePathNode;
 import forge.toolbox.FSkin;
 import forge.toolbox.FSkin.SkinnedPanel;
 import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -213,6 +214,55 @@ public class PathVisualizerPanel extends SkinnedPanel {
     }
   }
 
+  /**
+   * Rogue Planeswalker: a band behind each act's rows, with "Act 1" and its battles at the left
+   * (phase 2 of the new look, 14/12/2026). Shops and chests belong to the act of the next battle.
+   */
+  private void paintActBands(Graphics2D g2d, RoguePath path) {
+    java.util.Map<Integer, Rectangle> acts = new java.util.TreeMap<>();
+    List<RoguePathNode> nodes = path.getNodes();
+    for (int i = 0; i < nodes.size() && i < nodePanels.size(); i++) {
+      RoguePathNode node = nodes.get(i);
+      int battles = path.countPlaneboundRowsUpTo(node.getRowIndex());
+      int battle = node instanceof NodePlanebound ? battles : battles + 1;
+      if (battle > forge.gamemodes.rogue.RogueStandard.BATTLES) {
+        continue;
+      }
+      int act = forge.gamemodes.rogue.RogueStandard.actOf(battle);
+      Rectangle r = nodePanels.get(i).getBounds();
+      acts.merge(act, new Rectangle(r), Rectangle::union);
+    }
+    Color text = FSkin.getColor(FSkin.Colors.CLR_TEXT).getColor();
+    java.awt.Font font = FSkin.getRelativeBoldFont(16).getBaseFont();
+    for (java.util.Map.Entry<Integer, Rectangle> e : acts.entrySet()) {
+      Rectangle r = e.getValue();
+      int top = r.y - ACT_BAND_PAD;
+      int height = r.height + 2 * ACT_BAND_PAD;
+      int left = 12;
+      int width = getWidth() - 24;
+      g2d.setColor(new Color(255, 255, 255, e.getKey() % 2 == 1 ? 18 : 30));
+      g2d.fillRoundRect(left, top, width, height, 24, 24);
+      g2d.setColor(new Color(255, 255, 255, 60));
+      g2d.setStroke(new BasicStroke(1.5f));
+      g2d.drawRoundRect(left, top, width, height, 24, 24);
+      // label at the band's top left, so it shows as soon as the act scrolls into view
+      String label = forge.util.Localizer.getInstance().getMessage("lblRogueStdActLabel", e.getKey());
+      String sub = forge.util.Localizer.getInstance().getMessage("lblRogueStdActBattles",
+          (e.getKey() - 1) * forge.gamemodes.rogue.RogueStandard.BATTLES_PER_ACT + 1,
+          e.getKey() * forge.gamemodes.rogue.RogueStandard.BATTLES_PER_ACT);
+      g2d.setFont(font);
+      int labelX = left + 18;
+      int labelY = top + 30;
+      g2d.setColor(text);
+      g2d.drawString(label, labelX, labelY);
+      g2d.setFont(font.deriveFont(java.awt.Font.PLAIN, font.getSize2D() * 0.8f));
+      g2d.setColor(new Color(text.getRed(), text.getGreen(), text.getBlue(), 170));
+      g2d.drawString(sub, labelX, labelY + 20);
+    }
+  }
+
+  private static final int ACT_BAND_PAD = 12;
+
   @Override
   protected void paintComponent(Graphics g) {
     super.paintComponent(g);
@@ -228,6 +278,10 @@ public class PathVisualizerPanel extends SkinnedPanel {
 
     Graphics2D g2d = (Graphics2D) g;
     g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+    if (currentRun.isStandard()) {
+      paintActBands(g2d, path);
+    }
 
     // Draw connection lines to reachable nodes
     g2d.setColor(FSkin.getColor(FSkin.Colors.CLR_BORDERS).getColor());
