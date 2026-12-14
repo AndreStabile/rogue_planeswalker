@@ -88,6 +88,13 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       .fontStyle(Font.BOLD)
       .build();
 
+  /** Rogue Planeswalker: "Act 1 - Battle 2 of 9". */
+  private final FLabel lblProgress = new FLabel.Builder()
+      .text("")
+      .fontSize(14)
+      .fontStyle(Font.BOLD)
+      .build();
+
   private final FLabel lblDescension = new FLabel.Builder()
       .text("")
       .fontSize(14)
@@ -124,6 +131,8 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     lblDescension.setVisible(false);
     lblEndless.setIcon(FSkin.getIcon(FSkinProp.ICO_QUEST_CHARM));
     lblEndless.setVisible(false);
+    lblProgress.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_MAP).resize(16, 16).getIcon());
+    lblProgress.setVisible(false);
 
     // Setup buttons with icons
     btnEditDeck = new FButton(localizer.getMessage("lblRogueEditDeck"));
@@ -173,9 +182,15 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
 
     if (run != null) {
       CommanderDisplay commander = run.getCommanderDisplay();
-      lblCommanderName.setText(commander.name());
+      lblCommanderName.setText(run.isStandard()
+          ? forge.gamemodes.rogue.RogueStandard.displayName(commander.name()) : commander.name());
       lblCommanderAvatar.setIcon(FSkin.getAvatars().get(RogueUIHelper.getAvailableAvatarIndex(commander.avatarIndex())));
-      lblLife.setText(localizer.getMessage(LIFE_TOTAL_KEY, run.getCurrentLife(), run.getMaxLife()));
+      boolean standard = run.isStandard();
+      lblLife.setText(localizer.getMessage(standard ? "lblRogueStdVigorTotal" : LIFE_TOTAL_KEY,
+          run.getCurrentLife(), run.getMaxLife()));
+      lblLife.setToolTipText(standard ? localizer.getMessage("lblRogueTut_MAP_NAVIGATION_4") : null);
+      lblProgress.setVisible(standard);
+      lblProgress.setText(standard ? forge.gamemodes.rogue.RogueStandard.progressText(run) : "");
       lblGold.setText(localizer.getMessage(GOLD_TOTAL_KEY, run.getCurrentGold()));
       lblRemovalCredits.setText(localizer.getMessage(REMOVAL_CREDITS_KEY, run.getRemovalCredits()));
       updateDescension(run.getDescensionLevel());
@@ -404,6 +419,7 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     lblCommanderAvatar.setPreferredSize(new Dimension(45, 45));
     infoRow.add(lblCommanderAvatar);
     infoRow.add(lblCommanderName);
+    infoRow.add(lblProgress);
     infoRow.add(lblLife);
     infoRow.add(lblGold);
     infoRow.add(lblEchoes);

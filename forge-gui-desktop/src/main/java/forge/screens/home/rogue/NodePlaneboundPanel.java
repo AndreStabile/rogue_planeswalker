@@ -52,6 +52,8 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
   private final JLabel lblPlaneboundName;
   private final JLabel lblLifeTotal;
   private final PaperCard currentPlaneCard;
+  /** Rogue Planeswalker: the image is the opponent's card, cropped to its art, not a plane. */
+  private boolean standardOpponent;
   // The image changes sides at the flip animation's midpoint, not when it starts.
   private boolean isFaceUp;
 
@@ -83,8 +85,11 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     cardImage.setOpaque(false);
     cardImage.setPreferredSize(new Dimension(CARD_WIDTH, CARD_HEIGHT));
 
-    String planeName = node.getRoguePlanebound().planeName();
-    PaperCard planeCard = getPlaneCard(planeName);
+    // Rogue Planeswalker has no planes: the node shows the opponent's own card (art crop)
+    standardOpponent = forge.gamemodes.rogue.RogueStandard.isActive();
+    String planeName = standardOpponent ? node.getRoguePlanebound().planeboundName()
+        : node.getRoguePlanebound().planeName();
+    PaperCard planeCard = standardOpponent ? getOpponentCard(planeName) : getPlaneCard(planeName);
     boolean showFaceDown = isFaceDown || animateReveal;
 
     if (showFaceDown) {
@@ -209,7 +214,7 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
 
     BufferedImage originalImage = CardUtil.getCardImageAndFetchIfNeeded(planeCard.getImageKey(false), this);
     if (originalImage != null) {
-      revealImage = rotateImage90Clockwise(originalImage);
+      revealImage = faceImage(originalImage);
       if (!animateReveal) {
         cardImage.setItem(revealImage);
       }
@@ -248,7 +253,8 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     }
 
     RoguePlanebound planebound = ((NodePlanebound) node).getRoguePlanebound();
-    lblPlaneboundName.setText(planebound.planeboundName());
+    lblPlaneboundName.setText(standardOpponent
+        ? forge.gamemodes.rogue.RogueStandard.displayName(planebound.planeboundName()) : planebound.planeboundName());
     int avatarIndex = RogueUIHelper.getAvailableAvatarIndex(planebound.avatarIndex());
     FSkin.SkinImage avatar = FSkin.getAvatars().get(avatarIndex);
     if (avatar == null) {
@@ -365,6 +371,39 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     return ImageCache.getOriginalImage(ImageKeys.getTokenKey(ImageKeys.HIDDEN_CARD), true, null);
   }
 
+  /** The node's face-up image: a plane turned sideways, or the opponent card's art. */
+  private BufferedImage faceImage(BufferedImage cardImage) {
+    return standardOpponent ? cropArt(cardImage) : rotateImage90Clockwise(cardImage);
+  }
+
+  /**
+   * The art box of a card image (about the top half, inside the frame), which fills the
+   * landscape node like a plane did.
+   */
+  static BufferedImage cropArt(BufferedImage image) {
+    int w = image.getWidth();
+    int h = image.getHeight();
+    int x = Math.round(w * 0.08f);
+    int y = Math.round(h * 0.11f);
+    int cw = Math.max(1, Math.round(w * 0.84f));
+    int ch = Math.max(1, Math.min(h - y, Math.round(cw * CARD_HEIGHT / (float) CARD_WIDTH)));
+    BufferedImage crop = new BufferedImage(cw, ch, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = crop.createGraphics();
+    g.drawImage(image, 0, 0, cw, ch, x, y, x + cw, y + ch, null);
+    g.dispose();
+    return crop;
+  }
+
+  /** The opponent's signature card, by name. */
+  private static PaperCard getOpponentCard(String name) {
+    try {
+      return forge.model.FModel.getMagicDb().getCommonCards().getCard(name);
+    } catch (Exception e) {
+      Logger.warn(e, "Error loading opponent card: {}", name);
+      return null;
+    }
+  }
+
   /**
    * Get the plane card by name from the variant cards collection. Uses the centralized
    * RogueConfig.getAllPlanes() method.
@@ -412,7 +451,8 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     if (cachedRotatedImage == null) {
       BufferedImage originalImage = getPlaneCardImage(currentPlaneCard);
       if (originalImage != null) {
-        cachedRotatedImage = rotateImage90Clockwise(originalImage);
+        // the opponent's card zooms upright and whole; a plane zooms turned sideways
+        cachedRotatedImage = standardOpponent ? originalImage : rotateImage90Clockwise(originalImage);
       }
     }
 
@@ -443,7 +483,7 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     BufferedImage originalImage = getPlaneCardImage(currentPlaneCard);
     if (originalImage != null) {
       Logger.debug("Plane card image size: {}x{}", originalImage.getWidth(), originalImage.getHeight());
-      BufferedImage rotatedImage = rotateImage90Clockwise(originalImage);
+      BufferedImage rotatedImage = faceImage(originalImage);
       // Update revealImage so the flip animation uses the real image, not the fallback
       revealImage = rotatedImage;
       // Keep the back visible until the animation reaches its midpoint.

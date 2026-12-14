@@ -21,6 +21,11 @@ public record RogueStart(RogueDeck deck, boolean custom, Set<CustomRunModificati
     public static List<RogueDeck> roster(boolean experimental) {
         List<RogueDeck> availableDecks = RogueConfig.loadRogueDecks();
         availableDecks.removeIf(deck -> deck.isExperimental() != experimental);
+        // Rogue Planeswalker (decided 14/12/2026): only the planeswalker characters are offered;
+        // the Rogue Commander commanders stay in the files but leave the roster.
+        if (availableDecks.stream().anyMatch(RogueDeck::isStandard)) {
+            availableDecks.removeIf(deck -> !deck.isStandard());
+        }
 
         // Sort commanders: unlocked first (alphabetically), then locked (alphabetically)
         availableDecks.sort(Comparator

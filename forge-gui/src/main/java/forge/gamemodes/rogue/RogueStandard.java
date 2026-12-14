@@ -424,6 +424,111 @@ public final class RogueStandard {
         return null;
     }
 
+    // --- Interface (decided 14/12/2026: phase 1 of the new look) --------------------------
+
+    /** Battles in a run's map: 9 (3 acts of 3). */
+    public static final int BATTLES = 9;
+    public static final int BATTLES_PER_ACT = 3;
+
+    /** The act (1 to 3) of a 1-based battle number; Endless loops stay in the third act. */
+    public static int actOf(int battleNumber) {
+        return (Math.max(1, Math.min(BATTLES, battleNumber)) - 1) / BATTLES_PER_ACT + 1;
+    }
+
+    /**
+     * The 1-based number of the next battle to play: the current node's battle while it is not won,
+     * otherwise the one after it. Shops and chests count as the way to the next battle.
+     */
+    public static int nextBattleNumber(RogueRun run) {
+        if (run == null || run.getPath() == null || run.getCurrentNode() == null) {
+            return 1;
+        }
+        forge.gamemodes.rogue.path.RoguePathNode node = run.getCurrentNode();
+        int upToHere = run.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
+        boolean battleAhead = node instanceof forge.gamemodes.rogue.path.NodePlanebound && !node.isCompleted();
+        return Math.max(1, battleAhead ? upToHere : upToHere + 1);
+    }
+
+    /** The map header's "Act 1 - Battle 2 of 9" text. */
+    public static String progressText(RogueRun run) {
+        int battle = Math.min(BATTLES, nextBattleNumber(run));
+        return message("lblRogueStdProgress", actOf(battle), battle, BATTLES);
+    }
+
+    /**
+     * A relic, booster or opponent card's name as the player reads it: translated to the interface
+     * language, and without the "Rogue Relic - " / "Relíquia - " prefix of the mode's own cards.
+     */
+    public static String displayName(String cardName) {
+        if (cardName == null) {
+            return "";
+        }
+        String name = cardName;
+        try {
+            name = forge.util.CardTranslation.getTranslatedName(cardName);
+        } catch (RuntimeException e) {
+            // no translation loaded (unit tests)
+        }
+        if (name == null || name.isEmpty()) {
+            name = cardName;
+        }
+        int dash = name.indexOf(" - ");
+        return cardName.startsWith("Rogue ") && dash > 0 ? name.substring(dash + 3) : name;
+    }
+
+    /** Vigor at the start of a run, before Aether upgrades. */
+    public static final int STARTING_VIGOR = 20;
+
+    /** A relic's name and rules text as the player reads them, or null for an unknown relic id. */
+    public static String[] relicNameAndText(String relicId) {
+        forge.gamemodes.rogue.effect.ChestEffect relic = relicId == null ? null
+            : forge.gamemodes.rogue.effect.ChestEffect.fromId(relicId);
+        if (relic == null) {
+            return null;
+        }
+        PaperCard card = relic.getEffectCard();
+        String name = card != null ? displayName(card.getName()) : relic.getDisplayName();
+        String text = card != null ? displayText(card) : relic.getRawDescription();
+        return new String[] {name, text == null ? "" : text.trim()};
+    }
+
+    /** The character screen's extra lines: starting relic, Vigor and coins. */
+    public static String characterSummary(RogueDeck deck) {
+        if (deck == null || !deck.isStandard()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        String[] relic = relicNameAndText(deck.getStartingRelic());
+        if (relic != null) {
+            String text = relic[1].replace("\n", " ");
+            if (text.endsWith(".")) {
+                text = text.substring(0, text.length() - 1);
+            }
+            sb.append(message("lblRogueStdStartingRelic", relic[0], text));
+        }
+        if (sb.length() > 0) {
+            sb.append("\n");
+        }
+        sb.append(message("lblRogueStdStartingStats", STARTING_VIGOR, STARTING_COINS));
+        return sb.toString();
+    }
+
+    /** A relic or opponent card's rules text in the interface language. */
+    public static String displayText(PaperCard card) {
+        if (card == null) {
+            return "";
+        }
+        try {
+            String text = forge.util.CardTranslation.getTranslatedOracle(card.getName());
+            if (text != null && !text.isEmpty()) {
+                return text.replace("\\n", "\n");
+            }
+        } catch (RuntimeException e) {
+            // no translation loaded (unit tests)
+        }
+        return card.getRules() == null ? "" : card.getRules().getOracleText().replace("\\n", "\n");
+    }
+
     /** Localized text; English fallback when the key is missing (as in unit tests without a UI). */
     public static String message(String key, Object... args) {
         try {

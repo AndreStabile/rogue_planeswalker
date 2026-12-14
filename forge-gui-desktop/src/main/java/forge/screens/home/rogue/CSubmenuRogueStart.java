@@ -373,10 +373,14 @@ public enum CSubmenuRogueStart implements ICDoc {
       view.getScrollTheme().setVisible(false);
     } else {
       // Show normal details for unlocked commanders
-      view.setCommanderHeading(deck.getCommanderCardName(), deck.getContributor());
+      view.setCommanderHeading(deck.isStandard()
+          ? forge.gamemodes.rogue.RogueStandard.displayName(deck.getCommanderCardName())
+          : deck.getCommanderCardName(), deck.getContributor());
       view.getLblDescriptionLabel().setText(Localizer.getInstance().getMessage("lblRogueDescriptionLabel"));
       view.getLblDescriptionLock().setVisible(false);
-      view.getTxtDescription().setText(deck.getDescription());
+      String summary = forge.gamemodes.rogue.RogueStandard.characterSummary(deck);
+      view.getTxtDescription().setText(summary.isEmpty() ? deck.getDescription()
+          : deck.getDescription() + "\n" + summary);
       view.getTxtTheme().setText(deck.getThemeDescription());
       // Show theme row for unlocked commanders
       view.getLblThemeLabel().setVisible(true);

@@ -354,7 +354,8 @@ public class BazaarDialog {
       ShopGridPanel specialGridPanel = new ShopGridPanel(specialRows);
       tabbedPane = new FTabbedPane();
       tabbedPane.addTab(Localizer.getInstance().getMessage("lblCards"), cardGridPanel);
-      tabbedPane.addTab(Localizer.getInstance().getMessage("lblRogueTraitsAndCarryCards"), specialGridPanel);
+      tabbedPane.addTab(Localizer.getInstance().getMessage(forge.gamemodes.rogue.RogueStandard.isActive()
+          ? "lblRogueStdRelicsTab" : "lblRogueTraitsAndCarryCards"), specialGridPanel);
       tabbedPane.setSelectedIndex(Math.max(0, Math.min(selectedTabIndex, tabbedPane.getTabCount() - 1)));
       add(tabbedPane);
     }

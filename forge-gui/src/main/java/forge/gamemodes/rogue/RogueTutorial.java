@@ -1,6 +1,8 @@
 package forge.gamemodes.rogue;
 
 import com.google.common.collect.ImmutableList;
+import forge.util.Localizer;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -258,16 +260,39 @@ public enum RogueTutorial {
     this.messageChunks = ImmutableList.copyOf(messageChunks);
   }
 
+  /**
+   * Rogue Planeswalker tutorials live in the language files (lblRogueTut_ID_title and
+   * lblRogueTut_ID_1, _2...), in English and Portuguese. The texts above are the fallback.
+   */
   public String getTitle() {
-    return title;
+    return localized(KEY_PREFIX + name() + "_title", title);
   }
 
   public String getMessage() {
-    return String.join("\n", messageChunks);
+    return String.join("\n", getMessageChunks());
   }
 
   public List<String> getMessageChunks() {
-    return messageChunks;
+    List<String> chunks = new ArrayList<>();
+    for (int i = 1; ; i++) {
+      String chunk = localized(KEY_PREFIX + name() + "_" + i, null);
+      if (chunk == null) {
+        break;
+      }
+      chunks.add(chunk);
+    }
+    return chunks.isEmpty() ? messageChunks : chunks;
+  }
+
+  static final String KEY_PREFIX = "lblRogueTut_";
+
+  private static String localized(String key, String fallback) {
+    try {
+      Localizer localizer = Localizer.getInstance();
+      return localizer == null ? fallback : localizer.getMessageorUseDefault(key, fallback);
+    } catch (RuntimeException e) {
+      return fallback;
+    }
   }
 
   public String getId() {
