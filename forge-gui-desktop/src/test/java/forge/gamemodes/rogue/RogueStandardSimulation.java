@@ -11,6 +11,7 @@ import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.limited.DraftRankCache;
+import forge.gamemodes.rogue.effect.AetherEffect;
 import forge.gamemodes.rogue.effect.ChestEffect;
 import forge.gamemodes.rogue.effect.EndlessMode;
 import forge.gamemodes.rogue.effect.StandardCurse;
@@ -38,6 +39,9 @@ import java.util.stream.Collectors;
  * {@code -Drogue.sim.types=BOSS} (opponent types, matches only). {@code -Drogue.sim.seed} changes the seed.
  * {@code -Drogue.sim.endless=N} plays the matches at Endless Level N (loop N after a won run).
  * {@code -Drogue.sim.vigor=N} starts the single matches with Vigor N instead of 20 (Aether upgrades that raise it).
+ * {@code -Drogue.sim.aether=true} plays the runs with the three Aetherworks that help most to win, at their
+ * top rank (3 fit at once): Zhalfirin Sanctuary, Restoration Chamber and Continuum Engine (one revive that
+ * replays the lost battle).
  * Every line of the report starts with ROGUE-SIM, so it can be pulled out of the surefire output with grep.
  */
 public class RogueStandardSimulation extends AITest {
@@ -140,9 +144,16 @@ public class RogueStandardSimulation extends AITest {
         Map<Integer, Integer> endedAt = new TreeMap<>(); // battle number where a run ended (10 = completed)
         for (RogueDeck c : characters()) {
             ColorSet colors = deckColors(c.getStartDeck());
+            // Aether at its best (3 active, top rank), with Rogue Standard's values
+            boolean aether = Boolean.getBoolean("rogue.sim.aether");
+            RogueRun probe = new RogueRun(c);
+            int maxVigor = 20 + (aether ? AetherEffect.ZHALFIRIN_SANCTUARY.getValueAtRank(probe, 4) : 0);
+            int winHeal = aether ? AetherEffect.RESTORATION_CHAMBER.getValueAtRank(probe, 4) : 0;
+            int reviveVigor = aether ? AetherEffect.CONTINUUM_ENGINE.getValueAtRank(probe, 3) : 0;
             for (int run = 0; run < runs; run++) {
                 Deck deck = RogueStandard.toMatchDeck(c.getStartDeck());
-                int vigor = 20;
+                int vigor = maxVigor;
+                boolean reviveLeft = reviveVigor > 0;
                 int coins = RogueStandard.STARTING_COINS;
                 int battle = 0;
                 int basicsAdded = 0;
@@ -174,6 +185,16 @@ public class RogueStandardSimulation extends AITest {
                         count(byCharType, name(c) + " | " + pb.type(), r);
                         count(byCharType, "ALL | " + pb.type(), r);
                         path.append(String.format(" %d:%s(%s)=%s", battle, pb.type().name().charAt(0), vigor, r.outcome()));
+                        if (!r.won() && reviveLeft) {
+                            // Continuum Engine: the run goes on at its Vigor and the battle is played again
+                            reviveLeft = false;
+                            vigor = reviveVigor;
+                            path.append(" revive");
+                            r = play(c, deck, vigor, pb, curse, 0, rnd);
+                            count(byCharType, name(c) + " | " + pb.type(), r);
+                            count(byCharType, "ALL | " + pb.type(), r);
+                            path.append(String.format(" %d:%s(%s)=%s", battle, pb.type().name().charAt(0), vigor, r.outcome()));
+                        }
                         if (!r.won()) {
                             end = "lost to " + pb.planeboundName() + " (" + pb.type() + (curse == null ? "" : ", " + curse.getDisplayName()) + ")";
                             break runLoop;
@@ -186,7 +207,7 @@ public class RogueStandardSimulation extends AITest {
                         }
                         boolean last = battle == 9;
                         if (!last) {
-                            vigor = Math.min(20, vigor + RogueStandard.victoryHeal(pb.type()));
+                            vigor = Math.min(maxVigor, vigor + RogueStandard.victoryHeal(pb.type()) + winHeal);
                         }
                         coins += RogueStandard.victoryCoins(r.spells(), r.creatureTypes(), r.turns(),
                             pb.type() == RoguePlaneboundType.BOSS);

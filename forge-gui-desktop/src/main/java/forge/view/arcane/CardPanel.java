@@ -114,6 +114,8 @@ public class CardPanel extends SkinnedPanel implements CardContainer, IDisposabl
     private List<CardPanel> stack;
     private boolean tapped;
     private double tappedAngle = 0;
+    /** Small tilt of a card held in a fanned hand (Rogue Planeswalker), in radians; 0 = upright. */
+    private double fanAngle = 0;
     private ScaledImagePanel imagePanel;
 
     private OutlinedLabel titleText;
@@ -306,6 +308,10 @@ public class CardPanel extends SkinnedPanel implements CardContainer, IDisposabl
             final float edgeOffset = cardWidth / 2f;
             g2d.rotate(getTappedAngle(), cardXOffset + edgeOffset, (cardYOffset + cardHeight)
                     - edgeOffset);
+        } else if (fanAngle != 0) {
+            // the panel keeps room around the card for a 90 degree tap, so a few degrees fit inside it
+            g2d = (Graphics2D) g2d.create();
+            g2d.rotate(fanAngle, cardXOffset + cardWidth / 2f, cardYOffset + cardHeight / 2f);
         }
         super.paint(g2d);
     }
@@ -1134,6 +1140,15 @@ public class CardPanel extends SkinnedPanel implements CardContainer, IDisposabl
     }
     public final void setTapped(final boolean tapped0) {
         tapped = tapped0;
+    }
+
+    public final double getFanAngle() {
+        return fanAngle;
+    }
+
+    /** Tilts the card in a fanned hand; the hit area stays the upright card. */
+    public final void setFanAngle(final double fanAngle0) {
+        fanAngle = fanAngle0;
     }
 
     public final double getTappedAngle() {

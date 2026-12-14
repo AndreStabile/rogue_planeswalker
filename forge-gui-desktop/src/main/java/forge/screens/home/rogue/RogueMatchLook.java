@@ -23,6 +23,8 @@ import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
 import forge.screens.match.CMatchUI;
+import forge.screens.match.views.VPrompt;
+import forge.toolbox.FButton;
 import forge.toolbox.FPanel;
 import forge.view.FView;
 import forge.view.arcane.FloatingZone;
@@ -40,6 +42,25 @@ public final class RogueMatchLook {
     private static boolean backgroundLoaded;
 
     private RogueMatchLook() { }
+
+    /** Buttons of the mode (14/12/2026): amber for the main action, slate for the others, red to give up. */
+    public static final Color BUTTON_PRIMARY = new Color(0xE3, 0x93, 0x2B);
+    public static final Color BUTTON_SECONDARY = new Color(0x34, 0x48, 0x66);
+    public static final Color BUTTON_DANGER = new Color(0x8E, 0x2A, 0x2A);
+
+    /** Gives a button the mode's colour in Rogue Planeswalker, or the skin's look back outside it. */
+    public static void colorButton(final javax.swing.JButton button, final Color accent, final boolean standard) {
+        if (button instanceof FButton) {
+            ((FButton) button).setAccent(standard ? accent : null);
+        }
+    }
+
+    /** The match prompt: OK (or End Turn) is the main action, Cancel the other. */
+    public static void colorPrompt(final VPrompt prompt) {
+        final boolean on = isActive();
+        colorButton(prompt.getBtnOK(), BUTTON_PRIMARY, on);
+        colorButton(prompt.getBtnCancel(), BUTTON_SECONDARY, on);
+    }
 
     public static boolean isActive() {
         return RogueStandard.isActive();

@@ -59,6 +59,9 @@ public class FButton extends SkinnedButton implements ILocalRepaint, IButton {
     private boolean hovered = false;
     private final AlphaComposite disabledComposite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.25f);
     private KeyAdapter klEnter;
+    /** A flat colour that replaces the skin images (Rogue Planeswalker); null = the skin's look. */
+    private Color accent;
+    private Color skinForeground;
 
     /**
      * Instantiates a new FButton.
@@ -227,6 +230,11 @@ public class FButton extends SkinnedButton implements ILocalRepaint, IButton {
 
     @Override
     protected void paintComponent(final Graphics g) {
+        if (accent != null) {
+            paintAccent((Graphics2D) g);
+            super.paintComponent(g);
+            return;
+        }
         if (!allImagesPresent) {
             return;
         }
@@ -249,6 +257,68 @@ public class FButton extends SkinnedButton implements ILocalRepaint, IButton {
         FSkin.drawImage(g2d, imgR, this.w - this.h, 0, this.h, this.h);
 
         super.paintComponent(g);
+    }
+
+    /**
+     * Paints the button in a flat colour of its own instead of the skin images, or goes back to the
+     * skin with null. The text takes a dark or light colour, whichever reads better on it.
+     */
+    public void setAccent(final Color accent0) {
+        if (accent0 != null && accent == null) {
+            skinForeground = getForeground();
+        }
+        accent = accent0;
+        if (accent0 != null) {
+            setForeground(accentText(accent0));
+        } else if (skinForeground != null) {
+            setForeground(skinForeground);
+        }
+        repaintSelf();
+    }
+
+    public Color getAccent() {
+        return accent;
+    }
+
+    /** Dark text on a light colour and white text on a dark one (relative luminance over 0.4). */
+    public static Color accentText(final Color fill) {
+        final double luminance = (0.2126 * fill.getRed() + 0.7152 * fill.getGreen() + 0.0722 * fill.getBlue()) / 255;
+        return luminance > 0.4 ? new Color(0x1B, 0x14, 0x0C) : Color.WHITE;
+    }
+
+    /** The fill for the button's state: lighter under the mouse, darker while pressed or toggled. */
+    Color accentFill() {
+        if (isToggled() || getModel().isPressed()) {
+            return accent.darker();
+        }
+        if (hovered && isEnabled()) {
+            return blend(accent, Color.WHITE, 0.18f);
+        }
+        return accent;
+    }
+
+    private static Color blend(final Color a, final Color b, final float t) {
+        return new Color(Math.round(a.getRed() + (b.getRed() - a.getRed()) * t),
+            Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * t),
+            Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * t));
+    }
+
+    private void paintAccent(final Graphics2D g) {
+        final Graphics2D g2d = (Graphics2D) g.create();
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        if (!isEnabled()) {
+            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.4f));
+        }
+        final int width = getWidth();
+        final int height = getHeight();
+        final int arc = Math.min(height, 16);
+        final Color fill = accentFill();
+        g2d.setPaint(new java.awt.GradientPaint(0, 0, blend(fill, Color.WHITE, 0.12f), 0, height, fill.darker()));
+        g2d.fillRoundRect(1, 1, width - 2, height - 2, arc, arc);
+        g2d.setColor(isFocusOwner() ? new Color(255, 255, 255, 200) : new Color(0, 0, 0, 120));
+        g2d.drawRoundRect(1, 1, width - 3, height - 3, arc, arc);
+        g2d.dispose();
     }
 
     @Override

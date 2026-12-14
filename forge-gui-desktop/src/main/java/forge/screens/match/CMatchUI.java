@@ -1279,6 +1279,7 @@ public final class CMatchUI
         getScreen().setDaytime(null);
         // Rogue Planeswalker: both sides' relics beside the battlefield
         forge.screens.home.rogue.RogueMatchLook.dockRelics(this, players);
+        forge.screens.home.rogue.RogueMatchLook.colorPrompt(getCPrompt().getView());
         if (forge.screens.home.rogue.RogueMatchLook.applyBackground()) {
             // the mode's own background is in place
         } else if (FModel.getPreferences().getPrefBoolean(FPref.UI_MATCH_IMAGE_VISIBLE))
