@@ -252,7 +252,11 @@ public class RogueWinLoseController {
     }
 
     private void handleTrailVictory(int echoReward) {
-        if (echoReward > 0) {
+        if (currentRun.isStandard()) {
+            view.showMessage(String.join("\n", RogueStandard.runEndSummary(currentRun, true, null)),
+                RogueStandard.message("lblRogueStdRunEndTitle"), FSkinProp.ICO_QUEST_MAP);
+        }
+        if (echoReward > 0 && !currentRun.isStandard()) {
             view.showMessage(localizer.getMessage("lblRogueEchoesWon", echoReward), localizer.getMessage("lblRogueEchoReward"), FSkinProp.ICO_QUEST_GOLD);
         }
 
@@ -377,6 +381,10 @@ public class RogueWinLoseController {
     }
 
     private void handleRunDefeat(String defeatedBy) {
+        if (currentRun != null && currentRun.isStandard()) {
+            view.showMessage(String.join("\n", RogueStandard.runEndSummary(currentRun, false, defeatedBy)),
+                RogueStandard.message("lblRogueStdRunEndTitle"), FSkinProp.ICO_QUEST_MAP);
+        }
         if (finalizeRunDefeat(currentRun, defeatedBy)) {
             view.showMessage(localizer.getMessage("lblRogueSparkWon"), localizer.getMessage("lblRogueSparkReward"), FSkinProp.ICO_QUEST_ELIXIR);
         }

@@ -520,8 +520,7 @@ public final class RogueStandard {
         if (run == null) {
             return "";
         }
-        String name = run.getSelectedRogueDeck() != null ? run.getSelectedRogueDeck().getName() : run.getDisplayName();
-        name = displayName(name == null ? "" : name);
+        String name = characterName(run);
         if (!run.isStandard()) {
             return name;
         }
@@ -587,6 +586,94 @@ public final class RogueStandard {
         String relics = relicNames.isEmpty() ? message("lblRogueStdPreviewNoRelics")
             : message("lblRogueStdPreviewRelicNames", String.join(", ", relicNames));
         return message("lblRogueStdPreviewLine", displayName(opponent), names, relics);
+    }
+
+    /**
+     * The summary of a finished Rogue Planeswalker run, one line each: the character and the
+     * result, the battles won (with elites and bosses), where it stopped, Vigor and coins at the
+     * end, the relics gathered, the cards added to the deck and the time played.
+     */
+    public static List<String> runEndSummary(RogueRun run, boolean won, String defeatedBy) {
+        List<String> lines = new ArrayList<>();
+        if (run == null) {
+            return lines;
+        }
+        String character = characterName(run);
+        lines.add(won ? message("lblRogueStdRunEndWon", character)
+            : message("lblRogueStdRunEndLost", character, displayName(defeatedBy == null ? "" : defeatedBy)));
+
+        int battles = 0;
+        int elites = 0;
+        int bosses = 0;
+        if (run.getPath() != null) {
+            for (forge.gamemodes.rogue.path.RoguePathNode node : run.getPath().getNodes()) {
+                if (node instanceof forge.gamemodes.rogue.path.NodePlanebound battle && battle.isCompleted()) {
+                    battles++;
+                    if (battle.getPlaneboundType() == RoguePlaneboundType.ELITE) elites++;
+                    if (battle.getPlaneboundType() == RoguePlaneboundType.BOSS) bosses++;
+                }
+            }
+        }
+        lines.add(message("lblRogueStdRunEndBattles", battles, BATTLES, elites, bosses));
+        if (!won) {
+            lines.add(message("lblRogueStdRunEndStopped", progressText(run)));
+        }
+        lines.add(message("lblRogueStdRunEndVigorCoins", run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold()));
+
+        List<String> relics = new ArrayList<>();
+        for (forge.gamemodes.rogue.effect.RogueEffect effect : run.getActiveChestEffects()) {
+            String[] relic = relicNameAndText(effect.getId());
+            if (relic != null) {
+                relics.add(relic[0]);
+            }
+        }
+        lines.add(relics.isEmpty() ? message("lblRogueStdPreviewNoRelics")
+            : message("lblRogueStdPreviewRelicNames", String.join(", ", relics)));
+
+        int added = cardsAdded(run.getSelectedRogueDeck() == null ? null : run.getSelectedRogueDeck().getStartDeck(),
+            run.getCurrentDeck());
+        lines.add(message("lblRogueStdRunEndDeck", run.getCurrentDeck() == null ? 0 : countMain(run.getCurrentDeck()), added));
+
+        long seconds = run.getRunTimeMillis() / 1000;
+        lines.add(message("lblRogueStdRunEndTime", seconds / 3600 > 0
+            ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+            : String.format("%d:%02d", seconds / 60, seconds % 60)));
+        return lines;
+    }
+
+    /** The run's character as the map header names it: the planeswalker card's translated name. */
+    public static String characterName(RogueRun run) {
+        if (run == null) {
+            return "";
+        }
+        RogueRun.CommanderDisplay commander = run.getCommanderDisplay();
+        if (commander != null && commander.name() != null && !commander.name().isEmpty()) {
+            return displayName(commander.name());
+        }
+        String name = run.getSelectedRogueDeck() != null ? run.getSelectedRogueDeck().getName() : run.getDisplayName();
+        return displayName(name == null ? "" : name);
+    }
+
+    /** How many main-deck cards the current deck has beyond the starting one (copy by copy). */
+    public static int cardsAdded(Deck start, Deck now) {
+        if (now == null) {
+            return 0;
+        }
+        Map<String, Integer> startCounts = new java.util.HashMap<>();
+        if (start != null) {
+            for (Map.Entry<PaperCard, Integer> e : start.getMain()) {
+                startCounts.merge(e.getKey().getName(), e.getValue(), Integer::sum);
+            }
+        }
+        int added = 0;
+        Map<String, Integer> nowCounts = new java.util.HashMap<>();
+        for (Map.Entry<PaperCard, Integer> e : now.getMain()) {
+            nowCounts.merge(e.getKey().getName(), e.getValue(), Integer::sum);
+        }
+        for (Map.Entry<String, Integer> e : nowCounts.entrySet()) {
+            added += Math.max(0, e.getValue() - startCounts.getOrDefault(e.getKey(), 0));
+        }
+        return added;
     }
 
     /** A color's name from its one-letter code. */
