@@ -37,6 +37,7 @@ import java.util.stream.Collectors;
  * Filters: {@code -Drogue.sim.chars=ajani,liliana} (start of the character's name) and
  * {@code -Drogue.sim.types=BOSS} (opponent types, matches only). {@code -Drogue.sim.seed} changes the seed.
  * {@code -Drogue.sim.endless=N} plays the matches at Endless Level N (loop N after a won run).
+ * {@code -Drogue.sim.vigor=N} starts the single matches with Vigor N instead of 20 (Aether upgrades that raise it).
  * Every line of the report starts with ROGUE-SIM, so it can be pulled out of the surefire output with grep.
  */
 public class RogueStandardSimulation extends AITest {
@@ -63,6 +64,7 @@ public class RogueStandardSimulation extends AITest {
         }
         Random rnd = setUp();
         int endless = Integer.getInteger("rogue.sim.endless", 0);
+        int vigor = Integer.getInteger("rogue.sim.vigor", 20);
         Set<String> types = filter("rogue.sim.types");
         List<RoguePlanebound> opponents = planebounds().stream()
             .filter(pb -> types.isEmpty() || types.contains(pb.type().name().toLowerCase(Locale.ROOT)))
@@ -74,7 +76,7 @@ public class RogueStandardSimulation extends AITest {
                 for (int g = 0; g < games; g++) {
                     StandardCurse curse = pb.type() == RoguePlaneboundType.BOSS && !Boolean.getBoolean("rogue.sim.noCurses")
                         ? StandardCurse.values()[rnd.nextInt(StandardCurse.values().length)] : null;
-                    MatchResult r = play(c, RogueStandard.toMatchDeck(c.getStartDeck()), 20, pb, curse, endless, rnd);
+                    MatchResult r = play(c, RogueStandard.toMatchDeck(c.getStartDeck()), vigor, pb, curse, endless, rnd);
                     report.append(String.format("ROGUE-SIM match | %s | %s | %s%s | %s | life %d | turns %d%n",
                         name(c), pb.planeboundName(), pb.type(), curse == null ? "" : " / " + curse.getDisplayName(),
                         r.outcome(), r.heroLife(), r.turns()));

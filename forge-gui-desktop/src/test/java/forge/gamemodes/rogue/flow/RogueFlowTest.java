@@ -21,6 +21,8 @@ import forge.gamemodes.rogue.RogueRunState;
 import forge.gamemodes.rogue.RogueWinLoseController;
 import forge.gamemodes.rogue.effect.AetherEffect;
 import forge.gamemodes.rogue.effect.ChestEffect;
+import forge.gamemodes.rogue.effect.RogueEffect;
+import forge.gamemodes.rogue.effect.RogueEffectComposite;
 import forge.gamemodes.rogue.flow.RogueDecisions.Pick;
 import forge.gamemodes.rogue.flow.RogueDecisions.RogueMatch;
 import forge.gamemodes.rogue.path.NodeBazaar;
@@ -336,5 +338,49 @@ public class RogueFlowTest extends AITest {
         Assert.assertEquals(onlyHistoryEntry().getOutcome(), "VICTORY");
         Assert.assertNull(flow.run());
         Assert.assertTrue(flow.load().isEmpty());
+    }
+
+    /** GDD 3.12: a Standard run keeps only the Aetherworks that fit it, at Standard values; the revive stays (André, 10/12/2026). */
+    @Test
+    public void standardRunsKeepOnlyTheirAetherworks() {
+        RogueMetaProgress progress = RogueMetaProgress.getInstance();
+        progress.addEchoes(1000);
+        Assert.assertTrue(progress.upgradeAetherEffect(AetherEffect.ZHALFIRIN_SANCTUARY));
+        Assert.assertTrue(progress.upgradeAetherEffect(AetherEffect.CONTINUUM_ENGINE));
+        Assert.assertTrue(progress.upgradeAetherEffect(AetherEffect.AETHER_EXCHANGE));
+        progress.setAetherUpgradeLevel(2);
+        Assert.assertTrue(progress.upgradeAetherEffect(AetherEffect.MEMORY_CACHE));
+
+        RogueRun standard = new RogueRun(RogueConfig.loadRogueDecks().stream()
+            .filter(RogueDeck::isStandard).findFirst().orElseThrow());
+        RogueRun commander = new RogueRun(RogueConfig.loadRogueDecks().stream()
+            .filter(d -> !d.isStandard()).findFirst().orElseThrow());
+        standard.snapshotAetherEffects(progress);
+        commander.snapshotAetherEffects(progress);
+
+        List<RogueEffect> standardEffects = RogueEffectComposite.getAllEffects(standard);
+        Assert.assertTrue(standardEffects.contains(AetherEffect.ZHALFIRIN_SANCTUARY));
+        Assert.assertTrue(standardEffects.contains(AetherEffect.AETHER_EXCHANGE));
+        Assert.assertTrue(standardEffects.contains(AetherEffect.CONTINUUM_ENGINE));
+        Assert.assertTrue(RogueEffectComposite.INSTANCE.wouldRevive(standard));
+        Assert.assertFalse(standardEffects.contains(AetherEffect.MEMORY_CACHE));
+        Assert.assertTrue(RogueEffectComposite.getAllEffects(commander).contains(AetherEffect.MEMORY_CACHE));
+        Assert.assertTrue(RogueEffectComposite.INSTANCE.wouldRevive(commander));
+
+        Assert.assertEquals(AetherEffect.ZHALFIRIN_SANCTUARY.getValueAtRank(standard, 4), 8);
+        Assert.assertEquals(AetherEffect.ZHALFIRIN_SANCTUARY.getValueAtRank(commander, 4), 12);
+        Assert.assertEquals(AetherEffect.AETHER_EXCHANGE.getValueAtRank(standard, 1), 5);
+        Assert.assertEquals(AetherEffect.RESTORATION_CHAMBER.getValueAtRank(standard, 2), 2);
+        Assert.assertFalse(AetherEffect.BRACKET_BREAKER.appliesInStandard());
+        Assert.assertFalse(AetherEffect.MEMORY_CACHE.appliesInStandard());
+
+        // The Aether screen shows the Standard numbers and marks what does nothing there
+        Assert.assertEquals(AetherEffect.ZHALFIRIN_SANCTUARY.getRankValues(4), List.of(2, 4, 6, 8));
+        Assert.assertTrue(AetherEffect.ZHALFIRIN_SANCTUARY.getDescriptionForRank(4).contains("+8 "));
+        Assert.assertTrue(AetherEffect.AETHER_EXCHANGE.getDescriptionWithAllRanks(1, 0).contains("5 / 10 / 15"));
+        Assert.assertEquals(AetherEffect.ZHALFIRIN_SANCTUARY.getStandardNote(), "");
+        Assert.assertFalse(AetherEffect.BRACKET_BREAKER.getStandardNote().isBlank());
+        Assert.assertTrue(AetherEffect.BRACKET_BREAKER.getDescriptionWithAllRanks(0, 2)
+            .endsWith(AetherEffect.BRACKET_BREAKER.getStandardNote()));
     }
 }

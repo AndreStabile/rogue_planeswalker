@@ -150,7 +150,9 @@ public class RogueWinLoseController {
                     + planeboundNode.getGoldReward() - planeboundNode.getPlaneboundType().getGoldReward()
                     + rewardCtx.goldRewardAdjustment);
             }
-            echoReward = planeboundNode.getEchoReward();
+            echoReward = currentRun.isStandard()
+                ? RogueStandard.echoReward(planeboundNode.getPlaneboundType(), currentRun.getEndlessLevel())
+                : planeboundNode.getEchoReward();
 
             // Gold is run-specific (spent at Bazaar during the run)
             currentRun.addGold(goldReward);
