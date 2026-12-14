@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * "Rogue Standard": a variant of Rogue Commander played with the current Standard pool
@@ -555,7 +556,7 @@ public final class RogueStandard {
     public static String opponentPreview(List<String> colors, List<String> relicIds) {
         StringBuilder html = new StringBuilder("<html>");
         String names = colors == null || colors.isEmpty() ? message("lblRogueStdColorless")
-            : String.join(", ", colors.stream().map(RogueStandard::colorName).toList());
+            : String.join(", ", colors.stream().map(RogueStandard::colorName).collect(Collectors.toList()));
         html.append("<b>").append(message("lblRogueStdPreviewColors", names)).append("</b>");
         List<String> relics = relicIds == null ? List.of() : relicIds;
         html.append("<br><b>").append(relics.isEmpty() ? message("lblRogueStdPreviewNoRelics")
@@ -575,7 +576,7 @@ public final class RogueStandard {
      */
     public static String opponentPreviewLine(String opponent, List<String> colors, List<String> relicIds) {
         String names = colors == null || colors.isEmpty() ? message("lblRogueStdColorless")
-            : String.join(", ", colors.stream().map(RogueStandard::colorName).toList());
+            : String.join(", ", colors.stream().map(RogueStandard::colorName).collect(Collectors.toList()));
         List<String> relicNames = new ArrayList<>();
         for (String id : relicIds == null ? List.<String>of() : relicIds) {
             String[] relic = relicNameAndText(id);
