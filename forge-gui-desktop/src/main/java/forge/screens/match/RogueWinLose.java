@@ -64,6 +64,12 @@ public class RogueWinLose extends ControlWinLose {
         return false;
     }
 
+    /** Rogue Planeswalker shows its battle summary instead; the log stays in the match screen. */
+    @Override
+    public boolean shouldShowGameLog() {
+        return !forge.gamemodes.rogue.RogueStandard.isActive();
+    }
+
     @Override
     public final void actionOnQuit() {
         if (flow.offersEnding(controller)) {

@@ -21,6 +21,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Supplier;
@@ -122,6 +123,21 @@ public final class RogueScreenshots {
             shot("14-partida");
             sleep(8000);
             shot("15-partida-depois");
+            if (Arrays.asList(args).contains("--resultado")) {
+                // the opponent concedes, so the screens after a won match show up
+                forge.game.Game game = run.getHostedMatch().getGame();
+                for (forge.game.player.Player p : game.getPlayers()) {
+                    if (p.getController().isAI()) {
+                        p.concede();
+                    }
+                }
+                game.getAction().checkGameOverCondition();
+                forge.gamemodes.match.DrawOfferCoordinator.releaseInputQueues(game);
+                sleep(8000);
+                captureDialogs("16-depois-da-vitoria");
+                sleep(3000);
+                shot("17-resultado-da-partida");
+            }
         }
         System.out.println("SHOTS done");
         System.exit(0);

@@ -7,6 +7,8 @@ import forge.game.GameFormat;
 import forge.item.PaperCard;
 import forge.model.FModel;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -193,18 +195,72 @@ public final class RogueStandard {
     }
 
     public static int victoryCoins(int spellsCast, int creatureTypes, int yourTurns, boolean boss) {
-        int coins = 25;
-        if (spellsCast >= 6) coins += 4;
-        if (spellsCast >= 9) coins += 6;
-        if (spellsCast >= 12) coins += 10;
-        if (creatureTypes >= 2) coins += 3;
-        if (creatureTypes >= 3) coins += 8;
-        if (yourTurns <= 4) coins += 40;
-        else if (yourTurns <= 5) coins += 25;
-        else if (yourTurns <= 6) coins += 12;
-        if (yourTurns > 12) coins -= 3 * (yourTurns - 12);
-        if (boss) coins += 20;
+        int coins = 0;
+        for (int part : victoryCoinParts(spellsCast, creatureTypes, yourTurns, boss).values()) {
+            coins += part;
+        }
         return Math.max(0, coins);
+    }
+
+    /**
+     * The parts of a victory's coins (GDD 3.4), by the interface key that names each one:
+     * the base, spells cast, creature types, a quick win (or a slow one) and the boss bonus.
+     * Parts worth nothing are left out, except the base.
+     */
+    public static Map<String, Integer> victoryCoinParts(int spellsCast, int creatureTypes, int yourTurns, boolean boss) {
+        Map<String, Integer> parts = new java.util.LinkedHashMap<>();
+        parts.put("lblRogueStdCoinsBase", 25);
+        int spells = (spellsCast >= 6 ? 4 : 0) + (spellsCast >= 9 ? 6 : 0) + (spellsCast >= 12 ? 10 : 0);
+        if (spells > 0) parts.put("lblRogueStdCoinsSpells", spells);
+        int types = (creatureTypes >= 2 ? 3 : 0) + (creatureTypes >= 3 ? 8 : 0);
+        if (types > 0) parts.put("lblRogueStdCoinsTypes", types);
+        int speed = yourTurns <= 4 ? 40 : yourTurns <= 5 ? 25 : yourTurns <= 6 ? 12 : 0;
+        if (yourTurns > 12) speed = -3 * (yourTurns - 12);
+        if (speed != 0) parts.put(speed > 0 ? "lblRogueStdCoinsFast" : "lblRogueStdCoinsSlow", speed);
+        if (boss) parts.put("lblRogueStdCoinsBoss", 20);
+        return parts;
+    }
+
+    /**
+     * The summary of a won battle, one line each: the opponent, Vigor (what the battle cost and
+     * what the win gave back), the coins and where they came from, the relics that acted, the
+     * Echoes and the next battle.
+     */
+    public static List<String> victorySummary(String opponent, RoguePlaneboundType type, int vigorBefore,
+            int vigorAfterBattle, int vigorNow, int maxVigor, int coins, int coinsTotal,
+            Map<String, Integer> coinParts, List<String> effects, int echoes, String next) {
+        List<String> lines = new ArrayList<>();
+        if (opponent != null && !opponent.isEmpty()) {
+            lines.add(message("lblRogueStdSummaryOpponent", displayName(opponent), message(typeKey(type))));
+        }
+        List<String> vigorParts = new ArrayList<>();
+        int lost = Math.max(0, vigorBefore - vigorAfterBattle);
+        int healed = Math.max(0, vigorNow - vigorAfterBattle);
+        vigorParts.add(message("lblRogueStdSummaryVigorLost", lost));
+        if (healed > 0) {
+            vigorParts.add(message("lblRogueStdSummaryVigorHealed", healed));
+        }
+        lines.add(message("lblRogueStdSummaryVigor", vigorNow, maxVigor, String.join(", ", vigorParts)));
+        if (coins > 0) {
+            List<String> parts = new ArrayList<>();
+            if (coinParts != null) {
+                for (Map.Entry<String, Integer> part : coinParts.entrySet()) {
+                    parts.add(message(part.getKey(), (part.getValue() > 0 ? "+" : "") + part.getValue()));
+                }
+            }
+            lines.add(message("lblRogueStdSummaryCoins", coins, coinsTotal)
+                + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"));
+        }
+        if (effects != null) {
+            lines.addAll(effects);
+        }
+        if (echoes > 0) {
+            lines.add(message("lblRogueStdSummaryEchoes", echoes));
+        }
+        if (next != null && !next.isEmpty()) {
+            lines.add(message("lblRogueStdSummaryNext", next));
+        }
+        return lines;
     }
 
     public static int coinsToGold(int coins) {
