@@ -22,7 +22,7 @@ import java.util.function.Predicate;
  *   - After a match, Vigor loss = starting life - final life (1 for 1, like Magic life), never negative.
  *   - Map (GDD): 3 acts of 3 battles (2 route battles + boss), 9 battles in all.
  *   - Deck minimum by battle number n (1-based): 30 (battles 1-3), 35 (4-6), 40 (7-9),
- *     with at least 55% nonland cards. Basic lands are free.
+ *     with no land ratio required (decided 13/12/2026). Basic lands are free.
  *
  * A Rogue deck opts in with {@code format=standard} in its .meta file; a Planebound with
  * {@code format=standard} in its [metadata] section. The active format is a static flag set
@@ -38,7 +38,6 @@ public final class RogueStandard {
         PaperCard card = FModel.getMagicDb().getVariantCards().getCard(POWER_PLAY);
         return card != null ? card : FModel.getMagicDb().getCommonCards().getCard(POWER_PLAY);
     }
-    public static final double MIN_NONLAND_RATIO = 0.55;
 
     /** Cards banned for the roguelike in addition to Standard's own banlist. */
     public static final Set<String> RUN_BANS = Set.of(
@@ -97,9 +96,21 @@ public final class RogueStandard {
         return Math.max(0, damage);
     }
 
-    /** Opponents play a normal 20-life game; the boss gets 25. */
-    public static int opponentStartingLife(RoguePlaneboundType type) {
-        return type == RoguePlaneboundType.BOSS ? 25 : 20;
+    /** Opponent life in the first act (decided 13/12/2026). */
+    public static final int OPPONENT_FIRST_LIFE = 10;
+    /** Opponent life added in each later act, and the boss's extra life over its act. */
+    public static final int OPPONENT_LIFE_STEP = 5;
+
+    /**
+     * Opponents' life grows act by act (decided 13/12/2026): normals and elites start at 10 in act 1,
+     * 15 in act 2 and 20 in act 3; each act's boss has 5 more (15, 20, 25). battleNumber is 1-based;
+     * battles past the 9th (Endless loops) keep the third act's base, and the loop bonus is added on
+     * top by {@link forge.gamemodes.rogue.effect.EndlessMode}.
+     */
+    public static int opponentStartingLife(int battleNumber, RoguePlaneboundType type) {
+        int act = (Math.max(1, Math.min(9, battleNumber)) - 1) / 3;
+        int life = OPPONENT_FIRST_LIFE + OPPONENT_LIFE_STEP * act;
+        return type == RoguePlaneboundType.BOSS ? life + OPPONENT_LIFE_STEP : life;
     }
 
     /** Vigor restored after a won battle: +3, or +8 after an elite or boss (decided 10/12/2026). */
@@ -386,23 +397,6 @@ public final class RogueStandard {
         return commanders == null ? total : total + commanders.countAll();
     }
 
-    public static int countNonland(Deck deck) {
-        int count = 0;
-        for (Map.Entry<PaperCard, Integer> e : deck.getMain()) {
-            if (!e.getKey().getRules().getType().isLand()) {
-                count += e.getValue();
-            }
-        }
-        CardPool commanders = deck.get(DeckSection.Commander);
-        if (commanders != null) {
-            for (Map.Entry<PaperCard, Integer> e : commanders) {
-                if (!e.getKey().getRules().getType().isLand()) {
-                    count += e.getValue();
-                }
-            }
-        }
-        return count;
-    }
 
     /** Null when the deck may be played, otherwise a short reason in the interface language. */
     public static String validateDeck(Deck deck, int battleNumber) {
@@ -414,11 +408,6 @@ public final class RogueStandard {
         int min = minimumDeckSize(run, battleNumber);
         if (size < min) {
             return message("lblRogueStdDeckTooSmall", size, min);
-        }
-        int nonland = countNonland(deck);
-        int minNonland = (int) Math.ceil(size * MIN_NONLAND_RATIO);
-        if (nonland < minNonland) {
-            return message("lblRogueStdDeckTooFewSpells", nonland, size, minNonland);
         }
         int maxCopies = maxCopies(run);
         Map<String, Integer> copies = new java.util.HashMap<>();

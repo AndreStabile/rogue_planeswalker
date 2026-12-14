@@ -299,7 +299,9 @@ public class RogueStandardSimulation extends AITest {
         hero.setPlayer(GamePlayerUtil.createAiPlayer("Hero", 0));
         hero.addExtraCardsInCommandZone(List.of(RogueStandard.powerPlay()));
         RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
-        villain.setStartingLife(RogueStandard.opponentStartingLife(pb.type()) + EndlessMode.getLifeBonus(endless));
+        // the opponent's act comes from its deck (minRow 0, 3 or 6), as on the map
+        villain.setStartingLife(RogueStandard.opponentStartingLife(pb.minRow() / 3 * 3 + 1, pb.type())
+            + EndlessMode.getLifeBonus(endless));
         villain.setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
         RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(pb), villain);
         if (c.getStartingRelic() != null) {

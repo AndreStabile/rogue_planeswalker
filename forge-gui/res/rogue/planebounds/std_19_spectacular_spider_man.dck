@@ -5,7 +5,7 @@ avatarIndex=67
 type=2
 minRow=3
 format=standard
-relics=std_relic_benalish_war_banner
+relics=std_relic_benalish_war_banner,std_relic_kor_hedge_charm,std_relic_boros_battle_standard
 tier=3
 measuredHeroWinRate=30
 [Commander]

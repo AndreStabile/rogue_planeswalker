@@ -121,13 +121,19 @@ public class RogueStandardActsTest extends AITest {
     }
 
     @Test
-    public void bossesShowStandardLifeOnTheMap() {
+    public void opponentLifeGrowsByActOnTheMap() {
         RogueRun run = newRun();
+        List<Integer> bossLife = new ArrayList<>();
         for (RoguePathNode n : run.getPath().getNodes()) {
             if (n instanceof NodePlanebound pb) {
-                assertEquals(pb.getPlaneboundLife(5), RogueStandard.opponentStartingLife(pb.getPlaneboundType()));
+                int battle = run.getPath().countPlaneboundRowsUpTo(n.getRowIndex());
+                int act = (battle - 1) / 3;
+                int expected = 10 + 5 * act + (pb.getPlaneboundType() == RoguePlaneboundType.BOSS ? 5 : 0);
+                assertEquals(pb.getPlaneboundLife(battle), expected, "battle " + battle);
+                if (pb.getPlaneboundType() == RoguePlaneboundType.BOSS) bossLife.add(pb.getPlaneboundLife(battle));
             }
         }
+        assertEquals(bossLife, List.of(15, 20, 25));
     }
 
     @Test

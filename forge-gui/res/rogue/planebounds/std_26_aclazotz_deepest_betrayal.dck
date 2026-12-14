@@ -5,7 +5,7 @@ avatarIndex=88
 type=2
 minRow=0
 format=standard
-relics=std_relic_benalish_war_banner
+relics=std_relic_benalish_war_banner,std_relic_kor_hedge_charm,std_relic_fragment_of_the_celestus
 tier=4
 measuredHeroWinRate=50
 [Commander]
