@@ -332,7 +332,13 @@ public class RogueMetaProgress {
         String key = stat.getConditionKey();
 
         boolean changed = false;
+        // Rogue Planeswalker plays only its five planeswalkers: Rogue Commander's unlocks stay unannounced
+        // (and unmarked, so Rogue Commander still shows them)
+        final boolean standard = RogueStandard.isActive();
         for (RogueConfig.CommanderUnlock unlock : RogueConfig.getCommanderUnlocks()) {
+            if (standard) {
+                break;
+            }
             RogueUnlockCondition condition = unlock.condition();
             if (condition == null || condition.isDefault() || !condition.hasCondition(key)) {
                 continue;

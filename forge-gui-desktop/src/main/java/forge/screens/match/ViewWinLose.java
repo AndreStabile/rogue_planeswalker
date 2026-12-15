@@ -210,6 +210,10 @@ public class ViewWinLose implements IWinLoseView<FButton> {
             pnlLeft.add(pnlLog, "w 100%!");
         }
 
+        // Rogue Planeswalker: the board goes dark and blurred behind the result, and the buttons take the mode's colours
+        forge.screens.home.rogue.RogueMatchLook.dimBoardBehindResult();
+        forge.screens.home.rogue.RogueMatchLook.colorResultButtons(btnContinue, btnRestart, btnQuit);
+
         final String titleOverride = control.getOutcomeTitleOverride();
         lblTitle.setText(titleOverride == null ? (replay ? "Replay: " : "") + composeTitle(game0) : titleOverride);
     }

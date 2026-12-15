@@ -105,6 +105,7 @@ public final class SOverlayUtils {
     public static void hideOverlay() {
         Singletons.getView().getNavigationBar().setEnabled(true);
         FOverlay.SINGLETON_INSTANCE.getPanel().removeAll();
+        FOverlay.SINGLETON_INSTANCE.clearBackdrop();
         FOverlay.SINGLETON_INSTANCE.getPanel().setVisible(false);
         if (null != prevFocusOwner) {
             prevFocusOwner.requestFocusInWindow();

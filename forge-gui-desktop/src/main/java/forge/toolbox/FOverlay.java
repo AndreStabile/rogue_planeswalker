@@ -19,6 +19,9 @@ package forge.toolbox;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -86,7 +89,29 @@ public enum FOverlay {
         return this.pnl;
     }
 
+    /**
+     * A picture of what is under the overlay (for example a blurred match board), drawn stretched
+     * under a tint of its own instead of the plain overlay colour. Cleared when the overlay closes.
+     */
+    public void setBackdrop(final BufferedImage image, final Color tint) {
+        pnl.backdrop = image;
+        pnl.backdropTint = tint;
+        pnl.repaint();
+    }
+
+    public void clearBackdrop() {
+        pnl.backdrop = null;
+        pnl.backdropTint = null;
+    }
+
+    public boolean hasBackdrop() {
+        return pnl.backdrop != null;
+    }
+
     private class OverlayPanel extends SkinnedPanel {
+        private BufferedImage backdrop;
+        private Color backdropTint;
+
         /**
          * For some reason, the alpha channel background doesn't work properly on
          * Windows 7, so the paintComponent override is required for a
@@ -98,6 +123,15 @@ public enum FOverlay {
         @Override
         public void paintComponent(final Graphics g) {
             super.paintComponent(g);
+            if (backdrop != null) {
+                final Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g2d.drawImage(backdrop, 0, 0, this.getWidth(), this.getHeight(), null);
+                g2d.setColor(backdropTint != null ? backdropTint : this.getBackground());
+                g2d.fillRect(0, 0, this.getWidth(), this.getHeight());
+                g2d.dispose();
+                return;
+            }
             g.setColor(this.getBackground());
             g.fillRect(0, 0, this.getWidth(), this.getHeight());
         }
