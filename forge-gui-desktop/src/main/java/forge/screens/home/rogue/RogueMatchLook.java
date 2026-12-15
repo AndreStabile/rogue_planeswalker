@@ -55,6 +55,57 @@ public final class RogueMatchLook {
         }
     }
 
+    /** Tint over the blurred board after a battle (15/12/2026): dark enough that the board is only a hint. */
+    public static final Color POST_MATCH_TINT = new Color(5, 7, 12, 215);
+    /** The blurred picture is taken at this fraction of the screen size, then stretched back. */
+    static final int SNAPSHOT_SCALE = 4;
+
+    /**
+     * After a Rogue Planeswalker battle the result screen sits over a blurred, darkened picture of the
+     * board, so the board fades into the background and the result stands out.
+     */
+    public static void dimBoardBehindResult() {
+        if (!isActive()) {
+            return;
+        }
+        final javax.swing.JComponent board = FView.SINGLETON_INSTANCE.getLpnDocument();
+        final BufferedImage blurred = blurredSnapshot(board);
+        if (blurred != null) {
+            forge.toolbox.FOverlay.SINGLETON_INSTANCE.setBackdrop(blurred, POST_MATCH_TINT);
+        }
+    }
+
+    /** The result screen's buttons: the one that goes on with the run is the main action. */
+    public static void colorResultButtons(final FButton next, final FButton restart, final FButton quit) {
+        final boolean on = isActive();
+        colorButton(next, BUTTON_SECONDARY, on);
+        colorButton(restart, BUTTON_SECONDARY, on);
+        colorButton(quit, BUTTON_PRIMARY, on);
+    }
+
+    /** A small, blurred picture of a component (null if it has no size yet). */
+    public static BufferedImage blurredSnapshot(final java.awt.Component component) {
+        final int width = component.getWidth() / SNAPSHOT_SCALE;
+        final int height = component.getHeight() / SNAPSHOT_SCALE;
+        if (width < 4 || height < 4) {
+            return null;
+        }
+        BufferedImage small = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        final Graphics2D g = small.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED);
+        g.scale(1.0 / SNAPSHOT_SCALE, 1.0 / SNAPSHOT_SCALE);
+        component.paint(g);
+        g.dispose();
+        final float[] box = new float[25];
+        java.util.Arrays.fill(box, 1f / 25);
+        final java.awt.image.ConvolveOp blur = new java.awt.image.ConvolveOp(
+            new java.awt.image.Kernel(5, 5, box), java.awt.image.ConvolveOp.EDGE_NO_OP, null);
+        for (int i = 0; i < 2; i++) {
+            small = blur.filter(small, null);
+        }
+        return small;
+    }
+
     /** The match prompt: OK (or End Turn) is the main action, Cancel the other. */
     public static void colorPrompt(final VPrompt prompt) {
         final boolean on = isActive();

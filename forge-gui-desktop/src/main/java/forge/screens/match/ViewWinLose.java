@@ -56,6 +56,10 @@ public class ViewWinLose implements IWinLoseView<FButton> {
      */
     private static final SkinColor FORE_COLOR = FSkin.getColor(Colors.CLR_TEXT);
     private static final String CONSTRAINTS_TITLE = "w 95%!, gap 0 0 20px 10px";
+    /** Width of Rogue Planeswalker's single result column. */
+    private static final int COLUMN_WIDTH = 720;
+    /** Size of the icon beside each summary line. */
+    private static final int SUMMARY_ICON_SIZE = 22;
     private static final String CONSTRAINTS_TEXT = "w 95%!, h 220px!, gap 0 0 0 20px";
     private static final String CONSTRAINTS_CARDS = "w 95%!, h 330px!, gap 0 0 0 20px";
     private static final String CONSTRAINTS_CARDS_LARGE = "w 95%!, h 600px!, gap 0 0 0 20px";
@@ -164,7 +168,11 @@ public class ViewWinLose implements IWinLoseView<FButton> {
         pnlCustom.setLayout(new MigLayout("insets 0, wrap, ax center, ay center"));
 
         final boolean customIsPopulated = control.populateCustomPanel();
-        if (customIsPopulated) {
+        // Rogue Planeswalker (15/12/2026): one centred column, title, then the summary, then the button
+        final boolean column = forge.screens.home.rogue.RogueMatchLook.isActive();
+        if (column) {
+            overlay.add(pnlLeft, "w 100%!, h 100%!");
+        } else if (customIsPopulated) {
             overlay.add(pnlLeft, "w 40%!, h 100%!");
             overlay.add(pnlRight, "w 60%!, h 100%!");
             pnlRight.add(scrCustom, "w 100%!, h 100%!");
@@ -174,13 +182,20 @@ public class ViewWinLose implements IWinLoseView<FButton> {
 
         pnlOutcomes.setOpaque(false);
         pnlLeft.add(lblTitle, "h 60px!, center");
-        pnlLeft.add(pnlOutcomes, "center");
+        if (column) {
+            if (customIsPopulated) {
+                pnlLeft.add(pnlCustom, "w " + COLUMN_WIDTH + "px!, h pref!, center, gap 0 0 10px 0");
+            }
+        } else {
+            pnlLeft.add(pnlOutcomes, "center");
+        }
         if (control.shouldShowPlayerScores()) {
             pnlLeft.add(lblStats, "h 60px!, center");
         }
 
         // A container must be made to ensure proper centering.
-        final JPanel pnlButtons = new JPanel(new MigLayout("insets 0, wrap, ax center"));
+        // hidemode 3: in the result column, hidden buttons take no room between the summary and the button
+        final JPanel pnlButtons = new JPanel(new MigLayout("insets 0, wrap, ax center" + (column ? ", hidemode 3" : "")));
         pnlButtons.setOpaque(false);
 
         final String constraints = "w 300px!, h 50px!, gap 0 0 20px 0";
@@ -209,6 +224,10 @@ public class ViewWinLose implements IWinLoseView<FButton> {
         if (control.shouldShowGameLog()) {
             pnlLeft.add(pnlLog, "w 100%!");
         }
+
+        // Rogue Planeswalker: the board goes dark and blurred behind the result, and the buttons take the mode's colours
+        forge.screens.home.rogue.RogueMatchLook.dimBoardBehindResult();
+        forge.screens.home.rogue.RogueMatchLook.colorResultButtons(btnContinue, btnRestart, btnQuit);
 
         final String titleOverride = control.getOutcomeTitleOverride();
         lblTitle.setText(titleOverride == null ? (replay ? "Replay: " : "") + composeTitle(game0) : titleOverride);
@@ -339,7 +358,42 @@ public class ViewWinLose implements IWinLoseView<FButton> {
         lblMessage.setIcon(icoTemp);
 
         getPnlCustom().add(new TitleLabel(title), CONSTRAINTS_TITLE);
+        if (forge.screens.home.rogue.RogueMatchLook.isActive()) {
+            // the result column: bigger text, the icon close to it, only as tall as the text
+            lblMessage.setFont(FSkin.getRelativeFont(17));
+            lblMessage.setIconTextGap(18);
+            getPnlCustom().add(lblMessage, "w 95%!, center, gap 0 0 6px 20px");
+            return;
+        }
         getPnlCustom().add(lblMessage, CONSTRAINTS_TEXT);
+    }
+
+    /** Rogue Planeswalker's summaries: each line with its own icon, in the centred column (15/12/2026). */
+    @Override
+    public void showSummary(final String title, final List<forge.gamemodes.rogue.RogueSummaryLine> lines) {
+        if (lines.isEmpty()) {
+            return;
+        }
+        final JPanel rows = new JPanel(new MigLayout("insets 0, wrap 2, gap 14px 8px", "[" + SUMMARY_ICON_SIZE + "px!][grow, fill]"));
+        rows.setOpaque(false);
+        for (final forge.gamemodes.rogue.RogueSummaryLine line : lines) {
+            final SkinnedLabel icon = new SkinnedLabel();
+            if (line.getIcon() != null) {
+                icon.setIcon(FSkin.getImage(line.getIcon()).resize(SUMMARY_ICON_SIZE, SUMMARY_ICON_SIZE).getIcon());
+            }
+            // html lets a long line wrap inside the column instead of being cut
+            final SkinnedLabel text = new SkinnedLabel("<html>" + escapeHtml(line.getText()) + "</html>");
+            text.setFont(FSkin.getRelativeFont(17));
+            text.setForeground(FORE_COLOR);
+            rows.add(icon, "w " + SUMMARY_ICON_SIZE + "px!, h " + SUMMARY_ICON_SIZE + "px!, ay center");
+            rows.add(text, "ay center, wmin 0");
+        }
+        getPnlCustom().add(new TitleLabel(title), CONSTRAINTS_TITLE);
+        getPnlCustom().add(rows, "w 95%!, center, gap 0 0 10px 20px");
+    }
+
+    private static String escapeHtml(final String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     /**

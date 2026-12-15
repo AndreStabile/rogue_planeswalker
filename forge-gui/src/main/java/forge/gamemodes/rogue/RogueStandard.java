@@ -7,6 +7,8 @@ import forge.game.GameFormat;
 import forge.item.PaperCard;
 import forge.model.FModel;
 
+import forge.localinstance.skin.FSkinProp;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -238,9 +240,18 @@ public final class RogueStandard {
     public static List<String> victorySummary(String opponent, RoguePlaneboundType type, int vigorBefore,
             int vigorAfterBattle, int vigorNow, int maxVigor, int coins, int coinsTotal,
             Map<String, Integer> coinParts, List<String> effects, int echoes, String next) {
-        List<String> lines = new ArrayList<>();
+        return RogueSummaryLine.texts(victorySummaryLines(opponent, type, vigorBefore, vigorAfterBattle, vigorNow,
+            maxVigor, coins, coinsTotal, coinParts, effects, echoes, next));
+    }
+
+    /** {@link #victorySummary} with an icon per line, the same icons as the map's top bar. */
+    public static List<RogueSummaryLine> victorySummaryLines(String opponent, RoguePlaneboundType type, int vigorBefore,
+            int vigorAfterBattle, int vigorNow, int maxVigor, int coins, int coinsTotal,
+            Map<String, Integer> coinParts, List<String> effects, int echoes, String next) {
+        List<RogueSummaryLine> lines = new ArrayList<>();
         if (opponent != null && !opponent.isEmpty()) {
-            lines.add(message("lblRogueStdSummaryOpponent", displayName(opponent), message(typeKey(type))));
+            lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SWORD,
+                message("lblRogueStdSummaryOpponent", displayName(opponent), message(typeKey(type)))));
         }
         List<String> vigorParts = new ArrayList<>();
         int lost = Math.max(0, vigorBefore - vigorAfterBattle);
@@ -249,7 +260,8 @@ public final class RogueStandard {
         if (healed > 0) {
             vigorParts.add(message("lblRogueStdSummaryVigorHealed", healed));
         }
-        lines.add(message("lblRogueStdSummaryVigor", vigorNow, maxVigor, String.join(", ", vigorParts)));
+        lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_LIFE,
+            message("lblRogueStdSummaryVigor", vigorNow, maxVigor, String.join(", ", vigorParts))));
         if (coins > 0) {
             List<String> parts = new ArrayList<>();
             if (coinParts != null) {
@@ -257,17 +269,19 @@ public final class RogueStandard {
                     parts.add(message(part.getKey(), (part.getValue() > 0 ? "+" : "") + part.getValue()));
                 }
             }
-            lines.add(message("lblRogueStdSummaryCoins", coins, coinsTotal)
-                + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"));
+            lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_COIN, message("lblRogueStdSummaryCoins", coins, coinsTotal)
+                + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")")));
         }
         if (effects != null) {
-            lines.addAll(effects);
+            for (String effect : effects) {
+                lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_CHARM, effect));
+            }
         }
         if (echoes > 0) {
-            lines.add(message("lblRogueStdSummaryEchoes", echoes));
+            lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_GOLD, message("lblRogueStdSummaryEchoes", echoes)));
         }
         if (next != null && !next.isEmpty()) {
-            lines.add(message("lblRogueStdSummaryNext", next));
+            lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_MAP, message("lblRogueStdSummaryNext", next)));
         }
         return lines;
     }
@@ -602,13 +616,19 @@ public final class RogueStandard {
      * end, the relics gathered, the cards added to the deck and the time played.
      */
     public static List<String> runEndSummary(RogueRun run, boolean won, String defeatedBy) {
-        List<String> lines = new ArrayList<>();
+        return RogueSummaryLine.texts(runEndSummaryLines(run, won, defeatedBy));
+    }
+
+    /** {@link #runEndSummary} with an icon per line. */
+    public static List<RogueSummaryLine> runEndSummaryLines(RogueRun run, boolean won, String defeatedBy) {
+        List<RogueSummaryLine> lines = new ArrayList<>();
         if (run == null) {
             return lines;
         }
         String character = characterName(run);
-        lines.add(won ? message("lblRogueStdRunEndWon", character)
-            : message("lblRogueStdRunEndLost", character, displayName(defeatedBy == null ? "" : defeatedBy)));
+        lines.add(won ? new RogueSummaryLine(FSkinProp.IMG_SPECIAL_TROPHY, message("lblRogueStdRunEndWon", character))
+            : new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SWORD,
+                message("lblRogueStdRunEndLost", character, displayName(defeatedBy == null ? "" : defeatedBy))));
 
         int battles = 0;
         int elites = 0;
@@ -622,11 +642,13 @@ public final class RogueStandard {
                 }
             }
         }
-        lines.add(message("lblRogueStdRunEndBattles", battles, BATTLES, elites, bosses));
+        lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SHIELD,
+            message("lblRogueStdRunEndBattles", battles, BATTLES, elites, bosses)));
         if (!won) {
-            lines.add(message("lblRogueStdRunEndStopped", progressText(run)));
+            lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_MAP, message("lblRogueStdRunEndStopped", progressText(run))));
         }
-        lines.add(message("lblRogueStdRunEndVigorCoins", run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold()));
+        lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_LIFE,
+            message("lblRogueStdRunEndVigorCoins", run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold())));
 
         List<String> relics = new ArrayList<>();
         for (forge.gamemodes.rogue.effect.RogueEffect effect : run.getActiveChestEffects()) {
@@ -635,17 +657,18 @@ public final class RogueStandard {
                 relics.add(relic[0]);
             }
         }
-        lines.add(relics.isEmpty() ? message("lblRogueStdPreviewNoRelics")
-            : message("lblRogueStdPreviewRelicNames", String.join(", ", relics)));
+        lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_CHARM, relics.isEmpty() ? message("lblRogueStdPreviewNoRelics")
+            : message("lblRogueStdPreviewRelicNames", String.join(", ", relics))));
 
         int added = cardsAdded(run.getSelectedRogueDeck() == null ? null : run.getSelectedRogueDeck().getStartDeck(),
             run.getCurrentDeck());
-        lines.add(message("lblRogueStdRunEndDeck", run.getCurrentDeck() == null ? 0 : countMain(run.getCurrentDeck()), added));
+        lines.add(new RogueSummaryLine(FSkinProp.ICO_DECKLIST,
+            message("lblRogueStdRunEndDeck", run.getCurrentDeck() == null ? 0 : countMain(run.getCurrentDeck()), added)));
 
         long seconds = run.getRunTimeMillis() / 1000;
-        lines.add(message("lblRogueStdRunEndTime", seconds / 3600 > 0
+        lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_NOTES, message("lblRogueStdRunEndTime", seconds / 3600 > 0
             ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
-            : String.format("%d:%02d", seconds / 60, seconds % 60)));
+            : String.format("%d:%02d", seconds / 60, seconds % 60))));
         return lines;
     }
 
