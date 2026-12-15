@@ -56,6 +56,8 @@ public class ViewWinLose implements IWinLoseView<FButton> {
      */
     private static final SkinColor FORE_COLOR = FSkin.getColor(Colors.CLR_TEXT);
     private static final String CONSTRAINTS_TITLE = "w 95%!, gap 0 0 20px 10px";
+    /** Width of Rogue Planeswalker's single result column. */
+    private static final int COLUMN_WIDTH = 640;
     private static final String CONSTRAINTS_TEXT = "w 95%!, h 220px!, gap 0 0 0 20px";
     private static final String CONSTRAINTS_CARDS = "w 95%!, h 330px!, gap 0 0 0 20px";
     private static final String CONSTRAINTS_CARDS_LARGE = "w 95%!, h 600px!, gap 0 0 0 20px";
@@ -164,7 +166,11 @@ public class ViewWinLose implements IWinLoseView<FButton> {
         pnlCustom.setLayout(new MigLayout("insets 0, wrap, ax center, ay center"));
 
         final boolean customIsPopulated = control.populateCustomPanel();
-        if (customIsPopulated) {
+        // Rogue Planeswalker (15/12/2026): one centred column, title, then the summary, then the button
+        final boolean column = forge.screens.home.rogue.RogueMatchLook.isActive();
+        if (column) {
+            overlay.add(pnlLeft, "w 100%!, h 100%!");
+        } else if (customIsPopulated) {
             overlay.add(pnlLeft, "w 40%!, h 100%!");
             overlay.add(pnlRight, "w 60%!, h 100%!");
             pnlRight.add(scrCustom, "w 100%!, h 100%!");
@@ -174,13 +180,20 @@ public class ViewWinLose implements IWinLoseView<FButton> {
 
         pnlOutcomes.setOpaque(false);
         pnlLeft.add(lblTitle, "h 60px!, center");
-        pnlLeft.add(pnlOutcomes, "center");
+        if (column) {
+            if (customIsPopulated) {
+                pnlLeft.add(pnlCustom, "w " + COLUMN_WIDTH + "px!, h pref!, center, gap 0 0 10px 0");
+            }
+        } else {
+            pnlLeft.add(pnlOutcomes, "center");
+        }
         if (control.shouldShowPlayerScores()) {
             pnlLeft.add(lblStats, "h 60px!, center");
         }
 
         // A container must be made to ensure proper centering.
-        final JPanel pnlButtons = new JPanel(new MigLayout("insets 0, wrap, ax center"));
+        // hidemode 3: in the result column, hidden buttons take no room between the summary and the button
+        final JPanel pnlButtons = new JPanel(new MigLayout("insets 0, wrap, ax center" + (column ? ", hidemode 3" : "")));
         pnlButtons.setOpaque(false);
 
         final String constraints = "w 300px!, h 50px!, gap 0 0 20px 0";
@@ -343,6 +356,13 @@ public class ViewWinLose implements IWinLoseView<FButton> {
         lblMessage.setIcon(icoTemp);
 
         getPnlCustom().add(new TitleLabel(title), CONSTRAINTS_TITLE);
+        if (forge.screens.home.rogue.RogueMatchLook.isActive()) {
+            // the result column: bigger text, the icon close to it, only as tall as the text
+            lblMessage.setFont(FSkin.getRelativeFont(17));
+            lblMessage.setIconTextGap(18);
+            getPnlCustom().add(lblMessage, "w 95%!, center, gap 0 0 6px 20px");
+            return;
+        }
         getPnlCustom().add(lblMessage, CONSTRAINTS_TEXT);
     }
 
