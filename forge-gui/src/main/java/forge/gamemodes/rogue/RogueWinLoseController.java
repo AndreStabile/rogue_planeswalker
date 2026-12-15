@@ -247,16 +247,16 @@ public class RogueWinLoseController {
             next = RogueStandard.message("lblRogueStdProgress", RogueStandard.actOf(battle), battle, RogueStandard.BATTLES);
         }
         String opponent = node == null ? null : node.getRoguePlanebound().planeboundName();
-        List<String> lines = RogueStandard.victorySummary(opponent, type, vigorBefore, vigorAfterBattle,
+        List<RogueSummaryLine> lines = RogueStandard.victorySummaryLines(opponent, type, vigorBefore, vigorAfterBattle,
             currentRun.getCurrentLife(), currentRun.getMaxLife(), coins, currentRun.getCurrentGold(), parts,
             standardEffects, echoes, next);
-        view.showMessage(String.join("\n", lines), RogueStandard.message("lblRogueStdSummaryTitle"), FSkinProp.ICO_QUEST_COIN);
+        view.showSummary(RogueStandard.message("lblRogueStdSummaryTitle"), lines);
     }
 
     private void handleTrailVictory(int echoReward) {
         if (currentRun.isStandard()) {
-            view.showMessage(String.join("\n", RogueStandard.runEndSummary(currentRun, true, null)),
-                RogueStandard.message("lblRogueStdRunEndTitle"), FSkinProp.ICO_QUEST_MAP);
+            view.showSummary(RogueStandard.message("lblRogueStdRunEndTitle"),
+                RogueStandard.runEndSummaryLines(currentRun, true, null));
         }
         if (echoReward > 0 && !currentRun.isStandard()) {
             view.showMessage(localizer.getMessage("lblRogueEchoesWon", echoReward), localizer.getMessage("lblRogueEchoReward"), FSkinProp.ICO_QUEST_GOLD);
@@ -384,8 +384,8 @@ public class RogueWinLoseController {
 
     private void handleRunDefeat(String defeatedBy) {
         if (currentRun != null && currentRun.isStandard()) {
-            view.showMessage(String.join("\n", RogueStandard.runEndSummary(currentRun, false, defeatedBy)),
-                RogueStandard.message("lblRogueStdRunEndTitle"), FSkinProp.ICO_QUEST_MAP);
+            view.showSummary(RogueStandard.message("lblRogueStdRunEndTitle"),
+                RogueStandard.runEndSummaryLines(currentRun, false, defeatedBy));
         }
         if (finalizeRunDefeat(currentRun, defeatedBy)) {
             view.showMessage(localizer.getMessage("lblRogueSparkWon"), localizer.getMessage("lblRogueSparkReward"), FSkinProp.ICO_QUEST_ELIXIR);

@@ -57,7 +57,9 @@ public class ViewWinLose implements IWinLoseView<FButton> {
     private static final SkinColor FORE_COLOR = FSkin.getColor(Colors.CLR_TEXT);
     private static final String CONSTRAINTS_TITLE = "w 95%!, gap 0 0 20px 10px";
     /** Width of Rogue Planeswalker's single result column. */
-    private static final int COLUMN_WIDTH = 640;
+    private static final int COLUMN_WIDTH = 720;
+    /** Size of the icon beside each summary line. */
+    private static final int SUMMARY_ICON_SIZE = 22;
     private static final String CONSTRAINTS_TEXT = "w 95%!, h 220px!, gap 0 0 0 20px";
     private static final String CONSTRAINTS_CARDS = "w 95%!, h 330px!, gap 0 0 0 20px";
     private static final String CONSTRAINTS_CARDS_LARGE = "w 95%!, h 600px!, gap 0 0 0 20px";
@@ -364,6 +366,34 @@ public class ViewWinLose implements IWinLoseView<FButton> {
             return;
         }
         getPnlCustom().add(lblMessage, CONSTRAINTS_TEXT);
+    }
+
+    /** Rogue Planeswalker's summaries: each line with its own icon, in the centred column (15/12/2026). */
+    @Override
+    public void showSummary(final String title, final List<forge.gamemodes.rogue.RogueSummaryLine> lines) {
+        if (lines.isEmpty()) {
+            return;
+        }
+        final JPanel rows = new JPanel(new MigLayout("insets 0, wrap 2, gap 14px 8px", "[" + SUMMARY_ICON_SIZE + "px!][grow, fill]"));
+        rows.setOpaque(false);
+        for (final forge.gamemodes.rogue.RogueSummaryLine line : lines) {
+            final SkinnedLabel icon = new SkinnedLabel();
+            if (line.getIcon() != null) {
+                icon.setIcon(FSkin.getImage(line.getIcon()).resize(SUMMARY_ICON_SIZE, SUMMARY_ICON_SIZE).getIcon());
+            }
+            // html lets a long line wrap inside the column instead of being cut
+            final SkinnedLabel text = new SkinnedLabel("<html>" + escapeHtml(line.getText()) + "</html>");
+            text.setFont(FSkin.getRelativeFont(17));
+            text.setForeground(FORE_COLOR);
+            rows.add(icon, "w " + SUMMARY_ICON_SIZE + "px!, h " + SUMMARY_ICON_SIZE + "px!, ay center");
+            rows.add(text, "ay center, wmin 0");
+        }
+        getPnlCustom().add(new TitleLabel(title), CONSTRAINTS_TITLE);
+        getPnlCustom().add(rows, "w 95%!, center, gap 0 0 10px 20px");
+    }
+
+    private static String escapeHtml(final String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     /**
