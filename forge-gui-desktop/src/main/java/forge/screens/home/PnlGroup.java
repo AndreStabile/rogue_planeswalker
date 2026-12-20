@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 
 import javax.swing.JLabel;
 
+import forge.screens.home.rogue.RogueBrand;
 import forge.toolbox.FSkin;
 import forge.toolbox.FSkin.SkinColor;
 import forge.toolbox.FSkin.SkinnedPanel;
@@ -38,6 +39,9 @@ public class PnlGroup extends SkinnedPanel {
         final JLabel lbl = CHomeUI.SINGLETON_INSTANCE.getLblSelected();
 
         //super.paintComponent(g);
+        if (RogueBrand.isDirect()) {
+            return; // the standalone version's sidebar paints its own background
+        }
         final Graphics2D g2d = (Graphics2D) g.create();
         final int w = getWidth();
         final int h = getHeight();

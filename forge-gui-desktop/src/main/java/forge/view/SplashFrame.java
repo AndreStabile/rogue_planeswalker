@@ -38,6 +38,7 @@ import javax.swing.UIManager;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.localinstance.skin.FSkinProp;
 import forge.model.FModel;
+import forge.screens.home.rogue.RogueBrand;
 import forge.toolbox.FProgressBar;
 import forge.toolbox.FSkin;
 import forge.toolbox.FSkin.SkinIcon;
@@ -96,7 +97,9 @@ public class SplashFrame extends JFrame {
         this.setLocationRelativeTo(null);
         this.setResizable(false);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setTitle("Loading Forge...");
+        final boolean brand = RogueBrand.isDirect();
+        final java.awt.image.BufferedImage brandSplash = brand ? RogueBrand.image(RogueBrand.SPLASH) : null;
+        this.setTitle(brand ? RogueBrand.TITLE : "Loading Forge...");
 
         // Insert JPanel to hold content above background
         final JPanel pnlContent = new JPanel();
@@ -108,7 +111,7 @@ public class SplashFrame extends JFrame {
                 + "<br>Forge is open source software, released under "
                 + "the GNU General Public License.</center></html>");
 
-        lblDisclaimer.setBounds(0, 300, 450, 20);
+        lblDisclaimer.setBounds(0, brandSplash != null ? 330 : 300, 450, 20);
         lblDisclaimer.setFont(new Font("Tahoma", Font.PLAIN, 9));
         lblDisclaimer.setHorizontalAlignment(SwingConstants.CENTER);
         lblDisclaimer.setForeground(UIManager.getColor("ProgressBar.selectionForeground"));
@@ -128,12 +131,18 @@ public class SplashFrame extends JFrame {
         pnlContent.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "escAction");
         pnlContent.getActionMap().put("escAction", actClose);
 
-        barProgress.setString("Your Forge is warming up");
+        barProgress.setString(brandSplash != null ? "Abrindo o portal..." : "Your Forge is warming up");
         barProgress.setBounds(20, 373, 410, 57);
         pnlContent.add(barProgress);
 
         final SkinnedLabel bgLabel = new SkinnedLabel();
-        bgLabel.setIcon(bgIcon);
+        if (brandSplash != null) {
+            // The standalone Rogue Planeswalker opens on its own art.
+            lblDisclaimer.setForeground(RogueBrand.TEXT);
+            bgLabel.setIcon(new javax.swing.ImageIcon(brandSplash));
+        } else {
+            bgLabel.setIcon(bgIcon);
+        }
         bgLabel.setBounds(0, 0, 450, 450);
         pnlContent.add(bgLabel);
 

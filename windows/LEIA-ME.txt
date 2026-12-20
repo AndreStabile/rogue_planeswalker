@@ -5,17 +5,21 @@ Nada para instalar: o Java ja vem na pasta "jre".
 
 1. Descompacte o zip inteiro numa pasta (por exemplo, D:\Jogos\RoguePlaneswalker).
    Nao abra direto de dentro do zip.
-2. Clique duas vezes em Jogar.bat.
+2. Clique duas vezes em "Rogue Planeswalker.exe" (o icone com a centelha ambar).
+   O jogo abre direto na escolha de personagem do Rogue Planeswalker, ou no mapa
+   se houver uma run em andamento. Os outros modos do Forge ficam escondidos.
    Se o Windows mostrar "O Windows protegeu o computador", clique em
    "Mais informacoes" e depois em "Executar assim mesmo".
+   Se o .exe nao abrir, use Jogar.bat: abre a mesma versao.
 3. Na primeira vez, o jogo pergunta se pode baixar o indice de imagens das
    cartas. Escolha "Download Now" (precisa de internet).
-4. No menu da esquerda, va em Rogue Planeswalker > Start New Run.
+4. Para o Forge com todos os modos (Construido, Draft, Missoes...), use
+   "Forge completo.bat". Os dois usam os mesmos saves.
 
 Seus saves ficam em %APPDATA%\Forge. Para atualizar o jogo, troque esta pasta
 pela nova; os saves continuam.
 
 O jogo usa ate 3 GB de memoria. Se o PC tiver pouca memoria e o jogo nao abrir,
-edite Jogar.bat e troque -Xmx3g por -Xmx2g.
+edite Jogar.bat e troque -Xmx3g por -Xmx2g (e abra por ele).
 
 Para o playtest: anote cada partida em playtest/partidas.csv (projeto Jogos).

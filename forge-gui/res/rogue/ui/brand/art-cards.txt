@@ -1,0 +1,404 @@
+# Art Cards (Art Series) do banner da tela principal. Gerado por tools/marca-rogue/listar-art-cards.py
+# set|número|nome|artista|imagem|giro anti-horário que deixa a arte em pé
+aecl|1|Curious Colossus|Raoul Vitale|https://cards.scryfall.io/large/front/4/f/4fbf7730-20fe-4b52-a131-751db441211f.jpg|90
+aecl|2|Morningtide's Light|Mark Poole|https://cards.scryfall.io/large/front/f/2/f230d6a3-78fa-4078-bd78-3550dfcc3beb.jpg|90
+aecl|3|Protective Response|Gustavo Pelissari|https://cards.scryfall.io/large/front/1/b/1bc351e9-47f9-4794-aded-77077f020c2e.jpg|90
+aecl|4|Rhys, the Evermore|Kai Carpenter|https://cards.scryfall.io/large/front/4/8/486a1d40-428d-4f20-983f-4f7634f03da6.jpg|90
+aecl|5|Sun-Dappled Celebrant|Steve Ellis|https://cards.scryfall.io/large/front/5/e/5e41d46a-fdf1-4290-90cb-fc5e5e31ad97.jpg|90
+aecl|6|Champions of the Shoal|Daniel Zrom|https://cards.scryfall.io/large/front/d/c/dc0746d7-0cda-4bd1-9d3f-a92b456f3b8b.jpg|90
+aecl|7|Glen Elendra's Answer|Sam Guay|https://cards.scryfall.io/large/front/0/7/079206ed-119d-4c35-aa82-14ed708d44f1.jpg|90
+aecl|8|Illusion Spinners|Zoltan Boros|https://cards.scryfall.io/large/front/6/8/68317c98-c642-4331-abdd-2a5583128b9e.jpg|90
+aecl|9|Run Away Together|Annie Stegg|https://cards.scryfall.io/large/front/1/d/1dfcda36-c7f8-4fda-80c8-9feed0f5da03.jpg|90
+aecl|10|Silvergill Mentor|Iris Compiet|https://cards.scryfall.io/large/front/8/d/8d8479e7-4c99-410c-9aa5-876c8f64308e.jpg|90
+aecl|11|Sunderflock|Caio Monteiro|https://cards.scryfall.io/large/front/0/6/06102908-b04d-4a05-81da-21883ba0839b.jpg|90
+aecl|12|Temporal Cleansing|Wylie Beckert|https://cards.scryfall.io/large/front/f/4/f4433222-1479-45a6-9784-9956ddaf447d.jpg|90
+aecl|13|Thirst for Identity|Danny Schwartz|https://cards.scryfall.io/large/front/5/3/536b4f84-8a92-4cd4-ad6c-1c67ff52f35c.jpg|90
+aecl|14|Dawnhand Eulogist|Evyn Fong|https://cards.scryfall.io/large/front/c/5/c570bbd7-7440-4240-a8ae-8cf5209b8942.jpg|90
+aecl|18|Bristlebane Outrider|Ryan Pancoast|https://cards.scryfall.io/large/front/7/4/74387e07-5c31-4d9d-97e7-0ae8a7a7a18b.jpg|90
+aecl|19|Celestial Reunion|Justin Gerard|https://cards.scryfall.io/large/front/7/9/79944866-7fb7-4c47-a5b1-771a8fa7f661.jpg|90
+aecl|20|Crossroads Watcher|Aurore Folny|https://cards.scryfall.io/large/front/d/6/d60b5033-3c3d-46b5-91fd-6b3e7651a25b.jpg|90
+aecl|21|Mutable Explorer|Wayne Reynolds|https://cards.scryfall.io/large/front/e/5/e5cc9c4e-8a3a-40ef-9f1b-4c59e0b8b697.jpg|90
+aecl|22|Eclipsed Merrow|Chris Rahn|https://cards.scryfall.io/large/front/9/a/9a010c89-49f1-4aaa-af59-83c418df7ba6.jpg|90
+aecl|25|Stoic Grove-Guide|Tran Nguyen|https://cards.scryfall.io/large/front/6/1/619f6b9b-da86-4e83-9044-5e37bb330726.jpg|90
+aecl|26|Thoughtweft Lieutenant|Matt Stewart|https://cards.scryfall.io/large/front/2/c/2c5d8f5f-d73c-496c-b88a-948163e725fe.jpg|90
+aecl|27|Chronicle of Victory|Aldo Domínguez|https://cards.scryfall.io/large/front/8/b/8b28170d-59d0-45d0-992c-73e9789faf82.jpg|90
+aecl|28|Ajani, Outland Chaperone|Greg Staples|https://cards.scryfall.io/large/front/1/8/183b0946-0179-40e3-aeb5-b05f3f615acd.jpg|90
+aecl|38|Bitterbloom Bearer|Taryn Knight|https://cards.scryfall.io/large/front/f/c/fcb91682-77b8-4338-849e-9018ed75c276.jpg|90
+aecl|40|Aurora Awakener|Matthew Forsythe|https://cards.scryfall.io/large/front/2/c/2cd766e3-f1f5-44c9-b66a-9338bd73986d.jpg|90
+aecl|41|Bloom Tender|Danny Schwartz|https://cards.scryfall.io/large/front/c/b/cb953143-ee53-491d-a09b-03375c1f2abe.jpg|90
+aecl|42|Celestial Reunion|Serena Malyon|https://cards.scryfall.io/large/front/8/4/8400e699-be29-4e37-8d92-67efd6c90baa.jpg|90
+aecl|43|Mutable Explorer|Felicita Sala|https://cards.scryfall.io/large/front/3/6/36e0167a-8470-407a-aaa3-b1a38f503529.jpg|90
+aecl|44|Ashling's Command|adelinaillustration|https://cards.scryfall.io/large/front/d/5/d586ccd6-1fb4-43c7-8f3d-7758275d9cb4.jpg|90
+aecl|45|Trystan's Command|Yas Imamura|https://cards.scryfall.io/large/front/1/4/1491a9cb-094a-42f5-9873-38b56e7a3776.jpg|90
+aecl|46|Grave Venerations|Omar Rayyan|https://cards.scryfall.io/large/front/7/d/7d020f5f-2075-4799-bedf-8caedf8f5193.jpg|90
+aecl|49|Rain-Slicked Copse|Adam Paquette|https://cards.scryfall.io/large/front/d/c/dc2582b4-1ec8-4f4e-b091-90629c271361.jpg|90
+aecl|52|Fire Covenant|Jeff Miracola|https://cards.scryfall.io/large/front/7/8/7811c658-eccd-43d4-9ab5-d5c4ba8ff4f3.jpg|90
+aeoe|2|Cosmogrand Zenith|Anna Steinbauer|https://cards.scryfall.io/large/front/c/1/c194815b-79cd-4745-8aa9-8f5c10803953.jpg|270
+aeoe|3|Exalted Sunborn|Scott M. Fischer|https://cards.scryfall.io/large/front/8/0/80aea82f-923b-41a5-b6d2-34e4e387ee0d.jpg|270
+aeoe|5|Lightstall Inquisitor|Arif Wijaya|https://cards.scryfall.io/large/front/b/7/b784cf7e-da2c-4289-8c27-8b883c80beb2.jpg|270
+aeoe|6|Seam Rip|Sam Guay|https://cards.scryfall.io/large/front/f/2/f22e8056-b68b-4cae-b811-f0b0cae33c84.jpg|270
+aeoe|7|Illvoi Galeblade|Nathaniel Himawan|https://cards.scryfall.io/large/front/2/b/2b6bedb8-c506-4376-a552-cb1208e363b7.jpg|270
+aeoe|8|Mm'menon, the Right Hand|Joshua Raphael|https://cards.scryfall.io/large/front/6/5/65b2c341-a85a-4219-b3c6-fca3b2c38d42.jpg|270
+aeoe|9|Starbreach Whale|Sam Burley|https://cards.scryfall.io/large/front/8/b/8bd6a025-ee39-4491-9111-f72841b3f12a.jpg|270
+aeoe|10|Weftwalking|Rovina Cai|https://cards.scryfall.io/large/front/8/7/87f8584f-77a5-46fb-9bd5-ef8acbe34866.jpg|270
+aeoe|11|Archenemy's Charm|Clifton Stommel|https://cards.scryfall.io/large/front/e/2/e2132920-6394-4925-a154-cdb87eb88c60.jpg|270
+aeoe|12|Chorale of the Void|Alix Branwyn|https://cards.scryfall.io/large/front/4/5/45210335-f9b2-4044-8dc3-5d19f6cf3ebc.jpg|270
+aeoe|13|Embrace Oblivion|Andreas Zafiratos|https://cards.scryfall.io/large/front/c/9/c93edc52-ea33-407c-afc5-c8c06373636e.jpg|270
+aeoe|15|Lightless Evangel|Viko Menezes|https://cards.scryfall.io/large/front/f/2/f21551bd-1868-42ce-a71e-ae354bfe884c.jpg|270
+aeoe|16|Frontline War-Rager|Jason Rainville|https://cards.scryfall.io/large/front/c/e/ceb01885-3611-49ec-853d-4a7ac2c5f946.jpg|270
+aeoe|17|Full Bore|Olivier Bernard|https://cards.scryfall.io/large/front/2/d/2db7647e-1209-4b31-b252-a517e8f3dff7.jpg|270
+aeoe|19|Tannuk, Steadfast Second|Raymond Swanland|https://cards.scryfall.io/large/front/e/5/e5dcb6df-9915-4b30-b94a-5fbf347a205e.jpg|270
+aeoe|20|Weftstalker Ardent|Valera Lutfullina|https://cards.scryfall.io/large/front/a/b/ab09664c-7171-418c-83cc-84fd03ac25ac.jpg|270
+aeoe|21|Galactic Wayfarer|Quintin Gleim|https://cards.scryfall.io/large/front/5/5/5574e8d7-8d0b-4f6d-bd2a-6bbf2855ef0d.jpg|270
+aeoe|22|Loading Zone|Matt Stewart|https://cards.scryfall.io/large/front/e/e/ee6c0fe2-8ec3-4c7e-a23a-c186eb95202f.jpg|270
+aeoe|23|Tapestry Warden|Andreas Zafiratos|https://cards.scryfall.io/large/front/1/7/17843894-9ea9-4cfa-8565-36b291b1a505.jpg|270
+aeoe|24|Cosmogoyf|Chris Rahn|https://cards.scryfall.io/large/front/0/8/0832fe63-1354-4f10-a563-c4c779e34eff.jpg|270
+aeoe|25|Syr Vondam, Sunstar Exemplar|Ryan Pancoast|https://cards.scryfall.io/large/front/2/f/2f422540-15df-420c-8fc0-ebbd0b375e01.jpg|270
+aeoe|26|Bygone Colossus|Maxime Minard|https://cards.scryfall.io/large/front/7/d/7d38e276-d47f-4b13-a38b-617fd12911df.jpg|270
+aeoe|28|The Endstone|Ryan Pancoast|https://cards.scryfall.io/large/front/a/4/a4eecef6-e5f7-4ced-a118-5769b006d9dd.jpg|270
+aeoe|32|Secluded Starforge|Chris Rahn|https://cards.scryfall.io/large/front/7/d/7d388885-7f42-4247-9c12-106f77a61a08.jpg|270
+atdm|3|Dragonback Lancer|Diego Gisbert|https://cards.scryfall.io/large/front/a/f/af1ea178-9af5-4e03-b10a-c4e81e754e66.jpg|270
+atdm|4|Smile at Death|Olivier Bernard|https://cards.scryfall.io/large/front/d/2/d20ff717-f2e1-4b48-adc7-525fcf764e68.jpg|270
+atdm|5|United Battlefront|Darren Tan|https://cards.scryfall.io/large/front/b/5/b5ebba53-7b8f-41ec-a38d-07c326c9e94a.jpg|270
+atdm|6|Dragonologist|Mila Pesic|https://cards.scryfall.io/large/front/c/8/c8d67382-2837-411b-9405-e7cedc5dcb72.jpg|270
+atdm|7|Humbling Elder|Yohann Schepacz|https://cards.scryfall.io/large/front/e/a/ea84592c-81cf-4cd7-8077-b35872921b7a.jpg|270
+atdm|8|Sibsig Appraiser|Ina Wong|https://cards.scryfall.io/large/front/6/b/6b18fc8b-0587-40e9-aa57-8b85ec5b2f61.jpg|270
+atdm|9|Unending Whisper|Danny Schwartz|https://cards.scryfall.io/large/front/2/d/2da3e012-7016-4be3-b87e-90e89ea94bb5.jpg|270
+atdm|10|Abzan Devotee|Forrest Imel|https://cards.scryfall.io/large/front/9/f/9f06e6da-b7ea-4546-a3b2-94d8352d9bd1.jpg|270
+atdm|11|Desperate Measures|Gaboleps|https://cards.scryfall.io/large/front/5/9/5908f7b4-cc4b-4625-a1d4-6e099f317025.jpg|270
+atdm|12|Qarsi Revenant|Lorenzo Mastroianni|https://cards.scryfall.io/large/front/5/e/5ed2ed89-ca84-4e27-a12d-3a68bc0ac881.jpg|270
+atdm|14|Sidisi, Regent of the Mire|Diana Franco|https://cards.scryfall.io/large/front/6/c/6c92e211-3b23-4b9d-a4e9-fa37166367c8.jpg|270
+atdm|15|Devoted Duelist|Nathaniel Himawan|https://cards.scryfall.io/large/front/3/2/32f0bebf-6f08-47b8-8dc2-e2dd5cd280c5.jpg|270
+atdm|17|Stormscale Scion|Andrew Mar|https://cards.scryfall.io/large/front/0/5/057b56e9-c2a2-4c6b-ae30-9e938c3bf9d0.jpg|270
+atdm|19|Snakeskin Veil|Monztre|https://cards.scryfall.io/large/front/0/b/0bd75238-f046-4b29-a0ca-fab7997d56cf.jpg|270
+atdm|20|Auroral Procession|Marco Gorlei|https://cards.scryfall.io/large/front/d/2/d21bf1e5-491e-4894-9280-44da9f6e4beb.jpg|270
+atdm|21|Call the Spirit Dragons|Liiga Smilshkalne|https://cards.scryfall.io/large/front/f/7/f72d287e-a711-4fef-bcd6-59f1aecd4b22.jpg|270
+atdm|22|Dragonback Assault|Ryan Pancoast|https://cards.scryfall.io/large/front/c/8/c89238dc-53ff-43e7-9180-78f1c98e8866.jpg|270
+atdm|23|Eshki Dragonclaw|Tran Nguyen|https://cards.scryfall.io/large/front/a/3/a32e5d07-73ed-4075-9005-a612e4fd2a29.jpg|270
+atdm|24|Flamehold Grappler|Wayne Wu|https://cards.scryfall.io/large/front/0/3/03aa760c-5162-4355-bc0f-51a73b6e489c.jpg|270
+atdm|25|Neriv, Heart of the Storm|Victor Adame Minguez|https://cards.scryfall.io/large/front/d/d/dd30ce94-bba5-4864-997d-b2007e1357ea.jpg|270
+atdm|26|Teval, Arbiter of Virtue|Alexander Ostrowski|https://cards.scryfall.io/large/front/8/e/8e123429-125b-4f03-85dd-e52e91a173f4.jpg|270
+atdm|27|Whirlwing Stormbrood|Fajareka Setiawan|https://cards.scryfall.io/large/front/9/1/91e81f3a-6901-42dc-9c87-55419941101e.jpg|270
+atdm|28|Mox Jasper|Steven Belledin|https://cards.scryfall.io/large/front/c/7/c718437e-113e-4ca4-9365-05f3f2e25e3f.jpg|270
+atdm|29|Rugged Highlands|Carlos Palma Cruchaga|https://cards.scryfall.io/large/front/6/a/6ae312e8-a90d-4044-a7b3-b821f1ba09eb.jpg|270
+atdm|31|Plains|John Avon|https://cards.scryfall.io/large/front/8/4/840dd097-ef0c-477e-ac43-a602da43e574.jpg|270
+atdm|33|Roiling Dragonstorm|Dan Mumford|https://cards.scryfall.io/large/front/d/6/d690df8b-340d-40f3-be6b-e59b2d3f20b9.jpg|270
+atdm|34|Magmatic Hellkite|Rafal Wechterowicz (Too Many Skulls)|https://cards.scryfall.io/large/front/a/8/a8113179-12c8-44b0-89a1-137e7742df67.jpg|270
+atdm|35|Stormshriek Feral|Justine Jones|https://cards.scryfall.io/large/front/8/4/84fc8ac7-0a86-4d5a-bf88-49f71da05b6a.jpg|270
+atdm|36|Kheru Goldkeeper|Jarel Threat|https://cards.scryfall.io/large/front/0/c/0cba3e94-b945-44b9-b22d-dc2d8ac56776.jpg|270
+atdm|37|Shiko, Paragon of the Way|Dibujante Nocturno|https://cards.scryfall.io/large/front/3/7/37111b33-a774-48e8-9195-7f2b3e217e37.jpg|270
+atdm|38|Teval, Arbiter of Virtue|Rafal Wechterowicz (Too Many Skulls)|https://cards.scryfall.io/large/front/4/0/40504b49-63e4-44ed-a9a0-7479afcb53df.jpg|270
+atdm|39|Twinmaw Stormbrood|Michael Walsh|https://cards.scryfall.io/large/front/b/8/b87bb1db-2ce2-4663-ace9-ecd65af47d8a.jpg|270
+atdm|40|Dragonfire Blade|WolfSkullJack|https://cards.scryfall.io/large/front/8/b/8bfe3ba6-da83-4c60-9fe4-6cd0e77015f6.jpg|270
+atdm|41|Mox Jasper|DZO|https://cards.scryfall.io/large/front/9/6/96f7a3c8-ff47-4d82-b1e3-bef11e251590.jpg|270
+atdm|42|Maelstrom of the Spirit Dragon|Cabrol|https://cards.scryfall.io/large/front/5/3/538fd7d7-7abb-4dde-9ab4-34ca4367f528.jpg|270
+atdm|43|All-Out Assault|Valera Lutfullina|https://cards.scryfall.io/large/front/3/e/3ee38ff2-1b54-40c0-b250-41c45f63e234.jpg|270
+atdm|44|Narset, Jeskai Waymaster|Kevin Glint|https://cards.scryfall.io/large/front/d/b/db087dbc-0e36-42a5-9f81-4810004c8ddc.jpg|270
+atdm|52|Aligned Heart|Aurore Folny|https://cards.scryfall.io/large/front/8/a/8a637a04-ef97-4751-990c-2273ba392157.jpg|270
+atdm|53|Jaws of Defeat|Andreas Zafiratos|https://cards.scryfall.io/large/front/d/2/d2c24039-522b-4f52-8d18-bf5de43b1137.jpg|270
+atdm|54|Will of the Jeskai|Jessica Fong|https://cards.scryfall.io/large/front/c/f/cf781156-7a5a-466a-b089-4ba4de55ac7e.jpg|270
+adft|10|Zahur, Glory's Past|Leroy Steinmann|https://cards.scryfall.io/large/front/5/8/58db73ad-8c05-4f17-ba72-23be4ce0e1c0.jpg|270
+adft|11|Far Fortune, End Boss|Javier Charro|https://cards.scryfall.io/large/front/d/e/dea221eb-5b28-472c-8e3f-f16ff80c4baa.jpg|270
+adft|12|Mendicant Core, Guidelight|Zezhou Chen|https://cards.scryfall.io/large/front/6/f/6f8c9356-8c7d-4c20-8490-a2c3e717c42d.jpg|270
+adft|13|Redshift, Rocketeer Chief|Wayne Reynolds|https://cards.scryfall.io/large/front/e/6/e68d9973-00bf-48f6-ab2e-5f3eb1366fc8.jpg|270
+adft|14|Caradora, Heart of Alacria|Mirko Failoni|https://cards.scryfall.io/large/front/b/f/bf9c32f9-820e-4f3b-803c-4b6945383d15.jpg|270
+adft|15|Aatchik, Emerald Radian|Loïc Canavaggia|https://cards.scryfall.io/large/front/1/e/1e7ef3b6-ad88-47e7-b766-712e8e156901.jpg|270
+adft|16|Captain Howler, Sea Scourge|Mirko Failoni|https://cards.scryfall.io/large/front/7/0/704425a2-fc6c-4fc6-ba3d-a04abce070d5.jpg|270
+adft|17|Kolodin, Triumph Caster|Michal Ivan|https://cards.scryfall.io/large/front/1/d/1d024f94-9317-40d3-9819-ef339147c750.jpg|270
+adft|18|The Speed Demon|Helge C. Balzer|https://cards.scryfall.io/large/front/5/b/5bcdab3a-fa9f-4a06-8024-7e8bf20ba05a.jpg|270
+adft|19|Gastal Blockbuster|Bryan Sola|https://cards.scryfall.io/large/front/c/c/cce854ba-01ed-48cc-9f85-d81925012ce6.jpg|270
+adft|20|Chandra, Spark Hunter|Devin Elle Kurtz|https://cards.scryfall.io/large/front/7/7/779083f8-e9b6-44ab-8e8c-755a81e7aff9.jpg|270
+adft|21|Pactdoll Terror|David Astruga|https://cards.scryfall.io/large/front/a/b/ab44b79d-d96b-4de9-92fc-f8a6c1d94a34.jpg|270
+adft|22|Loot, the Pathfinder|Ernanda Souza|https://cards.scryfall.io/large/front/7/1/71d50def-0b1f-453f-8a71-13798edeef67.jpg|270
+adft|23|Full Throttle|Benjamin Ee|https://cards.scryfall.io/large/front/6/3/6383342f-0559-4f03-81e0-294c9741df27.jpg|270
+adft|24|Outpace Oblivion|Raymond Swanland|https://cards.scryfall.io/large/front/6/b/6b181a92-e9b0-4b71-aadc-a0fd759cd62e.jpg|270
+adft|25|Trade the Helm|Lius Lasahido|https://cards.scryfall.io/large/front/7/7/77b14ec4-27b0-4553-a2e2-9d34529b05f8.jpg|270
+adft|26|Sita Varma, Masked Racer|Kai Carpenter|https://cards.scryfall.io/large/front/a/9/a98311bd-31f3-4b36-91be-5e2ae83b757f.jpg|270
+adft|27|Rangers' Refueler|Samuel Perin|https://cards.scryfall.io/large/front/3/9/3902c89b-9d69-4826-8f1e-f63f909ab2a2.jpg|270
+adft|28|Mimeoplasm, Revered One|Ron Spencer|https://cards.scryfall.io/large/front/c/5/c5dcf5d9-9ac4-45f1-bda2-e671a6578632.jpg|270
+adft|30|District Mascot|Liiga Smilshkalne|https://cards.scryfall.io/large/front/f/8/f8b83e90-fd48-4266-8443-6c601a43ca43.jpg|270
+adft|31|Nissa, Worldsoul Speaker|Magali Villeneuve|https://cards.scryfall.io/large/front/1/f/1fab11a9-abca-49a3-b25e-16ed72953036.jpg|270
+adft|33|Sab-Sunen, Luxa Embodied|Valera Lutfullina|https://cards.scryfall.io/large/front/4/e/4e8c4d0f-0977-48d9-8ed9-c42937a22416.jpg|270
+adft|34|Gilded Ghoda|Alexandre Honoré|https://cards.scryfall.io/large/front/c/3/c314bd73-01b5-4c28-a4a6-fbea006e28d4.jpg|270
+adft|35|Skyseer's Chariot|Douglas P. Lobo|https://cards.scryfall.io/large/front/b/6/b6a83177-d464-4e5e-91ad-5081c71f8a1d.jpg|270
+adft|36|Salvation Engine|Adam Volker|https://cards.scryfall.io/large/front/3/2/32dc0d6c-b9bd-421d-ba8c-fa10ff7e2011.jpg|270
+adft|50|District Mascot|Ryan Roadkill|https://cards.scryfall.io/large/front/a/9/a972c4fd-d622-4263-90c4-cb502e73bd51.jpg|270
+adft|51|Fearless Swashbuckler|CatDirty|https://cards.scryfall.io/large/front/a/b/ab8371c1-fa78-4aa0-964c-5fb124b70e3a.jpg|270
+afdn|1|Cat Collector|Chris Seaman|https://cards.scryfall.io/large/front/5/1/51d652e8-203b-4ee6-8ddb-36080f5ded25.jpg|270
+afdn|2|Celestial Armor|Olena Richards|https://cards.scryfall.io/large/front/6/4/64e45095-6e9d-495b-9068-4156edb065db.jpg|270
+afdn|3|Felidar Savior|Ilse Gort|https://cards.scryfall.io/large/front/9/9/999181d2-a35e-423f-ac65-8b4821d5fcd2.jpg|270
+afdn|4|Skyknight Squire|Alexander Mokhov|https://cards.scryfall.io/large/front/e/f/efbb90ce-60ab-4eef-a3b5-dedcfde276cc.jpg|270
+afdn|5|Drake Hatcher|Chris Rallis|https://cards.scryfall.io/large/front/1/b/1b13b053-5c49-4861-9639-d23f3b335d2a.jpg|270
+afdn|6|Faebloom Trick|Annie Stegg|https://cards.scryfall.io/large/front/6/d/6dab8170-8cc1-4850-8e75-bcc8ab6c347b.jpg|270
+afdn|7|Mischievous Mystic|Steve Prescott|https://cards.scryfall.io/large/front/2/6/2646bedc-268b-4b10-818c-c673abcdc38d.jpg|270
+afdn|8|Nine-Lives Familiar|Bram Sels|https://cards.scryfall.io/large/front/c/1/c1a9b03e-7cbe-456e-b848-714d4aab23f3.jpg|270
+afdn|9|Soul-Shackled Zombie|Diana Franco|https://cards.scryfall.io/large/front/9/9/99405035-f807-4732-a30b-87d7baa00c4c.jpg|270
+afdn|10|Zul Ashur, Lich Lord|Raluca Marinescu|https://cards.scryfall.io/large/front/4/3/437d5b0d-868f-49c1-b0f6-e5d7e0e952dc.jpg|270
+afdn|11|Goblin Boarders|Filipe Pagliuso|https://cards.scryfall.io/large/front/d/0/d0b9d7e5-e4ac-4ffb-8241-ec4e4b34fb82.jpg|270
+afdn|12|Loot, Exuberant Explorer|Arif Wijaya|https://cards.scryfall.io/large/front/8/9/897da865-163d-450d-9d59-4fb9a02be59a.jpg|270
+afdn|13|Spinner of Souls|Xavier Ribeiro|https://cards.scryfall.io/large/front/7/0/70d6fb79-96b9-4334-a043-b08a84538831.jpg|270
+afdn|14|Alesha, Who Laughs at Fate|Ekaterina Burmak|https://cards.scryfall.io/large/front/6/b/6ba5466c-6a3f-4daf-9d6e-834ede28ba07.jpg|270
+afdn|15|Elenda, Saint of Dusk|Chris Rahn|https://cards.scryfall.io/large/front/9/1/915de995-cdbe-42d6-a98a-0fd27c0aec53.jpg|270
+afdn|16|Kykar, Zephyr Awakener|Dmitry Burmak|https://cards.scryfall.io/large/front/5/2/527553f2-4b16-421e-8732-5d7e52691cdc.jpg|270
+afdn|17|Wardens of the Cycle|Caroline Gariba|https://cards.scryfall.io/large/front/f/6/f6c4c581-d703-414c-8b2a-44f19468ae47.jpg|270
+afdn|18|Fishing Pole|Franz Vohwinkel|https://cards.scryfall.io/large/front/4/e/4eb84eab-ac19-4e14-9b38-4fe85939441d.jpg|270
+afdn|19|Soulstone Sanctuary|Daniel Ljunggren|https://cards.scryfall.io/large/front/b/c/bc9e38e6-a8a6-498c-b56b-861652182980.jpg|270
+afdn|20|Giada, Font of Hope|Kai Carpenter|https://cards.scryfall.io/large/front/c/8/c86cde01-7b67-40a5-9f89-a86dc5e67b4e.jpg|270
+afdn|52|Confiscate|Caroline Gariba|https://cards.scryfall.io/large/front/e/a/ea68d74b-2265-4ca6-b688-1303abbdc0a4.jpg|270
+adsk|1|Toby, Beastie Befriender|Jehan Choo|https://cards.scryfall.io/large/front/7/d/7d0bff47-7d3f-4071-84e2-5d268dbc4da9.jpg|270
+adsk|2|Unidentified Hovership|Jana Heidersdorf|https://cards.scryfall.io/large/front/6/6/66c4b771-a332-4d8f-82aa-73bb68cc6daa.jpg|270
+adsk|3|Abhorrent Oculus|Bryan Sola|https://cards.scryfall.io/large/front/4/2/422d4e2f-f836-4f66-bfd8-3b2aa2259d7a.jpg|270
+adsk|4|Overlord of the Floodpits|Abz J Harding|https://cards.scryfall.io/large/front/8/4/840a96e2-3803-4444-a930-19fad6ee8943.jpg|270
+adsk|5|Paranormal Analyst|James Ryman|https://cards.scryfall.io/large/front/6/4/6407c85a-b08f-40b2-a137-2399e16d5c91.jpg|270
+adsk|6|Dashing Bloodsucker|Randy Gallegos|https://cards.scryfall.io/large/front/0/a/0a4332f3-0032-4c0b-b487-f9d4d0d26969.jpg|270
+adsk|7|Demonic Counsel|Babs Webb|https://cards.scryfall.io/large/front/4/f/4fc529c2-eb2d-4129-9da4-b92bd9a17e21.jpg|270
+adsk|8|Let's Play a Game|Riccardo Federici|https://cards.scryfall.io/large/front/e/4/e4dfee9f-dae4-48e7-b6ec-bf731f82399c.jpg|270
+adsk|9|Murder|Domenico Cava|https://cards.scryfall.io/large/front/5/0/508872a5-36e4-4818-b17a-caf34cc2fc49.jpg|270
+adsk|10|Valgavoth, Terror Eater|Antonio José Manzanedo|https://cards.scryfall.io/large/front/9/9/998c2aac-9c98-415c-ac81-c9cf4ce1e191.jpg|270
+adsk|11|Bedhead Beastie|David Auden Nash|https://cards.scryfall.io/large/front/f/a/fabdf45b-f741-49f3-b600-5c4026d50022.jpg|270
+adsk|12|Boilerbilges Ripper|Kai Carpenter|https://cards.scryfall.io/large/front/c/e/ce1314ee-0f3b-4bed-b334-2e60b96cd852.jpg|270
+adsk|13|Diversion Specialist|Tuan Duong Chu|https://cards.scryfall.io/large/front/f/8/f8b019a8-8d63-4030-962a-5cc44f57d34c.jpg|270
+adsk|14|Cathartic Parting|Miranda Meeks|https://cards.scryfall.io/large/front/3/7/37f299f5-2aa2-4758-a043-a61a8409c043.jpg|270
+adsk|15|House Cartographer|Kai Carpenter|https://cards.scryfall.io/large/front/2/5/25594ff8-cf60-4438-b269-b3fc56af5c7d.jpg|270
+adsk|16|Valgavoth's Onslaught|Lie Setiawan|https://cards.scryfall.io/large/front/d/4/d4fbc956-d90a-47e4-aa4e-7d246029a103.jpg|270
+adsk|17|Inquisitive Glimmer|Julie Dillon|https://cards.scryfall.io/large/front/f/b/fb312c97-5cd0-43f1-a43b-75ea894483da.jpg|270
+adsk|18|The Jolly Balloon Man|Campbell White|https://cards.scryfall.io/large/front/b/1/b16115c3-d2bb-458a-b768-0a61cd512ad2.jpg|270
+adsk|19|Marina Vendrell|Magali Villeneuve|https://cards.scryfall.io/large/front/4/e/4e6ed7a7-6ee1-4669-8597-512c16671049.jpg|270
+adsk|20|Midnight Mayhem|Olivier Bernard|https://cards.scryfall.io/large/front/f/7/f71534cc-15cf-4578-b2a1-18d28706b941.jpg|270
+adsk|21|Nashi, Searcher in the Dark|Johan Grenier|https://cards.scryfall.io/large/front/8/0/803c4578-c30e-402e-a2da-b7a917bf1211.jpg|270
+adsk|22|Oblivious Bookworm|Josh Newton|https://cards.scryfall.io/large/front/6/4/64a39225-066f-4969-baa5-bf4b96ab6f75.jpg|270
+adsk|23|Victor, Valgavoth's Seneschal|Jeremy Wilson|https://cards.scryfall.io/large/front/9/d/9d229868-5a64-48ec-82cd-e03902ccad57.jpg|270
+adsk|24|Winter, Misanthropic Guide|Jodie Muir|https://cards.scryfall.io/large/front/8/d/8d9b488f-c2b9-4186-8d21-7285833a32b0.jpg|270
+adsk|25|Ghost Vacuum|David Szabo|https://cards.scryfall.io/large/front/d/c/dc713aa0-ef5c-4cd2-a17d-3e5445bfc2e7.jpg|270
+adsk|26|Hushwood Verge|Kasia 'Kafis' Zielińska|https://cards.scryfall.io/large/front/0/0/007a6422-20b7-40d0-aed1-99eb7482556a.jpg|270
+adsk|27|Terramorphic Expanse|Sam Burley|https://cards.scryfall.io/large/front/5/a/5aa2c0c6-a04a-402d-a312-9b96f94b6bab.jpg|270
+adsk|29|Plains|Marco Gorlei|https://cards.scryfall.io/large/front/4/5/45007d21-b015-4a4e-9496-caaaa0fcb188.jpg|270
+adsk|30|Mountain|Néstor Ossandón Leal|https://cards.scryfall.io/large/front/4/4/444dd3bb-2523-4c56-b1b5-2cc62698c27e.jpg|270
+adsk|32|Demonic Counsel|Bastien Grivet|https://cards.scryfall.io/large/front/0/7/07cfb439-705f-4b71-8f8c-00881a68e181.jpg|270
+adsk|35|Waltz of Rage|SchmandrewART|https://cards.scryfall.io/large/front/0/7/079682d3-c6e5-408f-a594-0d6dccbb0627.jpg|270
+adsk|36|Mirror Room // Fractured Realm|Cacho Rubione|https://cards.scryfall.io/large/front/8/4/847c8e53-9066-4001-8aab-0c911029259f.jpg|270
+adsk|48|Twitching Doll|John Tedrick|https://cards.scryfall.io/large/front/3/d/3d19d31a-7f39-4408-98bb-7bd324a1a9c1.jpg|270
+ablb|1|Beza, the Bounding Spring|Martin Wittfooth|https://cards.scryfall.io/large/front/3/6/363f3c81-4492-4ca0-a888-b657b28aba13.jpg|270
+ablb|2|Repel Calamity|Ryan Pancoast|https://cards.scryfall.io/large/front/3/2/32f45762-21c0-4f5b-b4f7-e75c200046c1.jpg|270
+ablb|3|Star Charter|Valera Lutfullina|https://cards.scryfall.io/large/front/e/1/e1642ca4-472a-45c9-a91c-ec7d1832900a.jpg|270
+ablb|4|Valley Questcaller|Steve Prescott|https://cards.scryfall.io/large/front/9/c/9cc8054f-ffd4-4ab2-ab56-2c1e6f09310a.jpg|270
+ablb|5|Dour Port-Mage|Ryan Pancoast|https://cards.scryfall.io/large/front/8/2/8262f529-8feb-4a12-b130-d31ecc3b851c.jpg|270
+ablb|6|Eluge, the Shoreless Sea|Chase Stone|https://cards.scryfall.io/large/front/1/2/12486e04-f0e1-445a-8aff-ecc52de59da6.jpg|270
+ablb|7|Kitnap|Irina Nordsol|https://cards.scryfall.io/large/front/4/a/4aba18b1-f82b-473d-97b0-5be14d033e36.jpg|270
+ablb|9|Mockingbird|Aurore Folny|https://cards.scryfall.io/large/front/6/d/6da60772-c6fc-44b9-b76d-4f625171dd6c.jpg|270
+ablb|10|Nightwhorl Hermit|Valera Lutfullina|https://cards.scryfall.io/large/front/0/3/03d5c80d-c297-4b64-a644-5bad27bce4c7.jpg|270
+ablb|11|Run Away Together|Omar Rayyan|https://cards.scryfall.io/large/front/7/8/78a70ffb-24c1-45d7-bf06-9b9e4fb93814.jpg|270
+ablb|12|Season of Weaving|Wylie Beckert|https://cards.scryfall.io/large/front/f/2/f26b2f46-f384-48a2-b932-704e8e5a5bc7.jpg|270
+ablb|13|Valley Floodcaller|Victor Adame Minguez|https://cards.scryfall.io/large/front/3/2/32eaac54-6cc8-43a3-857d-c76b8df0a134.jpg|270
+ablb|14|Persistent Marshstalker|Greg Staples|https://cards.scryfall.io/large/front/b/e/be71c920-4d48-4b3c-956d-e1150e445cb5.jpg|270
+ablb|15|Psychic Whorl|Eli Minaya|https://cards.scryfall.io/large/front/2/0/2026b14c-ef60-4167-ae3b-a9b8fe2399a4.jpg|270
+ablb|17|Season of Loss|Dominik Mayer|https://cards.scryfall.io/large/front/3/7/374b2d58-484c-4b18-89a4-4998b77d861e.jpg|270
+ablb|18|Wick's Patrol|Dmitry Burmak|https://cards.scryfall.io/large/front/3/2/3269408d-bca4-4623-9387-54d14df9dc9d.jpg|270
+ablb|20|Raccoon Rallier|Borja Pindado|https://cards.scryfall.io/large/front/f/4/f4863d87-ad70-4aa2-ae24-6b9ca21ef28f.jpg|270
+ablb|21|Valley Flamecaller|Justin Gerard|https://cards.scryfall.io/large/front/7/b/7b53ccdf-fbc3-4699-aaf0-8d9b19410066.jpg|270
+ablb|22|For the Common Good|Serena Malyon|https://cards.scryfall.io/large/front/2/1/21f0b3d5-02dd-4969-b776-c24efcb90b28.jpg|270
+ablb|23|Honored Dreyleader|Aurore Folny|https://cards.scryfall.io/large/front/5/1/51557afd-ed50-4efd-b4b0-188450d61077.jpg|270
+ablb|24|Stocking the Pantry|Gina Matarazzo|https://cards.scryfall.io/large/front/7/9/79292989-f10b-4a89-baa0-7095e642aaa4.jpg|270
+ablb|25|Baylen, the Haymaker|Ryan Pancoast|https://cards.scryfall.io/large/front/2/5/25f4c728-fef9-45e5-afa2-454bf82c4b2f.jpg|270
+ablb|26|Cindering Cutthroat|Wayne Reynolds|https://cards.scryfall.io/large/front/6/f/6f77dc49-5f5d-4ae0-8468-8f4e0cf7c686.jpg|270
+ablb|27|Hugs, Grisly Guardian|Steve Prescott|https://cards.scryfall.io/large/front/4/c/4c4b448e-8b92-4f3b-80e5-bca616565f6b.jpg|270
+ablb|28|The Infamous Cruelclaw|Christina Kraus|https://cards.scryfall.io/large/front/1/c/1cc3fa76-c302-4640-b877-d547aa9735dd.jpg|270
+ablb|29|Pond Prophet|Simon Dominic|https://cards.scryfall.io/large/front/8/2/825c9ce2-0375-4b9d-91c1-0282313e9eb2.jpg|270
+ablb|30|Tempest Angler|Raluca Marinescu|https://cards.scryfall.io/large/front/2/3/232ea9fd-89d5-49b2-ab74-1d427bac44cf.jpg|270
+ablb|31|Mr. Foxglove|Anna Podedworna|https://cards.scryfall.io/large/front/0/5/050d4cd9-0008-481b-95be-46d75b5f054f.jpg|270
+ablb|32|The Odd Acorn Gang|Omar Rayyan|https://cards.scryfall.io/large/front/b/7/b7860327-f420-4df7-8ba8-0a0504154f21.jpg|270
+ablb|33|Agate Instigator|Quintin Gleim|https://cards.scryfall.io/large/front/1/b/1b6e37fc-2f86-48cb-9b75-4edf4d286343.jpg|270
+ablb|34|Tender Wildguide|Ellie Livingston|https://cards.scryfall.io/large/front/2/2/22ed19ff-0c43-4f26-9704-8b71c8bc27e1.jpg|270
+ablb|35|Farseek|Jakob Eirich|https://cards.scryfall.io/large/front/d/5/d540a1ad-b565-4752-8f34-76d67152ebe0.jpg|270
+ablb|37|Valley Questcaller|Cory Godbey|https://cards.scryfall.io/large/front/9/5/956fb588-f6b6-427f-b993-a91238dded9a.jpg|270
+ablb|38|Salvation Swan|Serena Malyon|https://cards.scryfall.io/large/front/b/0/b02c6b81-b270-4616-8e13-d046249b4857.jpg|270
+ablb|39|Hired Claw|Ellie Livingston|https://cards.scryfall.io/large/front/8/f/8f270cb7-5744-4a3e-9b9d-1d5c414d9f35.jpg|270
+ablb|40|Glarb, Calamity's Augur|Chuck Grieb|https://cards.scryfall.io/large/front/1/8/18be252f-d0f8-48d0-8b07-2388f1d92394.jpg|270
+ablb|41|Dawn's Truce|Mariah Tekulve|https://cards.scryfall.io/large/front/b/2/b2705255-2924-4d53-88dd-116bbd625862.jpg|270
+ablb|43|For the Common Good|Ellie Livingston|https://cards.scryfall.io/large/front/f/5/f5308853-33c2-47f0-aaf5-3ff1af230e7a.jpg|270
+ablb|44|Coiling Rebirth|ELK64|https://cards.scryfall.io/large/front/d/5/d51c28a5-f842-48fc-919a-13bddcf33a57.jpg|270
+ablb|45|Mabel, Heir to Cragflame|David Petersen|https://cards.scryfall.io/large/front/e/3/e33abcc5-94ef-4d21-a997-8748c8bffabf.jpg|270
+ablb|46|Cruelclaw's Heist|Iris Compiet|https://cards.scryfall.io/large/front/8/4/84344ded-b5e4-42f6-8583-2a66d1f6ef50.jpg|270
+ablb|47|Camellia, the Seedmiser|David Petersen|https://cards.scryfall.io/large/front/9/7/972b1fa0-4f75-4982-854e-962fe2b61c56.jpg|270
+aotj|1|Archangel of Tithes|Denys Tsiperko|https://cards.scryfall.io/large/front/b/f/bf4cce59-082e-43b4-ae5f-f15b73890a40.jpg|270
+aotj|2|Frontier Seeker|Raluca Marinescu|https://cards.scryfall.io/large/front/1/f/1fbbee0a-afee-43ac-a156-8faa748435c7.jpg|270
+aotj|3|Omenport Vigilante|Forrest Imel|https://cards.scryfall.io/large/front/6/7/6734a6f8-60c0-471f-b8b2-4f5ab97a47e0.jpg|270
+aotj|4|Canyon Crab|Ignatius Budi|https://cards.scryfall.io/large/front/5/a/5adf5243-0763-4169-9e75-e96f92a67611.jpg|270
+aotj|5|Geralf, the Fleshwright|Chris Rahn|https://cards.scryfall.io/large/front/c/8/c8e54895-2392-46da-a856-e13b6176f5e6.jpg|270
+aotj|6|Loan Shark|Wayne Reynolds|https://cards.scryfall.io/large/front/2/7/27d9c8c3-e2f8-4e59-be0d-3debb8ab3fdb.jpg|270
+aotj|7|Metamorphic Blast|Michal Ivan|https://cards.scryfall.io/large/front/4/a/4ae95b72-d9b7-4315-ba92-035201f26b03.jpg|270
+aotj|8|Razzle-Dazzler|Wayne Wu|https://cards.scryfall.io/large/front/5/3/531365fb-5eb7-47e7-b085-b5ac748df5d9.jpg|270
+aotj|9|Tinybones Joins Up|Wylie Beckert|https://cards.scryfall.io/large/front/0/5/05a7d7ec-e27a-40a0-bff7-b6d5f7a3caca.jpg|270
+aotj|10|Tinybones, the Pickpocket|Ekaterina Burmak|https://cards.scryfall.io/large/front/1/8/184d7990-b315-46d8-b6f9-affbf2d61365.jpg|270
+aotj|11|Stingerback Terror|Slawomir Maniak|https://cards.scryfall.io/large/front/b/2/b2e745b0-b0d6-4788-ad60-8ea673eed507.jpg|270
+aotj|12|Cactarantula|Filip Burburan|https://cards.scryfall.io/large/front/5/2/52eb828d-8174-4916-a4d1-bc17fc60e626.jpg|270
+aotj|13|Hardbristle Bandit|Francis Tneh|https://cards.scryfall.io/large/front/7/8/78d18a88-c224-473a-8f42-115aee150761.jpg|270
+aotj|14|Outcaster Trailblazer|Denys Tsiperko|https://cards.scryfall.io/large/front/2/a/2a2cde8c-1b6c-47f7-99a4-5d7ea81d1298.jpg|270
+aotj|15|Spinewoods Paladin|Kai Carpenter|https://cards.scryfall.io/large/front/d/3/d3a558a2-b814-418b-8dc4-5a33b320353b.jpg|270
+aotj|16|Akul the Unrepentant|Kekai Kotaki|https://cards.scryfall.io/large/front/a/d/ad12873f-06da-4d82-89bb-501b05c5e658.jpg|270
+aotj|17|Annie Flash, the Veteran|Kieran Yanner|https://cards.scryfall.io/large/front/b/4/b47a4313-e799-453f-af48-91ef38edbe0a.jpg|270
+aotj|18|Annie Joins Up|Wylie Beckert|https://cards.scryfall.io/large/front/7/5/75da9b49-42b6-467a-b9d9-8976f6c2f5d7.jpg|270
+aotj|19|Baron Bertram Graywater|Johan Grenier|https://cards.scryfall.io/large/front/9/9/99343515-e4f1-46af-94db-22b87ce37c47.jpg|270
+aotj|20|Bruse Tarl, Roving Rancher|Forrest Imel|https://cards.scryfall.io/large/front/9/a/9ab9f44e-a935-4cee-b70e-808d77e6b7ac.jpg|270
+aotj|21|Doc Aurlock, Grizzled Genius|Jesper Ejsing|https://cards.scryfall.io/large/front/b/f/bf0a1d8c-397e-4b04-82d3-3caa3b035df4.jpg|270
+aotj|22|The Gitrog, Ravenous Ride|Johan Grenier|https://cards.scryfall.io/large/front/0/c/0c32e151-d279-4c77-a024-62347d135729.jpg|270
+aotj|23|Kellan Joins Up|Wylie Beckert|https://cards.scryfall.io/large/front/d/a/da39a52d-3a29-4f56-b138-c3cf7ff55f91.jpg|270
+aotj|24|Kellan, the Kid|Magali Villeneuve|https://cards.scryfall.io/large/front/4/d/4d3b346b-fb53-4473-a0c0-e636814d9a91.jpg|270
+aotj|25|Lazav, Familiar Stranger|Tyler Jacobson|https://cards.scryfall.io/large/front/c/5/c5e661cd-ca87-47b5-b86c-b7f66e53943b.jpg|270
+aotj|26|Lilah, Undefeated Slickshot|Andreas Zafiratos|https://cards.scryfall.io/large/front/7/a/7aa9c0bd-57fb-4769-af9c-cc3ef1172c1e.jpg|270
+aotj|27|Marchesa, Dealer of Death|Ryan Pancoast|https://cards.scryfall.io/large/front/e/b/eb15bfce-bed4-4e73-a835-d5dae33defd8.jpg|270
+aotj|28|Obeka, Splitter of Seconds|Ryan Pancoast|https://cards.scryfall.io/large/front/7/c/7c164c8a-b26c-4fe9-8114-0a753a1dd293.jpg|270
+aotj|30|Pillage the Bog|Forrest Imel|https://cards.scryfall.io/large/front/a/a/aaf70d09-418f-4911-804a-2eb969bfb600.jpg|270
+aotj|31|Rakdos Joins Up|Wylie Beckert|https://cards.scryfall.io/large/front/4/5/45e8d320-244b-47fa-a00c-83c80a14e31e.jpg|270
+aotj|32|Ruthless Lawbringer|Joshua Raphael|https://cards.scryfall.io/large/front/6/6/667352ac-3e3f-468f-8bcd-9442c57b3928.jpg|270
+aotj|33|Slick Sequence|Fajareka Setiawan|https://cards.scryfall.io/large/front/f/1/f1f7636c-214b-40d7-bf18-8e7fbaec5705.jpg|270
+aotj|34|Vraska Joins Up|Wylie Beckert|https://cards.scryfall.io/large/front/2/b/2b964685-4f6b-456e-b65f-f9c3182d08ef.jpg|270
+aotj|35|Wylie Duke, Atiin Hero|Ekaterina Burmak|https://cards.scryfall.io/large/front/e/7/e7930e15-c6e1-463d-b61a-687dd3dc2346.jpg|270
+aotj|49|Voidslime|Tyler Crook|https://cards.scryfall.io/large/front/e/2/e2674a89-39d6-4757-9cef-07fd6835db3b.jpg|270
+amkm|1|Aurelia's Vindicator|Victor Adame Minguez|https://cards.scryfall.io/large/front/d/8/d8d35bb0-b302-48b2-87a3-9b80c75b5392.jpg|270
+amkm|2|Auspicious Arrival|Lie Setiawan|https://cards.scryfall.io/large/front/0/d/0d1fabcc-e8a2-4b57-9951-f66426b77527.jpg|270
+amkm|3|Case File Auditor|Ryan Valle|https://cards.scryfall.io/large/front/d/6/d6b712ef-602a-4bfc-a5f1-45615a613aae.jpg|270
+amkm|4|Tenth District Hero|Kai Carpenter|https://cards.scryfall.io/large/front/a/a/aa5c8392-6ad7-4177-b4f3-35262edb6cde.jpg|270
+amkm|5|Hotshot Investigators|Jodie Muir|https://cards.scryfall.io/large/front/7/1/710cbf89-d357-43e4-86f4-487e0fb39dd3.jpg|270
+amkm|6|Intrude on the Mind|Magali Villeneuve|https://cards.scryfall.io/large/front/3/8/38c66650-8d3f-4430-947a-240fb2ed1c3e.jpg|270
+amkm|7|Extract a Confession|Peter Polach|https://cards.scryfall.io/large/front/b/3/b308fa07-346a-42ce-9cb1-227348eaca72.jpg|270
+amkm|8|Illicit Masquerade|Valera Lutfullina|https://cards.scryfall.io/large/front/9/3/93cc17e3-193d-45f6-b462-dfabec90e2d3.jpg|270
+amkm|9|Macabre Reconstruction|Sam Guay|https://cards.scryfall.io/large/front/f/e/fe630362-e382-4606-9c36-03d87625616d.jpg|270
+amkm|10|Rot Farm Mortipede|Loïc Canavaggia|https://cards.scryfall.io/large/front/3/e/3e4a00fb-2f3f-4e0b-ae62-2828362abbef.jpg|270
+amkm|11|Convenient Target|Gaboleps|https://cards.scryfall.io/large/front/b/d/bd470386-5279-4e15-a59a-d378660fce83.jpg|270
+amkm|12|Expedited Inheritance|Micah Epstein|https://cards.scryfall.io/large/front/a/0/a0d02535-246d-4644-ad82-218cc69666d8.jpg|270
+amkm|13|Axebane Ferox|Maxime Minard|https://cards.scryfall.io/large/front/9/f/9f7b2c39-64c1-4edf-a912-8b8bd3a24557.jpg|270
+amkm|14|Hedge Whisperer|Simon Dominic|https://cards.scryfall.io/large/front/b/f/bf73aea6-3e27-499b-bdc9-9b3455d23351.jpg|270
+amkm|15|Loxodon Eavesdropper|Jesper Ejsing|https://cards.scryfall.io/large/front/4/e/4e7d50ba-254d-40df-80ce-86978862125d.jpg|270
+amkm|16|Undergrowth Recon|Ryan Pancoast|https://cards.scryfall.io/large/front/0/9/09f3a9c3-6228-4da0-bb8f-d3d0de9379ad.jpg|270
+amkm|17|Coerced to Kill|Justyna Dura|https://cards.scryfall.io/large/front/a/9/a9b8ee5c-5934-4426-80f5-2b2bfed4b3ca.jpg|270
+amkm|18|Deadly Complication|Jodie Muir|https://cards.scryfall.io/large/front/8/1/811aabed-be21-409f-8a4c-0d86b1c13bac.jpg|270
+amkm|19|Drag the Canal|Josh Hass|https://cards.scryfall.io/large/front/4/d/4dbee6ed-cd56-40f6-8f7c-70df1e0a7a25.jpg|270
+amkm|20|Ezrim, Agency Chief|Jason A. Engle|https://cards.scryfall.io/large/front/9/2/92e1362f-0897-426e-8520-275a95410539.jpg|270
+amkm|21|Niv-Mizzet, Guildpact|Chris Rallis|https://cards.scryfall.io/large/front/f/6/f612728b-3d67-42f7-bff8-177181499b89.jpg|270
+amkm|22|Rakdos, Patron of Chaos|Joshua Raphael|https://cards.scryfall.io/large/front/e/f/ef70bc3c-ca71-4067-b40b-c4ba739b80a3.jpg|270
+amkm|23|Warleader's Call|Aldo Domínguez|https://cards.scryfall.io/large/front/6/0/605ab969-c770-4228-a133-81dcd689c8f2.jpg|270
+amkm|24|Yarus, Roar of the Old Gods|Dmitry Burmak|https://cards.scryfall.io/large/front/1/4/1442e78d-03bb-40b1-a1b0-0765d27e5e9a.jpg|270
+amkm|25|Branch of Vitu-Ghazi|Alayna Danner|https://cards.scryfall.io/large/front/d/c/dc29ca64-f556-4a51-8c05-0e6ad53aaef3.jpg|270
+amkm|26|Raucous Theater|Sergey Glushakov|https://cards.scryfall.io/large/front/2/c/2c6df3f8-5f99-46c3-831d-0254da62b040.jpg|270
+amkm|27|Thundering Falls|Grady Frederick|https://cards.scryfall.io/large/front/2/4/240c15e8-7215-46ca-99ba-0c123c297212.jpg|270
+amkm|36|Aurelia, the Law Above|Barbara Rosiak|https://cards.scryfall.io/large/front/5/9/59ef188b-0ff7-43bf-8f6b-b7d7c9fd461b.jpg|270
+amkm|38|Vannifar, Evolved Enigma|Olena Richards|https://cards.scryfall.io/large/front/8/2/82df6c04-4495-4df6-989a-a5ff61d21bb9.jpg|270
+amkm|47|Kraul Whipcracker|David Robert Hovey|https://cards.scryfall.io/large/front/e/8/e835d547-299a-453d-8cbb-a4d00627581d.jpg|270
+amkm|48|Kylox, Visionary Inventor|Tyler Walpole|https://cards.scryfall.io/large/front/7/d/7d2b9452-eb44-4ac3-8d65-ee11dc7ec69d.jpg|270
+amkm|49|Niv-Mizzet, Guildpact|Alex Stone|https://cards.scryfall.io/large/front/0/b/0bb052d6-07f5-4504-9122-b8ce94c6e61c.jpg|270
+amkm|52|Redemption Arc|Dominik Mayer|https://cards.scryfall.io/large/front/9/9/993c3c77-53c0-49c4-8ab1-a7a382fbdf5e.jpg|270
+amkm|53|Havoc Eater|David Szabo|https://cards.scryfall.io/large/front/f/f/ff6e67dd-a00e-483f-be0a-afff4cc288fa.jpg|270
+amkm|54|Panoptic Projektor|Alfven Ato|https://cards.scryfall.io/large/front/6/e/6e110ddb-397b-4c2c-8014-47d544de5fbf.jpg|270
+alci|1|Cosmium Blast|Caroline Gariba|https://cards.scryfall.io/large/front/c/0/c09991cc-94f0-46e2-9365-37db2f260cf6.jpg|270
+alci|2|Might of the Ancestors|Aldo Domínguez|https://cards.scryfall.io/large/front/c/0/c0b97937-f549-4a63-b532-f460e10cc2aa.jpg|270
+alci|3|Mischievous Pup|Devin Platts|https://cards.scryfall.io/large/front/8/6/86ea8ec4-6099-4c22-b752-22ba42692dc0.jpg|270
+alci|4|Ojer Taq, Deepest Foundation|Cristi Balanescu|https://cards.scryfall.io/large/front/2/8/286a563d-e763-413e-b735-461de7408845.jpg|270
+alci|5|Resplendent Angel|Victor Adame Minguez|https://cards.scryfall.io/large/front/5/c/5c7aefcb-7e6b-40e0-8fb2-d29106edace8.jpg|270
+alci|6|Barracks of the Thousand|Manuel Castañón|https://cards.scryfall.io/large/front/7/8/78af8e74-cd25-4960-b796-5ae7b81eb61a.jpg|270
+alci|7|Warden of the Inner Sky|Raoul Vitale|https://cards.scryfall.io/large/front/6/2/6247b642-3014-428e-aacf-44a91653efed.jpg|270
+alci|8|Akal Pakal, First Among Equals|Ryan Pancoast|https://cards.scryfall.io/large/front/f/e/fe4b0825-daa3-49a9-9fd8-5c7b0cbf41b1.jpg|270
+alci|9|Ancestral Reminiscence|Artur Treffner|https://cards.scryfall.io/large/front/3/d/3d9399c7-332d-460d-8719-1bc24091316d.jpg|270
+alci|10|Didact Echo|Irina Nordsol|https://cards.scryfall.io/large/front/9/4/94a4befd-91bd-4b2c-b796-97a11cfc7657.jpg|270
+alci|11|Eaten by Piranhas|Abz J Harding|https://cards.scryfall.io/large/front/8/b/8bf463bb-57eb-4b30-9729-09911f4b8928.jpg|270
+alci|12|Locus of Enlightenment|Martin de Diego Sádaba|https://cards.scryfall.io/large/front/7/c/7cf86bc7-d186-41e8-9781-e4d0635015f6.jpg|270
+alci|13|Ojer Pakpatiq, Deepest Epoch|Chris Rahn|https://cards.scryfall.io/large/front/c/8/c8b42c71-75fc-409b-ad89-ef2160d344a9.jpg|270
+alci|14|Aclazotz, Deepest Betrayal|Steve Prescott|https://cards.scryfall.io/large/front/5/3/53ba28a6-ea74-494d-a1a4-12feec4269ee.jpg|270
+alci|15|Bloodletter of Aclazotz|Antonio José Manzanedo|https://cards.scryfall.io/large/front/0/4/04549b64-d803-4f5a-9a24-4ec3bd731643.jpg|270
+alci|16|Deathcap Marionette|Svetlin Velinov|https://cards.scryfall.io/large/front/f/d/fd448c18-9ca8-4ed9-9690-dae2c2d663a7.jpg|270
+alci|17|Malicious Eclipse|Campbell White|https://cards.scryfall.io/large/front/1/1/11c25f81-a1e1-46db-a432-d8e993a2514c.jpg|270
+alci|18|Curator of Sun's Creation|Javier Charro|https://cards.scryfall.io/large/front/3/f/3fbc8acf-9917-4224-bf55-5cfb161221de.jpg|270
+alci|19|Hit the Mother Lode|Diego Gisbert|https://cards.scryfall.io/large/front/6/9/694580c1-7e66-41c1-a4e4-8b29c73ec343.jpg|270
+alci|20|Ojer Axonil, Deepest Might|Victor Adame Minguez|https://cards.scryfall.io/large/front/a/4/a4051813-5f49-4777-a517-1e6aaec2b0f8.jpg|270
+alci|21|Triumphant Chomp|Simon Dominic|https://cards.scryfall.io/large/front/6/9/6952772f-a836-4669-ba77-ba356ae79820.jpg|270
+alci|22|Basking Capybara|Ilse Gort|https://cards.scryfall.io/large/front/6/6/661ee286-784b-40dd-b55e-c5745a2f68ab.jpg|270
+alci|23|Bedrock Tortoise|Maxime Minard|https://cards.scryfall.io/large/front/f/1/f1af575a-8ca1-4b06-84dd-0057152876ae.jpg|270
+alci|24|Ghalta, Stampede Tyrant|Lars Grant-West|https://cards.scryfall.io/large/front/2/e/2e751853-b0ee-42ab-a7be-8d192599b8f6.jpg|270
+alci|25|Glimpse the Core|Francisco Miyara|https://cards.scryfall.io/large/front/9/1/910731d5-3f1a-4d17-8290-1138ec903a64.jpg|270
+alci|26|Growing Rites of Itlimoc|Josu Hernaiz|https://cards.scryfall.io/large/front/5/1/511d1b92-2e50-47db-80d3-0534208523d3.jpg|270
+alci|27|Huatli, Poet of Unity|Tyler Jacobson|https://cards.scryfall.io/large/front/1/1/117d94a8-05cc-4eab-9be4-c307db680978.jpg|270
+alci|28|Huatli's Final Strike|Marta Nael|https://cards.scryfall.io/large/front/2/a/2a776293-6d64-423b-9376-d515342c2453.jpg|270
+alci|29|Malamet Veteran|Steve Prescott|https://cards.scryfall.io/large/front/4/5/4557ab57-91f9-4f80-b796-0f0bc8427625.jpg|270
+alci|30|Ojer Kaslem, Deepest Growth|Ryan Pancoast|https://cards.scryfall.io/large/front/e/f/ef57d188-b1c8-4354-ad20-f1bfd0ccd960.jpg|270
+alci|31|Tendril of the Mycotyrant|Maxime Minard|https://cards.scryfall.io/large/front/1/5/15b3a73b-a37d-4228-bfd8-9c24b6b38654.jpg|270
+alci|32|Walk with the Ancestors|Loïc Canavaggia|https://cards.scryfall.io/large/front/1/a/1ae24bb7-f2da-45d9-ba8a-0cfabd772669.jpg|270
+alci|33|Amalia Benavides Aguirre|Alix Branwyn|https://cards.scryfall.io/large/front/3/e/3e8ce226-9505-43d2-a322-f83483ebbbc3.jpg|270
+alci|34|Master's Manufactory|Racrufi|https://cards.scryfall.io/large/front/2/e/2e020126-c3ac-4c1a-98db-6b3e9f4cfe52.jpg|270
+alci|35|The Mycotyrant|Chase Stone|https://cards.scryfall.io/large/front/5/2/5295634e-1740-4420-9468-0da945bd39f9.jpg|270
+alci|36|Nicanzil, Current Conductor|Fariba Khamseh|https://cards.scryfall.io/large/front/8/e/8e5f2c32-91ea-4459-95f2-3000c8556265.jpg|270
+alci|38|Uchbenbak, the Great Mistake|Steven Belledin|https://cards.scryfall.io/large/front/d/9/d9f2e9e3-ec0e-47ea-ba4b-0ce00e40932b.jpg|270
+alci|39|Vito, Fanatic of Aclazotz|Marta Nael|https://cards.scryfall.io/large/front/5/4/5451fcce-6141-4763-bc4e-2aa8e6914f51.jpg|270
+alci|40|The Core|Piotr Dura|https://cards.scryfall.io/large/front/e/8/e80a9d43-9c6e-45cc-9acf-094ef513adc1.jpg|270
+alci|41|The Grim Captain|Tiffany Turrill|https://cards.scryfall.io/large/front/8/b/8b89fada-4106-482a-a822-b835d14ea538.jpg|270
+alci|42|Restless Anchorage|Leon Tukker|https://cards.scryfall.io/large/front/c/4/c4bd0a01-0475-4de0-8ca9-2f1b52cdbda7.jpg|270
+alci|43|Restless Prairie|Randy Gallegos|https://cards.scryfall.io/large/front/7/f/7f22f918-7ad9-4af5-94fb-632d3d2eab6a.jpg|270
+alci|46|Akal Pakal, First Among Equals|Alex Negrea|https://cards.scryfall.io/large/front/b/2/b23b24d8-884f-431a-a62e-7b1b2a1a5961.jpg|270
+alci|47|Inti, Seneschal of the Sun|Richard Luong|https://cards.scryfall.io/large/front/b/1/b1e225fd-e26e-4ad9-a304-6ecd24bd9588.jpg|270
+alci|48|Amalia Benavides Aguirre|Alex Negrea|https://cards.scryfall.io/large/front/6/a/6adefccc-63ce-463a-bd06-1a3bc180758c.jpg|270
+alci|50|Kutzil, Malamet Exemplar|Pig Hands|https://cards.scryfall.io/large/front/5/f/5f757235-6001-4e2c-b244-0a269d84d350.jpg|270
+alci|54|Zoyowa Lava-Tongue|Richard Luong|https://cards.scryfall.io/large/front/d/8/d8c405cf-f1de-4a78-a354-413dd4335b5b.jpg|270
+alci|56|Ojer Taq, Deepest Foundation|Clint Lockwood|https://cards.scryfall.io/large/front/a/a/aafd29de-736d-455b-88b4-48f38112dec6.jpg|270
+alci|57|Ojer Pakpatiq, Deepest Epoch|Clint Lockwood|https://cards.scryfall.io/large/front/b/d/bd1a00bd-9e5f-4d6d-b50c-00bd3a27422f.jpg|270
+alci|58|Ojer Kaslem, Deepest Growth|Clint Lockwood|https://cards.scryfall.io/large/front/0/4/0438d26f-8e3c-4f05-817b-75c1dd9c2604.jpg|270
+alci|69|Admiral Brass, Unsinkable|Jason Rainville|https://cards.scryfall.io/large/front/4/d/4d47a7fb-b8c0-474c-a7c8-b0dfb754fe43.jpg|270
+alci|70|Clavileño, First of the Blessed|Matt Stewart|https://cards.scryfall.io/large/front/d/1/d1c1b4e2-6f03-454b-9e21-a7d5f5c1d38c.jpg|270
+alci|71|Wayta, Trainer Prodigy|Magali Villeneuve|https://cards.scryfall.io/large/front/b/5/b5930b62-cf6f-4000-b644-ed2f36a828f8.jpg|270
+alci|72|Contest of Claws|Cristi Balanescu|https://cards.scryfall.io/large/front/8/8/889f8f91-0d11-4a61-b932-99044a3e5df6.jpg|270
+alci|74|Hakbal of the Surging Soul|Anditya Dita|https://cards.scryfall.io/large/front/a/7/a7ffdf51-7ce2-4040-be0d-297b2a7d1504.jpg|270
+alci|76|Wave Goodbye|Sam Hogg|https://cards.scryfall.io/large/front/8/0/80ccd275-0f6c-4d3c-b42b-40ca3b8fdda5.jpg|270
+alci|77|Wrathful Raptors|April Prime|https://cards.scryfall.io/large/front/f/9/f9048251-aa50-425e-b9c7-71a0a71d7954.jpg|270
+alci|81|Clifftop Retreat|Constantin Marin|https://cards.scryfall.io/large/front/1/6/16ebe1c5-b945-472c-88a6-48a60207c2cf.jpg|270
+awoe|1|Cooped Up|Jodie Muir|https://cards.scryfall.io/large/front/9/3/93f6d31c-ea37-49e0-a940-5c47bd756090.jpg|270
+awoe|3|Dutiful Griffin|Ilse Gort|https://cards.scryfall.io/large/front/8/3/83e08c2b-9957-4227-ab35-cf3fc20977eb.jpg|270
+awoe|4|Eerie Interference|Néstor Ossandón Leal|https://cards.scryfall.io/large/front/a/1/a10ee4ae-5726-47ad-9ad4-8130b56c434c.jpg|270
+awoe|5|Moonshaker Cavalry|Aldo Domínguez|https://cards.scryfall.io/large/front/d/4/d49383c7-bd89-4be5-bbf0-4e29e261145b.jpg|270
+awoe|6|Horned Loch-Whale|Simon Dominic|https://cards.scryfall.io/large/front/c/0/c0775ef8-d773-48b0-a45c-d2f690ba16f2.jpg|270
+awoe|7|Into the Fae Court|Anna Steinbauer|https://cards.scryfall.io/large/front/0/5/05252ca2-497d-473e-96bb-25ca1eae275b.jpg|270
+awoe|8|Sleep-Cursed Faerie|Heonhwa|https://cards.scryfall.io/large/front/c/d/cdc5bb08-47ef-444e-9cb3-8e25120d5d1e.jpg|270
+awoe|9|Splashy Spellcaster|Brian Valeza|https://cards.scryfall.io/large/front/3/c/3c69eda4-76a5-47d1-9df3-82292774097f.jpg|270
+awoe|11|Conceited Witch|Anna Pavleeva|https://cards.scryfall.io/large/front/b/a/ba4c7339-6e8a-4e0c-ba3e-52cefa92c40e.jpg|270
+awoe|12|Ego Drain|Valera Lutfullina|https://cards.scryfall.io/large/front/3/8/382e4c54-f5eb-4844-8191-90b94753d488.jpg|270
+awoe|13|Rowan's Grim Search|Aurore Folny|https://cards.scryfall.io/large/front/7/e/7ebbcdfc-0499-41c2-b46e-c02c6606b4d0.jpg|270
+awoe|15|Spiteful Hexmage|Anna Steinbauer|https://cards.scryfall.io/large/front/0/c/0c2593e2-c5bd-4e5d-8197-f191ece81938.jpg|270
+awoe|16|Frantic Firebolt|Olivier Bernard|https://cards.scryfall.io/large/front/7/e/7e975b29-9153-4ae9-82a3-8aebcd5596f9.jpg|270
+awoe|17|Gnawing Crescendo|Alexey Kruglov|https://cards.scryfall.io/large/front/d/d/ddbb2ecf-557d-4210-83f3-3dd213946154.jpg|270
+awoe|18|Imodane, the Pyrohammer|Chris Rahn|https://cards.scryfall.io/large/front/c/5/c501989a-328a-43ef-b885-bbdf11aaead8.jpg|270
+awoe|19|Realm-Scorcher Hellkite|Billy Christian|https://cards.scryfall.io/large/front/e/2/e2e25ee5-44a9-4a17-adad-915aa42a02fd.jpg|270
+awoe|20|Tattered Ratter|Tyler Walpole|https://cards.scryfall.io/large/front/1/6/16971996-a193-4817-a397-099046274672.jpg|270
+awoe|21|Witch's Mark|Justyna Dura|https://cards.scryfall.io/large/front/5/5/55e4efa1-daa3-462a-84a4-472b79e19589.jpg|270
+awoe|22|Agatha's Champion|Jason A. Engle|https://cards.scryfall.io/large/front/4/3/43b2d6cf-ceae-4a31-9ee0-d0d0e3ba1c48.jpg|270
+awoe|23|Beanstalk Wurm|Aldo Domínguez|https://cards.scryfall.io/large/front/4/8/4800bd9a-8881-46c7-8d2f-d26f9cbfa857.jpg|270
+awoe|24|Blossoming Tortoise|Simon Dominic|https://cards.scryfall.io/large/front/f/2/f24eafdf-84fe-47fc-842f-4e14ccf7c344.jpg|270
+awoe|25|Brave the Wilds|Lucas Graciano|https://cards.scryfall.io/large/front/9/0/90575b34-4896-48be-a6dd-421e98271d47.jpg|270
+awoe|26|Leaping Ambush|Vincent Christiaens|https://cards.scryfall.io/large/front/a/4/a4632929-5f7b-4f0b-9d27-c484b896b9cd.jpg|270
+awoe|27|Skybeast Tracker|Andreas Zafiratos|https://cards.scryfall.io/large/front/7/2/72960521-873a-4dc5-aedf-afade5850113.jpg|270
+awoe|28|Verdant Outrider|Taras Susak|https://cards.scryfall.io/large/front/0/0/00bbc009-ef6b-4f16-b737-086b7348e05e.jpg|270
+awoe|29|The Goose Mother|Jesper Ejsing|https://cards.scryfall.io/large/front/5/f/5fa8f43c-86c3-4e1a-95be-a7b7334d4628.jpg|270
+awoe|30|Neva, Stalked by Nightmares|Tyler Jacobson|https://cards.scryfall.io/large/front/f/f/ffe0f06e-5a3e-44c9-a4f0-f4fba0c03d37.jpg|270
+awoe|31|Rowan, Scion of War|Magali Villeneuve|https://cards.scryfall.io/large/front/2/4/24016638-7ceb-481c-92b8-71c1bbbdd190.jpg|270
+awoe|32|Sharae of Numbing Depths|Evyn Fong|https://cards.scryfall.io/large/front/3/5/351f28f6-488b-41b4-85a9-2f2898156ec6.jpg|270
+awoe|33|Totentanz, Swarm Piper|Matt Stewart|https://cards.scryfall.io/large/front/1/c/1cdb8a05-e9e2-4017-89fe-dcf3a7869a64.jpg|270
+awoe|34|Will, Scion of Peace|Ryan Pancoast|https://cards.scryfall.io/large/front/b/2/b2153c73-99fd-468a-abf7-f312458f9137.jpg|270
+awoe|35|Yenna, Redtooth Regent|Justyna Dura|https://cards.scryfall.io/large/front/a/4/a4d7a97e-1310-47dc-aedf-fce931e28495.jpg|270
+awoe|36|Beluna Grandsquall|Victor Adame Minguez|https://cards.scryfall.io/large/front/d/f/df7ad727-8390-4bc5-a520-55b9e7aac355.jpg|270
+awoe|37|Elusive Otter|Christina Kraus|https://cards.scryfall.io/large/front/5/6/563a2e85-9694-4a9d-89ec-bbd0949aeea9.jpg|270
+awoe|38|Heartflame Duelist|Justyna Dura|https://cards.scryfall.io/large/front/d/6/d6263c19-2d55-4e0a-af59-bbf61bb07960.jpg|270
+awoe|39|Kellan, the Fae-Blooded|Anna Steinbauer|https://cards.scryfall.io/large/front/5/8/580dff1d-d700-4676-b078-18a94c026e63.jpg|270
+awoe|40|Mosswood Dreadknight|Ryan Pancoast|https://cards.scryfall.io/large/front/e/f/ef536178-f526-4e9d-bb67-37b20456626c.jpg|270
+awoe|41|Scalding Viper|Andrew Mar|https://cards.scryfall.io/large/front/6/3/63959256-cd2b-4fa6-a84a-82bff232beb0.jpg|270
+awoe|42|Agatha's Soul Cauldron|Jason A. Engle|https://cards.scryfall.io/large/front/5/7/576b7a88-6af1-47f9-9b8b-e827dffdb19e.jpg|270
+awoe|43|Hylda's Crown of Winter|Volkan Baǵa|https://cards.scryfall.io/large/front/0/6/0628b9eb-66ca-4aeb-9e70-82bb1563d383.jpg|270
+awoe|44|The Irencrag|Adam Paquette|https://cards.scryfall.io/large/front/a/f/af8fea89-6baf-4989-abb7-d6ed9fd78838.jpg|270
+awoe|45|Prophetic Prism|Quintin Gleim|https://cards.scryfall.io/large/front/7/4/746a5203-da46-42ba-9aef-1cd950c13c17.jpg|270
+awoe|46|Edgewall Inn|Alayna Danner|https://cards.scryfall.io/large/front/e/9/e9a4fcb8-3b4e-4836-8bfe-41f6ab6950bc.jpg|270
+awoe|47|Evolving Wilds|Alayna Danner|https://cards.scryfall.io/large/front/1/a/1abe7e3f-b19d-4b59-a6e6-b3233c414e43.jpg|270
+awoe|48|Tegwyll, Duke of Splendor|Ekaterina Burmak|https://cards.scryfall.io/large/front/d/4/d4132438-455b-4f5c-a6dc-b02c458dd3d5.jpg|270
+awoe|49|Ellivere of the Wild Court|Dmitry Burmak|https://cards.scryfall.io/large/front/9/0/9093409e-c96e-4647-9b2d-1c74fd1b2305.jpg|270
+awoe|50|Knickknack Ouphe|Iris Compiet|https://cards.scryfall.io/large/front/b/1/b107bd2b-31d9-493e-891f-9ec04734fb12.jpg|270
+awoe|51|Court of Ardenvale|Donato Giancola|https://cards.scryfall.io/large/front/8/1/81d9c661-0a53-4114-ab7c-6f99759e7d71.jpg|270
+awoe|52|Court of Vantress|Nino Vecia|https://cards.scryfall.io/large/front/5/b/5b004c84-8476-47ce-b9e0-d64ed5978c52.jpg|270
+awoe|53|Court of Locthwain|Julie Dillon|https://cards.scryfall.io/large/front/1/1/11acbe00-ea9a-4777-a648-eace9389e4e3.jpg|270
+awoe|54|Court of Garenbrig|Sam Guay|https://cards.scryfall.io/large/front/c/9/c9723e84-64ef-4fdc-9c7e-ead5c4f64602.jpg|270
+awoe|55|Throne of Eldraine|Kieran Yanner|https://cards.scryfall.io/large/front/f/c/fc995991-b53f-4f5c-b083-4ed1ab4fdab8.jpg|270
+awoe|63|Knightly Valor|Matteo Bassini|https://cards.scryfall.io/large/front/0/1/01498551-4c5d-42b8-9283-73244c680407.jpg|270
+awoe|68|Omniscience|Justin Hernandez|https://cards.scryfall.io/large/front/e/e/ee5da4fd-38a6-4f9f-a909-7e60ad447624.jpg|270

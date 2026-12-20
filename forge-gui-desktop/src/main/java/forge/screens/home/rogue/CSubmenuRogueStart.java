@@ -37,6 +37,8 @@ public enum CSubmenuRogueStart implements ICDoc {
 
   private final VSubmenuRogueStart view = VSubmenuRogueStart.SINGLETON_INSTANCE;
   private RogueDeck selectedDeck;
+  /** A planeswalker to select when the screen next opens (the home screen's banner picks one). */
+  private String preferredCharacter;
   private int selectedDescensionLevel = 0;
   private boolean updatingDescensionUi;
   private boolean updatingCustomModUi;
@@ -67,6 +69,11 @@ public enum CSubmenuRogueStart implements ICDoc {
       view.getBtnDevUnlockAll().addActionListener(e -> devToggleUnlockAll());
       view.getBtnDevNPCProgress().addActionListener(e -> devEditNPCProgress());
     }
+  }
+
+  /** Selects this planeswalker (by card name) the next time the start screen opens. */
+  public void preferCharacter(String cardName) {
+    preferredCharacter = cardName;
   }
 
   private void openStats() {
@@ -151,17 +158,21 @@ public enum CSubmenuRogueStart implements ICDoc {
   }
 
   private void loadAvailableCommanders() {
-    boolean customRunsUnlocked = RogueMetaProgress.getInstance().isCustomRunsUnlocked();
+    // The standalone Rogue Planeswalker skips the other run modes (custom runs and Descension).
+    boolean otherModes = !RogueBrand.isDirect();
+    boolean customRunsUnlocked = otherModes && RogueMetaProgress.getInstance().isCustomRunsUnlocked();
     if (!customRunsUnlocked) {
       view.getChkCustomRuns().setSelected(false);
     }
     view.getChkCustomRuns().setVisible(customRunsUnlocked);
-    view.getPnlCustomRunLock().setVisible(!customRunsUnlocked);
+    view.getPnlCustomRunLock().setVisible(otherModes && !customRunsUnlocked);
     view.setCustomModificationsVisible(view.getChkCustomRuns().isSelected());
 
     boolean experimental = view.getChkCustomRuns().isSelected()
         && view.getChkCustomModification(CustomRunModification.EXPERIMENT).isSelected();
-    String previousCommanderName = selectedDeck != null ? selectedDeck.getCommanderCardName() : null;
+    String previousCommanderName = preferredCharacter != null ? preferredCharacter
+        : selectedDeck != null ? selectedDeck.getCommanderCardName() : null;
+    preferredCharacter = null;
     int previousDescensionLevel = selectedDescensionLevel;
 
     // Clear existing commander panels
@@ -414,7 +425,7 @@ public enum CSubmenuRogueStart implements ICDoc {
     view.getPnlDescensionLevel().setVisible(false);
 
     boolean custom = view.getChkCustomRuns().isSelected();
-    if (!custom && (panel == null || panel.isLocked())) {
+    if (RogueBrand.isDirect() || !custom && (panel == null || panel.isLocked())) {
       view.getChkDescension().setVisible(false);
       view.getPnlDescensionLock().setVisible(false);
       return;

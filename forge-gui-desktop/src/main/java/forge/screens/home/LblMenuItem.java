@@ -1,5 +1,6 @@
 package forge.screens.home;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -8,6 +9,7 @@ import java.awt.event.MouseEvent;
 
 import forge.gui.framework.ICDoc;
 import forge.gui.framework.ILocalRepaint;
+import forge.screens.home.rogue.RogueBrand;
 import forge.toolbox.FSkin;
 import forge.toolbox.FSkin.SkinColor;
 import forge.toolbox.FSkin.SkinnedLabel;
@@ -39,7 +41,11 @@ public class LblMenuItem extends SkinnedLabel implements ILocalRepaint {
         super("      " + doc0.getMenuTitle());
 
         this.setFont(FSkin.getRelativeFont(14));
-        this.setForeground(FSkin.getColor(FSkin.Colors.CLR_TEXT));
+        if (RogueBrand.isDirect()) {
+            this.setForeground(RogueBrand.TEXT);
+        } else {
+            this.setForeground(FSkin.getColor(FSkin.Colors.CLR_TEXT));
+        }
 
         this.addMouseListener(new MouseAdapter() {
             @Override
@@ -77,6 +83,24 @@ public class LblMenuItem extends SkinnedLabel implements ILocalRepaint {
         final Graphics2D g2d = (Graphics2D) g.create();
         int w = getWidth();
         int h = getHeight();
+
+        if (RogueBrand.isDirect()) {
+            // The standalone version: a cobalt mark for the open screen, a faint light on hover.
+            if (this.selected) {
+                // the open screen: an electric-cobalt mark fading to the right
+                g2d.setPaint(new java.awt.GradientPaint(0, 0, new Color(96, 112, 255, 110),
+                        w * 0.8f, 0, new Color(96, 112, 255, 0)));
+                g2d.fillRect(0, 0, w - 2, h);
+                g2d.setColor(RogueBrand.ARCANE);
+                g2d.fillRect(0, 0, 4, h);
+            } else if (this.hovered) {
+                g2d.setColor(new Color(255, 255, 255, 18));
+                g2d.fillRect(0, 0, w - 2, h);
+            }
+            super.paintComponent(g);
+            g2d.dispose();
+            return;
+        }
 
         if (this.selected) {
             FSkin.setGraphicsColor(g2d, alpha100);

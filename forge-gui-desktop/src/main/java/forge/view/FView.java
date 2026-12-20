@@ -43,6 +43,7 @@ import forge.localinstance.skin.FSkinProp;
 import forge.screens.bazaar.VBazaarUI;
 import forge.screens.deckeditor.VDeckEditorUI;
 import forge.screens.home.VHomeUI;
+import forge.screens.home.rogue.RogueBrand;
 import forge.screens.home.settings.DialogDownloadCardImages;
 import forge.sound.MusicPlaylist;
 import forge.sound.SoundSystem;
@@ -90,7 +91,8 @@ public enum FView {
 
 	FView() {
 		frmSplash = new SplashFrame();
-		frmDocument.setTitle("Forge: " + BuildInfo.getVersionString());
+		frmDocument.setTitle(RogueBrand.isDirect() ? RogueBrand.TITLE
+				: "Forge: " + BuildInfo.getVersionString());
 		JOptionPane.setRootFrame(frmDocument);
 	}
 
@@ -107,7 +109,13 @@ public enum FView {
 		frmDocument.setMinimumSize(new Dimension(800, 600));
 		frmDocument.setLocationRelativeTo(null);
 		frmDocument.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-		frmDocument.setIconImage(FSkin.getIcon(FSkinProp.ICO_FAVICON));
+		final java.awt.image.BufferedImage brandIcon = RogueBrand.isDirect()
+				? RogueBrand.image(RogueBrand.EMBLEM) : null;
+		if (brandIcon != null) {
+			frmDocument.setIconImage(brandIcon);
+		} else {
+			frmDocument.setIconImage(FSkin.getIcon(FSkinProp.ICO_FAVICON));
+		}
 
 		// Frame components
 		frmDocument.setContentPane(lpnDocument);

@@ -17,9 +17,13 @@
  */
 package forge.screens.home;
 
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -43,6 +47,8 @@ import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.localinstance.skin.FSkinProp;
 import forge.model.FModel;
 import forge.screens.home.gauntlet.*;
+import forge.screens.home.rogue.RogueBrand;
+import forge.screens.home.rogue.VSubmenuRogueHub;
 import forge.screens.home.rogue.VSubmenuRogueMap;
 import forge.screens.home.rogue.VSubmenuRogueStart;
 import forge.screens.home.online.VSubmenuOnlineDecks;
@@ -108,6 +114,7 @@ public enum VHomeUI implements IVTopLevelUI {
         .opaque().hoverable().cmdClick(() -> HowToPlay.chooseAndStart()).build();
 
     VHomeUI() {
+        final boolean brand = RogueBrand.isDirect();
         // Add main menu containing logo and menu buttons
         final JPanel pnlMainMenu = new JPanel(new MigLayout("w 200px!, ax center, insets 0, gap 0, wrap"));
         pnlMainMenu.setOpaque(false);
@@ -115,52 +122,74 @@ public enum VHomeUI implements IVTopLevelUI {
         final int logoSize = 170;
         final int logoBottomGap = 4;
         final int howToPlayHeight = 28;
-        final int pnlMainMenuHeight = logoSize + logoBottomGap + howToPlayHeight + logoBottomGap;
+        final int pnlMainMenuHeight;
 
-        pnlMainMenu.add(lblLogo, "w " + logoSize + "px!, h " + logoSize +
-                "px!, gap 0 4px 0 " + logoBottomGap + "px");
-        pnlMainMenu.add(lblHowToPlay, "w " + logoSize + "px!, h " + howToPlayHeight +
-                "px!, gap 0 4px 0 " + logoBottomGap + "px");
+        if (brand) {
+            // The standalone Rogue Planeswalker: its own emblem and name instead of Forge's logo.
+            pnlMainMenuHeight = BrandHeader.HEIGHT + logoBottomGap;
+            pnlMainMenu.add(new BrandHeader(), "w 200px!, h " + BrandHeader.HEIGHT + "px!, gap 0 0 0 "
+                    + logoBottomGap + "px");
+        } else {
+            pnlMainMenuHeight = logoSize + logoBottomGap + howToPlayHeight + logoBottomGap;
+            pnlMainMenu.add(lblLogo, "w " + logoSize + "px!, h " + logoSize +
+                    "px!, gap 0 4px 0 " + logoBottomGap + "px");
+            pnlMainMenu.add(lblHowToPlay, "w " + logoSize + "px!, h " + howToPlayHeight +
+                    "px!, gap 0 4px 0 " + logoBottomGap + "px");
+        }
         pnlMenu.add(pnlMainMenu);
         
         pnlSubmenus = new FScrollPanel(new MigLayout("insets 0, gap 0, wrap, hidemode 3"), true,
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        if (brand) {
+            pnlSubmenus.setOpaque(false);
+        }
 
         // Add new menu items here (order doesn't matter).
-        allSubmenus.add(VSubmenuConstructed.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuDraft.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuSealed.SINGLETON_INSTANCE);
-        //allSubmenus.add(VSubmenuWinston.SINGLETON_INSTANCE);
+        if (!brand) {
+            allSubmenus.add(VSubmenuConstructed.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuDraft.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuSealed.SINGLETON_INSTANCE);
+            //allSubmenus.add(VSubmenuWinston.SINGLETON_INSTANCE);
 
-        allSubmenus.add(VSubmenuOnlineLobby.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuOnlineDecks.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuOnlineLobby.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuOnlineDecks.SINGLETON_INSTANCE);
 
-        allSubmenus.add(VSubmenuQuestStart.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuQuestLoadData.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuQuestDecks.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuDuels.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuChallenges.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuQuestDraft.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuQuestPrefs.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuQuestStart.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuQuestLoadData.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuQuestDecks.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuDuels.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuChallenges.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuQuestDraft.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuQuestPrefs.SINGLETON_INSTANCE);
 
-        allSubmenus.add(VSubmenuGauntletQuick.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuGauntletBuild.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuGauntletLoad.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuGauntletContests.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuGauntletCommanderQuick.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuGauntletCommanderBuild.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuGauntletQuick.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuGauntletBuild.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuGauntletLoad.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuGauntletContests.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuGauntletCommanderQuick.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuGauntletCommanderBuild.SINGLETON_INSTANCE);
+        }
 
+        if (brand) {
+            allSubmenus.add(VSubmenuRogueHub.SINGLETON_INSTANCE);
+        }
         allSubmenus.add(VSubmenuRogueStart.SINGLETON_INSTANCE);
         allSubmenus.add(VSubmenuRogueMap.SINGLETON_INSTANCE);
 
-        allSubmenus.add(VSubmenuPuzzleSolve.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuPuzzleCreate.SINGLETON_INSTANCE);
+        if (!brand) {
+            allSubmenus.add(VSubmenuPuzzleSolve.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuPuzzleCreate.SINGLETON_INSTANCE);
+        }
 
         allSubmenus.add(VSubmenuPreferences.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuAchievements.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuAvatars.SINGLETON_INSTANCE);
+        if (!brand) {
+            allSubmenus.add(VSubmenuAchievements.SINGLETON_INSTANCE);
+            allSubmenus.add(VSubmenuAvatars.SINGLETON_INSTANCE);
+        }
         allSubmenus.add(VSubmenuDownloaders.SINGLETON_INSTANCE);
-        allSubmenus.add(VSubmenuReleaseNotes.SINGLETON_INSTANCE);
+        if (!brand) {
+            allSubmenus.add(VSubmenuReleaseNotes.SINGLETON_INSTANCE);
+        }
 
         // For each group: init its panel
         final SortedMap<EMenuGroup, JPanel> allGroupPanels = new TreeMap<>();
@@ -180,18 +209,51 @@ public enum VHomeUI implements IVTopLevelUI {
 
         // For each group: add its title, then its panel, then "click" if necessary.
         for (final EMenuGroup e : allGroupPanels.keySet()) {
+            if (brand && allGroupPanels.get(e).getComponentCount() == 0) {
+                continue; // the standalone version leaves out the other modes' empty groups
+            }
             allGroupLabels.put(e, new LblGroup(e));
             pnlSubmenus.add(allGroupLabels.get(e), "w 100%!, h 30px!, gap 0 0 3px 3px");
             pnlSubmenus.add(allGroupPanels.get(e), "w 100%!, gap 0 0 0 0");
 
-            // Expand groups expanded from previous session
-            if (FModel.getPreferences().getPrefBoolean(FPref.valueOf("SUBMENU_" + e.toString()))) {
+            // Expand groups expanded from previous session; the standalone version always shows its own
+            if ((brand && e == EMenuGroup.ROGUE)
+                    || FModel.getPreferences().getPrefBoolean(FPref.valueOf("SUBMENU_" + e.toString()))) {
                 allGroupLabels.get(e).groupClick(e);
             }
         }
 
         pnlMenu.add(pnlSubmenus, "w 100%!, h 100% - " + pnlMainMenuHeight + "px!");
         pnlDisplay.setBackground(l00.alphaColor(100));
+    }
+
+    /** The standalone version's sidebar header: the Rogue Planeswalker emblem over its name. */
+    private static final class BrandHeader extends JPanel {
+        static final int HEIGHT = 196;
+        private static final int EMBLEM_SIZE = 132;
+
+        BrandHeader() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(final Graphics g) {
+            super.paintComponent(g);
+            final Graphics2D g2d = (Graphics2D) g.create();
+            g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            final BufferedImage emblem = RogueBrand.image(RogueBrand.EMBLEM);
+            int y = 10;
+            if (emblem != null) {
+                g2d.drawImage(emblem, (getWidth() - EMBLEM_SIZE) / 2, y, EMBLEM_SIZE, EMBLEM_SIZE, null);
+            }
+            y += EMBLEM_SIZE + 4;
+            final BufferedImage wordmark = RogueBrand.image(RogueBrand.WORDMARK);
+            if (wordmark != null) {
+                g2d.drawImage(wordmark, (getWidth() - wordmark.getWidth()) / 2, y, null);
+            }
+            g2d.dispose();
+        }
     }
 
     /** @return {@link javax.swing.JPanel} */
@@ -265,6 +327,11 @@ public enum VHomeUI implements IVTopLevelUI {
             super.paintComponent(g);
             final Graphics2D g2d = (Graphics2D) g.create();
 
+            if (RogueBrand.isDirect()) {
+                RogueBrand.paintBackground(g2d, getWidth(), getHeight());
+                g2d.dispose();
+                return;
+            }
             g2d.setColor(this.getBackground());
             g2d.fillRect(0, 0, getWidth(), getHeight());
 
@@ -307,6 +374,19 @@ public enum VHomeUI implements IVTopLevelUI {
                 }
             }
 
+            if (RogueBrand.isDirect()) {
+                // The standalone version: night-sky sidebar with an amber edge, no theme colours.
+                g2d.setPaint(new GradientPaint(0, 0, RogueBrand.NIGHT_LIGHT, 0, getHeight(), RogueBrand.NIGHT));
+                g2d.fillRect(0, 0, w, getHeight());
+                // a fire-orange beam on the edge, glowing into the sidebar
+                g2d.setPaint(new GradientPaint(w - 14, 0, new Color(255, 132, 36, 0),
+                        w - 2, 0, new Color(255, 132, 36, 90)));
+                g2d.fillRect(w - 14, 0, 12, getHeight());
+                g2d.setColor(RogueBrand.EMBER);
+                g2d.fillRect(w - 2, 0, 2, getHeight());
+                g2d.dispose();
+                return;
+            }
             FSkin.setGraphicsColor(g2d, l00);
             g2d.fillRect(0, y1, w, h1);
             if (h2 > 0) {

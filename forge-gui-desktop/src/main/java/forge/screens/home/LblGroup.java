@@ -1,5 +1,6 @@
 package forge.screens.home;
 
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -10,6 +11,7 @@ import java.awt.event.MouseEvent;
 import forge.gui.framework.ILocalRepaint;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
+import forge.screens.home.rogue.RogueBrand;
 import forge.toolbox.FSkin;
 import forge.toolbox.FSkin.SkinColor;
 import forge.toolbox.FSkin.SkinnedLabel;
@@ -42,7 +44,11 @@ public class LblGroup extends SkinnedLabel implements ILocalRepaint {
         super("  " + e0.getTitle());
 
         this.setFont(FSkin.getRelativeBoldFont(14));
-        this.setForeground(FSkin.getColor(FSkin.Colors.CLR_TEXT));
+        if (RogueBrand.isDirect()) {
+            this.setForeground(RogueBrand.GOLD);
+        } else {
+            this.setForeground(FSkin.getColor(FSkin.Colors.CLR_TEXT));
+        }
 
         this.addMouseListener(new MouseAdapter() {
             @Override
@@ -119,6 +125,16 @@ public class LblGroup extends SkinnedLabel implements ILocalRepaint {
     @Override
     public void paintComponent(Graphics g) {
         final Graphics2D g2d = (Graphics2D) g.create();
+
+        if (RogueBrand.isDirect()) {
+            // The standalone version: a bronze rule under each aged-gold group title.
+            g2d.setColor(new Color(RogueBrand.BRONZE.getRed(), RogueBrand.BRONZE.getGreen(),
+                    RogueBrand.BRONZE.getBlue(), this.hovered ? 255 : 170));
+            g2d.fillRect(8, getHeight() - 2, getWidth() - 18, 1);
+            super.paintComponent(g);
+            g2d.dispose();
+            return;
+        }
 
         if (this.hovered) {
             int w = getWidth();
