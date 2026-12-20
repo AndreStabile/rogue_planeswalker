@@ -43,9 +43,11 @@ public enum VSubmenuPuzzleSolve implements IVSubmenu<CSubmenuPuzzleSolve> {
         lobby.setListener(vLobby);
 
         vLobby.setPlayerChangeListener(lobby::applyToSlot);
-
-        vLobby.update(false);
+        // the lobby's players and decks are built when the screen is first shown (see populate):
+        // building them generates random decks, which made Forge open seconds slower
     }
+
+    private boolean lobbyBuilt;
 
     @Override
     public EMenuGroup getGroupEnum() {
@@ -102,6 +104,10 @@ public enum VSubmenuPuzzleSolve implements IVSubmenu<CSubmenuPuzzleSolve> {
 
     @Override
     public void populate() {
+        if (!lobbyBuilt) {
+            lobbyBuilt = true;
+            vLobby.update(false);
+        }
         final JPanel container = VHomeUI.SINGLETON_INSTANCE.getPnlDisplay();
 
         container.removeAll();

@@ -69,9 +69,28 @@ public abstract class DeckGeneratorBase {
     }
 
     public DeckGeneratorBase(IDeckGenPool pool0, DeckFormat format0) {
-        pool = new DeckGenPool(format0.getCardPool(pool0).getAllCards());
+        pool = wholePool(format0.getCardPool(pool0));
         format = format0;
         fullCardDB = pool0;
+    }
+
+    private static IDeckGenPool lastSource;
+    private static CardDb.CardArtPreference lastPreference;
+    private static DeckGenPool lastPool;
+
+    /**
+     * One print of every card in the source, as the art preference picks it. Building it goes over
+     * the whole card database, and Forge builds several random decks when it opens, so the last
+     * one is kept while the source and the art preference stay the same. Generators only read it.
+     */
+    private static synchronized DeckGenPool wholePool(IDeckGenPool source) {
+        CardDb.CardArtPreference preference = StaticData.instance() == null ? null : StaticData.instance().getCardArtPreference();
+        if (lastPool == null || lastSource != source || lastPreference != preference) {
+            lastPool = new DeckGenPool(source.getAllCards());
+            lastSource = source;
+            lastPreference = preference;
+        }
+        return lastPool;
     }
 
     public void setSingleton(boolean singleton) {
@@ -84,16 +103,18 @@ public abstract class DeckGeneratorBase {
     protected void addCreaturesAndSpells(int size, List<ImmutablePair<FilterCMC, Integer>> cmcLevels, boolean forAi) {
         trace.append("Building deck of ").append(size).append("cards\n");
 
-        final Iterable<PaperCard> cards = selectCardsOfMatchingColorForPlayer(forAi);
+        // the filters run over the whole card database, so each list is built once and reused by
+        // every mana value level below, instead of filtering the database again for each level
+        final List<PaperCard> cards = Lists.newArrayList(selectCardsOfMatchingColorForPlayer(forAi));
         // build subsets based on type
 
-        final Iterable<PaperCard> creatures = IterableUtil.filter(cards, PaperCardPredicates.IS_CREATURE);
+        final List<PaperCard> creatures = Lists.newArrayList(IterableUtil.filter(cards, PaperCardPredicates.IS_CREATURE));
         final int creatCnt = (int) Math.ceil(getCreaturePercentage() * size);
         trace.append("Creatures to add:").append(creatCnt).append("\n");
         addCmcAdjusted(creatures, creatCnt, cmcLevels);
 
         Predicate<PaperCard> preSpells = PaperCardPredicates.fromRules(CardRulesPredicates.IS_NON_CREATURE_SPELL);
-        final Iterable<PaperCard> spells = IterableUtil.filter(cards, preSpells);
+        final List<PaperCard> spells = Lists.newArrayList(IterableUtil.filter(cards, preSpells));
         final int spellCnt = (int) Math.ceil(getSpellPercentage() * size);
         trace.append("Spells to add:").append(spellCnt).append("\n");
         addCmcAdjusted(spells, spellCnt, cmcLevels);
@@ -384,7 +405,8 @@ public abstract class DeckGeneratorBase {
         Predicate<CardRules> dualLandFilter = CardRulesPredicates.coreType(CardType.CoreType.Land);
         Predicate<CardRules> exceptBasicLand = CardRulesPredicates.NOT_BASIC_LAND;
 
-        Iterable<PaperCard> landCards = pool.getAllCards(PaperCardPredicates.fromRules(dualLandFilter.and(exceptBasicLand).and(canPlay)));
+        // built once: each pattern below goes over the same lands
+        List<PaperCard> landCards = Lists.newArrayList(pool.getAllCards(PaperCardPredicates.fromRules(dualLandFilter.and(exceptBasicLand).and(canPlay))));
         Iterable<String> dualLandPatterns = Arrays.asList("Add \\{([WUBRG])\\} or \\{([WUBRG])\\}",
                 "Add \\{([WUBRG])\\}, \\{([WUBRG])\\}, or \\{([WUBRG])\\}",
                 "Add \\{([WUBRG])\\}\\{([WUBRG])\\}",

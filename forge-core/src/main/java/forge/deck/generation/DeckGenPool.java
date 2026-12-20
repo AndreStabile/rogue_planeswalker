@@ -75,6 +75,12 @@ public class DeckGenPool implements IDeckGenPool {
 
     @Override
     public PaperCard getCard(String name, String edition) {
+        // the pool keeps one print per name, so the search below could only find this same card,
+        // whatever its edition: look it up directly instead of going through the whole pool
+        PaperCard exact = cards.get(name);
+        if (exact != null) {
+            return exact;
+        }
         Predicate<PaperCard> filter = PaperCardPredicates.printedInSet(edition).and(PaperCardPredicates.name(name));
         return cards.values().stream()
                 .filter(filter)

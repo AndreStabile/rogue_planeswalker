@@ -38,6 +38,19 @@ public enum VWorkshopCatalog implements IVDoc<CWorkshopCatalog> {
     VWorkshopCatalog() {
         this.cardManager = new CardManager(cDetailPicture, true, false, false);
         this.cardManager.setCaption(localizer.getMessage("lblCatalog"));
+    }
+
+    private boolean loaded;
+
+    /**
+     * Fills the catalog with every card on first use. Filling it takes seconds, and the catalog was
+     * built when Forge opens, even when the workshop is never opened.
+     */
+    private void ensureLoaded() {
+        if (loaded) {
+            return;
+        }
+        loaded = true;
         final Iterable<PaperCard> allCards = Iterables.concat(FModel.getMagicDb().getCommonCards().getAllCards(), FModel.getMagicDb().getVariantCards().getAllCards());
         this.cardManager.setPool(ItemPool.createFrom(allCards, PaperCard.class), true);
         this.cardManagerContainer.setItemManager(this.cardManager);
@@ -78,12 +91,14 @@ public enum VWorkshopCatalog implements IVDoc<CWorkshopCatalog> {
 
     @Override
     public void populate() {
+        ensureLoaded();
         final JPanel parentBody = parentCell.getBody();
         parentBody.setLayout(new MigLayout("insets 5, gap 0, wrap, hidemode 3"));
         parentBody.add(cardManagerContainer, "push, grow");
     }
 
     public CardManager getCardManager() {
+        ensureLoaded();
         return cardManager;
     }
 

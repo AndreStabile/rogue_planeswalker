@@ -22,11 +22,14 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
 import java.awt.Image;
 import java.awt.LayoutManager;
 import java.awt.RenderingHints;
+import java.awt.Transparency;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -150,6 +153,8 @@ public class FPanel extends FPanelBase implements ILocalRepaint {
     /** @param img0 &emsp; {@link java.awt.Image} */
     @Override
     protected void onSetForegroundImage(final Image img0, boolean stretch) {
+        this.stretchedCopy = null;
+        this.stretchedSource = null;
         if (img0 == null) {
             this.foregroundImage = null;
             return;
@@ -332,7 +337,41 @@ public class FPanel extends FPanelBase implements ILocalRepaint {
     }
 
     private void drawForegroundStretched(final Graphics2D g2d0) {
-        g2d0.drawImage(foregroundImage, 0, 0, pnlW, pnlH, 0, 0, imgW, imgH, null);
+        // scaling a large picture on every repaint is slow, and a match repaints often: the
+        // picture is scaled once to the panel's size and the copy is drawn until either changes
+        final Image stretched = stretchedForeground();
+        if (stretched != null) {
+            g2d0.drawImage(stretched, 0, 0, null);
+        } else {
+            g2d0.drawImage(foregroundImage, 0, 0, pnlW, pnlH, 0, 0, imgW, imgH, null);
+        }
+    }
+
+    private Image stretchedSource;
+    private BufferedImage stretchedCopy;
+
+    /** The foreground image scaled to the panel's size, kept until the image or the size changes. */
+    private Image stretchedForeground() {
+        if (pnlW <= 0 || pnlH <= 0 || imgW <= 0 || imgH <= 0) {
+            return null;
+        }
+        if (stretchedCopy != null && stretchedSource == foregroundImage
+                && stretchedCopy.getWidth() == pnlW && stretchedCopy.getHeight() == pnlH) {
+            return stretchedCopy;
+        }
+        final int transparency = foregroundImage instanceof Transparency
+                ? ((Transparency) foregroundImage).getTransparency() : Transparency.TRANSLUCENT;
+        final GraphicsConfiguration gc = getGraphicsConfiguration();
+        final BufferedImage copy = gc != null ? gc.createCompatibleImage(pnlW, pnlH, transparency)
+                : new BufferedImage(pnlW, pnlH, transparency == Transparency.OPAQUE
+                        ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_INT_ARGB);
+        final Graphics2D g = copy.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(foregroundImage, 0, 0, pnlW, pnlH, 0, 0, imgW, imgH, null);
+        g.dispose();
+        stretchedSource = foregroundImage;
+        stretchedCopy = copy;
+        return copy;
     }
 
     private void drawBorder(final Graphics2D g2d0) {
