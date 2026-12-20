@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -29,6 +30,29 @@ public class RoguePath {
 
     public void setFullyConnected(boolean fullyConnected) {
         this.fullyConnected = fullyConnected;
+    }
+
+    /**
+     * Rogue Standard trails: for a node ("row:column"), the columns of the next row it leads to.
+     * A node without an entry follows the other rules below. Null in saves made before trails.
+     */
+    private TreeMap<String, ArrayList<Integer>> trails;
+
+    /** Makes the node at row and column lead only to these columns of the next row. */
+    public void setTrail(int row, int column, List<Integer> nextColumns) {
+        if (trails == null) {
+            trails = new TreeMap<>();
+        }
+        trails.put(trailKey(row, column), new ArrayList<>(nextColumns));
+    }
+
+    /** The columns of the next row this node leads to, or null when it has no trail of its own. */
+    public List<Integer> getTrail(RoguePathNode node) {
+        return trails == null || node == null ? null : trails.get(trailKey(node.getRowIndex(), node.getColumnIndex()));
+    }
+
+    private static String trailKey(int row, int column) {
+        return row + ":" + column;
     }
 
     public RoguePath(List<RoguePathNode> nodes) {
@@ -201,6 +225,17 @@ public class RoguePath {
         List<RoguePathNode> nextRowNodes = getNodesInRow(fromNode.getRowIndex() + 1);
         if (currentRowNodes.isEmpty() || nextRowNodes.isEmpty()) {
             return new ArrayList<>();
+        }
+
+        List<Integer> trail = getTrail(fromNode);
+        if (trail != null) {
+            List<RoguePathNode> reachable = new ArrayList<>();
+            for (RoguePathNode node : nextRowNodes) {
+                if (trail.contains(node.getColumnIndex())) {
+                    reachable.add(node);
+                }
+            }
+            return reachable;
         }
 
         if (currentRowNodes.size() == 1 || fullyConnected) {

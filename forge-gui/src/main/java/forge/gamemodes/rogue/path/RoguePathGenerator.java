@@ -172,14 +172,20 @@ public class RoguePathGenerator {
     /** Planebound rows per act in Rogue Standard: two route rows and the boss. */
     public static final int STANDARD_BATTLES_PER_ACT = 3;
     public static final int STANDARD_ACTS = 3;
-    public static final int STANDARD_ROUTE_CHOICES = 3;
+    /** Opponents in a route row: drawn for each row of each run (decided 20/12/2026). */
+    public static final int STANDARD_MIN_ROUTE_CHOICES = 2;
+    public static final int STANDARD_MAX_ROUTE_CHOICES = 4;
+    /** A node leads to at most this many nodes of the next row, and is reached from at most as many, when the rows allow. */
+    public static final int STANDARD_MAX_TRAILS = 2;
 
     /**
      * Rogue Standard map (GDD 1.5, 2.4, 3.2): 9 battles in 3 acts. Each act has two route rows
-     * of 3 opponents (the second with one elite), a shop before the boss, and the boss, whose
-     * curse shows on the map from the start. After the first and second boss, a chest offers
-     * 1 of 3 dark relics. Every node reaches every node of the next row. A Planebound's act is
-     * its minRow / 3 (0, 3 or 6 in the deck metadata).
+     * of 2 to 4 opponents, drawn for each run (the second row with one elite), a shop before the
+     * boss, and the boss, whose curse shows on the map from the start. After the first and second
+     * boss, a chest offers 1 of 3 dark relics. Between the two route rows, random trails that do
+     * not cross link each opponent to one or two of the next row (decided 20/12/2026: the player
+     * no longer switches freely between routes). A Planebound's act is its minRow / 3 (0, 3 or 6
+     * in the deck metadata).
      */
     static void generateStandardPath(RogueRun run) {
         currentRowIndex = 0;
@@ -191,26 +197,32 @@ public class RoguePathGenerator {
         int darkIndex = 0;
 
         List<RoguePathNode> nodes = new ArrayList<>();
+        // per act: the first route row, its width and the width of the second route row
+        List<int[]> routes = new ArrayList<>();
         for (int act = 0; act < STANDARD_ACTS; act++) {
             List<RoguePlanebound> normals = ofAct(all, RoguePlaneboundType.NORMAL, act);
             List<RoguePlanebound> elites = ofAct(all, RoguePlaneboundType.ELITE, act);
             List<RoguePlanebound> bosses = ofAct(all, RoguePlaneboundType.BOSS, act);
-            if (normals.size() < 2 * STANDARD_ROUTE_CHOICES - 1 || elites.isEmpty() || bosses.isEmpty()) {
+            if (normals.size() < 2 * STANDARD_MIN_ROUTE_CHOICES - 1 || elites.isEmpty() || bosses.isEmpty()) {
                 throw new IllegalStateException("Rogue Standard act " + (act + 1)
-                    + " needs 5 normal, 1 elite and 1 boss Planebound; found "
+                    + " needs 3 normal, 1 elite and 1 boss Planebound; found "
                     + normals.size() + "/" + elites.size() + "/" + bosses.size() + ".");
             }
             shufflePlanebounds(normals);
             shufflePlanebounds(elites);
             shufflePlanebounds(bosses);
 
-            // Route 1: three normal opponents
-            List<RoguePlanebound> route = new ArrayList<>(normals.subList(0, STANDARD_ROUTE_CHOICES));
+            // how many opponents each route row offers: 2 to 4, as many as the act's opponents allow
+            int[] widths = routeWidths(normals.size(), MyRandom.getRandom());
+            // Route 1: normal opponents
+            int firstRow = currentRowIndex;
+            List<RoguePlanebound> route = new ArrayList<>(normals.subList(0, widths[0]));
             addMixedPlanebundRow(nodes, route);
-            // Route 2: two normal opponents and an elite (harder, better reward)
-            route = new ArrayList<>(normals.subList(STANDARD_ROUTE_CHOICES, 2 * STANDARD_ROUTE_CHOICES - 1));
+            // Route 2: normal opponents and an elite (harder, better reward)
+            route = new ArrayList<>(normals.subList(widths[0], widths[0] + widths[1] - 1));
             route.add(elites.get(0));
             addMixedPlanebundRow(nodes, route);
+            routes.add(new int[] {firstRow, widths[0], widths[1]});
             // Shop before the boss (GDD 3.5: after battles 2, 5 and 8)
             addSpecialNode(nodes, new NodeBazaar(), 0);
             currentRowIndex++;
@@ -227,9 +239,99 @@ public class RoguePathGenerator {
         }
 
         RoguePath path = new RoguePath(nodes);
+        // rows of one node (shop, boss, chest) lead to every node of the next row, and every node
+        // leads to them; between the two route rows of an act, only the trails lead on
         path.setFullyConnected(true);
+        for (int[] route : routes) {
+            List<List<Integer>> trails = trailColumns(route[1], route[2], MyRandom.getRandom());
+            for (int column = 0; column < route[1]; column++) {
+                path.setTrail(route[0], column, trails.get(column));
+            }
+        }
         run.setPath(path);
         RogueEffectComposite.INSTANCE.afterPathGeneration(run);
+    }
+
+    /**
+     * The number of opponents in the two route rows of an act: each 2 to 4, drawn at random,
+     * using no more normal opponents than the act has (the second row also holds the elite).
+     */
+    static int[] routeWidths(int normalsInAct, java.util.Random random) {
+        List<int[]> options = new ArrayList<>();
+        for (int a = STANDARD_MIN_ROUTE_CHOICES; a <= STANDARD_MAX_ROUTE_CHOICES; a++) {
+            for (int b = STANDARD_MIN_ROUTE_CHOICES; b <= STANDARD_MAX_ROUTE_CHOICES; b++) {
+                if (a + b - 1 <= normalsInAct) {
+                    options.add(new int[] {a, b});
+                }
+            }
+        }
+        return options.get(random.nextInt(options.size()));
+    }
+
+    /**
+     * For each of {@code from} nodes, the columns of the next row (of {@code to} nodes) it leads
+     * to. Draws again while a node gets more than {@link #STANDARD_MAX_TRAILS} trails in or out,
+     * when the rows are close enough in size for that to be possible.
+     */
+    static List<List<Integer>> trailColumns(int from, int to, java.util.Random random) {
+        boolean capPossible = to <= STANDARD_MAX_TRAILS * from && from <= STANDARD_MAX_TRAILS * to;
+        List<List<Integer>> trails = drawTrails(from, to, random);
+        for (int attempt = 0; capPossible && !withinCap(trails, to) && attempt < 200; attempt++) {
+            trails = drawTrails(from, to, random);
+        }
+        return trails;
+    }
+
+    private static boolean withinCap(List<List<Integer>> trails, int to) {
+        int[] in = new int[to];
+        for (List<Integer> t : trails) {
+            if (t.size() > STANDARD_MAX_TRAILS) {
+                return false;
+            }
+            for (int c : t) {
+                if (++in[c] > STANDARD_MAX_TRAILS) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** One random set of trails that do not cross and reach every node of both rows. */
+    private static List<List<Integer>> drawTrails(int from, int to, java.util.Random random) {
+        List<List<Integer>> out = new ArrayList<>();
+        for (int i = 0; i < from; i++) {
+            out.add(new ArrayList<>());
+        }
+        int[] in = new int[to];
+        int i = 0;
+        int j = 0;
+        out.get(0).add(0);
+        in[0]++;
+        while (i < from - 1 || j < to - 1) {
+            boolean canFrom = i < from - 1;
+            boolean canTo = j < to - 1;
+            List<Integer> moves = new ArrayList<>();
+            if (canFrom && canTo) {
+                moves.add(0); // both rows move on: a trail straight ahead
+            }
+            if (canFrom && (!canTo || in[j] < STANDARD_MAX_TRAILS)) {
+                moves.add(1); // the next node of this row also leads to node j
+            }
+            if (canTo && (!canFrom || out.get(i).size() < STANDARD_MAX_TRAILS)) {
+                moves.add(2); // node i also leads to the next node of the next row
+            }
+            int move = moves.get(random.nextInt(moves.size()));
+            if (move != 2) {
+                i++;
+            }
+            if (move != 1) {
+                j++;
+            }
+            out.get(i).add(j);
+            in[j]++;
+        }
+        return out;
     }
 
     /** Planebounds of one type in one act (act = minRow / 3). */

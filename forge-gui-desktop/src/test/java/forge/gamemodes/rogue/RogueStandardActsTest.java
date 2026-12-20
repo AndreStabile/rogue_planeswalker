@@ -74,7 +74,7 @@ public class RogueStandardActsTest extends AITest {
 
             List<List<RoguePathNode>> rows = new ArrayList<>();
             for (int r = 0; r <= path.getMaxRow(); r++) rows.add(path.getNodesInRow(r));
-            // act = route(3) route(3) shop boss [dark chest]; 14 rows
+            // act = route(2-4) route(2-4) shop boss [dark chest]; 14 rows
             assertEquals(rows.size(), 14);
             Set<String> curses = new HashSet<>();
             Set<String> opponents = new HashSet<>();
@@ -82,7 +82,7 @@ public class RogueStandardActsTest extends AITest {
             for (int act = 0; act < 3; act++) {
                 for (int route = 0; route < 2; route++, row++) {
                     List<RoguePathNode> nodes = rows.get(row);
-                    assertEquals(nodes.size(), 3, "route row " + row);
+                    assertTrue(nodes.size() >= 2 && nodes.size() <= 4, "route row " + row + ": " + nodes.size());
                     battle++;
                     long elites = nodes.stream().filter(n -> ((NodePlanebound) n).getPlaneboundType() == RoguePlaneboundType.ELITE).count();
                     assertEquals(elites, route == 0 ? 0 : 1, "elites in row " + row);
@@ -92,9 +92,9 @@ public class RogueStandardActsTest extends AITest {
                         assertTrue(opponents.add(pb.planeboundName()), "opponent repeated: " + pb.planeboundName());
                         assertEquals(path.countPlaneboundRowsUpTo(n.getRowIndex()), battle);
                     }
-                    // every node reaches all three in the next row
+                    // the first route row leads on only by its trails (RogueTrailsTest checks them)
                     if (route == 0) {
-                        for (RoguePathNode n : nodes) assertEquals(path.getReachableNodes(n).size(), 3);
+                        for (RoguePathNode n : nodes) assertNotNull(path.getTrail(n), "trail from row " + row);
                     }
                 }
                 assertTrue(rows.get(row).size() == 1 && rows.get(row).get(0) instanceof NodeBazaar, "shop before boss " + (act + 1));
