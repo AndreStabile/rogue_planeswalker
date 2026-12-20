@@ -37,6 +37,8 @@ public enum CSubmenuRogueStart implements ICDoc {
 
   private final VSubmenuRogueStart view = VSubmenuRogueStart.SINGLETON_INSTANCE;
   private RogueDeck selectedDeck;
+  /** A planeswalker to select when the screen next opens (the home screen's banner picks one). */
+  private String preferredCharacter;
   private int selectedDescensionLevel = 0;
   private boolean updatingDescensionUi;
   private boolean updatingCustomModUi;
@@ -67,6 +69,11 @@ public enum CSubmenuRogueStart implements ICDoc {
       view.getBtnDevUnlockAll().addActionListener(e -> devToggleUnlockAll());
       view.getBtnDevNPCProgress().addActionListener(e -> devEditNPCProgress());
     }
+  }
+
+  /** Selects this planeswalker (by card name) the next time the start screen opens. */
+  public void preferCharacter(String cardName) {
+    preferredCharacter = cardName;
   }
 
   private void openStats() {
@@ -163,7 +170,9 @@ public enum CSubmenuRogueStart implements ICDoc {
 
     boolean experimental = view.getChkCustomRuns().isSelected()
         && view.getChkCustomModification(CustomRunModification.EXPERIMENT).isSelected();
-    String previousCommanderName = selectedDeck != null ? selectedDeck.getCommanderCardName() : null;
+    String previousCommanderName = preferredCharacter != null ? preferredCharacter
+        : selectedDeck != null ? selectedDeck.getCommanderCardName() : null;
+    preferredCharacter = null;
     int previousDescensionLevel = selectedDescensionLevel;
 
     // Clear existing commander panels

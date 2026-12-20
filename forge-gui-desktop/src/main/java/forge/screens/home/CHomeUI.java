@@ -45,7 +45,8 @@ public enum CHomeUI implements ICDoc, IMenuProvider {
         }
 
         currentDocID = id0;
-        VHomeUI.SINGLETON_INSTANCE.setSidebarVisible(id0 != EDocID.HOME_ROGUEMAP);
+        // the map and the standalone version's home screen fill the window (their own navigation)
+        VHomeUI.SINGLETON_INSTANCE.setSidebarVisible(id0 != EDocID.HOME_ROGUEMAP && id0 != EDocID.HOME_ROGUEHUB);
         FScreen.HOME_SCREEN.setTabCaption(RogueBrand.isDirect() ? RogueBrand.TITLE
                 : Localizer.getInstance().getMessage(
                         id0 == EDocID.HOME_ROGUEMAP ? "lblRogueCommander" : "lblHomeWithSpaces"));
@@ -115,8 +116,12 @@ public enum CHomeUI implements ICDoc, IMenuProvider {
             selected = EDocID.valueOf(FModel.getPreferences().getPref(FPref.SUBMENU_CURRENTMENU));
         } catch (final Exception e) { }
 
-        if (RogueBrand.isDirect() || selected == EDocID.HOME_ROGUEMAP) {
-            // The standalone version always opens on the mode: the run in progress, or a new one.
+        if (RogueBrand.isDirect()) {
+            // The standalone version always opens on its own home screen.
+            itemClick(EDocID.HOME_ROGUEHUB);
+            return;
+        }
+        if (selected == EDocID.HOME_ROGUEMAP) {
             itemClick(CSubmenuRogueMap.SINGLETON_INSTANCE.getCurrentRun() == null
                     ? EDocID.HOME_ROGUESTART : EDocID.HOME_ROGUEMAP);
             return;

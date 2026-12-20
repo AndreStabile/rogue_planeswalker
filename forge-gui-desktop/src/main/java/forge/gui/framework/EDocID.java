@@ -14,6 +14,7 @@ import forge.screens.home.gauntlet.*;
 import forge.screens.home.rogue.VSubmenuRogueAether;
 import forge.screens.home.rogue.VSubmenuRogueCodex;
 import forge.screens.home.rogue.VSubmenuRogueHistory;
+import forge.screens.home.rogue.VSubmenuRogueHub;
 import forge.screens.home.rogue.VSubmenuRogueMap;
 import forge.screens.home.rogue.VSubmenuRogueStart;
 import forge.screens.home.online.VSubmenuOnlineDecks;
@@ -79,6 +80,7 @@ public enum EDocID {
     HOME_GAUNTLETCOMMANDERQUICK (VSubmenuGauntletCommanderQuick.SINGLETON_INSTANCE),
     HOME_GAUNTLETCOMMANDERBUILD (VSubmenuGauntletCommanderBuild.SINGLETON_INSTANCE),
     HOME_GAUNTLETCONTESTS (VSubmenuGauntletContests.SINGLETON_INSTANCE),
+    HOME_ROGUEHUB (VSubmenuRogueHub.SINGLETON_INSTANCE),
     HOME_ROGUEMAP (VSubmenuRogueMap.SINGLETON_INSTANCE),
     HOME_ROGUESTART (VSubmenuRogueStart.SINGLETON_INSTANCE),
     HOME_ROGUESTATS (VSubmenuRogueCodex.SINGLETON_INSTANCE),

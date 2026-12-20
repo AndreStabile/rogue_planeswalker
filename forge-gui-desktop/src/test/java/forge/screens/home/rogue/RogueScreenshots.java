@@ -82,6 +82,14 @@ public final class RogueScreenshots {
         sleep(5000);
         captureDialogs("06-ao-abrir-o-mapa");
         shot("07-mapa");
+        if (RogueBrand.isDirect()) {
+            // the standalone version's home screen, now with the run in progress
+            later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUEHUB));
+            sleep(4000);
+            shot("07b-inicio-com-run");
+            later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUEMAP));
+            sleep(3000);
+        }
 
         // the tutorials were captured above; the dialogs below are shown without them
         forge.gamemodes.rogue.RogueMetaProgress.getInstance().markAllTutorialsSeen();
