@@ -16,6 +16,7 @@ import forge.model.FModel;
 import forge.screens.home.rogue.CSubmenuRogueMap;
 import forge.screens.home.sanctioned.VSubmenuConstructed;
 import forge.toolbox.FAbsolutePositioner;
+import forge.screens.home.rogue.RogueBrand;
 import forge.util.Localizer;
 
 /**
@@ -45,8 +46,9 @@ public enum CHomeUI implements ICDoc, IMenuProvider {
 
         currentDocID = id0;
         VHomeUI.SINGLETON_INSTANCE.setSidebarVisible(id0 != EDocID.HOME_ROGUEMAP);
-        FScreen.HOME_SCREEN.setTabCaption(Localizer.getInstance().getMessage(
-                id0 == EDocID.HOME_ROGUEMAP ? "lblRogueCommander" : "lblHomeWithSpaces"));
+        FScreen.HOME_SCREEN.setTabCaption(RogueBrand.isDirect() ? RogueBrand.TITLE
+                : Localizer.getInstance().getMessage(
+                        id0 == EDocID.HOME_ROGUEMAP ? "lblRogueCommander" : "lblHomeWithSpaces"));
 
         if (previousDoc != null) {
             if (!previousDoc.equals(id0.getDoc().getLayoutControl())) {
@@ -113,7 +115,8 @@ public enum CHomeUI implements ICDoc, IMenuProvider {
             selected = EDocID.valueOf(FModel.getPreferences().getPref(FPref.SUBMENU_CURRENTMENU));
         } catch (final Exception e) { }
 
-        if (selected == EDocID.HOME_ROGUEMAP) {
+        if (RogueBrand.isDirect() || selected == EDocID.HOME_ROGUEMAP) {
+            // The standalone version always opens on the mode: the run in progress, or a new one.
             itemClick(CSubmenuRogueMap.SINGLETON_INSTANCE.getCurrentRun() == null
                     ? EDocID.HOME_ROGUESTART : EDocID.HOME_ROGUEMAP);
             return;

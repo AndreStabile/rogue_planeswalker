@@ -54,15 +54,22 @@ public class CardUtil {
   }
 
   static void drawSelectionHighlight(Graphics2D g2d, int width, int height) {
-    g2d.setColor(new Color(0, 255, 0, 200));
-    g2d.setStroke(new BasicStroke(6));
+    // The standalone version marks the choice in electric cobalt, with a soft glow.
+    final boolean brand = RogueBrand.isDirect();
+    if (brand) {
+      g2d.setColor(new Color(96, 112, 255, 70));
+      g2d.setStroke(new BasicStroke(12));
+      g2d.drawRect(3, 3, width - 6, height - 6);
+    }
+    g2d.setColor(brand ? new Color(120, 136, 255, 230) : new Color(0, 255, 0, 200));
+    g2d.setStroke(new BasicStroke(brand ? 4 : 6));
     g2d.drawRect(3, 3, width - 6, height - 6);
 
     // Position the checkmark in the top-right corner of the card.
     int checkSize = 30;
     int checkX = width - checkSize - 8;
     int checkY = 8;
-    g2d.setColor(new Color(0, 200, 0, 230));
+    g2d.setColor(brand ? new Color(70, 84, 235, 240) : new Color(0, 200, 0, 230));
     g2d.fillOval(checkX, checkY, checkSize, checkSize);
 
     g2d.setColor(Color.WHITE);

@@ -1,5 +1,5 @@
 # Monta o Rogue Planeswalker para Windows: o jogo, os recursos e um Java 17 portatil,
-# com um Jogar.bat de dois cliques. Nada para instalar no PC de quem joga.
+# com o Rogue Planeswalker.exe (e o Jogar.bat) de dois cliques. Nada para instalar no PC de quem joga.
 # Roda ao enviar a branch pacote-windows ou pelo botao "Run workflow".
 # O zip sai em Artifacts, na pagina da execucao.
 
@@ -26,7 +26,7 @@ jobs:
           cache: 'maven'
 
       - name: Compilar o jogo
-        run: mvn -B -q -pl forge-gui-desktop -am package -DskipTests -Dcheckstyle.skip -Dlaunch4j.skip=true
+        run: mvn -B -q -pl forge-gui-desktop -am package -DskipTests -Dcheckstyle.skip -Dlaunch4j.skip=true -Drogue.exe.skip=false
 
       - name: Montar a pasta
         run: |
@@ -39,9 +39,11 @@ jobs:
           unzip -q jre.zip -d jre-tmp
           mv jre-tmp/* "$D/jre"
           test -f "$D/jre/bin/javaw.exe"
-          cp windows/Jogar.bat windows/LEIA-ME.txt "$D/"
+          cp windows/Jogar.bat windows/LEIA-ME.txt "windows/Forge completo.bat" "$D/"
+          # O executavel do Rogue Planeswalker: abre direto no modo, com o visual proprio
+          cp "forge-gui-desktop/target/Rogue Planeswalker.exe" "$D/"
           # O git guarda com LF; o Windows prefere CRLF
-          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt"
+          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt" "$D/Forge completo.bat"
           du -sh "$D"
 
       - uses: actions/upload-artifact@v7

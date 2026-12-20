@@ -166,6 +166,14 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
     btnAether = new FButton(localizer.getMessage("lblRogueAether"));
     btnAether.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_GOLD).resize(24, 24).getIcon());
 
+    if (RogueBrand.isDirect()) {
+      // The standalone version's title: aged gold over a bronze rule, no grey bar.
+      lblTitle.setOpaque(false);
+      lblTitle.setForeground(RogueBrand.GOLD);
+      lblTitle.setFont(FSkin.getRelativeBoldFont(20).getBaseFont());
+      lblTitle.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, RogueBrand.BRONZE));
+    }
+
     btnHistory = new FButton(localizer.getMessage("lblRogueHistory"));
     btnHistory.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_NOTES).resize(24, 24).getIcon());
 

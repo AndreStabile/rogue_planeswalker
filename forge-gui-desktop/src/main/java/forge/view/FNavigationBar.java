@@ -30,6 +30,7 @@ import forge.gui.framework.ILocalRepaint;
 import forge.localinstance.properties.ForgePreferences;
 import forge.menus.ForgeMenu;
 import forge.menus.LayoutMenu;
+import forge.screens.home.rogue.RogueBrand;
 import forge.toolbox.FButton;
 import forge.toolbox.FDigitalClock;
 import forge.toolbox.FSkin;
@@ -47,7 +48,7 @@ public class FNavigationBar extends FTitleBarBase {
     private static final int revealDelay = 150;
     private static final int initialHideDelay = 500;
 
-    private final FButton btnForge = new FButton("Forge");
+    private final FButton btnForge = new FButton(RogueBrand.isDirect() ? "Menu" : "Forge");
     private final List<NavigationTab> tabs = Lists.newArrayList();
     private final FDigitalClock clock = new FDigitalClock();
     private final JPanel pnlReveal = new JPanel();

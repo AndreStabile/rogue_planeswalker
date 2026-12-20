@@ -18,6 +18,8 @@
         <timestamp>${maven.build.timestamp}</timestamp>
         <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
         <mandatory.java.args>-Xmx4096m -Dio.netty.tryReflectionSetAccessible=true -Dfile.encoding=UTF-8</mandatory.java.args>
+        <!-- The Windows package's "Rogue Planeswalker.exe" is only built when asked (-Drogue.exe.skip=false). -->
+        <rogue.exe.skip>true</rogue.exe.skip>
         <addopen.java.args>--add-opens java.desktop/java.beans=ALL-UNNAMED --add-opens java.desktop/javax.swing.border=ALL-UNNAMED --add-opens java.desktop/javax.swing.event=ALL-UNNAMED --add-opens java.desktop/sun.swing=ALL-UNNAMED --add-opens java.desktop/java.awt.image=ALL-UNNAMED --add-opens java.desktop/java.awt.color=ALL-UNNAMED --add-opens java.desktop/sun.awt.image=ALL-UNNAMED --add-opens java.desktop/javax.swing=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.text=ALL-UNNAMED --add-opens java.desktop/java.awt.font=ALL-UNNAMED --add-opens java.base/jdk.internal.misc=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/java.math=ALL-UNNAMED --add-opens java.base/java.util.concurrent=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED</addopen.java.args>
     </properties>
 
@@ -124,6 +126,63 @@
                                 <productName>Forge</productName>
                                 <internalName>forge</internalName>
                                 <originalFilename>forge.exe</originalFilename>
+                            </versionInfo>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- The standalone Rogue Planeswalker for the Windows package: sits next to the
+                             jre and jogo folders, opens straight into the mode with its own look. -->
+                        <id>l4j-rogue</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>launch4j</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${rogue.exe.skip}</skip>
+                            <headerType>gui</headerType>
+                            <outfile>${project.build.directory}/Rogue Planeswalker.exe</outfile>
+                            <jar>jogo/forge.jar</jar>
+                            <dontWrapJar>true</dontWrapJar>
+                            <chdir>jogo</chdir>
+                            <errTitle>Rogue Planeswalker</errTitle>
+                            <messages>
+                                <jreNotFoundErr>Nao achei a pasta jre. Descompacte o zip inteiro antes de abrir o jogo.</jreNotFoundErr>
+                            </messages>
+                            <icon>src/main/config/rogue-planeswalker.ico</icon>
+                            <classPath>
+                                <mainClass>forge.view.Main</mainClass>
+                                <addDependencies>false</addDependencies>
+                                <preCp>anything</preCp>
+                            </classPath>
+                            <jre>
+                                <path>jre</path>
+                                <requiresJdk>false</requiresJdk>
+                                <maxHeapSize>3072</maxHeapSize>
+                                <opts>
+                                    <opt>-Drogue.planeswalker=true</opt>
+                                    <opt>-Dio.netty.tryReflectionSetAccessible=true</opt>
+                                    <opt>-Dfile.encoding=UTF-8</opt>
+                                    <opt>${addopen.java.args}</opt>
+                                </opts>
+                            </jre>
+                            <versionInfo>
+                                <fileVersion>
+                                    ${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}.0
+                                </fileVersion>
+                                <txtFileVersion>
+                                    ${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}.0
+                                </txtFileVersion>
+                                <fileDescription>Rogue Planeswalker</fileDescription>
+                                <copyright>Forge (GPL)</copyright>
+                                <productVersion>
+                                    ${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}.0
+                                </productVersion>
+                                <txtProductVersion>
+                                    ${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}.0
+                                </txtProductVersion>
+                                <productName>Rogue Planeswalker</productName>
+                                <internalName>rogue-planeswalker</internalName>
+                                <originalFilename>Rogue Planeswalker.exe</originalFilename>
                             </versionInfo>
                         </configuration>
                     </execution>
