@@ -78,11 +78,9 @@ public final class RogueHubPanel extends JPanel {
     private Target hovered;
     private final Map<Target, Shape> hits = new HashMap<>();
     private final Map<String, BufferedImage> arts = new HashMap<>();
-    /** This opening's Art Card on the "New run" banner, its blurred copy, credit and place. */
+    /** This opening's Art Card on the "New run" banner, and its credit. */
     private BufferedImage artImage;
-    private BufferedImage artBlur;
     private String artCredit;
-    private Rectangle artSlot;
 
     public RogueHubPanel() {
         setOpaque(false);
@@ -297,7 +295,6 @@ public final class RogueHubPanel extends JPanel {
     }
 
     private void paintHero(final Graphics2D g, final Rectangle r) {
-        artSlot = null;
         final String card = heroCard();
         final boolean running = state.runCard != null;
         final Shape frame = new RoundRectangle2D.Float(r.x, r.y, r.width, r.height, 14, 14);
@@ -308,11 +305,9 @@ public final class RogueHubPanel extends JPanel {
         final BufferedImage art = card == null ? null : art(card);
         if (art != null) {
             drawCover(c, art, r);
-        } else if (!running && artCard() != null && isLandscape(artCard())) {
-            // a landscape art (most Art Cards): the whole banner, without the card's black border
-            drawCover(c, artCardInner(artCard()), r);
         } else if (!running && artCard() != null) {
-            paintArtCard(c, r, artCard());
+            // this opening's Art Card, its lying art stood up: the whole banner, without the card's border
+            drawCover(c, artCardInner(artCard()), r);
         } else {
             c.setPaint(new GradientPaint(r.x, r.y, new Color(44, 36, 30), r.x + r.width, r.y + r.height, RogueBrand.NIGHT));
             c.fill(r);
@@ -344,7 +339,7 @@ public final class RogueHubPanel extends JPanel {
             title = RogueStandard.message("lblRogueHubNewRun");
             line = RogueStandard.message("lblRogueHubNewRunText");
         }
-        final int textW = artSlot == null ? cap.width - 70 : artSlot.x - cap.x - 50;
+        final int textW = cap.width - 70;
         c.setFont(serif(30));
         c.setColor(GOLD_LIGHT);
         c.drawString(title, cap.x + 26, cap.y + 44);
@@ -357,42 +352,12 @@ public final class RogueHubPanel extends JPanel {
             drawWrapped(c, artCredit, cap.x + 26, cap.y + capH - 12, textW, 1);
         }
         c.dispose();
-        if (artSlot != null) {
-            paintArtCardFront(g, artSlot, artCard());
-        }
 
         g.setStroke(new BasicStroke(2f));
         g.setColor(hovered == Target.HERO ? RogueBrand.ARCANE : RogueBrand.BRONZE);
         g.draw(frame);
         g.setStroke(new BasicStroke(1f));
 
-    }
-
-    /**
-     * The "New run" banner's picture: this opening's Art Card over a blurred, darkened copy of
-     * itself. The card itself is drawn whole on the right, after the caption, by paintArtCardFront.
-     */
-    private void paintArtCard(final Graphics2D g, final Rectangle r, final BufferedImage img) {
-        g.setColor(new Color(16, 13, 12));
-        g.fill(r);
-        if (artBlur == null) {
-            // the art without the card's black border, shrunk a lot and stretched back: a cheap blur
-            final BufferedImage inner = artCardInner(img);
-            BufferedImage step = scaled(inner, Math.max(1, inner.getWidth() / 24), Math.max(1, inner.getHeight() / 24));
-            // stretched back in doubling steps, so the blur is soft instead of blocky
-            while (step.getWidth() < inner.getWidth() / 2) {
-                step = scaled(step, step.getWidth() * 2, step.getHeight() * 2);
-            }
-            artBlur = step;
-        }
-        drawCover(g, artBlur, r);
-        g.setColor(new Color(10, 8, 8, 130));
-        g.fill(r);
-        artSlot = artCardSlot(r, img.getWidth(), img.getHeight());
-    }
-
-    static boolean isLandscape(final BufferedImage img) {
-        return img.getWidth() > img.getHeight();
     }
 
     /** The Art Card without its black border and round corners. */
@@ -402,50 +367,9 @@ public final class RogueHubPanel extends JPanel {
         return img.getSubimage(bx, by, img.getWidth() - bx * 2, img.getHeight() - by * 2);
     }
 
-    private static BufferedImage scaled(final BufferedImage img, final int w, final int h) {
-        final BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-        final Graphics2D t = out.createGraphics();
-        t.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        t.drawImage(img, 0, 0, w, h, null);
-        t.dispose();
-        return out;
-    }
-
-    /** Where the Art Card stands on the banner: as tall as it allows, on the right. */
-    static Rectangle artCardSlot(final Rectangle r, final int imgW, final int imgH) {
-        final int margin = Math.max(16, r.height / 22);
-        int h = r.height - margin * 2;
-        int w = Math.round(h * imgW / (float) imgH);
-        if (w > r.width * 0.45f) {
-            w = Math.round(r.width * 0.45f);
-            h = Math.round(w * imgH / (float) imgW);
-        }
-        return new Rectangle(r.x + r.width - w - margin * 2, r.y + (r.height - h) / 2, w, h);
-    }
-
-    /** The Art Card itself, whole, with an arcane glow, and its credit under the caption text. */
-    private void paintArtCardFront(final Graphics2D g, final Rectangle slot, final BufferedImage img) {
-        final int arc = Math.max(8, Math.round(slot.width * 0.05f));
-        for (int i = 4; i >= 1; i--) {
-            g.setColor(new Color(96, 112, 255, 22 + (4 - i) * 14));
-            g.setStroke(new BasicStroke(i * 4f));
-            g.drawRoundRect(slot.x, slot.y, slot.width, slot.height, arc, arc);
-        }
-        g.setStroke(new BasicStroke(1f));
-        final Graphics2D c = (Graphics2D) g.create();
-        c.clip(new RoundRectangle2D.Float(slot.x, slot.y, slot.width, slot.height, arc, arc));
-        c.drawImage(img, slot.x, slot.y, slot.width, slot.height, null);
-        c.dispose();
-        g.setColor(new Color(130, 146, 255, 200));
-        g.setStroke(new BasicStroke(2f));
-        g.drawRoundRect(slot.x, slot.y, slot.width, slot.height, arc, arc);
-        g.setStroke(new BasicStroke(1f));
-    }
-
     /** Shows an Art Card on the banner (null removes it). */
     public void setArtCard(final BufferedImage image, final String name, final String artist) {
         artImage = image;
-        artBlur = null;
         artCredit = image == null ? null : RogueStandard.message("lblRogueHubArtCredit", name, artist);
         repaint();
     }

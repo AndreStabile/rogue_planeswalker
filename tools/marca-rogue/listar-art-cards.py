@@ -8,7 +8,8 @@ Giro: a maioria das Art Cards traz a arte deitada (paisagem impressa de lado na 
 para que lado, o script compara a Art Card, em pé e virada para os dois lados, com o recorte de
 arte da carta normal que usa a mesma ilustração. O giro (0, 90 ou 270 graus, no sentido anti-horário)
 é o que deixa a arte em pé. Cartas sem carta normal correspondente ou com resultado duvidoso ficam
-de fora. Ficam de fora também os sets Universes Beyond (o banner segue a fantasia de Magic).
+de fora, assim como as que já vêm em pé: o banner usa só as de arte deitada, que ocupam a largura
+toda. Ficam de fora também os sets Universes Beyond (o banner segue a fantasia de Magic).
 
 Uso: python3 tools/marca-rogue/listar-art-cards.py   (precisa de Pillow e numpy)
 """
@@ -110,7 +111,7 @@ def main():
                 face = (card.get("card_faces") or [card])[0]
                 image = (face.get("image_uris") or {}).get("large")
                 turn = turn_of(card) if image else None
-                if turn is None:
+                if turn is None or turn == 0:  # só as de arte deitada (André, 20/12)
                     left_out += 1
                     continue
                 name = face.get("name", card["name"]).replace("|", "/")

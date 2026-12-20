@@ -51,7 +51,7 @@ public class RogueArtCardsTest extends AITest {
         try (StringReader in = new StringReader(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8))) {
             list = RogueArtCards.parse(in);
         }
-        assertTrue(list.size() >= 500, "Art Cards: " + list.size());
+        assertTrue(list.size() >= 350, "Art Cards: " + list.size());
         Set<String> files = new HashSet<>();
         Set<String> sets = new HashSet<>();
         for (RogueArtCards.Entry e : list) {
@@ -62,8 +62,9 @@ public class RogueArtCardsTest extends AITest {
             sets.add(e.set);
         }
         assertTrue(sets.size() >= 10, "sets: " + sets);
-        long sideways = list.stream().filter(e -> e.turn != 0).count();
-        assertTrue(sideways > list.size() / 3, "most Art Cards print the art sideways: " + sideways);
+        for (RogueArtCards.Entry e : list) {
+            assertTrue(e.turn == 90 || e.turn == 270, "only lying art, which fills the banner (André, 20/12): " + e);
+        }
         assertFalse(sets.contains("aspm") || sets.contains("atla"), "no Universes Beyond on the banner");
     }
 
@@ -141,43 +142,5 @@ public class RogueArtCardsTest extends AITest {
             Color c = new Color(screen.getRGB(x, hero.y + 40));
             assertTrue(c.getRed() > 230 && c.getGreen() < 40 && c.getBlue() > 180, "the art reaches x=" + x + ": " + c);
         }
-    }
-
-    @Test
-    public void theArtCardStandsWholeOnTheRightOfTheBanner() {
-        Rectangle banner = new Rectangle(20, 90, 900, 560);
-        Rectangle slot = RogueHubPanel.artCardSlot(banner, 672, 936);
-        assertTrue(banner.contains(slot), "inside the banner: " + slot);
-        assertTrue(slot.x > banner.x + banner.width / 2, "on the right half: " + slot);
-        assertEquals(slot.width / (double) slot.height, 672 / 936.0, 0.01, "not stretched");
-
-        Rectangle wide = RogueHubPanel.artCardSlot(new Rectangle(0, 0, 400, 900), 672, 936);
-        assertTrue(wide.width <= 180, "never more than 45% of a narrow banner: " + wide);
-    }
-
-    @Test
-    public void theBannerShowsTheArtCardAndStaysClickable() {
-        RogueHubPanel panel = new RogueHubPanel();
-        panel.setState(RogueHub.state(null, RogueMetaProgress.getInstance(), RogueStart.roster(false)));
-        panel.setSize(1400, 820);
-        BufferedImage card = new BufferedImage(672, 936, BufferedImage.TYPE_INT_RGB);
-        Graphics2D cg = card.createGraphics();
-        cg.setColor(new Color(250, 20, 200)); // a colour nothing else on the screen uses
-        cg.fillRect(0, 0, 672, 936);
-        cg.dispose();
-        panel.setArtCard(card, "Ugin, Eye of the Storms", "Joshua Raphael");
-        assertTrue(panel.hasArtCard());
-
-        BufferedImage screen = new BufferedImage(1400, 820, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = screen.createGraphics();
-        panel.paint(g);
-        g.dispose();
-        Rectangle hero = panel.boundsOf(RogueHubPanel.Target.HERO);
-        Rectangle slot = RogueHubPanel.artCardSlot(hero, 672, 936);
-        Color mid = new Color(screen.getRGB(slot.x + slot.width / 2, slot.y + slot.height - 20));
-        assertTrue(mid.getRed() > 230 && mid.getGreen() < 40 && mid.getBlue() > 180,
-                "the card is drawn whole, over the caption too: " + mid);
-        assertEquals(panel.targetAt(slot.x + 10, slot.y + 10), RogueHubPanel.Target.HERO,
-                "clicking the card is clicking the banner");
     }
 }
