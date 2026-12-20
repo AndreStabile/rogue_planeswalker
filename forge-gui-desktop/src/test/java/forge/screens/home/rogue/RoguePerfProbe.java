@@ -32,7 +32,13 @@ public final class RoguePerfProbe {
 
     public static void main(String[] args) throws Exception {
         try {
-            probe();
+            if (java.util.Arrays.asList(args).contains("--abertura")) {
+                opening();
+            } else if (java.util.Arrays.asList(args).contains("--espectador")) {
+                spectate();
+            } else {
+                probe();
+            }
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -134,7 +140,119 @@ public final class RoguePerfProbe {
         final int[] count = new int[1];
         edt(() -> count[0] = forge.screens.workshop.views.VWorkshopCatalog.SINGLETON_INSTANCE.getCardManager().getItemCount());
         System.out.println("PERF cartas no catálogo do Workshop: " + count[0]);
+
+        // the Constructed and Puzzle lobbies build their players on first show: they must still work
+        edt(() -> Singletons.getControl().setCurrentScreen(forge.gui.framework.FScreen.HOME_SCREEN));
+        idle();
+        lobby("Constructed", EDocID.HOME_CONSTRUCTED,
+            forge.screens.home.sanctioned.VSubmenuConstructed.SINGLETON_INSTANCE.getLobby());
+        lobby("Puzzle (resolver)", EDocID.HOME_PUZZLE_SOLVE,
+            vLobbyOf(forge.screens.home.puzzle.VSubmenuPuzzleSolve.SINGLETON_INSTANCE));
+        lobby("Puzzle (criar)", EDocID.HOME_PUZZLE_CREATE,
+            vLobbyOf(forge.screens.home.puzzle.VSubmenuPuzzleCreate.SINGLETON_INSTANCE));
         System.out.println("PERF done");
+    }
+
+    /** Only opens Forge: until the window shows, and until the home screen answers clicks. */
+    private static void opening() throws Exception {
+        new Thread(() -> forge.view.Main.main(new String[0]), "forge-main").start();
+        waitFor("main window", () -> Singletons.getView() != null && Singletons.getView().getFrame() != null
+            && Singletons.getView().getFrame().isShowing(), 300);
+        System.out.printf("PERF janela visível em %.1f s%n", (System.nanoTime() - T0) / 1e9);
+        waitFor("home screen", () -> Singletons.getControl().getCurrentScreen() == forge.gui.framework.FScreen.HOME_SCREEN, 300);
+        idle();
+        System.out.printf("PERF tela inicial pronta em %.1f s%n", (System.nanoTime() - T0) / 1e9);
+    }
+
+    /**
+     * Opens Forge and watches a whole game between two AI players with the planeswalker decks, the
+     * way a battle looks on screen: how long it takes and how often the screen freezes meanwhile.
+     */
+    private static void spectate() throws Exception {
+        startStallMonitor();
+        new Thread(() -> forge.view.Main.main(new String[0]), "forge-main").start();
+        waitFor("main window", () -> Singletons.getView() != null && Singletons.getView().getFrame() != null
+            && Singletons.getView().getFrame().isShowing(), 300);
+        later(() -> {
+            JFrame f = Singletons.getView().getFrame();
+            f.setBounds(new Rectangle(Toolkit.getDefaultToolkit().getScreenSize()));
+            f.setExtendedState(Frame.MAXIMIZED_BOTH);
+        });
+        sleep(8000);
+        closeDialogs();
+        idle();
+        java.util.List<forge.gamemodes.rogue.RogueDeck> decks = new java.util.ArrayList<>();
+        for (forge.gamemodes.rogue.RogueDeck d : forge.gamemodes.rogue.RogueConfig.loadRogueDecks()) {
+            if (d.isStandard()) decks.add(d);
+        }
+        decks.sort(java.util.Comparator.comparing(forge.gamemodes.rogue.RogueDeck::getName));
+        final java.util.List<forge.game.player.RegisteredPlayer> players = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            forge.deck.Deck deck = new forge.deck.Deck(decks.get(i).getStartDeck(), decks.get(i).getName());
+            deck.getMain().addAll(deck.getOrCreate(forge.deck.DeckSection.Commander));
+            deck.getOrCreate(forge.deck.DeckSection.Commander).clear();
+            players.add(new forge.game.player.RegisteredPlayer(deck)
+                .setPlayer(forge.player.GamePlayerUtil.createAiPlayer("IA " + (i + 1))));
+            System.out.println("PERF deck " + (i + 1) + ": " + decks.get(i).getName() + ", " + deck.getMain().countAll() + " cartas");
+        }
+        final forge.gamemodes.match.HostedMatch[] match = new forge.gamemodes.match.HostedMatch[1];
+        long t = phase();
+        edt(() -> {
+            match[0] = forge.gui.GuiBase.getInterface().hostMatch();
+            match[0].startMatch(forge.game.GameType.Constructed, null, players, new java.util.HashMap<>());
+        });
+        waitFor("game", () -> match[0].getGame() != null, 120);
+        final forge.game.Game game = match[0].getGame();
+        report("começar a partida assistida", t);
+        long[] worst = new long[3];
+        int slow = 0;
+        t = System.nanoTime();
+        final long start = t;
+        int lastTurn = 0;
+        while (!game.isGameOver() && (System.nanoTime() - start) < 240_000_000_000L) {
+            WORST_STALL.set(0);
+            STALLS.set(0);
+            sleep(5000);
+            int turn = game.getPhaseHandler().getTurn();
+            System.out.printf("PERF   turno %2d: pior travada %4d ms, %2d travadas >100 ms nos últimos 5 s%n",
+                turn, WORST_STALL.get(), STALLS.get());
+            slow += STALLS.get();
+            worst[0] = Math.max(worst[0], WORST_STALL.get());
+            lastTurn = turn;
+            if (turn >= 2 && worst[1] == 0) {
+                worst[1] = 1;
+                paintBench("partida assistida");
+            }
+        }
+        System.out.printf("PERF partida assistida: %d turnos em %.0f s, %s, %d travadas >100 ms, pior %d ms%n",
+            lastTurn, (System.nanoTime() - start) / 1e9, game.isGameOver() ? "terminou" : "não terminou",
+            slow, worst[0]);
+    }
+
+    private static forge.screens.home.VLobby vLobbyOf(Object view) {
+        try {
+            java.lang.reflect.Field f = view.getClass().getDeclaredField("vLobby");
+            f.setAccessible(true);
+            return (forge.screens.home.VLobby) f.get(view);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void lobby(String name, EDocID id, forge.screens.home.VLobby lobby) throws Exception {
+        long t = phase();
+        edt(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(id));
+        idle();
+        report("abrir " + name + " (1ª vez)", t);
+        final String[] info = new String[1];
+        edt(() -> {
+            StringBuilder b = new StringBuilder();
+            for (forge.screens.home.PlayerPanel p : lobby.getPlayerPanels()) {
+                b.append(b.length() == 0 ? "" : ", ").append(p.isShowing() ? "visível" : "oculto");
+            }
+            info[0] = lobby.getPlayerPanels().size() + " jogadores (" + b + ")";
+        });
+        System.out.println("PERF   " + name + ": " + info[0]);
     }
 
     /** Repaints the whole window off screen and prints the average time of one repaint. */
