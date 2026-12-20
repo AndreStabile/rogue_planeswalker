@@ -78,6 +78,11 @@ public final class RogueHubPanel extends JPanel {
     private Target hovered;
     private final Map<Target, Shape> hits = new HashMap<>();
     private final Map<String, BufferedImage> arts = new HashMap<>();
+    /** This opening's Art Card on the "New run" banner, its blurred copy, credit and place. */
+    private BufferedImage artImage;
+    private BufferedImage artBlur;
+    private String artCredit;
+    private Rectangle artSlot;
 
     public RogueHubPanel() {
         setOpaque(false);
@@ -121,7 +126,7 @@ public final class RogueHubPanel extends JPanel {
         actions = actions0;
     }
 
-    /** The run's planeswalker, or null when the banner is the "New run" call (all five of them). */
+    /** The run's planeswalker, or null when the banner is the "New run" call. */
     public String heroCard() {
         return state.runCard;
     }
@@ -292,6 +297,7 @@ public final class RogueHubPanel extends JPanel {
     }
 
     private void paintHero(final Graphics2D g, final Rectangle r) {
+        artSlot = null;
         final String card = heroCard();
         final boolean running = state.runCard != null;
         final Shape frame = new RoundRectangle2D.Float(r.x, r.y, r.width, r.height, 14, 14);
@@ -302,8 +308,11 @@ public final class RogueHubPanel extends JPanel {
         final BufferedImage art = card == null ? null : art(card);
         if (art != null) {
             drawCover(c, art, r);
-        } else if (!running && !state.roster.isEmpty()) {
-            paintLineup(c, r, Math.min(130, r.height / 3));
+        } else if (!running && artCard() != null && isLandscape(artCard())) {
+            // a landscape art (most Art Cards): the whole banner, without the card's black border
+            drawCover(c, artCardInner(artCard()), r);
+        } else if (!running && artCard() != null) {
+            paintArtCard(c, r, artCard());
         } else {
             c.setPaint(new GradientPaint(r.x, r.y, new Color(44, 36, 30), r.x + r.width, r.y + r.height, RogueBrand.NIGHT));
             c.fill(r);
@@ -335,13 +344,22 @@ public final class RogueHubPanel extends JPanel {
             title = RogueStandard.message("lblRogueHubNewRun");
             line = RogueStandard.message("lblRogueHubNewRunText");
         }
+        final int textW = artSlot == null ? cap.width - 70 : artSlot.x - cap.x - 50;
         c.setFont(serif(30));
         c.setColor(GOLD_LIGHT);
         c.drawString(title, cap.x + 26, cap.y + 44);
         c.setFont(sans(16, false));
         c.setColor(RogueBrand.TEXT);
-        drawWrapped(c, line, cap.x + 26, cap.y + 72, cap.width - 70, 2);
+        drawWrapped(c, line, cap.x + 26, cap.y + 72, textW, 2);
+        if (!running && artCard() != null && artCredit != null) {
+            c.setFont(sans(12, false));
+            c.setColor(new Color(232, 224, 210, 150));
+            drawWrapped(c, artCredit, cap.x + 26, cap.y + capH - 12, textW, 1);
+        }
         c.dispose();
+        if (artSlot != null) {
+            paintArtCardFront(g, artSlot, artCard());
+        }
 
         g.setStroke(new BasicStroke(2f));
         g.setColor(hovered == Target.HERO ? RogueBrand.ARCANE : RogueBrand.BRONZE);
@@ -351,77 +369,93 @@ public final class RogueHubPanel extends JPanel {
     }
 
     /**
-     * The "New run" banner's picture: the five planeswalker cards side by side over their blurred
-     * art, the middle one raised and marked in cobalt, like the character choice it leads to.
+     * The "New run" banner's picture: this opening's Art Card over a blurred, darkened copy of
+     * itself. The card itself is drawn whole on the right, after the caption, by paintArtCardFront.
      */
-    private void paintLineup(final Graphics2D g, final Rectangle r, final int capH) {
-        final int n = state.roster.size();
-        final BufferedImage backdrop = art(state.roster.get(n / 2)[0]);
+    private void paintArtCard(final Graphics2D g, final Rectangle r, final BufferedImage img) {
         g.setColor(new Color(16, 13, 12));
         g.fill(r);
-        if (backdrop != null) {
-            // a cheap blur: shrink the art a lot, then stretch it back with smoothing
-            final BufferedImage tiny = new BufferedImage(Math.max(1, backdrop.getWidth() / 14),
-                    Math.max(1, backdrop.getHeight() / 14), BufferedImage.TYPE_INT_RGB);
-            final Graphics2D t = tiny.createGraphics();
-            t.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            t.drawImage(backdrop, 0, 0, tiny.getWidth(), tiny.getHeight(), null);
-            t.dispose();
-            drawCover(g, tiny, r);
-            g.setColor(new Color(10, 8, 8, 150));
-            g.fill(r);
-        }
-        // as on the character choice: the first planeswalker in the middle, the rest around it
-        final int areaH = r.height - capH - 40;
-        final int gap = 14;
-        final float ratio = 0.716f;
-        final float small = 0.84f;
-        final int fitH = (int) ((r.width - 60 - gap * (n - 1)) / (ratio * (1 + small * (n - 1))));
-        final int bigH = Math.min((int) (areaH * 0.92), fitH);
-        final int smallH = Math.round(bigH * small);
-        final int bigW = Math.round(bigH * ratio);
-        final int smallW = Math.round(smallH * ratio);
-        final int total = bigW + smallW * (n - 1) + gap * (n - 1);
-        final int centerY = r.y + 20 + areaH / 2;
-        final Rectangle[] slots = new Rectangle[n];
-        int x = r.x + (r.width - total) / 2;
-        for (int i = 0; i < n; i++) {
-            final boolean big = i == n / 2;
-            final int w = big ? bigW : smallW;
-            final int h = big ? bigH : smallH;
-            slots[i] = new Rectangle(x, centerY - h / 2, w, h);
-            x += w + gap;
-        }
-        for (int i = 0; i < n; i++) {
-            final Rectangle slot = slots[i];
-            final String[] entry = state.roster.get((i - n / 2 + n) % n);
-            final boolean big = i == n / 2;
-            if (big) {
-                g.setColor(new Color(96, 112, 255, 80));
-                g.setStroke(new BasicStroke(12f));
-                g.drawRoundRect(slot.x - 3, slot.y - 3, slot.width + 6, slot.height + 6, 14, 14);
-                g.setStroke(new BasicStroke(1f));
+        if (artBlur == null) {
+            // the art without the card's black border, shrunk a lot and stretched back: a cheap blur
+            final BufferedImage inner = artCardInner(img);
+            BufferedImage step = scaled(inner, Math.max(1, inner.getWidth() / 24), Math.max(1, inner.getHeight() / 24));
+            // stretched back in doubling steps, so the blur is soft instead of blocky
+            while (step.getWidth() < inner.getWidth() / 2) {
+                step = scaled(step, step.getWidth() * 2, step.getHeight() * 2);
             }
-            final BufferedImage img = fullCard(entry[0]);
-            if (img != null) {
-                g.drawImage(img, slot.x, slot.y, slot.width, slot.height, null);
-            } else {
-                g.setColor(new Color(40, 34, 30));
-                g.fillRoundRect(slot.x, slot.y, slot.width, slot.height, 12, 12);
-                g.setColor(RogueBrand.GOLD);
-                g.setFont(serif(14));
-                drawWrapped(g, entry[1], slot.x + 10, slot.y + 26, slot.width - 20, 3);
-            }
-            if (big) {
-                g.setColor(new Color(130, 146, 255, 235));
-                g.setStroke(new BasicStroke(3f));
-                g.drawRoundRect(slot.x - 3, slot.y - 3, slot.width + 6, slot.height + 6, 14, 14);
-                g.setStroke(new BasicStroke(1f));
-            } else {
-                g.setColor(new Color(0, 0, 0, 60));
-                g.fillRect(slot.x, slot.y, slot.width, slot.height);
-            }
+            artBlur = step;
         }
+        drawCover(g, artBlur, r);
+        g.setColor(new Color(10, 8, 8, 130));
+        g.fill(r);
+        artSlot = artCardSlot(r, img.getWidth(), img.getHeight());
+    }
+
+    static boolean isLandscape(final BufferedImage img) {
+        return img.getWidth() > img.getHeight();
+    }
+
+    /** The Art Card without its black border and round corners. */
+    static BufferedImage artCardInner(final BufferedImage img) {
+        final int bx = Math.max(1, img.getWidth() * 4 / 100);
+        final int by = Math.max(1, img.getHeight() * 4 / 100);
+        return img.getSubimage(bx, by, img.getWidth() - bx * 2, img.getHeight() - by * 2);
+    }
+
+    private static BufferedImage scaled(final BufferedImage img, final int w, final int h) {
+        final BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        final Graphics2D t = out.createGraphics();
+        t.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        t.drawImage(img, 0, 0, w, h, null);
+        t.dispose();
+        return out;
+    }
+
+    /** Where the Art Card stands on the banner: as tall as it allows, on the right. */
+    static Rectangle artCardSlot(final Rectangle r, final int imgW, final int imgH) {
+        final int margin = Math.max(16, r.height / 22);
+        int h = r.height - margin * 2;
+        int w = Math.round(h * imgW / (float) imgH);
+        if (w > r.width * 0.45f) {
+            w = Math.round(r.width * 0.45f);
+            h = Math.round(w * imgH / (float) imgW);
+        }
+        return new Rectangle(r.x + r.width - w - margin * 2, r.y + (r.height - h) / 2, w, h);
+    }
+
+    /** The Art Card itself, whole, with an arcane glow, and its credit under the caption text. */
+    private void paintArtCardFront(final Graphics2D g, final Rectangle slot, final BufferedImage img) {
+        final int arc = Math.max(8, Math.round(slot.width * 0.05f));
+        for (int i = 4; i >= 1; i--) {
+            g.setColor(new Color(96, 112, 255, 22 + (4 - i) * 14));
+            g.setStroke(new BasicStroke(i * 4f));
+            g.drawRoundRect(slot.x, slot.y, slot.width, slot.height, arc, arc);
+        }
+        g.setStroke(new BasicStroke(1f));
+        final Graphics2D c = (Graphics2D) g.create();
+        c.clip(new RoundRectangle2D.Float(slot.x, slot.y, slot.width, slot.height, arc, arc));
+        c.drawImage(img, slot.x, slot.y, slot.width, slot.height, null);
+        c.dispose();
+        g.setColor(new Color(130, 146, 255, 200));
+        g.setStroke(new BasicStroke(2f));
+        g.drawRoundRect(slot.x, slot.y, slot.width, slot.height, arc, arc);
+        g.setStroke(new BasicStroke(1f));
+    }
+
+    /** Shows an Art Card on the banner (null removes it). */
+    public void setArtCard(final BufferedImage image, final String name, final String artist) {
+        artImage = image;
+        artBlur = null;
+        artCredit = image == null ? null : RogueStandard.message("lblRogueHubArtCredit", name, artist);
+        repaint();
+    }
+
+    public boolean hasArtCard() {
+        return artImage != null;
+    }
+
+    private BufferedImage artCard() {
+        return artImage;
     }
 
     private void paintShortcuts(final Graphics2D g, final Rectangle r) {
@@ -607,33 +641,6 @@ public final class RogueHubPanel extends JPanel {
     }
 
     // ------------------------------------------------------------------ helpers
-
-    private final Map<String, BufferedImage> fulls = new HashMap<>();
-
-    /** The whole card image, cached; fetched when missing, then the screen repaints. */
-    private BufferedImage fullCard(final String cardName) {
-        if (fulls.containsKey(cardName)) {
-            return fulls.get(cardName);
-        }
-        BufferedImage image = null;
-        try {
-            final PaperCard card = FModel.getMagicDb().getCommonCards().getCard(cardName);
-            if (card != null) {
-                image = CardUtil.getCardImageAndFetchIfNeeded(card.getImageKey(false), () ->
-                        javax.swing.SwingUtilities.invokeLater(() -> {
-                            fulls.remove(cardName);
-                            repaint();
-                        }));
-                if (image != null && forge.ImageCache.isDefaultImage(image)) {
-                    image = null;
-                }
-            }
-        } catch (final Exception e) {
-            image = null;
-        }
-        fulls.put(cardName, image);
-        return image;
-    }
 
     /** The card's art box, cached; fetched when missing, then the screen repaints. */
     private BufferedImage art(final String cardName) {

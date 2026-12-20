@@ -1,0 +1,229 @@
+package forge.screens.home.rogue;
+
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.function.Predicate;
+
+import forge.localinstance.properties.ForgeConstants;
+
+/**
+ * The Art Cards (Art Series) shown on the home screen's "New run" banner: one drawn at random
+ * each time the game opens. Images come from Scryfall the first time and are kept in the cache,
+ * so the next openings are instant and still work offline.
+ */
+public final class RogueArtCards {
+  /** The list, made by tools/marca-rogue/listar-art-cards.py. */
+  public static final String LIST = "art-cards.txt";
+
+  private static Choice current;
+
+  private RogueArtCards() {
+  }
+
+  /** One Art Card: its set, number, name, artist and image address. */
+  public static final class Entry {
+    public final String set;
+    public final String number;
+    public final String name;
+    public final String artist;
+    public final String url;
+    /** Most Art Cards print a landscape art sideways: the turn (counter-clockwise) that stands it up. */
+    public final int turn;
+
+    Entry(String set, String number, String name, String artist, String url, int turn) {
+      this.set = set;
+      this.number = number;
+      this.name = name;
+      this.artist = artist;
+      this.url = url;
+      this.turn = turn;
+    }
+
+    /** The cached image's file name, safe on every system. */
+    public String fileName() {
+      return (set + "-" + number).replaceAll("[^A-Za-z0-9._-]", "_") + ".jpg";
+    }
+
+    @Override
+    public String toString() {
+      return set + "/" + number + " " + name;
+    }
+  }
+
+  /** What to show now and what to fetch: either may be null. */
+  public static final class Choice {
+    public final Entry show;
+    public final Entry fetch;
+
+    Choice(Entry show, Entry fetch) {
+      this.show = show;
+      this.fetch = fetch;
+    }
+  }
+
+  /** Reads the list: one "set|number|name|artist|url|turn" per line; # starts a comment. */
+  public static List<Entry> parse(Reader in) throws IOException {
+    List<Entry> out = new ArrayList<>();
+    BufferedReader r = new BufferedReader(in);
+    String line;
+    while ((line = r.readLine()) != null) {
+      line = line.trim();
+      if (line.isEmpty() || line.startsWith("#")) {
+        continue;
+      }
+      String[] p = line.split("\\|", -1);
+      if (p.length < 5 || !p[4].startsWith("https://")) {
+        continue;
+      }
+      int turn = p.length > 5 && !p[5].isEmpty() ? Integer.parseInt(p[5].trim()) : 0;
+      if (turn != 0 && turn != 90 && turn != 270) {
+        continue;
+      }
+      out.add(new Entry(p[0], p[1], p[2], p[3], p[4], turn));
+    }
+    return out;
+  }
+
+  /** The list shipped with the game, or an empty one when it is missing. */
+  public static List<Entry> load() {
+    File file = new File(ForgeConstants.RES_DIR, "rogue/ui/brand/" + LIST);
+    if (!file.isFile()) {
+      return Collections.emptyList();
+    }
+    try (Reader in = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
+      return parse(in);
+    } catch (IOException e) {
+      return Collections.emptyList();
+    }
+  }
+
+  /**
+   * Draws this opening's Art Card. When it is already cached it shows right away. Otherwise a
+   * random cached one shows now (if any) and the drawn one is fetched: it shows when it arrives
+   * if nothing else could, and otherwise is ready for a later opening.
+   */
+  public static Choice choose(List<Entry> all, Random rnd, Predicate<Entry> cached) {
+    if (all.isEmpty()) {
+      return new Choice(null, null);
+    }
+    Entry drawn = all.get(rnd.nextInt(all.size()));
+    if (cached.test(drawn)) {
+      return new Choice(drawn, null);
+    }
+    List<Entry> ready = new ArrayList<>();
+    for (Entry e : all) {
+      if (cached.test(e)) {
+        ready.add(e);
+      }
+    }
+    Entry now = ready.isEmpty() ? null : ready.get(rnd.nextInt(ready.size()));
+    return new Choice(now, drawn);
+  }
+
+  /** Up to n random cards not cached yet, besides the one drawn: fetched too, so the choice grows fast. */
+  public static List<Entry> more(List<Entry> all, Random rnd, Predicate<Entry> cached, Entry besides, int n) {
+    List<Entry> missing = new ArrayList<>();
+    for (Entry e : all) {
+      if (e != besides && !cached.test(e)) {
+        missing.add(e);
+      }
+    }
+    Collections.shuffle(missing, rnd);
+    return new ArrayList<>(missing.subList(0, Math.min(n, missing.size())));
+  }
+
+  /** The image with its art standing up: turned counter-clockwise by 0, 90 or 270 degrees. */
+  public static BufferedImage upright(BufferedImage img, int turn) {
+    if (turn != 90 && turn != 270) {
+      return img;
+    }
+    int w = img.getWidth();
+    int h = img.getHeight();
+    BufferedImage out = new BufferedImage(h, w, BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = out.createGraphics();
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+    if (turn == 90) {
+      g.translate(0, w); // (x, y) -> (y, w - x)
+      g.rotate(-Math.PI / 2);
+    } else {
+      g.translate(h, 0); // (x, y) -> (h - y, x)
+      g.rotate(Math.PI / 2);
+    }
+    g.drawImage(img, 0, 0, null);
+    g.dispose();
+    return out;
+  }
+
+  /** The folder the images are kept in. */
+  public static File cacheDir() {
+    return new File(ForgeConstants.CACHE_DIR, "rogue-art");
+  }
+
+  public static File fileOf(Entry e) {
+    return new File(cacheDir(), e.fileName());
+  }
+
+  /** This opening's choice, drawn once per launch. */
+  public static synchronized Choice current() {
+    if (current == null) {
+      current = choose(load(), new Random(), RogueArtCards::isCached);
+    }
+    return current;
+  }
+
+  /** A few more cards to fetch in the background this opening, for the next ones. */
+  public static List<Entry> moreToFetch(int n) {
+    return more(load(), new Random(), RogueArtCards::isCached, current().fetch, n);
+  }
+
+  public static boolean isCached(Entry e) {
+    return fileOf(e).length() > 0;
+  }
+
+  /** Fetches an image into the cache; true when it is there afterwards. */
+  public static boolean fetch(Entry e) {
+    File target = fileOf(e);
+    if (target.length() > 0) {
+      return true;
+    }
+    File dir = target.getParentFile();
+    if (!dir.isDirectory() && !dir.mkdirs()) {
+      return false;
+    }
+    File part = new File(dir, e.fileName() + ".part");
+    try {
+      HttpURLConnection conn = (HttpURLConnection) new URL(e.url).openConnection();
+      conn.setConnectTimeout(8000);
+      conn.setReadTimeout(15000);
+      conn.setRequestProperty("User-Agent", "RoguePlaneswalker/1.0 (Forge)");
+      conn.setRequestProperty("Accept", "image/*");
+      if (conn.getResponseCode() != 200) {
+        return false;
+      }
+      try (InputStream in = conn.getInputStream()) {
+        Files.copy(in, part.toPath(), StandardCopyOption.REPLACE_EXISTING);
+      }
+      Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+      return target.length() > 0;
+    } catch (IOException | RuntimeException ex) {
+      part.delete();
+      return false;
+    }
+  }
+}
