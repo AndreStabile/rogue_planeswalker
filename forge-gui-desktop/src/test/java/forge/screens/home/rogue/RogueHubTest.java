@@ -111,7 +111,6 @@ public class RogueHubTest extends AITest {
 
         RogueHubPanel panel = paintedPanel(state);
         assertEquals(panel.heroCard(), state.runCard, "the banner shows the run's planeswalker");
-        assertNull(panel.boundsOf(RogueHubPanel.Target.NEXT), "no arrows while a run is in progress");
     }
 
     @Test
@@ -124,25 +123,20 @@ public class RogueHubTest extends AITest {
 
         Rectangle play = panel.boundsOf(RogueHubPanel.Target.PLAY);
         assertNotNull(play);
-        assertTrue(play.x > 1000 && play.y > 700, "Play sits bottom right: " + play);
+        assertTrue(play.x > 1000 && play.y > 700, "the call sits bottom right: " + play);
         assertEquals(panel.targetAt(play.x + play.width / 2, play.y + play.height / 2), RogueHubPanel.Target.PLAY);
-
-        String first = panel.heroCard();
-        panel.click(RogueHubPanel.Target.NEXT);
-        assertNotEquals(panel.heroCard(), first, "the arrows go through the planeswalkers");
-        panel.click(RogueHubPanel.Target.PREVIOUS);
-        assertEquals(panel.heroCard(), first);
-        assertTrue(opened.isEmpty(), "the arrows open nothing");
+        assertNull(panel.heroCard(), "with no run the banner is the New run call, not one planeswalker");
 
         panel.click(RogueHubPanel.Target.CODEX);
         assertTrue(opened.isEmpty(), "Codex is locked until the first run ends");
 
+        panel.click(RogueHubPanel.Target.HERO);
         panel.click(RogueHubPanel.Target.PLAY);
-        assertEquals(opened, List.of("PLAY:" + first), "Play starts with the planeswalker on the banner");
+        assertEquals(opened, List.of("HERO:null", "PLAY:null"), "both open the character choice for a new run");
 
         state.tabsUnlocked = true;
         panel.click(RogueHubPanel.Target.CODEX);
-        assertEquals(opened.get(1), "CODEX:" + first);
+        assertEquals(opened.get(2), "CODEX:null");
     }
 
     @Test

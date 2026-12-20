@@ -41,7 +41,7 @@ public final class RogueHubPanel extends JPanel {
     private static final long serialVersionUID = 1L;
 
     /** A clickable part of the screen. */
-    public enum Target { HOME, NEW_RUN, CODEX, AETHER, HISTORY, SETTINGS, HERO, PREVIOUS, NEXT, PLAY }
+    public enum Target { HOME, NEW_RUN, CODEX, AETHER, HISTORY, SETTINGS, HERO, PLAY }
 
     /** What the screen shows; built by the controller from the run and the saved progress. */
     public static final class State {
@@ -75,7 +75,6 @@ public final class RogueHubPanel extends JPanel {
 
     private State state = new State();
     private Actions actions = (t, c) -> { };
-    private int heroIndex;
     private Target hovered;
     private final Map<Target, Shape> hits = new HashMap<>();
     private final Map<String, BufferedImage> arts = new HashMap<>();
@@ -111,9 +110,6 @@ public final class RogueHubPanel extends JPanel {
 
     public void setState(final State state0) {
         state = state0 == null ? new State() : state0;
-        if (heroIndex >= state.roster.size()) {
-            heroIndex = 0;
-        }
         repaint();
     }
 
@@ -125,12 +121,9 @@ public final class RogueHubPanel extends JPanel {
         actions = actions0;
     }
 
-    /** The planeswalker the banner shows: the run's, else the one picked with the arrows. */
+    /** The run's planeswalker, or null when the banner is the "New run" call (all five of them). */
     public String heroCard() {
-        if (state.runCard != null) {
-            return state.runCard;
-        }
-        return state.roster.isEmpty() ? null : state.roster.get(heroIndex)[0];
+        return state.runCard;
     }
 
     /** Where a target was last painted, or null when it is not on screen. */
@@ -151,14 +144,6 @@ public final class RogueHubPanel extends JPanel {
     /** Does what a click on the target does. */
     public void click(final Target target) {
         if (target == null) {
-            return;
-        }
-        if (target == Target.PREVIOUS || target == Target.NEXT) {
-            if (!state.roster.isEmpty()) {
-                final int n = state.roster.size();
-                heroIndex = (heroIndex + (target == Target.NEXT ? 1 : n - 1)) % n;
-                repaint();
-            }
             return;
         }
         if (!state.tabsUnlocked && (target == Target.CODEX || target == Target.AETHER || target == Target.HISTORY)) {
@@ -317,6 +302,8 @@ public final class RogueHubPanel extends JPanel {
         final BufferedImage art = card == null ? null : art(card);
         if (art != null) {
             drawCover(c, art, r);
+        } else if (!running && !state.roster.isEmpty()) {
+            paintLineup(c, r, Math.min(130, r.height / 3));
         } else {
             c.setPaint(new GradientPaint(r.x, r.y, new Color(44, 36, 30), r.x + r.width, r.y + r.height, RogueBrand.NIGHT));
             c.fill(r);
@@ -343,13 +330,10 @@ public final class RogueHubPanel extends JPanel {
         if (running) {
             title = RogueStandard.message("lblRogueHubContinueTitle");
             line = state.runLine == null ? "" : state.runLine;
-        } else if (card != null) {
-            final String[] entry = state.roster.get(heroIndex);
-            title = entry[1];
-            line = entry[2];
         } else {
+            // the opening call: a new run, for any of the planeswalkers shown above
             title = RogueStandard.message("lblRogueHubNewRun");
-            line = "";
+            line = RogueStandard.message("lblRogueHubNewRunText");
         }
         c.setFont(serif(30));
         c.setColor(GOLD_LIGHT);
@@ -364,32 +348,80 @@ public final class RogueHubPanel extends JPanel {
         g.draw(frame);
         g.setStroke(new BasicStroke(1f));
 
-        // arrows and page dots while choosing (as on the reference's carousel)
-        if (!running && state.roster.size() > 1) {
-            final int ay = r.y + (r.height - capH) / 2;
-            paintArrow(g, r.x + 16, ay, false, hovered == Target.PREVIOUS);
-            paintArrow(g, r.x + r.width - 16 - 34, ay, true, hovered == Target.NEXT);
-            hits.put(Target.PREVIOUS, new Rectangle(r.x + 6, ay - 30, 54, 60));
-            hits.put(Target.NEXT, new Rectangle(r.x + r.width - 60, ay - 30, 54, 60));
-            final int n = state.roster.size();
-            final int dx = r.x + r.width / 2 - n * 8;
-            for (int i = 0; i < n; i++) {
-                g.setColor(i == heroIndex ? RogueBrand.EMBER : new Color(255, 255, 255, 90));
-                g.fillOval(dx + i * 16, cap.y - 16, 8, 8);
-            }
-        }
     }
 
-    private static void paintArrow(final Graphics2D g, final int x, final int cy, final boolean right, final boolean hover) {
-        final int s = 34;
-        g.setColor(new Color(0, 0, 0, hover ? 200 : 140));
-        g.fillOval(x, cy - s / 2, s, s);
-        g.setColor(hover ? GOLD_LIGHT : RogueBrand.TEXT);
-        final int m = x + s / 2;
-        final Polygon p = right
-                ? new Polygon(new int[] {m - 5, m + 7, m - 5}, new int[] {cy - 9, cy, cy + 9}, 3)
-                : new Polygon(new int[] {m + 5, m - 7, m + 5}, new int[] {cy - 9, cy, cy + 9}, 3);
-        g.fill(p);
+    /**
+     * The "New run" banner's picture: the five planeswalker cards side by side over their blurred
+     * art, the middle one raised and marked in cobalt, like the character choice it leads to.
+     */
+    private void paintLineup(final Graphics2D g, final Rectangle r, final int capH) {
+        final int n = state.roster.size();
+        final BufferedImage backdrop = art(state.roster.get(n / 2)[0]);
+        g.setColor(new Color(16, 13, 12));
+        g.fill(r);
+        if (backdrop != null) {
+            // a cheap blur: shrink the art a lot, then stretch it back with smoothing
+            final BufferedImage tiny = new BufferedImage(Math.max(1, backdrop.getWidth() / 14),
+                    Math.max(1, backdrop.getHeight() / 14), BufferedImage.TYPE_INT_RGB);
+            final Graphics2D t = tiny.createGraphics();
+            t.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            t.drawImage(backdrop, 0, 0, tiny.getWidth(), tiny.getHeight(), null);
+            t.dispose();
+            drawCover(g, tiny, r);
+            g.setColor(new Color(10, 8, 8, 150));
+            g.fill(r);
+        }
+        // as on the character choice: the first planeswalker in the middle, the rest around it
+        final int areaH = r.height - capH - 40;
+        final int gap = 14;
+        final float ratio = 0.716f;
+        final float small = 0.84f;
+        final int fitH = (int) ((r.width - 60 - gap * (n - 1)) / (ratio * (1 + small * (n - 1))));
+        final int bigH = Math.min((int) (areaH * 0.92), fitH);
+        final int smallH = Math.round(bigH * small);
+        final int bigW = Math.round(bigH * ratio);
+        final int smallW = Math.round(smallH * ratio);
+        final int total = bigW + smallW * (n - 1) + gap * (n - 1);
+        final int centerY = r.y + 20 + areaH / 2;
+        final Rectangle[] slots = new Rectangle[n];
+        int x = r.x + (r.width - total) / 2;
+        for (int i = 0; i < n; i++) {
+            final boolean big = i == n / 2;
+            final int w = big ? bigW : smallW;
+            final int h = big ? bigH : smallH;
+            slots[i] = new Rectangle(x, centerY - h / 2, w, h);
+            x += w + gap;
+        }
+        for (int i = 0; i < n; i++) {
+            final Rectangle slot = slots[i];
+            final String[] entry = state.roster.get((i - n / 2 + n) % n);
+            final boolean big = i == n / 2;
+            if (big) {
+                g.setColor(new Color(96, 112, 255, 80));
+                g.setStroke(new BasicStroke(12f));
+                g.drawRoundRect(slot.x - 3, slot.y - 3, slot.width + 6, slot.height + 6, 14, 14);
+                g.setStroke(new BasicStroke(1f));
+            }
+            final BufferedImage img = fullCard(entry[0]);
+            if (img != null) {
+                g.drawImage(img, slot.x, slot.y, slot.width, slot.height, null);
+            } else {
+                g.setColor(new Color(40, 34, 30));
+                g.fillRoundRect(slot.x, slot.y, slot.width, slot.height, 12, 12);
+                g.setColor(RogueBrand.GOLD);
+                g.setFont(serif(14));
+                drawWrapped(g, entry[1], slot.x + 10, slot.y + 26, slot.width - 20, 3);
+            }
+            if (big) {
+                g.setColor(new Color(130, 146, 255, 235));
+                g.setStroke(new BasicStroke(3f));
+                g.drawRoundRect(slot.x - 3, slot.y - 3, slot.width + 6, slot.height + 6, 14, 14);
+                g.setStroke(new BasicStroke(1f));
+            } else {
+                g.setColor(new Color(0, 0, 0, 60));
+                g.fillRect(slot.x, slot.y, slot.width, slot.height);
+            }
+        }
     }
 
     private void paintShortcuts(final Graphics2D g, final Rectangle r) {
@@ -536,7 +568,7 @@ public final class RogueHubPanel extends JPanel {
         c.setStroke(new BasicStroke(1.5f));
         c.draw(shape);
         c.setFont(serif(26));
-        final String label = RogueStandard.message(running ? "lblRogueHubContinue" : "lblRogueHubPlay");
+        final String label = RogueStandard.message(running ? "lblRogueHubContinue" : "lblRogueHubNewRun");
         final FontMetrics fm = c.getFontMetrics();
         c.setColor(new Color(60, 20, 4, 160));
         c.drawString(label, btn.x + (btn.width - fm.stringWidth(label)) / 2 + 1, btn.y + 37);
@@ -575,6 +607,33 @@ public final class RogueHubPanel extends JPanel {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private final Map<String, BufferedImage> fulls = new HashMap<>();
+
+    /** The whole card image, cached; fetched when missing, then the screen repaints. */
+    private BufferedImage fullCard(final String cardName) {
+        if (fulls.containsKey(cardName)) {
+            return fulls.get(cardName);
+        }
+        BufferedImage image = null;
+        try {
+            final PaperCard card = FModel.getMagicDb().getCommonCards().getCard(cardName);
+            if (card != null) {
+                image = CardUtil.getCardImageAndFetchIfNeeded(card.getImageKey(false), () ->
+                        javax.swing.SwingUtilities.invokeLater(() -> {
+                            fulls.remove(cardName);
+                            repaint();
+                        }));
+                if (image != null && forge.ImageCache.isDefaultImage(image)) {
+                    image = null;
+                }
+            }
+        } catch (final Exception e) {
+            image = null;
+        }
+        fulls.put(cardName, image);
+        return image;
+    }
 
     /** The card's art box, cached; fetched when missing, then the screen repaints. */
     private BufferedImage art(final String cardName) {
