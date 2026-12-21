@@ -143,4 +143,45 @@ public class RogueArtCardsTest extends AITest {
             assertTrue(c.getRed() > 230 && c.getGreen() < 40 && c.getBlue() > 180, "the art reaches x=" + x + ": " + c);
         }
     }
+
+    @Test
+    public void everyPlaneswalkerHasAnArtCardOnTheCharacterChoice() throws Exception {
+        File file = new File("../forge-gui/res/rogue/ui/brand/" + RogueArtCards.CHARACTERS);
+        java.util.Map<String, RogueArtCards.CharacterArt> arts;
+        try (StringReader in = new StringReader(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8))) {
+            arts = RogueArtCards.parseCharacters(in);
+        }
+        int checked = 0;
+        for (forge.gamemodes.rogue.RogueDeck deck : forge.gamemodes.rogue.RogueConfig.loadRogueDecks()) {
+            if (!deck.isStandard()) {
+                continue;
+            }
+            String card = deck.getStartDeck().getCommanders().get(0).getName();
+            RogueArtCards.CharacterArt art = arts.get(card);
+            assertNotNull(art, "an Art Card for " + card);
+            assertTrue(art.entry.set.startsWith("a"), "an Art Series card: " + art.entry);
+            assertTrue(art.entry.url.startsWith("https://cards.scryfall.io/large/front/"), art.entry.toString());
+            checked++;
+        }
+        assertEquals(checked, 5, "Ajani, Jace, Liliana, Chandra and Garruk");
+    }
+
+    @Test
+    public void aLyingArtIsCutToACardAroundItsFocus() {
+        // a lying art card: once stood up it is 936 wide and 672 tall, red on the left third
+        BufferedImage card = new BufferedImage(672, 936, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = card.createGraphics();
+        g.setColor(Color.RED);
+        g.fillRect(0, 624, 672, 312); // the bottom of the card becomes the left once turned clockwise
+        g.dispose();
+        BufferedImage up = RogueArtCards.upright(card, 270);
+        assertEquals(up.getRGB(10, 300) & 0xFFFFFF, 0xFF0000, "red on the left after turning");
+        BufferedImage cut = RogueArtCards.portrait(card, 270, 0.0);
+        assertEquals(cut.getHeight(), 672);
+        assertEquals(cut.getWidth(), Math.round(672 * 2.5f / 3.5f), "a card's shape");
+        assertEquals(cut.getRGB(10, 300) & 0xFFFFFF, 0xFF0000, "focus 0 keeps the left edge");
+        BufferedImage right = RogueArtCards.portrait(card, 270, 1.0);
+        assertNotEquals(right.getRGB(right.getWidth() - 10, 300) & 0xFFFFFF, 0xFF0000, "focus 1 keeps the right edge");
+        assertSame(RogueArtCards.portrait(card, 0, 0.5), card, "an upright Art Card stays whole");
+    }
 }
