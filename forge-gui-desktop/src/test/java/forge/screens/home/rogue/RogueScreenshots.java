@@ -131,6 +131,11 @@ public final class RogueScreenshots {
             shot("14-partida");
             sleep(8000);
             shot("15-partida-depois");
+            if (Arrays.asList(args).contains("--salvar-layout")) {
+                // what Forge does when the player moves a divider: save the match layout as it is
+                edt(() -> forge.gui.framework.SLayoutIO.saveLayout(null));
+                sleep(2000);
+            }
             boolean lose = Arrays.asList(args).contains("--derrota");
             if (lose || Arrays.asList(args).contains("--resultado")) {
                 // one side concedes, so the screens after the match show up: the opponent with
