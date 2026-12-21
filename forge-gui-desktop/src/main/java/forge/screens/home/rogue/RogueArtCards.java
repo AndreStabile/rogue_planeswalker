@@ -262,7 +262,17 @@ public final class RogueArtCards {
     return new File(ForgeConstants.CACHE_DIR, "rogue-art");
   }
 
+  /** The cached image: the sharp one, else the smaller JPG an earlier version kept, while that one is fetched. */
   public static File fileOf(Entry e) {
+    File hd = hdFileOf(e);
+    if (hd.length() > 0) {
+      return hd;
+    }
+    File old = new File(cacheDir(), (e.set + "-" + e.number).replaceAll("[^A-Za-z0-9._-]", "_") + ".jpg");
+    return old.length() > 0 ? old : hd;
+  }
+
+  static File hdFileOf(Entry e) {
     return new File(cacheDir(), e.fileName());
   }
 
@@ -276,7 +286,8 @@ public final class RogueArtCards {
 
   /** A few more cards to fetch in the background this opening, for the next ones. */
   public static List<Entry> moreToFetch(int n) {
-    return more(load(), new Random(), RogueArtCards::isCached, current().fetch, n);
+    // cards kept only in the older, smaller JPG count as missing here, so they are fetched sharp again
+    return more(load(), new Random(), e -> hdFileOf(e).length() > 0, current().fetch, n);
   }
 
   public static boolean isCached(Entry e) {
@@ -285,7 +296,7 @@ public final class RogueArtCards {
 
   /** Fetches an image into the cache; true when it is there afterwards. */
   public static boolean fetch(Entry e) {
-    File target = fileOf(e);
+    File target = hdFileOf(e);
     if (target.length() > 0) {
       return true;
     }

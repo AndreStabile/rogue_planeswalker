@@ -216,7 +216,5 @@ public class RogueArtCardsTest extends AITest {
         BufferedImage small = RogueHubPanel.cover(art, 400, 220);
         assertEquals(small.getWidth(), 400);
         assertEquals(small.getHeight(), 220);
-        BufferedImage soft = RogueHubPanel.blurred(new BufferedImage(745, 1040, BufferedImage.TYPE_INT_RGB));
-        assertEquals(soft.getWidth(), 93, "the blurred backdrop is a small copy, cheap to keep");
     }
 }
