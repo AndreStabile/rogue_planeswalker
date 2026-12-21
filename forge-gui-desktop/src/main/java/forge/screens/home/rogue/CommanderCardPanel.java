@@ -8,7 +8,11 @@ import forge.toolbox.FSkin.SkinnedPanel;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.function.Consumer;
+import javax.imageio.ImageIO;
+import javax.swing.SwingUtilities;
 
 /**
  * Panel for displaying a commander card in the start view. Shows the commander card and allows
@@ -42,6 +46,9 @@ public class CommanderCardPanel extends SkinnedPanel {
       cardPicture.setCard(CardView.getCardForUi(commanderCard).getCurrentState(), false);
     } else {
       cardPicture.setItem(commanderCard);
+      if (commander.isStandard()) { // a Rogue Planeswalker character
+        showArtCard();
+      }
     }
     cardPicture.setOpaque(false);
     add(cardPicture);
@@ -76,6 +83,40 @@ public class CommanderCardPanel extends SkinnedPanel {
         view.getZoomUtil().showZoom(commanderCard);
       }
     });
+  }
+
+  /**
+   * In Rogue Planeswalker the choice shows the planeswalker's Art Card instead of the card (the
+   * card itself still opens with the mouse wheel). The image is fetched once, then kept.
+   */
+  private void showArtCard() {
+    RogueArtCards.CharacterArt art = RogueArtCards.characters().get(commanderCard.getName());
+    if (art == null) {
+      return;
+    }
+    if (RogueArtCards.isCached(art.entry)) {
+      setArtCard(art);
+      return;
+    }
+    Thread fetcher = new Thread(() -> {
+      if (RogueArtCards.fetch(art.entry)) {
+        SwingUtilities.invokeLater(() -> setArtCard(art));
+      }
+    }, "rogue-character-art");
+    fetcher.setDaemon(true);
+    fetcher.start();
+  }
+
+  private void setArtCard(RogueArtCards.CharacterArt art) {
+    try {
+      BufferedImage image = ImageIO.read(RogueArtCards.fileOf(art.entry));
+      if (image != null) {
+        cardPicture.setItem(RogueArtCards.portrait(image, art.entry.turn, art.focus));
+        repaint();
+      }
+    } catch (IOException e) {
+      // a damaged file: the card itself stays
+    }
   }
 
   public void setSelectionCallback(Consumer<CommanderCardPanel> callback) {

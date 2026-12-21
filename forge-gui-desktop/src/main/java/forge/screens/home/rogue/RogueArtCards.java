@@ -16,7 +16,9 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
 
@@ -166,6 +168,83 @@ public final class RogueArtCards {
       g.rotate(Math.PI / 2);
     }
     g.drawImage(img, 0, 0, null);
+    g.dispose();
+    return out;
+  }
+
+  /** The planeswalkers' Art Cards, shown on the character choice instead of their cards. */
+  public static final String CHARACTERS = "character-art.txt";
+
+  private static Map<String, CharacterArt> characters;
+
+  /** One planeswalker's Art Card, and where to centre the crop when its art lies. */
+  public static final class CharacterArt {
+    public final Entry entry;
+    public final double focus;
+
+    CharacterArt(Entry entry, double focus) {
+      this.entry = entry;
+      this.focus = focus;
+    }
+  }
+
+  /** Reads "card|set|number|name|artist|url|turn|focus" lines, keyed by the planeswalker's card. */
+  public static Map<String, CharacterArt> parseCharacters(Reader in) throws IOException {
+    Map<String, CharacterArt> out = new LinkedHashMap<>();
+    BufferedReader r = new BufferedReader(in);
+    String line;
+    while ((line = r.readLine()) != null) {
+      line = line.trim();
+      if (line.isEmpty() || line.startsWith("#")) {
+        continue;
+      }
+      String[] p = line.split("\\|", -1);
+      if (p.length < 8 || !p[5].startsWith("https://")) {
+        continue;
+      }
+      int turn = Integer.parseInt(p[6].trim());
+      if (turn != 0 && turn != 90 && turn != 270) {
+        continue;
+      }
+      double focus = Math.max(0, Math.min(1, Double.parseDouble(p[7].trim())));
+      out.put(p[0], new CharacterArt(new Entry(p[1], p[2], p[3], p[4], p[5], turn), focus));
+    }
+    return out;
+  }
+
+  /** The planeswalkers' Art Cards shipped with the game, loaded once. */
+  public static synchronized Map<String, CharacterArt> characters() {
+    if (characters == null) {
+      File file = new File(ForgeConstants.RES_DIR, "rogue/ui/brand/" + CHARACTERS);
+      characters = Collections.emptyMap();
+      if (file.isFile()) {
+        try (Reader in = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
+          characters = parseCharacters(in);
+        } catch (IOException | RuntimeException e) {
+          characters = Collections.emptyMap();
+        }
+      }
+    }
+    return characters;
+  }
+
+  /**
+   * The Art Card as a card-shaped picture: its art stood up and, when that art is wide, cropped
+   * to a card's shape around the focus (0 is the left edge, 1 the right).
+   */
+  public static BufferedImage portrait(BufferedImage img, int turn, double focus) {
+    BufferedImage up = upright(img, turn);
+    int w = up.getWidth();
+    int h = up.getHeight();
+    if (w <= h) {
+      return up; // an upright Art Card already has a card's shape
+    }
+    int cardW = Math.round(h * 2.5f / 3.5f);
+    int x = (int) Math.round(focus * w - cardW / 2.0);
+    x = Math.max(0, Math.min(w - cardW, x));
+    BufferedImage out = new BufferedImage(cardW, h, BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = out.createGraphics();
+    g.drawImage(up, 0, 0, cardW, h, x, 0, x + cardW, h, null);
     g.dispose();
     return out;
   }
