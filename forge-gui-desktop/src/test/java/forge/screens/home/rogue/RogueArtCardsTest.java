@@ -41,7 +41,7 @@ public class RogueArtCardsTest extends AITest {
         assertEquals(list.get(2).turn, 270);
         assertEquals(list.get(0).name, "Ugin, Eye of the Storms");
         assertEquals(list.get(0).artist, "Joshua Raphael");
-        assertEquals(list.get(2).fileName(), "adsk-10_.jpg", "file names stay safe on Windows");
+        assertEquals(list.get(2).fileName(), "adsk-10_-hd.img", "file names stay safe on Windows");
     }
 
     @Test
@@ -183,5 +183,40 @@ public class RogueArtCardsTest extends AITest {
         BufferedImage right = RogueArtCards.portrait(card, 270, 1.0);
         assertNotEquals(right.getRGB(right.getWidth() - 10, 300) & 0xFFFFFF, 0xFF0000, "focus 1 keeps the right edge");
         assertSame(RogueArtCards.portrait(card, 0, 0.5), card, "an upright Art Card stays whole");
+    }
+
+    @Test
+    public void theSharperPngIsAskedForEveryScryfallLargeJpg() {
+        assertEquals(RogueArtCards.hiRes("https://cards.scryfall.io/large/front/c/f/cf51.jpg?1783914999"),
+                "https://cards.scryfall.io/png/front/c/f/cf51.png");
+        assertNull(RogueArtCards.hiRes("https://example.com/large/front/a.jpg"), "only Scryfall's addresses");
+        assertNull(RogueArtCards.hiRes("https://cards.scryfall.io/png/front/a.png"), "already a PNG");
+    }
+
+    @Test
+    public void aPalettePngIsTold() throws Exception {
+        File dir = Files.createTempDirectory("rogue-png").toFile();
+        File full = new File(dir, "full.png");
+        File palette = new File(dir, "palette.png");
+        javax.imageio.ImageIO.write(new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB), "png", full);
+        javax.imageio.ImageIO.write(new BufferedImage(4, 4, BufferedImage.TYPE_BYTE_INDEXED), "png", palette);
+        assertFalse(RogueArtCards.isPalettePng(full));
+        assertTrue(RogueArtCards.isPalettePng(palette), "a 64-colour PNG bands, so the JPG is fetched instead");
+        File jpg = new File(dir, "a.jpg");
+        javax.imageio.ImageIO.write(new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB), "jpg", jpg);
+        assertFalse(RogueArtCards.isPalettePng(jpg));
+    }
+
+    @Test
+    public void theBannerArtIsScaledToTheExactScreenPixels() {
+        BufferedImage art = new BufferedImage(862, 618, BufferedImage.TYPE_INT_RGB);
+        BufferedImage big = RogueHubPanel.cover(art, 1650, 900);
+        assertEquals(big.getWidth(), 1650);
+        assertEquals(big.getHeight(), 900);
+        BufferedImage small = RogueHubPanel.cover(art, 400, 220);
+        assertEquals(small.getWidth(), 400);
+        assertEquals(small.getHeight(), 220);
+        BufferedImage soft = RogueHubPanel.blurred(new BufferedImage(745, 1040, BufferedImage.TYPE_INT_RGB));
+        assertEquals(soft.getWidth(), 93, "the blurred backdrop is a small copy, cheap to keep");
     }
 }

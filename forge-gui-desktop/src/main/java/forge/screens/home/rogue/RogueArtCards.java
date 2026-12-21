@@ -57,9 +57,17 @@ public final class RogueArtCards {
       this.turn = turn;
     }
 
-    /** The cached image's file name, safe on every system. */
+    /**
+     * The cached image's file name, safe on every system. It holds the sharper PNG when Scryfall has a
+     * full-colour one, else the large JPG; Java reads either by its content.
+     */
     public String fileName() {
-      return (set + "-" + number).replaceAll("[^A-Za-z0-9._-]", "_") + ".jpg";
+      return (set + "-" + number).replaceAll("[^A-Za-z0-9._-]", "_") + "-hd.img";
+    }
+
+    /** Scryfall's largest image (745x1040 PNG) of the same card, or null when the address is not Scryfall's. */
+    public String hiResUrl() {
+      return hiRes(url);
     }
 
     @Override
@@ -286,8 +294,50 @@ public final class RogueArtCards {
       return false;
     }
     File part = new File(dir, e.fileName() + ".part");
+    String hiRes = e.hiResUrl();
+    if (hiRes != null && download(hiRes, part, target) && !isPalettePng(target)) {
+      return true;
+    }
+    // some sets only have a 64-colour PNG, which bands: the large JPG looks better
+    return download(e.url, part, target);
+  }
+
+  /** The PNG address of a Scryfall "large" JPG, or null. */
+  static String hiRes(String url) {
+    if (url == null || !url.startsWith("https://cards.scryfall.io/large/")) {
+      return null;
+    }
+    int q = url.indexOf('?');
+    String path = q < 0 ? url : url.substring(0, q);
+    if (!path.endsWith(".jpg")) {
+      return null;
+    }
+    return "https://cards.scryfall.io/png/" + path.substring("https://cards.scryfall.io/large/".length(),
+        path.length() - 4) + ".png";
+  }
+
+  /** True for a PNG that stores a colour palette instead of full colour (byte 25 of the header is 3). */
+  static boolean isPalettePng(File f) {
+    byte[] head = new byte[26];
+    try (InputStream in = Files.newInputStream(f.toPath())) {
+      int n = 0;
+      while (n < head.length) {
+        int r = in.read(head, n, head.length - n);
+        if (r < 0) {
+          return false;
+        }
+        n += r;
+      }
+    } catch (IOException ex) {
+      return false;
+    }
+    boolean png = head[1] == 'P' && head[2] == 'N' && head[3] == 'G';
+    return png && head[25] == 3;
+  }
+
+  private static boolean download(String url, File part, File target) {
     try {
-      HttpURLConnection conn = (HttpURLConnection) new URL(e.url).openConnection();
+      HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
       conn.setConnectTimeout(8000);
       conn.setReadTimeout(15000);
       conn.setRequestProperty("User-Agent", "RoguePlaneswalker/1.0 (Forge)");
