@@ -273,6 +273,10 @@ public final class DragCell extends JPanel implements ILocalRepaint {
      * @param doc0 &emsp; {@link forge.gui.framework.IVDoc} */
     public void addDoc(final IVDoc<? extends ICDoc> doc0) {
         if (doc0 instanceof VEmptyDoc) { return; }
+        // A doc is one tab: added twice (a saved layout can list a docked zone's ID once per player),
+        // its tab would move instead of being added, and the tab index below would point past the
+        // end, which Java 17 rejects as "illegal component position"
+        if (allDocs.contains(doc0)) { return; }
         allDocs.add(doc0);
         doc0.setParentCell(this);
         pnlHead.add(doc0.getTabLabel(), "h 100%!, gap " + tabPaddingPx + "px " + tabPaddingPx + "px 0 0", allDocs.size() - 1);

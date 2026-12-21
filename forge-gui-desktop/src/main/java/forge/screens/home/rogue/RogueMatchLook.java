@@ -168,6 +168,15 @@ public final class RogueMatchLook {
         if (!isActive() || players == null) {
             return;
         }
+        try {
+            dockRelicTabs(matchUI, players);
+        } catch (final RuntimeException e) {
+            // the relic tabs are a convenience: a layout problem must never keep the match from starting
+            org.tinylog.Logger.error(e, "Could not dock the relic tabs");
+        }
+    }
+
+    private static void dockRelicTabs(final CMatchUI matchUI, final Iterable<PlayerView> players) {
         final IVDoc<? extends ICDoc> host = EDocID.REPORT_DEPENDENCIES.getDoc();
         final DragCell cell = host == null ? null : host.getParentCell();
         if (cell == null) {

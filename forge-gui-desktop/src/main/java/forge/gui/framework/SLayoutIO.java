@@ -287,6 +287,9 @@ public final class SLayoutIO {
             writer.add(EF.createAttribute("serial", layoutSerial));
             writer.add(NEWLINE);
 
+            // each ID once: the docked zones of both players share one ID (ZONE_COMMAND for the
+            // relics), and a layout that lists it twice adds the same doc twice when it loads
+            final java.util.Set<EDocID> written = java.util.EnumSet.noneOf(EDocID.class);
             for (final DragCell cell : cells) {
                 cell.updateRoughBounds();
                 RectangleOfDouble bounds = cell.getRoughBounds();
@@ -303,7 +306,9 @@ public final class SLayoutIO {
                 writer.add(NEWLINE);
 
                 for (final IVDoc<? extends ICDoc> vDoc : cell.getDocs()) {
-                    createNode(writer, Property.doc, vDoc.getDocumentID().toString());
+                    if (written.add(vDoc.getDocumentID())) {
+                        createNode(writer, Property.doc, vDoc.getDocumentID().toString());
+                    }
                 }
 
                 writer.add(TAB);
