@@ -38,21 +38,21 @@ public class RogueStandardDataGenerator extends AITest {
                      int avatar) {}
 
     static final List<Character> CHARACTERS = List.of(
-        new Character("std_ajani", MagicColor.WHITE, "Ajani, Caller of the Pride", "Go-wide, Tokens, Counters",
+        new Character("std_ajani", MagicColor.WHITE, "Ajani, Caller of the Pride", "Auras, Aggro, Removal",
             List.of("create", "token", "creatures you control get", "+1/+1 counter", "lifelink"),
-            "Rogue Standard. Ajani leads a wide army of small creatures and tokens.", 1),
-        new Character("std_jace", MagicColor.BLUE, "The Theorist, Jace Beleren", "Tempo, Flyers, Card draw",
+            "Rogue Standard. Ajani stacks auras on a few creatures until one of them wins alone.", 1),
+        new Character("std_jace", MagicColor.BLUE, "The Theorist, Jace Beleren", "Tempo, Instants, Bounce",
             List.of("flying", "return target", "draw a card", "flash", "tap target"),
-            "Rogue Standard. Jace wins in the air, bouncing threats and drawing cards.", 2),
-        new Character("std_liliana", MagicColor.BLACK, "Liliana, Dreadhorde General", "Attrition, Removal, Zombies",
+            "Rogue Standard. Jace slows the opponent with cheap spells and finishes with creatures that get cheaper.", 2),
+        new Character("std_liliana", MagicColor.BLACK, "Liliana, Dreadhorde General", "Aggro, Skeletons, Removal",
             List.of("destroy target", "dies", "loses", "sacrifice", "-"),
-            "Rogue Standard. Liliana trades resources until the opponent has nothing left.", 3),
+            "Rogue Standard. Liliana attacks early with cheap creatures and removes small blockers.", 3),
         new Character("std_chandra", MagicColor.RED, "Chandra, Torch of Defiance", "Aggro, Burn, Haste",
             List.of("haste", "damage", "first strike", "menace", "attacks"),
             "Rogue Standard. Chandra attacks early and finishes with direct damage.", 4),
-        new Character("std_garruk", MagicColor.GREEN, "Garruk, Curse Breaker", "Stompy, Big creatures, Fight",
+        new Character("std_garruk", MagicColor.GREEN, "Garruk, Curse Breaker", "Ramp, Landfall, Big creatures",
             List.of("trample", "fights", "+1/+1 counter", "reach", "power 4"),
-            "Rogue Standard. Garruk brings the biggest creatures of the format.", 5)
+            "Rogue Standard. Garruk ramps his mana and grows his creatures with every land.", 5)
     );
 
     static final List<String> PLANES = List.of("Akoum", "Bant", "Bloodhill Bastion", "Esper", "Feeding Grounds",
@@ -62,13 +62,15 @@ public class RogueStandardDataGenerator extends AITest {
         "The Zephyr Maze", "Towashi", "Undercity Reaches", "Velis Vel");
 
     /** Hand-picked starting cards: Chandra and Garruk after the first AI simulation, all five after the
-     *  character balance pass of 09/12/2026 (Rogue Planeswalker, round 3). */
+     *  character balance pass of 09/12/2026 (Rogue Planeswalker, round 3). On 22/12/2026 André asked for
+     *  real mono-colour Standard lists: each starter is now the 8 best cards of a recent winning list
+     *  (AetherHub Arena metagame, Standard Challenge), 2 copies each. */
     static final Map<String, List<String>> CURATED = Map.of(
-        "std_ajani", List.of("Hero in Training", "The Mountain-king's Return", "Rayblade Trooper", "Lita, Little Orphan Amphibian", "Momo, Playful Pet", "Novice Inspector", "Cat Collector", "Guarded Heir"),
-        "std_jace", List.of("Spectral Sailor", "Faebloom Trick", "Eject", "Plunder the Trollshaws", "Sibsig Appraiser", "Floodpits Drowner", "Falcon, Winged Wonder", "S.H.I.E.L.D. Deployment Drone"),
-        "std_liliana", List.of("Dubious Delicacy", "Arbiter of Woe", "Downwind Ambusher", "The Witch's Vanity", "Candy Grapple", "Dream Beavers", "Deep-Cavern Bat", "Infernal Vessel"),
-        "std_chandra", List.of("Terrapact Intimidator", "Burst Lightning", "Torch the Tower", "Reckless Detective", "Choco-Comet", "Explosive Prodigy", "Imodane's Recruiter", "Fiery Annihilation"),
-        "std_garruk", List.of("Frog Butler", "Hunter's Talent", "Beastbond Outcaster", "Longstalk Brawl", "Sentinel of the Nameless City", "She-Hulk, Jade Defender", "Pathfinding Axejaw", "Gingerbread Hunter")
+        "std_ajani", List.of("Flowerfoot Swordmaster", "Optimistic Scavenger", "Skyward Spider", "Sun-Spider, Nimble Webber", "Ethereal Armor", "Sheltered by Ghosts", "Shardmage's Rescue", "Seam Rip"),
+        "std_jace", List.of("Azure Beastbinder", "Namor the Sub-Mariner", "Eluge, the Shoreless Sea", "Eddymurk Crab", "Opt", "Bounce Off", "Spectral Interference", "Consult the Star Charts"),
+        "std_liliana", List.of("Forsaken Miner", "Nighthowl Pursuer", "Iridescent Vinelasher", "Desolation Prowler", "Sunset Saboteur", "Gollum, Riddle Master", "Requiting Hex", "Corpses of the Lost"),
+        "std_chandra", List.of("Hired Claw", "Stadium Headliner", "Emberheart Challenger", "Master of Barbs", "Samut, Hazoret's Champion", "Burst Lightning", "Sunspine Lynx", "Nova Hellkite"),
+        "std_garruk", List.of("Llanowar Elves", "Sazh's Chocobo", "Carnivorous Cultivator", "Bristly Bill, Spine Sower", "Mossborn Hydra", "Mightform Harmonizer", "Icetill Explorer", "Earthbender Ascension")
     );
 
     static final Map<String, String> STARTING_RELICS = Map.of(
