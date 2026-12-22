@@ -1,6 +1,6 @@
 format=standard
-description=Ajani leads a wide army of small creatures and tokens.
-theme=Go-wide, Tokens, Counters
+description=Ajani stacks auras on a few creatures until one of them wins alone.
+theme=Auras, Aggro, Removal
 avatarIndex=1
 sleeveIndex=0
 landEdition=FDN
