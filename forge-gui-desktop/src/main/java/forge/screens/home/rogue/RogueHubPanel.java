@@ -9,7 +9,6 @@ import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.Polygon;
 import java.awt.RadialGradientPaint;
 import java.awt.Rectangle;
@@ -80,6 +79,9 @@ public final class RogueHubPanel extends JPanel {
     private final Map<String, BufferedImage> arts = new HashMap<>();
     /** This opening's Art Card on the "New run" banner, and its credit. */
     private BufferedImage artImage;
+    private BufferedImage artInner;
+    private BufferedImage coverImage;
+    private BufferedImage coverSource;
     private String artCredit;
 
     public RogueHubPanel() {
@@ -302,12 +304,12 @@ public final class RogueHubPanel extends JPanel {
 
         final Graphics2D c = (Graphics2D) g.create();
         c.clip(frame);
-        final BufferedImage art = card == null ? null : art(card);
-        if (art != null) {
+        final BufferedImage art = artCard() != null || card == null ? null : art(card);
+        if (artCard() != null) {
+            // this opening's lying Art Card fills the whole banner, with or without a run (André, 20/12 and 21/12)
+            drawCover(c, artInner, r);
+        } else if (art != null) {
             drawCover(c, art, r);
-        } else if (!running && artCard() != null) {
-            // this opening's Art Card, its lying art stood up: the whole banner, without the card's border
-            drawCover(c, artCardInner(artCard()), r);
         } else {
             c.setPaint(new GradientPaint(r.x, r.y, new Color(44, 36, 30), r.x + r.width, r.y + r.height, RogueBrand.NIGHT));
             c.fill(r);
@@ -346,7 +348,7 @@ public final class RogueHubPanel extends JPanel {
         c.setFont(sans(16, false));
         c.setColor(RogueBrand.TEXT);
         drawWrapped(c, line, cap.x + 26, cap.y + 72, textW, 2);
-        if (!running && artCard() != null && artCredit != null) {
+        if (artCard() != null && artCredit != null) {
             c.setFont(sans(12, false));
             c.setColor(new Color(232, 224, 210, 150));
             drawWrapped(c, artCredit, cap.x + 26, cap.y + capH - 12, textW, 1);
@@ -370,6 +372,7 @@ public final class RogueHubPanel extends JPanel {
     /** Shows an Art Card on the banner (null removes it). */
     public void setArtCard(final BufferedImage image, final String name, final String artist) {
         artImage = image;
+        artInner = image == null ? null : artCardInner(image);
         artCredit = image == null ? null : RogueStandard.message("lblRogueHubArtCredit", name, artist);
         repaint();
     }
@@ -606,14 +609,45 @@ public final class RogueHubPanel extends JPanel {
         return crop;
     }
 
-    private static void drawCover(final Graphics2D g, final Image img, final Rectangle r) {
-        final int iw = img.getWidth(null);
-        final int ih = img.getHeight(null);
-        final double scale = Math.max(r.width / (double) iw, r.height / (double) ih);
-        final int sw = (int) Math.ceil(iw * scale);
-        final int sh = (int) Math.ceil(ih * scale);
-        // keep faces: anchor a little above the middle
-        g.drawImage(img, r.x + (r.width - sw) / 2, r.y + (int) ((r.height - sh) * 0.3), sw, sh, null);
+    /**
+     * Fills r with the image, cropped to fit and anchored a little above the middle to keep faces. The
+     * image is scaled once per size, at the screen's real pixels (Windows scaling included), with bicubic
+     * filtering and a light sharpening when it has to grow, then drawn pixel for pixel.
+     */
+    private void drawCover(final Graphics2D g, final BufferedImage img, final Rectangle r) {
+        final double ds = Math.max(1.0, Math.abs(g.getTransform().getScaleX()));
+        final int dw = Math.max(1, (int) Math.ceil(r.width * ds));
+        final int dh = Math.max(1, (int) Math.ceil(r.height * ds));
+        if (coverImage == null || coverSource != img || coverImage.getWidth() != dw || coverImage.getHeight() != dh) {
+            coverImage = cover(img, dw, dh);
+            coverSource = img;
+        }
+        g.drawImage(coverImage, r.x, r.y, r.width, r.height, null);
+    }
+
+    /** The image cropped and scaled to exactly w x h, with bicubic filtering; sharpened when enlarged. */
+    static BufferedImage cover(final BufferedImage img, final int w, final int h) {
+        final int iw = img.getWidth();
+        final int ih = img.getHeight();
+        final double scale = Math.max(w / (double) iw, h / (double) ih);
+        final double cw = w / scale;
+        final double ch = h / scale;
+        final double cx = (iw - cw) / 2;
+        final double cy = (ih - ch) * 0.3;
+        final BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        final Graphics2D g = out.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g.drawImage(img, 0, 0, w, h, (int) Math.round(cx), (int) Math.round(cy), (int) Math.round(cx + cw),
+                (int) Math.round(cy + ch), null);
+        g.dispose();
+        if (scale <= 1.05) {
+            return out;
+        }
+        final float a = 0.18f;
+        final java.awt.image.ConvolveOp sharpen = new java.awt.image.ConvolveOp(new java.awt.image.Kernel(3, 3,
+                new float[] {0, -a, 0, -a, 1 + 4 * a, -a, 0, -a, 0}), java.awt.image.ConvolveOp.EDGE_NO_OP, null);
+        return sharpen.filter(out, null);
     }
 
     private static void drawWrapped(final Graphics2D g, final String text, final int x, final int y, final int width,

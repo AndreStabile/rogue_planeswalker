@@ -57,9 +57,17 @@ public final class RogueArtCards {
       this.turn = turn;
     }
 
-    /** The cached image's file name, safe on every system. */
+    /**
+     * The cached image's file name, safe on every system. It holds the sharper PNG when Scryfall has a
+     * full-colour one, else the large JPG; Java reads either by its content.
+     */
     public String fileName() {
-      return (set + "-" + number).replaceAll("[^A-Za-z0-9._-]", "_") + ".jpg";
+      return (set + "-" + number).replaceAll("[^A-Za-z0-9._-]", "_") + "-hd.img";
+    }
+
+    /** Scryfall's largest image (745x1040 PNG) of the same card, or null when the address is not Scryfall's. */
+    public String hiResUrl() {
+      return hiRes(url);
     }
 
     @Override
@@ -254,7 +262,17 @@ public final class RogueArtCards {
     return new File(ForgeConstants.CACHE_DIR, "rogue-art");
   }
 
+  /** The cached image: the sharp one, else the smaller JPG an earlier version kept, while that one is fetched. */
   public static File fileOf(Entry e) {
+    File hd = hdFileOf(e);
+    if (hd.length() > 0) {
+      return hd;
+    }
+    File old = new File(cacheDir(), (e.set + "-" + e.number).replaceAll("[^A-Za-z0-9._-]", "_") + ".jpg");
+    return old.length() > 0 ? old : hd;
+  }
+
+  static File hdFileOf(Entry e) {
     return new File(cacheDir(), e.fileName());
   }
 
@@ -268,7 +286,8 @@ public final class RogueArtCards {
 
   /** A few more cards to fetch in the background this opening, for the next ones. */
   public static List<Entry> moreToFetch(int n) {
-    return more(load(), new Random(), RogueArtCards::isCached, current().fetch, n);
+    // cards kept only in the older, smaller JPG count as missing here, so they are fetched sharp again
+    return more(load(), new Random(), e -> hdFileOf(e).length() > 0, current().fetch, n);
   }
 
   public static boolean isCached(Entry e) {
@@ -277,7 +296,7 @@ public final class RogueArtCards {
 
   /** Fetches an image into the cache; true when it is there afterwards. */
   public static boolean fetch(Entry e) {
-    File target = fileOf(e);
+    File target = hdFileOf(e);
     if (target.length() > 0) {
       return true;
     }
@@ -286,8 +305,50 @@ public final class RogueArtCards {
       return false;
     }
     File part = new File(dir, e.fileName() + ".part");
+    String hiRes = e.hiResUrl();
+    if (hiRes != null && download(hiRes, part, target) && !isPalettePng(target)) {
+      return true;
+    }
+    // some sets only have a 64-colour PNG, which bands: the large JPG looks better
+    return download(e.url, part, target);
+  }
+
+  /** The PNG address of a Scryfall "large" JPG, or null. */
+  static String hiRes(String url) {
+    if (url == null || !url.startsWith("https://cards.scryfall.io/large/")) {
+      return null;
+    }
+    int q = url.indexOf('?');
+    String path = q < 0 ? url : url.substring(0, q);
+    if (!path.endsWith(".jpg")) {
+      return null;
+    }
+    return "https://cards.scryfall.io/png/" + path.substring("https://cards.scryfall.io/large/".length(),
+        path.length() - 4) + ".png";
+  }
+
+  /** True for a PNG that stores a colour palette instead of full colour (byte 25 of the header is 3). */
+  static boolean isPalettePng(File f) {
+    byte[] head = new byte[26];
+    try (InputStream in = Files.newInputStream(f.toPath())) {
+      int n = 0;
+      while (n < head.length) {
+        int r = in.read(head, n, head.length - n);
+        if (r < 0) {
+          return false;
+        }
+        n += r;
+      }
+    } catch (IOException ex) {
+      return false;
+    }
+    boolean png = head[1] == 'P' && head[2] == 'N' && head[3] == 'G';
+    return png && head[25] == 3;
+  }
+
+  private static boolean download(String url, File part, File target) {
     try {
-      HttpURLConnection conn = (HttpURLConnection) new URL(e.url).openConnection();
+      HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
       conn.setConnectTimeout(8000);
       conn.setReadTimeout(15000);
       conn.setRequestProperty("User-Agent", "RoguePlaneswalker/1.0 (Forge)");

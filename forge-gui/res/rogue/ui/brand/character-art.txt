@@ -4,4 +4,4 @@ Ajani, Caller of the Pride|admu|42|Ajani, Sleeper Agent|Adam Rex|https://cards.s
 The Theorist, Jace Beleren|afra|47|The Theorist, Jace Beleren|Miles Johnston|https://cards.scryfall.io/large/front/0/a/0a2184f8-bb5f-4626-838d-5250c2049539.jpg|0|0.5
 Liliana, Dreadhorde General|admu|24|Liliana of the Veil|Brom|https://cards.scryfall.io/large/front/a/6/a6a55b7d-cab2-4efe-b8f3-da75ec2eee82.jpg|0|0.5
 Chandra, Torch of Defiance|amom|30|Chandra, Hope's Beacon|Kieran Yanner|https://cards.scryfall.io/large/front/3/f/3fa79310-ea64-4cef-a06e-f05d0adfb5fb.jpg|0|0.5
-Garruk, Curse Breaker|afra|32|Garruk, Veiled Butcher // Garruk, Curse Breaker|Victor Adame Minguez|https://cards.scryfall.io/large/front/d/a/da8e05c0-2ea1-4451-98b9-06b5a4530c93.jpg|270|0.28
+Garruk, Curse Breaker|awoe|72|Garruk's Uprising|Harry Conway|https://cards.scryfall.io/large/front/c/f/cf515830-a2c2-479a-8e64-6afb9a9ba406.jpg|0|0.5
