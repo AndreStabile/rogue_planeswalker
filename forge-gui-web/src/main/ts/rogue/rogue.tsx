@@ -1,0 +1,376 @@
+// Rogue Planeswalker: the mode's home, its character choice and the map of the run. The run's rules live on the server; this page
+// shows what the server sends and sends back the player's picks. The run's questions are drawn by RogueAskDialog, over any page
+
+import { useEffect, useState } from 'preact/hooks';
+import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
+import { isPortrait } from '../form';
+import { artUrl, imageUrl, smallImage } from '../images';
+import { changeUi } from '../ui';
+import type { Actions } from '../actions';
+import type { Model } from '../model';
+import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueMeta, RogueNodeView, RogueOption, RogueRunView, RogueState } from '../protocol';
+import { t } from '../text';
+
+type Tab = 'home' | 'codex' | 'aether' | 'history';
+
+export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
+  const [choosing, setChoosing] = useState(false);
+  const [tab, setTab] = useState<Tab>('home');
+  const state = model.rogue;
+  const run = state?.run ?? null;
+  // A new run closes the character choice
+  useEffect(() => { if (run) setChoosing(false); }, [!!run]);
+  const home = () => { changeUi(u => { u.menuChoice = null; }); actions.rogueLeave(); };
+  const trail = [
+    { label: t('lblStart'), go: home },
+    { label: t('lblRogueCommander'), go: choosing ? () => setChoosing(false) : undefined },
+    ...(choosing ? [{ label: t('lblWebRogueChooseCharacter') }] : []),
+  ];
+  const title = choosing ? t('lblWebRogueChooseCharacter') : run ? run.character : t('lblRogueCommander');
+  return (
+    <div class="rogue-page">
+      {isPortrait()
+        ? <PhoneHead back={backStep(trail)} title={title} />
+        : (
+          <PageHeader class="rogue-head">
+            <div class="head-right">
+              <HeadControls />
+              <BackButton trail={trail} />
+            </div>
+          </PageHeader>
+        )}
+      <SetupHead trail={trail} title={title} sub={run ? run.progress : undefined} />
+      {model.error && <p class="rogue-error">{model.error}</p>}
+      {!state
+        ? <p class="rogue-wait">{t('lblWebRoguePreparing')}</p>
+        : run
+          ? <RunPage run={run} actions={actions} />
+          : choosing
+            ? <Characters characters={state.characters} start={i => actions.rogueStart(i)} />
+            : <>
+              <Tabs tab={tab} open={state.meta.open} pick={setTab} />
+              {tab === 'home' && <Hub state={state} newRun={() => setChoosing(true)} />}
+              {tab === 'aether' && <Aether meta={state.meta} actions={actions} />}
+              {tab === 'codex' && <Codex meta={state.meta} />}
+              {tab === 'history' && <History meta={state.meta} />}
+            </>}
+      {state?.busy && <div class="rogue-busy"><span>{t('lblWebRoguePreparing')}</span></div>}
+    </div>
+  );
+}
+
+/** The mode's home: the call to a new run over an Art Card whose art lies sideways, turned flat, and the player's totals.
+ *  Without the list it falls back to a planeswalker's art crop, which is also wider than tall. */
+function Hub({ state, newRun }: { state: RogueState; newRun: () => void }) {
+  const banner = state.banner;
+  const art = !banner && state.characters.length ? state.characters[Math.floor(Date.now() / 86400000) % state.characters.length] : null;
+  return (
+    <div class="rogue-hub">
+      <button class="rogue-banner" onClick={newRun} style={art?.cardKey ? { backgroundImage: `url("${artUrl(art.cardKey)}")` } : undefined}>
+        {banner && <img class="rogue-banner-art" src={banner.url} alt="" style={{ transform: `translate(-50%, -50%) rotate(${-banner.turn}deg)` }} />}
+        <span class="rogue-banner-shade" />
+        <span class="rogue-banner-text">
+          <strong>{t('lblRogueHubNewRun')}</strong>
+          <span>{t('lblRogueHubNewRunText')}</span>
+        </span>
+        {banner && <span class="rogue-credit on-banner">{banner.credit}</span>}
+      </button>
+      <div class="rogue-stats">
+        <Stat value={state.hub.runsPlayed} label={t('lblRogueHubRunsPlayed')} />
+        <Stat value={state.hub.runsWon} label={t('lblRogueHubRunsWon')} />
+        <Stat value={state.hub.battlesWon} label={t('lblRogueHubMatchesWon')} />
+        <Stat value={`${state.hub.walkersWon}/${state.hub.walkers}`} label={t('lblRogueHubWalkersWon')} />
+        <button class="primary rogue-cta" onClick={newRun}>{t('lblRogueHubNewRun')}</button>
+      </div>
+    </div>
+  );
+}
+
+/** The tabs between runs, as on the desktop home. The Codex, the Aether and the history open after the first run ends. */
+function Tabs({ tab, open, pick }: { tab: Tab; open: boolean; pick: (tab: Tab) => void }) {
+  const item = (id: Tab, label: string) => (
+    <button type="button" role="tab" aria-selected={tab === id} class={tab === id ? 'on' : ''} disabled={id !== 'home' && !open}
+      title={id !== 'home' && !open ? t('lblRogueHubLocked') : undefined} onClick={() => pick(id)}>{label}</button>
+  );
+  return (
+    <div class="rogue-tabs" role="tablist">
+      {item('home', t('lblRogueHubHome'))}
+      {item('codex', t('lblRogueCodex'))}
+      {item('aether', t('lblRogueAether'))}
+      {item('history', t('lblRogueHubHistory'))}
+    </div>
+  );
+}
+
+/** The Aether: the next upgrade, bought with Sparks and Echoes, and the Aetherworks, each raised with Echoes and turned on with Energy. */
+function Aether({ meta, actions }: { meta: RogueMeta; actions: Actions }) {
+  return (
+    <div class="rogue-meta">
+      <div class="rogue-hud">
+        <span class="rogue-chip coins">{t('lblRogueHubEchoes')}: {meta.echoes}</span>
+        <span class="rogue-chip">{t('lblRogueHubSparks')}: {meta.sparks}</span>
+        <span class="rogue-chip">{t('lblRogueAetherEnergyLabel')}: {meta.energyUsed}/{meta.energy}</span>
+      </div>
+      <section class="rogue-upgrade">
+        {meta.next
+          ? <>
+            <div>
+              <h3>{t('lblWebRogueNextUpgrade', meta.level + 1, meta.maxLevel)}: {meta.next.name}</h3>
+              <p>{meta.next.text}</p>
+            </div>
+            <button class="primary rogue-cta" disabled={!meta.next.affordable} onClick={() => actions.rogueAetherLevel()}>
+              {t('lblWebRogueBuyUpgrade', meta.next.sparks, meta.next.echoes)}
+            </button>
+          </>
+          : <h3>{t('lblWebRogueMaxLevel')}</h3>}
+      </section>
+      <div class="rogue-works">
+        {meta.works.map(w => (
+          <div key={w.id} class={w.active ? 'rogue-work on' : w.rank > 0 ? 'rogue-work' : 'rogue-work off'}>
+            <div class="rogue-work-head">
+              <strong>{w.name}</strong>
+              <span class="rogue-work-rank">{t('lblWebRogueRank', w.rank, w.maxRank)}</span>
+            </div>
+            <p>{w.text}</p>
+            <div class="rogue-work-buttons">
+              {w.nextCost >= 0 && (
+                <button type="button" disabled={!w.affordable} onClick={() => actions.rogueAetherwork(w.id, false)}>
+                  {t('lblWebRogueRaise', w.nextCost)}
+                </button>
+              )}
+              {w.rank > 0 && (
+                <button type="button" class={w.active ? 'primary' : ''} disabled={!w.canToggle} onClick={() => actions.rogueAetherwork(w.id, true)}>
+                  {w.active ? t('lblWebRogueOn') : t('lblWebRogueOff')}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The Codex: the opponents met and the traits seen, in every run so far. */
+function Codex({ meta }: { meta: RogueMeta }) {
+  const groups = new Map<string, RogueCodexEntry[]>();
+  for (const trait of meta.traits) groups.set(trait.group, [...(groups.get(trait.group) ?? []), trait]);
+  return (
+    <div class="rogue-meta">
+      <h3>{t('lblWebRogueOpponentsMet', meta.opponents.length)}</h3>
+      {meta.opponents.length
+        ? <div class="rogue-opponents">
+          {meta.opponents.map(o => (
+            <div key={o.name} class={`rogue-opponent ${o.group}`}>
+              {o.cardKey ? <img src={smallImage(imageUrl(o.cardKey))} alt={o.name} loading="lazy" /> : <span class="rogue-node-icon">?</span>}
+              <span>{o.name}</span>
+            </div>
+          ))}
+        </div>
+        : <p class="rogue-preview">{t('lblWebRogueNothingYet')}</p>}
+      <h3>{t('lblRogueTraits')}</h3>
+      {groups.size ? [...groups].map(([group, traits]) => (
+        <section key={group} class="rogue-traits">
+          <h4>{group}</h4>
+          {traits.map(trait => <p key={trait.name}><strong>{trait.name}</strong> {trait.text}</p>)}
+        </section>
+      )) : <p class="rogue-preview">{t('lblWebRogueNothingYet')}</p>}
+    </div>
+  );
+}
+
+/** The runs played, newest first. */
+function History({ meta }: { meta: RogueMeta }) {
+  return (
+    <div class="rogue-meta">
+      {meta.history.length ? meta.history.map((h, i) => (
+        <div key={i} class="rogue-history">
+          {h.cardKey && <img src={artUrl(h.cardKey)} alt="" />}
+          <div>
+            <strong>{h.character}</strong> <span class="rogue-history-outcome">{h.outcome}</span>
+            {h.detail && <p>{h.detail}</p>}
+            <p class="rogue-preview">{h.when} · {h.time} · {t('lblWebRogueStops', h.battles)}</p>
+          </div>
+        </div>
+      )) : <p class="rogue-preview">{t('lblWebRogueNothingYet')}</p>}
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: number | string; label: string }) {
+  return <div class="rogue-stat"><span class="rogue-medal">{value}</span><span>{label}</span></div>;
+}
+
+/** The five planeswalkers, each with its card and what its deck does. */
+function Characters({ characters, start }: { characters: RogueCharacter[]; start: (index: number) => void }) {
+  const [picked, setPicked] = useState(0);
+  const chosen = characters[picked];
+  return (
+    <div class="rogue-characters">
+      <div class="rogue-roster">
+        {characters.map(c => (
+          <button key={c.index} class={c.index === picked ? 'rogue-walker picked' : 'rogue-walker'} onClick={() => setPicked(c.index)}
+            title={c.name}>
+            {c.art
+              ? <img src={c.art} alt={c.name} loading="lazy" />
+              : c.cardKey && <img src={smallImage(imageUrl(c.cardKey))} alt={c.name} loading="lazy" />}
+          </button>
+        ))}
+      </div>
+      {chosen && (
+        <div class="rogue-walker-info">
+          <h2>{chosen.name}</h2>
+          <p>{chosen.summary}</p>
+          <button class="primary rogue-cta" onClick={() => start(chosen.index)}>{t('lblWebRogueStart')}</button>
+          {chosen.artCredit && <p class="rogue-credit">{chosen.artCredit}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const ROW_HEIGHT = 150;
+
+/** The run: its status line, the map, and the button that enters the chosen node. */
+function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
+  const [abandoning, setAbandoning] = useState(false);
+  return (
+    <div class="rogue-run">
+      <div class="rogue-hud">
+        {run.cardKey && <img class="rogue-hud-face" src={smallImage(artUrl(run.cardKey))} alt="" />}
+        <span class="rogue-chip vigor">{t('lblRogueStdVigorTotal', run.vigor, run.maxVigor)}</span>
+        <span class="rogue-chip coins">{t('lblWebRogueCoins', run.coins)}</span>
+        <span class="rogue-chip">{t('lblWebRogueDeck', run.deckSize)}</span>
+        {run.relics.length > 0 && <span class="rogue-chip relics" title={run.relics.join('\n')}>{t('lblWebRogueRelics', run.relics.length)}</span>}
+      </div>
+      {run.opponent && <p class="rogue-preview">{run.opponent}</p>}
+      <RogueMap run={run} select={i => actions.rogueSelect(i)} />
+      <div class="rogue-actions">
+        <button class="primary rogue-cta" onClick={() => actions.rogueEnter()}>{run.enter}</button>
+        {abandoning
+          ? <span class="rogue-confirm">{t('lblRogueAbandonRunConfirm')}
+              <button class="danger" onClick={() => { setAbandoning(false); actions.rogueAbandon(); }}>{t('lblRogueAbandonRun')}</button>
+              <button onClick={() => setAbandoning(false)}>{t('lblCancel')}</button></span>
+          : <button onClick={() => setAbandoning(true)}>{t('lblRogueAbandonRun')}</button>}
+      </div>
+    </div>
+  );
+}
+
+/** The map, from the first row at the top. Each node sits in its row by column, and lines lead to the nodes it reaches. */
+function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) => void }) {
+  const rows = new Map<number, RogueNodeView[]>();
+  for (const node of run.nodes) {
+    const list = rows.get(node.row) ?? [];
+    list.push(node);
+    rows.set(node.row, list);
+  }
+  const rowCount = Math.max(0, ...run.nodes.map(n => n.row)) + 1;
+  const place = new Map<number, { x: number; y: number }>();
+  for (const [row, list] of rows) {
+    list.sort((a, b) => a.column - b.column);
+    list.forEach((node, i) => place.set(node.index, { x: (i + 0.5) / list.length * 100, y: row * ROW_HEIGHT + ROW_HEIGHT / 2 }));
+  }
+  const current = run.nodes[run.current];
+  const height = rowCount * ROW_HEIGHT;
+  // The map opens on the current row
+  useEffect(() => {
+    document.querySelector('.rogue-node.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [run.current]);
+  return (
+    <div class="rogue-map" style={{ height: `${height}px` }}>
+      <svg class="rogue-lines" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none">
+        {run.nodes.flatMap(node => node.next.map(to => {
+          const a = place.get(node.index);
+          const b = place.get(to);
+          if (!a || !b) return null;
+          const lit = node.index === run.current || (current && node.row < current.row && node.done);
+          return <line key={`${node.index}-${to}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={lit ? 'lit' : ''} vector-effect="non-scaling-stroke" />;
+        }))}
+      </svg>
+      {run.nodes.map(node => {
+        const at = place.get(node.index)!;
+        const isCurrent = node.index === run.current;
+        const canPick = run.selectable.includes(node.index) && !isCurrent;
+        const cls = ['rogue-node', node.kind, node.done ? 'done' : '', isCurrent ? 'current' : '', canPick ? 'pickable' : '', node.hidden ? 'hidden' : ''].join(' ');
+        return (
+          <button key={node.index} class={cls} style={{ left: `${at.x}%`, top: `${at.y}px` }} disabled={!canPick}
+            onClick={() => canPick && select(node.index)} title={node.name}>
+            {node.cardKey && !node.hidden
+              ? <span class="rogue-node-art" style={{ backgroundImage: `url("${artUrl(node.cardKey)}")` }} />
+              : <span class="rogue-node-icon">{node.hidden ? '?' : ICONS[node.kind] ?? '•'}</span>}
+            <span class="rogue-node-name">{node.hidden ? '???' : node.name || t(KIND_NAMES[node.kind] ?? 'lblWebRogueBattle')}</span>
+            {node.life > 0 && <span class="rogue-node-life">♥ {node.life}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const ICONS: Record<string, string> = { shop: '⚖', chest: '⛁', event: '✦', sanctum: '✚', battle: '⚔', elite: '★', boss: '♛' };
+const KIND_NAMES: Record<string, 'lblWebRogueBattle' | 'lblWebRogueElite' | 'lblWebRogueBoss'> = {
+  battle: 'lblWebRogueBattle', elite: 'lblWebRogueElite', boss: 'lblWebRogueBoss',
+};
+
+/** The run's open question: a choice of options or cards, the shop, or a notice. It shows over any page, the match included. */
+export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actions }) {
+  const [picked, setPicked] = useState<number[]>([]);
+  useEffect(() => setPicked([]), [ask.id]);
+  const answer = (picks: number[], reroll = false, skip = false) => actions.rogueAnswer(ask.id, picks, reroll, skip);
+  const shop = ask.kind === 'shop';
+  const info = ask.kind === 'info';
+  // One pick answers at once. Several picks, and the shop, are confirmed with a button
+  const single = !shop && !info && ask.max === 1;
+  const spent = picked.reduce((sum, i) => sum + (ask.options[i]?.price ?? 0), 0);
+  const toggle = (i: number) => {
+    const option = ask.options[i];
+    if (!option?.enabled || info) return;
+    if (single) {
+      answer([i]);
+      return;
+    }
+    setPicked(now => {
+      if (now.includes(i)) return now.filter(x => x !== i);
+      if (shop && spent + option.price > ask.coins) return now;
+      return now.length < ask.max ? [...now, i] : now;
+    });
+  };
+  const ready = shop || (picked.length >= ask.min && picked.length <= ask.max);
+  return (
+    <div class="rogue-ask-back">
+      <div class={`rogue-ask ${ask.kind}`} role="dialog" aria-label={ask.title}>
+        <h2>{ask.title}</h2>
+        {ask.text && <p class="rogue-ask-text">{ask.text}</p>}
+        {shop && <p class="rogue-ask-coins">{t('lblWebRogueCoins', ask.coins - spent)}</p>}
+        <div class={ask.options.some(o => o.cardKey) ? 'rogue-options cards' : 'rogue-options'}>
+          {ask.options.map((option, i) => (
+            <Option key={i} option={option} picked={picked.includes(i)} plain={info} onClick={() => toggle(i)} />
+          ))}
+        </div>
+        <div class="rogue-ask-buttons">
+          {ask.reroll && <button disabled={!ask.rerollEnabled} onClick={() => answer([], true)}>{ask.reroll}</button>}
+          {ask.skip && <button class={info ? 'primary' : ''} onClick={() => answer([], false, true)}>{ask.skip}</button>}
+          {!single && !info && (
+            <button class="primary" disabled={!ready} onClick={() => answer(picked)}>
+              {shop ? t('lblWebRogueBuy', spent) : t('lblWebRogueConfirm')}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Option({ option, picked, plain, onClick }: { option: RogueOption; picked: boolean; plain: boolean; onClick: () => void }) {
+  const cls = ['rogue-option', picked ? 'picked' : '', option.enabled ? '' : 'off', plain ? 'plain' : ''].join(' ');
+  return (
+    <button class={cls} onClick={onClick} disabled={!option.enabled && !plain} title={option.reason ?? undefined}>
+      {option.cardKey && <img src={smallImage(imageUrl(option.cardKey))} alt={option.label} loading="lazy" />}
+      <span class="rogue-option-label">{option.label}</span>
+      {option.text && <span class="rogue-option-text">{option.text}</span>}
+      {option.price > 0 && <span class="rogue-option-price">{t('lblWebRogueCoins', option.price)}</span>}
+      {!option.enabled && option.reason && <span class="rogue-option-reason">{option.reason}</span>}
+    </button>
+  );
+}

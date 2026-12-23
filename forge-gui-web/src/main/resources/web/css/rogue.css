@@ -1,0 +1,167 @@
+/* Rogue Planeswalker: dark epic fantasy over Forge Web's theme. Charcoal and deep brown, aged gold and bronze for frames,
+   ember orange for the main call, cobalt for what is picked */
+
+#rogue { min-height: 100%; display: grid; }
+.rogue-page {
+  --ember: #e8742a;
+  --ember-hot: #ffb15a;
+  --cobalt: #3d6bff;
+  --gold-old: #b8913f;
+  --char: #14110f;
+  display: grid; grid-template-rows: auto auto auto 1fr; align-content: start;
+  background: radial-gradient(ellipse at 50% 0%, #2a2118 0%, var(--char) 55%, #08070a 100%);
+}
+.rogue-page > .setup-head { justify-self: center; width: min(100% - 40px, 1100px); margin-top: 28px; }
+.rogue-error { justify-self: center; color: var(--error); }
+.rogue-wait { justify-self: center; color: var(--muted); margin-top: 40px; }
+
+.rogue-cta {
+  background: linear-gradient(180deg, var(--ember-hot), var(--ember) 60%, #b4501a);
+  color: #1b0d03; font-weight: 700; letter-spacing: .02em; border: 1px solid #ffcf8a;
+  box-shadow: 0 0 18px #e8742a66; padding: 10px 26px; border-radius: 999px;
+}
+.rogue-cta:hover { filter: brightness(1.08); }
+
+/* The home: the banner and the totals */
+.rogue-hub { justify-self: center; width: min(100% - 40px, 1100px); margin: 20px 0 40px; display: grid; gap: 18px; }
+.rogue-banner {
+  position: relative; height: min(52vh, 460px); border-radius: 14px; overflow: hidden; cursor: pointer; padding: 0;
+  border: 1px solid var(--gold-old); box-shadow: 0 0 0 1px #000, 0 20px 50px #000a;
+  background: #221a12 center 30% / cover no-repeat; text-align: left;
+}
+.rogue-banner-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #0a0806ee 92%); }
+.rogue-banner-text { position: absolute; left: 28px; right: 28px; bottom: 22px; display: grid; gap: 6px; color: #f3e6c8; }
+.rogue-banner-text strong { font: 700 34px/1.1 Georgia, 'Times New Roman', serif; color: #f6d98f; text-shadow: 0 2px 8px #000; }
+.rogue-stats {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 14px 18px; border-radius: 12px;
+  background: #0d0b0acc; border: 1px solid #3a2c18;
+}
+.rogue-stats .rogue-cta { margin-left: auto; }
+.rogue-stat { display: flex; align-items: center; gap: 10px; color: #cbbd9e; font-size: 13px; }
+.rogue-medal {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-weight: 700; color: #f6d98f;
+  border: 2px solid var(--gold-old); background: radial-gradient(circle at 35% 30%, #3b2d17, #120d07);
+}
+
+/* The character choice */
+.rogue-characters { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 22px; margin: 20px 0 40px; }
+.rogue-roster { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; }
+.rogue-walker {
+  width: 170px; aspect-ratio: 63 / 88; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid #3a2c18;
+  background: #1a140e; transition: transform .15s ease, border-color .15s ease;
+}
+.rogue-walker img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rogue-walker:hover { transform: translateY(-4px); }
+.rogue-walker.picked { border-color: var(--cobalt); box-shadow: 0 0 22px #3d6bffaa; transform: translateY(-6px) scale(1.04); }
+.rogue-walker-info { justify-self: center; max-width: 720px; text-align: center; display: grid; gap: 10px; color: #d8cbb0; }
+.rogue-walker-info h2 { font: 700 26px Georgia, serif; color: #f6d98f; margin: 0; }
+.rogue-walker-info p { white-space: pre-line; margin: 0; }
+.rogue-walker-info .rogue-cta { justify-self: center; margin-top: 6px; }
+
+/* The run */
+.rogue-run { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 12px; margin: 14px 0 40px; }
+.rogue-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rogue-hud-face { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-old); }
+.rogue-chip { padding: 6px 12px; border-radius: 999px; background: #0d0b0acc; border: 1px solid #3a2c18; color: #e3d3b0; font-size: 13px; }
+.rogue-chip.vigor { border-color: #8f2f2f; color: #ffb4a8; }
+.rogue-chip.coins { border-color: var(--gold-old); color: #f6d98f; }
+.rogue-preview { margin: 0; color: #cbbd9e; font-size: 13px; }
+.rogue-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; position: sticky; bottom: 10px; padding: 10px;
+  background: #0d0b0ae6; border: 1px solid #3a2c18; border-radius: 12px; }
+.rogue-confirm { display: flex; gap: 8px; align-items: center; color: #e3d3b0; font-size: 13px; }
+
+.rogue-map {
+  position: relative; border-radius: 14px; border: 1px solid #3a2c18; overflow: hidden;
+  background: repeating-linear-gradient(180deg, #ffffff05 0 150px, transparent 150px 300px), #0b0908;
+}
+.rogue-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rogue-lines line { stroke: #5a4628; stroke-width: 2; }
+.rogue-lines line.lit { stroke: var(--ember); stroke-width: 3; }
+.rogue-node {
+  position: absolute; transform: translate(-50%, -50%); width: 112px; padding: 6px; border-radius: 10px; display: grid; gap: 4px;
+  justify-items: center; background: #17120d; border: 1px solid #3a2c18; color: #e3d3b0; font-size: 12px;
+}
+.rogue-node:disabled { cursor: default; opacity: 1; }
+.rogue-node-art { width: 100px; height: 64px; border-radius: 6px; background: #221a12 center / cover no-repeat; }
+.rogue-node-icon { width: 100px; height: 64px; display: grid; place-items: center; font-size: 30px; color: #f6d98f;
+  border-radius: 6px; background: radial-gradient(circle, #3b2d17, #120d07); }
+.rogue-node-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rogue-node-life { color: #ffb4a8; font-size: 11px; }
+.rogue-node.elite { border-color: #9b6bd6; }
+.rogue-node.boss { border-color: #c9483a; box-shadow: 0 0 16px #c9483a55; }
+.rogue-node.done { opacity: .45; }
+.rogue-node.pickable { cursor: pointer; border-color: #8aa4ff; }
+.rogue-node.pickable:hover { transform: translate(-50%, -50%) scale(1.05); }
+.rogue-node.current { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt), 0 0 22px #3d6bffaa; }
+
+.rogue-busy { position: fixed; inset: 0; display: grid; place-items: center; background: #05070cb0; z-index: 30; }
+.rogue-busy span { padding: 14px 24px; border-radius: 12px; background: #17120d; border: 1px solid var(--gold-old); color: #f6d98f; }
+
+/* The run's questions, over any page */
+.rogue-ask-back { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #05070cd0; padding: 20px; }
+.rogue-ask {
+  width: min(100%, 980px); max-height: calc(100vh - 40px); overflow: auto; display: grid; gap: 12px; padding: 22px 24px;
+  border-radius: 14px; background: linear-gradient(180deg, #221a12, #120e0a); border: 1px solid #b8913f;
+  box-shadow: 0 30px 80px #000c; color: #e3d3b0;
+}
+.rogue-ask h2 { margin: 0; font: 700 24px Georgia, serif; color: #f6d98f; }
+.rogue-ask-text { margin: 0; white-space: pre-line; color: #d8cbb0; }
+.rogue-ask-coins { margin: 0; color: #f6d98f; }
+.rogue-options { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.rogue-options.cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.rogue-option {
+  display: grid; gap: 6px; align-content: start; text-align: left; padding: 10px; border-radius: 10px; color: #e3d3b0;
+  background: #0d0b0acc; border: 1px solid #3a2c18;
+}
+.rogue-option img { width: 100%; border-radius: 8px; }
+.rogue-option:hover:not(:disabled):not(.plain) { border-color: #8aa4ff; }
+.rogue-option.picked { border-color: var(--cobalt, #3d6bff); box-shadow: 0 0 0 2px #3d6bff, 0 0 18px #3d6bff88; }
+.rogue-option.off { opacity: .5; }
+.rogue-option.plain { cursor: default; }
+.rogue-option-label { font-weight: 700; color: #f6d98f; }
+.rogue-option-text { font-size: 13px; white-space: pre-line; color: #d8cbb0; }
+.rogue-option-price { color: #f6d98f; font-weight: 700; }
+.rogue-option-reason { font-size: 12px; color: #ffb4a8; }
+.rogue-ask-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.rogue-ask-buttons .primary { background: linear-gradient(180deg, #ffb15a, #e8742a 60%, #b4501a); color: #1b0d03; border-color: #ffcf8a; }
+
+/* Between runs: the tabs, the Aether, the Codex and the history */
+.rogue-tabs { justify-self: center; width: min(100% - 40px, 1100px); display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid #3a2c18; }
+.rogue-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: #cbbd9e; padding: 8px 14px; }
+.rogue-tabs button.on { color: #f6d98f; border-bottom-color: var(--ember); }
+.rogue-tabs button:disabled { opacity: .4; }
+.rogue-meta { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 14px; margin: 18px 0 40px; color: #e3d3b0; }
+.rogue-meta h3 { margin: 0; font: 700 20px Georgia, serif; color: #f6d98f; }
+.rogue-meta h4 { margin: 0 0 6px; color: #f6d98f; }
+.rogue-upgrade { display: flex; gap: 18px; align-items: center; justify-content: space-between; padding: 16px 18px; border-radius: 12px;
+  background: linear-gradient(180deg, #221a12, #120e0a); border: 1px solid var(--gold-old); }
+.rogue-upgrade p { margin: 4px 0 0; color: #d8cbb0; }
+.rogue-works { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.rogue-work { display: grid; gap: 6px; padding: 12px; border-radius: 10px; background: #0d0b0acc; border: 1px solid #3a2c18; }
+.rogue-work.on { border-color: var(--cobalt); box-shadow: 0 0 14px #3d6bff55; }
+.rogue-work.off { opacity: .75; }
+.rogue-work p { margin: 0; font-size: 13px; color: #d8cbb0; }
+.rogue-work-head { display: flex; justify-content: space-between; gap: 8px; color: #f6d98f; }
+.rogue-work-rank { font-size: 12px; color: #cbbd9e; }
+.rogue-work-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.rogue-opponents { display: flex; flex-wrap: wrap; gap: 10px; }
+.rogue-opponent { width: 120px; display: grid; gap: 4px; font-size: 12px; text-align: center; }
+.rogue-opponent img { width: 100%; border-radius: 6px; border: 1px solid #3a2c18; }
+.rogue-opponent.elite img { border-color: #9b6bd6; }
+.rogue-opponent.boss img { border-color: #c9483a; }
+.rogue-traits p { margin: 0 0 6px; font-size: 13px; color: #d8cbb0; }
+.rogue-history { display: flex; gap: 14px; align-items: center; padding: 10px; border-radius: 10px; background: #0d0b0acc; border: 1px solid #3a2c18; }
+.rogue-history img { width: 120px; height: 72px; object-fit: cover; border-radius: 6px; }
+.rogue-history p { margin: 2px 0 0; }
+.rogue-history-outcome { margin-left: 8px; font-weight: 700; color: var(--ember-hot); }
+
+/* The banner's Art Card is a card standing up with its art lying down. It is turned flat and scaled to cover the banner,
+   so its width is the banner's height and its height the banner's width */
+.rogue-banner { --banner-h: min(52vh, 460px); --banner-w: min(100vw - 40px, 1100px); }
+.rogue-banner-art {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--banner-h) * 1.08); height: calc(var(--banner-w) * 1.08);
+  object-fit: cover; transform-origin: center;
+}
+.rogue-credit { margin: 0; font-size: 11.5px; color: #a89878; }
+.rogue-credit.on-banner { position: absolute; right: 14px; bottom: 10px; color: #d8cbb0cc; text-shadow: 0 1px 3px #000; }
+.rogue-walker img { object-fit: cover; }

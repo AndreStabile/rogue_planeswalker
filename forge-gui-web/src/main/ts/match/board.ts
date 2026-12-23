@@ -360,8 +360,9 @@ function renderSeat(root: HTMLElement, model: Model, player: PlayerView | undefi
     pill.onclick = () => changeUi(u => { u.zonesFor = u.zonesFor === Number(root.dataset.player) ? null : Number(root.dataset.player); });
     // Your player line is beside your hand. So the hand starts where the line ends, however wide its zones make it
     if (root.id === 'me') {
-      new ResizeObserver(() => byId('match').style.setProperty('--line-w', `${q(root, '.player').offsetWidth + 32}px`))
-        .observe(q(root, '.player'));
+      // The observer measures the line it watches. A new match can redraw the board while it still fires, and the Rogue run starts one match after another
+      const line = q(root, '.player');
+      new ResizeObserver(() => byId('match').style.setProperty('--line-w', `${line.offsetWidth + 32}px`)).observe(line);
     }
   }
   root.dataset.player = String(player.$key);

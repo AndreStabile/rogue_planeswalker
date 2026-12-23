@@ -333,6 +333,11 @@ function apply(msg: ServerMessage): void {
     case 'cardSets': model.cardSets = msg.sets; break;
     case 'limitedPools': model.limitedPools = msg; break;
     case 'limitedResult': model.limitedResult = msg; break;
+    case 'rogue': model.rogue = msg; break;
+    case 'rogueAsk': model.rogueAsk = msg; break;
+    case 'rogueAskClosed':
+      if (model.rogueAsk?.id === msg.id) model.rogueAsk = null;
+      break;
     case 'draft':
       model.draft = msg;
       model.error = null;
@@ -500,7 +505,7 @@ function draw(): void {
   const enteringMatch = under === 'match' && shownUnder !== 'match';
   shownUnder = under;
   byId('editor').hidden = page !== 'editor';
-  for (const id of ['menu', 'lobby', 'limited', 'drafting', 'match']) {
+  for (const id of ['menu', 'lobby', 'limited', 'drafting', 'rogue', 'match']) {
     const el = byId(id);
     // A phone's editor hides the page under it, and the page that started a match stays drawn until the board is on screen (match/matchentry.ts)
     el.hidden = (id !== (under === 'name' ? 'menu' : under) || (page === 'editor' && isPortrait())) && !el.classList.contains('to-match');

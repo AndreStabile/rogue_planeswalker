@@ -42,7 +42,7 @@ public final class ToBrowser {
     }
 
     /** The page the browser shows: the start page, a seat being taken, match setup, the Limited pages, or a match. */
-    public enum Screen { menu, opening, setup, event, playing }
+    public enum Screen { menu, opening, setup, event, playing, rogue }
 
     /**
      * eventKind is set on the event screen.
@@ -668,6 +668,78 @@ public final class ToBrowser {
     /** A gauntlet game's result. nextRound means the match was won and rounds are still left to play. */
     @Message("limitedResult")
     public record LimitedResult(int round, int rounds, int wins, int losses, boolean matchOver, boolean nextRound) {
+    }
+
+    /** Rogue Planeswalker: the mode's page. run is null between runs. busy is set while the server prepares a run or a battle. */
+    @Message("rogue")
+    public record RogueState(RogueHub hub, List<RogueCharacter> characters, @Nullable RogueRunView run, boolean busy, RogueMeta meta,
+                             @Nullable RogueBanner banner) {
+    }
+
+    /** What lasts between runs: the Aether, the Codex and the run history. open is false until the first run ends, as on desktop. */
+    public record RogueMeta(boolean open, int echoes, int sparks, int level, int maxLevel, @Nullable RogueAetherLevel next,
+                            int energy, int energyUsed, List<RogueAetherworkView> works,
+                            List<RogueCodexEntry> opponents, List<RogueCodexEntry> traits, List<RogueHistoryEntry> history) {
+    }
+
+    /** The next Aether upgrade and what it costs. */
+    public record RogueAetherLevel(String name, String text, int sparks, int echoes, boolean affordable) {
+    }
+
+    /** An Aetherwork. nextCost is -1 at its top rank. */
+    public record RogueAetherworkView(String id, String name, String text, int rank, int maxRank, int nextCost, boolean affordable,
+                                      boolean active, boolean canToggle) {
+    }
+
+    /** A Codex line: an opponent met or a trait seen. group names the trait's kind. */
+    public record RogueCodexEntry(String name, @Nullable String text, @Nullable String cardKey, String group) {
+    }
+
+    /** A finished run. */
+    public record RogueHistoryEntry(String character, @Nullable String cardKey, String outcome, String detail, String when,
+                                    String time, int battles) {
+    }
+
+    /** The player's totals over every run. */
+    public record RogueHub(int runsPlayed, int runsWon, int battlesWon, int walkersWon, int walkers) {
+    }
+
+    /** A planeswalker that a run can start with. cardKey names the planeswalker's card picture. */
+    public record RogueCharacter(int index, String name, String summary, String cardKey, @Nullable String art, @Nullable String artCredit) {
+    }
+
+    /** The Art Card on the home banner: its picture, the quarter turns counterclockwise that lay its art flat, and its credit. */
+    public record RogueBanner(String url, int turn, String credit) {
+    }
+
+    /** The run in progress. current is the chosen node; selectable are the nodes the player may switch to in its row. */
+    public record RogueRunView(String character, String cardKey, String progress, int vigor, int maxVigor, int coins, int echoes,
+                               int removals, int deckSize, List<String> relics, List<RogueNodeView> nodes, int current,
+                               List<Integer> selectable, @Nullable String opponent, String enter) {
+    }
+
+    /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to. */
+    public record RogueNodeView(int index, int row, int column, String kind, String name, @Nullable String cardKey,
+                                boolean hidden, boolean done, int life, List<Integer> next) {
+    }
+
+    /**
+     * A question from the run, or a notice when it has one option. kind is pick (choose min to max options), shop (buy any
+     * options whose prices fit the coins) or info. The answer names the id.
+     */
+    @Message("rogueAsk")
+    public record RogueAsk(int id, String kind, String title, @Nullable String text, List<RogueOption> options, int min, int max,
+                           @Nullable String reroll, boolean rerollEnabled, @Nullable String skip, int coins) {
+    }
+
+    /** One choice in a question. cardKey shows a card picture; price is 0 outside a shop. */
+    public record RogueOption(String label, @Nullable String text, @Nullable String cardKey, boolean enabled,
+                              @Nullable String reason, int price) {
+    }
+
+    /** The question with that id was answered or withdrawn. */
+    @Message("rogueAskClosed")
+    public record RogueAskClosed(int id) {
     }
 
     /** Every message record. The TypeScript is generated from these. */

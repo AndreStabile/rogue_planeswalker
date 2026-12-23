@@ -23,7 +23,8 @@ public final class FromBrowser {
     /** Messages that are only a name. */
     public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
-        editorClose, editorUndo }
+        editorClose, editorUndo,
+        rogueOpen, rogueLeave, rogueEnter, rogueAbandon, rogueAetherLevel }
 
     @Command
     public record Bare(Plain t) {
@@ -338,6 +339,26 @@ public final class FromBrowser {
     /** Lists or forgets the player's auto-yields and trigger answers, or forgets saved ability orders. disableYields and disableTriggers switch either kind off when on is true. */
     @Command("autoDecisions")
     public record AutoDecisionCommand(AutoDecisionAction action, @Nullable String key, boolean on) {
+    }
+
+    /** Rogue Planeswalker: starts a run with the roster's character at that index. */
+    @Command("rogueStart")
+    public record RogueStart(int character) {
+    }
+
+    /** Rogue Planeswalker: chooses the map node at that index as the next stop. */
+    @Command("rogueSelect")
+    public record RogueSelect(int node) {
+    }
+
+    /** Rogue Planeswalker: raises the Aetherwork with that id a rank, or with toggle turns it on or off. */
+    @Command("rogueAetherwork")
+    public record RogueAetherwork(String id, boolean toggle) {
+    }
+
+    /** Rogue Planeswalker: the answer to the question with that id. picks are option indexes. */
+    @Command("rogueAnswer")
+    public record RogueAnswer(int id, List<Integer> picks, boolean reroll, boolean skip) {
     }
 
     /** Opens the Limited pages for a kind of event. With resume, it opens the pool saved last directly. */

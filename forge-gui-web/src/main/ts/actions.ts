@@ -60,6 +60,16 @@ export interface PageActions {
   join(): void;
 
   limitedOpen(kind: EventFormat, resume: boolean): void;
+  /** Rogue Planeswalker: opens and leaves the mode's page, starts a run, picks and enters a map node, and answers the run's questions. */
+  rogueOpen(): void;
+  rogueLeave(): void;
+  rogueStart(character: number): void;
+  rogueSelect(node: number): void;
+  rogueEnter(): void;
+  rogueAbandon(): void;
+  rogueAnswer(id: number, picks: number[], reroll: boolean, skip: boolean): void;
+  rogueAetherLevel(): void;
+  rogueAetherwork(id: string, toggle: boolean): void;
   draftStart(d: Omit<DraftStart, 't'>): void;
   /** Picks the card at index from the pack shown in draft state step. */
   draftPick(step: number, index: number, sideboard: boolean): void;
@@ -205,6 +215,15 @@ export function createActions(send: Send): PageActions {
     sitOut: (index, sittingOut) => send({ t: 'sitOut', index, sittingOut }),
     ready: on => send({ t: 'ready', ready: on }),
     limitedOpen: (kind, resume) => send({ t: 'limitedOpen', kind, resume }),
+    rogueOpen: () => send({ t: 'rogueOpen' }),
+    rogueLeave: () => send({ t: 'rogueLeave' }),
+    rogueStart: character => send({ t: 'rogueStart', character }),
+    rogueSelect: node => send({ t: 'rogueSelect', node }),
+    rogueEnter: () => send({ t: 'rogueEnter' }),
+    rogueAbandon: () => send({ t: 'rogueAbandon' }),
+    rogueAnswer: (id, picks, reroll, skip) => send({ t: 'rogueAnswer', id, picks, reroll, skip }),
+    rogueAetherLevel: () => send({ t: 'rogueAetherLevel' }),
+    rogueAetherwork: (id, toggle) => send({ t: 'rogueAetherwork', id, toggle }),
     draftStart: d => send({ t: 'draftStart', ...d }),
     draftPick: (step, index, sideboard) => send({ t: 'draftPick', step, index, sideboard }),
     draftMove: (index, sideboard) => send({ t: 'draftMove', index, sideboard }),
