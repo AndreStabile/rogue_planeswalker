@@ -210,19 +210,20 @@ public class NodeBazaarHelper {
         RogueEffectComposite.INSTANCE.onBeforeBazaar(bazaarCtx, currentRun);
         NPCEncounterComposite.INSTANCE.onBeforeBazaar(bazaarCtx, currentRun, RogueMetaProgress.getInstance());
 
-        int paidRerollCount = 0;
+        int rerollCount = 0;
         int selectedBazaarTab = 0;
         ShopAnswer answer;
         boolean rerollRequested;
         do {
-            CardSelectionContext selCtx = CardRewardHelper.createCardSelectionContext(currentRun, paidRerollCount, true);
+            CardSelectionContext selCtx = CardRewardHelper.createCardSelectionContext(currentRun, rerollCount, true);
             List<BazaarItem> inventory = buildOrdinaryBazaarRollInventory(currentRun, rogueDeck, bazaarCtx, selCtx);
             if (inventory.isEmpty()) {
                 Logger.error("No cards available in Bazaar inventory.");
                 return List.of();
             }
 
-            boolean rerollEnabled = selCtx.rerollLabel != null && currentRun.hasEnoughGold(selCtx.rerollCost);
+            boolean rerollEnabled = selCtx.rerollLabel != null && rerollCount < selCtx.maxRerolls
+                && currentRun.hasEnoughGold(selCtx.rerollCost);
             CodexHelper.recordBazaarInventory(currentRun, inventory);
             answer = showBazaar(inventory, currentRun, bazaarCtx, selCtx.rerollLabel, selCtx.rerollCost, rerollEnabled,
                 selectedBazaarTab);
@@ -231,10 +232,8 @@ public class NodeBazaarHelper {
 
             rerollRequested = rerollEnabled && answer.reroll();
             if (rerollRequested) {
-                if (selCtx.rerollCost > 0) {
-                    currentRun.spendGold(selCtx.rerollCost);
-                    paidRerollCount++;
-                }
+                currentRun.spendGold(selCtx.rerollCost);
+                rerollCount++;
                 RogueEffectComposite.INSTANCE.onCardOfferReroll(selCtx.rerollCost, currentRun);
             }
         } while (rerollRequested);
@@ -332,7 +331,7 @@ public class NodeBazaarHelper {
             return inventory;
         }
 
-        Collections.shuffle(inventory);
+        Collections.shuffle(inventory, MyRandom.getRandom());
         return new ArrayList<>(inventory.subList(0, MAX_DISPLAY_CARDS));
     }
 
@@ -347,7 +346,7 @@ public class NodeBazaarHelper {
                 indices.add(i);
             }
         }
-        Collections.shuffle(indices);
+        Collections.shuffle(indices, MyRandom.getRandom());
         return new HashSet<>(indices.subList(0, Math.min(bazaarCtx.discountCount, indices.size())));
     }
 

@@ -68,7 +68,9 @@ import forge.game.zone.ZoneType;
 import forge.util.IHasForgeLog;
 import forge.gamemodes.match.DrawOfferMessage;
 import forge.gamemodes.match.Selection;
+import forge.gamemodes.match.YieldController;
 import forge.gamemodes.match.YieldMarker;
+import forge.gamemodes.match.YieldUpdate;
 import forge.gamemodes.net.NetworkGuiGame;
 import forge.gamemodes.net.client.FGameClient;
 import forge.interfaces.IGameController;
@@ -334,7 +336,7 @@ public final class CMatchUI
     @Override
     protected void updateCurrentPlayer(final PlayerView player) {
         // Update toggle buttons in dev mode panel
-        getCDev().update();
+        FThreads.invokeInEdtNowOrLater(() -> getCDev().update());
     }
 
     public CDev getCDev() {
@@ -846,6 +848,26 @@ public final class CMatchUI
 
     public void refreshLog() {
         cLog.getView().refreshDisplay();
+    }
+
+    @Override
+    public void applyYieldUpdate(final YieldUpdate update) {
+        super.applyYieldUpdate(update);
+        if (update instanceof YieldUpdate.IgnoreForAutoPass) {
+            FThreads.invokeInEdtNowOrLater(this::repaintCardOverlays);
+        }
+    }
+
+    /** Toggles the card the detail panel shows, which is the last card under the mouse. */
+    public void toggleIgnoreForAutoPass() {
+        final CardView card = cDetailPicture.getCurrentCard();
+        final IGameController controller = getGameController();
+        if (card == null || controller == null || !YieldController.coversForAutoPass(getCurrentPlayer(), card)) {
+            return;
+        }
+        final boolean ignored = controller.getYieldController().isIgnoredForAutoPass(card.getId());
+        controller.sendYieldUpdate(new YieldUpdate.IgnoreForAutoPass(card.getId(), !ignored));
+        repaintCardOverlays();
     }
 
     public void repaintCardOverlays() {
@@ -1522,6 +1544,13 @@ public final class CMatchUI
     @Override
     public void message(final String message, final String title) {
         SOptionPane.showMessageDialog(message, title);
+    }
+
+    @Override
+    public boolean showPlanarDiceResult(final CardView source, final String message, final String title) {
+        final int timeout = FModel.getPreferences().getPrefBoolean(FPref.UI_AUTO_CLOSE_PLANAR_DICE_RESULT)
+                ? PLANAR_DICE_RESULT_TIMEOUT_MS : 0;
+        return FOptionPane.showTimedMessageDialog(message, title, timeout);
     }
 
     @Override

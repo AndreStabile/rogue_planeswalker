@@ -461,7 +461,7 @@ public class RogueRun {
     }
 
     public boolean canAddCardAsCarryCard(PaperCard card) {
-        if (card == null) {
+        if (!RogueConfig.isEligibleCarryCard(card)) {
             return false;
         }
 
