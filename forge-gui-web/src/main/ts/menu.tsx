@@ -51,6 +51,7 @@ export function Menu({ model, actions }: { model: Model; actions: Actions }) {
           <SetupHead trail={[{ label: t('lblStart') }]} title={t('lblWebMenuHowToPlay')} />
           <div class="modes">
             <Mode id="play" name={t('lblWebMenuVersusAi')} blurb={t('lblWebMenuVersusAiBlurb')} onClick={() => setChoosing('play')} />
+            <Mode id="rogue" name={t('lblRogueCommander')} blurb={t('lblWebRogueBlurb')} onClick={() => actions.rogueOpen()} />
             <Mode id="multiplayer" name={t('lblWebMenuWithFriends')} blurb={t('lblWebMenuWithFriendsBlurb')} onClick={() => setChoosing('friends')} />
             <Mode id="editor" name={t('lblWebMenuManageDecks')} blurb={t('lblWebMenuDecksBlurb')}
               onClick={() => {
@@ -96,6 +97,7 @@ const KIND_ICONS: Record<string, ComponentChildren> = {
 // The card art behind each tile, pinned to one printing so the picture does not change
 const MENU_ART: Record<string, string> = {
   play: 'c:Mirror Match|C15|1',
+  rogue: 'c:Ajani, Caller of the Pride|M13|1',
   multiplayer: 'c:Secret Rendezvous|SOC|1',
   editor: 'c:Archivist of Oghma|CLB|1',
   constructed: 'c:Jace, the Mind Sculptor|WWK|1',
@@ -148,6 +150,8 @@ export function Kind({ id, icon, name, blurb, resume, resumeLabel, onClick }: {
 
 // A robot for the computer, two people for friends, a deck for the editor
 const MODE_ICONS: Record<string, ComponentChildren> = {
+  // A planeswalker's spark: a four-pointed star in a ring
+  rogue: <><circle cx="24" cy="24" r="15" /><path d="M24 6l3.5 14.5L42 24l-14.5 3.5L24 42l-3.5-14.5L6 24l14.5-3.5z" /></>,
   play: <><rect x="11" y="15" width="26" height="22" rx="4" /><path d="M24 15V9M19 25h2M27 25h2M19 31h10" /><circle cx="24" cy="7" r="2.4" /><path d="M6 22v8M42 22v8" /></>,
   multiplayer: <><circle cx="18" cy="17" r="6" /><path d="M8 38c0-5.5 4.5-10 10-10s10 4.5 10 10" /><circle cx="34" cy="20" r="4.6" /><path d="M28.5 34c1-4 4-6.6 8-6.6 3.2 0 5.5 1.6 5.5 1.6" /></>,
   editor: <><rect x="16" y="11" width="21" height="29" rx="3" /><path d="M12 15v21M8 19v13" /></>,

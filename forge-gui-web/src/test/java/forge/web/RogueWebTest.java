@@ -1,0 +1,125 @@
+package forge.web;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import forge.gamemodes.rogue.RogueIO;
+import forge.gamemodes.rogue.RogueMetaProgress;
+import forge.gui.GuiBase;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import java.io.File;
+
+/** Tests Rogue Planeswalker driven from a browser: the page opens, a run starts with a map, a step of the map is chosen,
+ *  the run is abandoned through its question, and the Aether is raised between runs. The battles are left to the match tests. */
+public class RogueWebTest extends WebHubTest {
+    /** The run asks its questions through the installed GUI, as Limited does. */
+    @Override
+    WebGuiBase gui() {
+        return (WebGuiBase) GuiBase.getInterface();
+    }
+
+    /** Connects the host and opens the mode's page, with no run saved from an earlier test. */
+    private TestBrowser host() throws InterruptedException {
+        final File[] saved = RogueIO.getRogueFiles();
+        if (saved != null) {
+            for (final File file : saved) {
+                Assert.assertTrue(!file.exists() || file.delete(), "an earlier run could not be removed: " + file);
+            }
+        }
+        final TestBrowser host = connect("host");
+        sessions.onMessage(host, TestBrowser.action("claimHost"));
+        Assert.assertNotNull(host.awaitMatching("hello", h -> h.get("host").getAsBoolean()));
+        sessions.onMessage(host, message("setName", "name", "Host"));
+        sessions.onMessage(host, TestBrowser.action("rogueOpen"));
+        host.awaitMatching("hello", h -> "rogue".equals(h.get("screen").getAsString()), "the mode's page never opened");
+        return host;
+    }
+
+    private static boolean hasRun(final JsonObject state) {
+        return state.has("run") && !state.get("run").isJsonNull();
+    }
+
+    // Fails if the page does not offer the five planeswalkers, or a started run has no map to choose from
+    @Test(timeOut = 180_000)
+    public void aRunStartsWithAMap() throws Exception {
+        final TestBrowser host = host();
+        final JsonObject home = host.awaitMatching("rogue", s -> !s.get("busy").getAsBoolean() && !hasRun(s), "the mode's home never came");
+        Assert.assertEquals(home.getAsJsonArray("characters").size(), 5, "the roster is not the five planeswalkers");
+        Assert.assertTrue(home.has("meta"), "the page has no Aether, Codex or history");
+
+        host.got.clear();
+        sessions.onMessage(host, message("rogueStart", "character", 4));
+        final JsonObject started = host.awaitMatching("rogue", s -> hasRun(s) && !s.get("busy").getAsBoolean(), "the run never started");
+        final JsonObject run = started.getAsJsonObject("run");
+        Assert.assertTrue(run.getAsJsonArray("nodes").size() >= 9, "the map has fewer stops than the 9 battles");
+        final JsonArray selectable = run.getAsJsonArray("selectable");
+        Assert.assertFalse(selectable.isEmpty(), "nothing on the map can be chosen");
+
+        // Choosing another battle of the first row makes it the current stop
+        final int other = selectable.get(selectable.size() - 1).getAsInt();
+        host.got.clear();
+        sessions.onMessage(host, message("rogueSelect", "node", other));
+        host.awaitMatching("rogue", s -> hasRun(s) && s.getAsJsonObject("run").get("current").getAsInt() == other,
+                "the chosen stop did not become the current one");
+
+        // Abandoning ends the run, after the page asked the player, and the home comes back
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("rogueAbandon"));
+        host.awaitMatching("rogue", s -> !hasRun(s) && !s.get("busy").getAsBoolean(), "the abandoned run did not end");
+    }
+
+    // Fails if a rank of an Aetherwork is not bought and turned on from the browser, or costs no Echoes
+    @Test(timeOut = 180_000)
+    public void theAetherIsRaisedBetweenRuns() throws Exception {
+        final RogueMetaProgress progress = RogueMetaProgress.getInstance();
+        // An abandoned run does not count as finished, so the Aether is opened as the desktop dev menu opens it
+        progress.applyDevUnlocks(false, true, false, false, false, false);
+        progress.addEchoes(50);
+        final TestBrowser host = host();
+        final JsonObject home = host.awaitMatching("rogue", s -> !hasRun(s) && s.getAsJsonObject("meta").get("open").getAsBoolean(),
+                "the Aether did not open once a run counts as finished");
+        final JsonObject meta = home.getAsJsonObject("meta");
+        JsonObject cheapest = null;
+        for (final JsonElement e : meta.getAsJsonArray("works")) {
+            final JsonObject work = e.getAsJsonObject();
+            if (work.get("nextCost").getAsInt() >= 0
+                    && (cheapest == null || work.get("nextCost").getAsInt() < cheapest.get("nextCost").getAsInt())) {
+                cheapest = work;
+            }
+        }
+        Assert.assertNotNull(cheapest, "no Aetherwork can be raised");
+        final String id = cheapest.get("id").getAsString();
+        final int rank = cheapest.get("rank").getAsInt();
+        final int echoes = meta.get("echoes").getAsInt();
+        final int cost = cheapest.get("nextCost").getAsInt();
+
+        host.got.clear();
+        sessions.onMessage(host, message("rogueAetherwork", "id", id, "toggle", false));
+        final JsonObject raised = host.awaitMatching("rogue", s -> rankOf(s, id) == rank + 1, "the Aetherwork was not raised");
+        Assert.assertEquals(raised.getAsJsonObject("meta").get("echoes").getAsInt(), echoes - cost, "the rank cost the wrong Echoes");
+
+        final boolean wasOn = isOn(raised, id);
+        host.got.clear();
+        sessions.onMessage(host, message("rogueAetherwork", "id", id, "toggle", true));
+        host.awaitMatching("rogue", s -> isOn(s, id) != wasOn, "the Aetherwork was not turned on or off");
+    }
+
+    private static JsonObject work(final JsonObject state, final String id) {
+        for (final JsonElement e : state.getAsJsonObject("meta").getAsJsonArray("works")) {
+            if (id.equals(e.getAsJsonObject().get("id").getAsString())) {
+                return e.getAsJsonObject();
+            }
+        }
+        throw new AssertionError("no Aetherwork " + id);
+    }
+
+    private static int rankOf(final JsonObject state, final String id) {
+        return work(state, id).get("rank").getAsInt();
+    }
+
+    private static boolean isOn(final JsonObject state, final String id) {
+        return work(state, id).get("active").getAsBoolean();
+    }
+}
