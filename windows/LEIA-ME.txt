@@ -15,6 +15,10 @@ Nada para instalar: o Java ja vem na pasta "jre".
    cartas. Escolha "Download Now" (precisa de internet).
 4. Para o Forge com todos os modos (Construido, Draft, Missoes...), use
    "Forge completo.bat". Os dois usam os mesmos saves.
+5. Para jogar no navegador (Forge Web, beta do Forge oficial), use "Forge Web.bat".
+   Abre uma janelinha com o link: clique nele, ou abra-o no navegador.
+   No navegador da para jogar Construido, Draft e Selado contra a IA ou com
+   amigos. O Rogue Planeswalker ainda nao existe no navegador.
 
 Seus saves ficam em %APPDATA%\Forge. Para atualizar o jogo, troque esta pasta
 pela nova; os saves continuam.

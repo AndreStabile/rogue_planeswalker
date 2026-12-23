@@ -26,24 +26,26 @@ jobs:
           cache: 'maven'
 
       - name: Compilar o jogo
-        run: mvn -B -q -pl forge-gui-desktop -am package -DskipTests -Dcheckstyle.skip -Dlaunch4j.skip=true -Drogue.exe.skip=false
+        run: mvn -B -q -Pweb -pl forge-gui-desktop,forge-gui-web -am package -DskipTests -Dcheckstyle.skip -Dlaunch4j.skip=true -Drogue.exe.skip=false
 
       - name: Montar a pasta
         run: |
           D=pacote/RoguePlaneswalker
           mkdir -p "$D/jogo"
           cp forge-gui-desktop/target/forge-gui-desktop-*-jar-with-dependencies.jar "$D/jogo/forge.jar"
+          # O Forge Web (jogar no navegador), do Forge oficial
+          cp forge-gui-web/target/forge-gui-web-*-jar-with-dependencies.jar "$D/jogo/forge-web.jar"
           # O Forge procura os recursos em res/, ao lado do jar
           cp -r forge-gui/res "$D/jogo/res"
           curl -fsSL -o jre.zip "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk"
           unzip -q jre.zip -d jre-tmp
           mv jre-tmp/* "$D/jre"
           test -f "$D/jre/bin/javaw.exe"
-          cp windows/Jogar.bat windows/LEIA-ME.txt "windows/Forge completo.bat" "$D/"
+          cp windows/Jogar.bat windows/LEIA-ME.txt "windows/Forge completo.bat" "windows/Forge Web.bat" "$D/"
           # O executavel do Rogue Planeswalker: abre direto no modo, com o visual proprio
           cp "forge-gui-desktop/target/Rogue Planeswalker.exe" "$D/"
           # O git guarda com LF; o Windows prefere CRLF
-          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt" "$D/Forge completo.bat"
+          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt" "$D/Forge completo.bat" "$D/Forge Web.bat"
           du -sh "$D"
 
       - uses: actions/upload-artifact@v7
