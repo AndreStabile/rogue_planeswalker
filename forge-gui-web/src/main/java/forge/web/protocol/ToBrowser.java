@@ -715,8 +715,7 @@ public final class ToBrowser {
     /** The run in progress. current is the chosen node; selectable are the nodes the player may switch to in its row. */
     public record RogueRunView(String character, String cardKey, String progress, int vigor, int maxVigor, int coins, int echoes,
                                int removals, int deckSize, List<String> relics, List<RogueNodeView> nodes, int current,
-                               List<Integer> selectable, @Nullable String opponent, String enter, List<RogueDeckColor> colors,
-                               RogueDeckView deck) {
+                               List<Integer> selectable, @Nullable String opponent, String enter, RogueDeckView deck) {
     }
 
     /** The run's deck as the editor shows it between battles. size counts the signature card; minimum is the next battle's.
@@ -729,13 +728,10 @@ public final class ToBrowser {
     public record RogueDeckCard(String key, String name, String cardKey, String type, int cmc, int count, boolean basic) {
     }
 
-    /** One of the deck's colors on the map: its one-letter code (drawn as a mana symbol), its name and how many of the deck's spells have it. */
-    public record RogueDeckColor(String color, String name, int cards) {
-    }
-
-    /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to. */
+    /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to.
+     *  colors are a revealed opponent's deck colors, as one-letter codes in WUBRG order. */
     public record RogueNodeView(int index, int row, int column, String kind, String name, @Nullable String cardKey,
-                                boolean hidden, boolean done, int life, List<Integer> next) {
+                                boolean hidden, boolean done, int life, List<Integer> next, List<String> colors) {
     }
 
     /**

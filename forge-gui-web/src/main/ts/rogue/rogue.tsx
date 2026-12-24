@@ -243,14 +243,6 @@ function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
         <span class="rogue-chip vigor">{t('lblRogueStdVigorTotal', run.vigor, run.maxVigor)}</span>
         <span class="rogue-chip coins">{t('lblWebRogueCoins', run.coins)}</span>
         <span class="rogue-chip">{t('lblWebRogueDeck', run.deckSize)}</span>
-        <span class="rogue-chip colors" title={run.colors.map(c => t('lblWebRogueColorCards', c.name, c.cards)).join('\n')}>
-          {t('lblWebRogueColors')}
-          {run.colors.length === 0
-            ? <span>{t('lblRogueStdColorless')}</span>
-            : run.colors.map(c => (
-                <span key={c.color} class="rogue-color"><Pip letter={c.color} />{c.cards}</span>
-              ))}
-        </span>
         {run.relics.length > 0 && <span class="rogue-chip relics" title={run.relics.join('\n')}>{t('lblWebRogueRelics', run.relics.length)}</span>}
       </div>
       {run.opponent && <p class="rogue-preview">{run.opponent}</p>}
@@ -362,6 +354,11 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
               ? <span class="rogue-node-art" style={{ backgroundImage: `url("${artUrl(node.cardKey)}")` }} />
               : <span class="rogue-node-icon">{node.hidden ? '?' : ICONS[node.kind] ?? '•'}</span>}
             <span class="rogue-node-name">{node.hidden ? '???' : node.name || t(KIND_NAMES[node.kind] ?? 'lblWebRogueBattle')}</span>
+            {node.colors.length > 0 && (
+              <span class="rogue-node-colors" title={t('lblWebRogueOpponentColors')}>
+                {node.colors.map(c => <Pip key={c} letter={c} />)}
+              </span>
+            )}
             {node.life > 0 && <span class="rogue-node-life">♥ {node.life}</span>}
           </button>
         );

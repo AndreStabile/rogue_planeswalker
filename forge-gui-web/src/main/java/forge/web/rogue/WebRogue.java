@@ -53,7 +53,6 @@ import forge.web.protocol.ToBrowser.RogueBanner;
 import forge.web.protocol.ToBrowser.RogueCharacter;
 import forge.web.protocol.ToBrowser.RogueCodexEntry;
 import forge.web.protocol.ToBrowser.RogueDeckCard;
-import forge.web.protocol.ToBrowser.RogueDeckColor;
 import forge.web.protocol.ToBrowser.RogueDeckView;
 import forge.web.protocol.ToBrowser.RogueHistoryEntry;
 import forge.web.protocol.ToBrowser.RogueHub;
@@ -572,16 +571,20 @@ public final class WebRogue implements IHasForgeLog {
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
                 RogueStandard.countMain(run.getCurrentDeck()), relics, nodes, run.getCurrentNodeIndex(), selectable,
-                preview == null ? null : preview[0], flow.enterText(), deckColors(run), deckView(run));
+                preview == null ? null : preview[0], flow.enterText(), deckView(run));
     }
 
-    /** The deck's colors as the map shows them, each with how many of its spells have that color. */
-    private static List<RogueDeckColor> deckColors(final RogueRun run) {
-        final List<RogueDeckColor> colors = new ArrayList<>();
-        for (final Map.Entry<String, Integer> color : RogueStandard.deckColorCounts(run.getCurrentDeck()).entrySet()) {
-            colors.add(new RogueDeckColor(color.getKey(), RogueStandard.colorName(color.getKey()), color.getValue()));
-        }
-        return colors;
+    /** The colors of each opponent's deck, read once: the map asks for them on every update. */
+    private static final Map<String, List<String>> OPPONENT_COLORS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static List<String> opponentColors(final forge.gamemodes.rogue.RoguePlanebound planebound) {
+        return OPPONENT_COLORS.computeIfAbsent(planebound.planeboundName(), name -> {
+            try {
+                return List.copyOf(RogueStandard.deckColors(forge.gamemodes.rogue.RogueConfig.loadPlaneboundDeck(planebound)));
+            } catch (final RuntimeException e) {
+                return List.of();
+            }
+        });
     }
 
     private static RogueNodeView nodeView(final RogueRun run, final RoguePath path, final int index) {
@@ -597,6 +600,7 @@ public final class WebRogue implements IHasForgeLog {
         String name = "";
         String cardKey = null;
         int life = 0;
+        List<String> colors = List.of();
         if (node instanceof NodePlanebound battle) {
             final RoguePlaneboundType type = battle.getPlaneboundType();
             if (type == RoguePlaneboundType.ELITE) {
@@ -608,6 +612,7 @@ public final class WebRogue implements IHasForgeLog {
             if (!hidden && battle.getRoguePlanebound() != null) {
                 final String opponent = battle.getRoguePlanebound().planeboundName();
                 name = RogueStandard.displayName(opponent);
+                colors = opponentColors(battle.getRoguePlanebound());
                 try {
                     final PaperCard card = FModel.getMagicDb().getCommonCards().getCard(opponent);
                     cardKey = card == null ? null : card.getImageKey(false);
@@ -620,7 +625,7 @@ public final class WebRogue implements IHasForgeLog {
             name = tip == null ? "" : tip;
         }
         return new RogueNodeView(index, node.getRowIndex(), node.getColumnIndex(), kind, name, cardKey, hidden, node.isCompleted(),
-                life, path.getReachableNodeIndices(index));
+                life, path.getReachableNodeIndices(index), colors);
     }
 
     /** Leaves the mode when the session closes, so the run's thread stops waiting. */

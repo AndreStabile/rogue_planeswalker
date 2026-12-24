@@ -56,6 +56,14 @@ public class RogueWebTest extends WebHubTest {
         Assert.assertTrue(run.getAsJsonArray("nodes").size() >= 9, "the map has fewer stops than the 9 battles");
         final JsonArray selectable = run.getAsJsonArray("selectable");
         Assert.assertFalse(selectable.isEmpty(), "nothing on the map can be chosen");
+        // Every opponent the map shows comes with its deck's colors (André, 24/12/2026); a hidden one shows none
+        for (final JsonElement e : run.getAsJsonArray("nodes")) {
+            final JsonObject node = e.getAsJsonObject();
+            final boolean battle = java.util.Set.of("battle", "elite", "boss").contains(node.get("kind").getAsString());
+            final boolean shown = battle && !node.get("hidden").getAsBoolean();
+            Assert.assertEquals(!node.getAsJsonArray("colors").isEmpty(), shown,
+                    "colors of " + node.get("name").getAsString() + " (" + node.get("kind").getAsString() + ")");
+        }
 
         // Choosing another battle of the first row makes it the current stop
         final int other = selectable.get(selectable.size() - 1).getAsInt();

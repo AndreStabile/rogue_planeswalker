@@ -577,31 +577,6 @@ public final class RogueStandard {
     }
 
     /**
-     * How many of a deck's main cards (copies counted) are of each color, in WUBRG order, by
-     * one-letter code. A card of two colors counts for both; lands and colorless cards count for
-     * none. Only the colors the deck has are listed (24/12/2026: André wants them on the map).
-     */
-    public static Map<String, Integer> deckColorCounts(Deck deck) {
-        Map<String, Integer> counts = new java.util.LinkedHashMap<>();
-        if (deck == null) {
-            return counts;
-        }
-        for (byte color : forge.card.MagicColor.WUBRG) {
-            int cards = 0;
-            for (Map.Entry<PaperCard, Integer> entry : deck.getMain()) {
-                if (!entry.getKey().getRules().getType().isLand()
-                        && (entry.getKey().getRules().getColor().getColor() & color) != 0) {
-                    cards += entry.getValue();
-                }
-            }
-            if (cards > 0) {
-                counts.put(forge.card.MagicColor.toShortString(color), cards);
-            }
-        }
-        return counts;
-    }
-
-    /**
      * What the map tells about a revealed opponent before the battle, as HTML for a tooltip: its
      * colors and each relic it brings, with its text. Its curse, if it is a boss, has its own mark.
      */

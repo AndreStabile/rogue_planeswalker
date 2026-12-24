@@ -83,6 +83,11 @@ public class RogueDeckEditWebTest extends WebHubTest {
         final JsonObject after = host.awaitMatching("rogue", RogueDeckEditWebTest::hasRun, "no state after the refusal");
         Assert.assertEquals(deck(after).get("size").getAsInt(), size, "a card was taken out with no removal credit");
         Assert.assertEquals(deck(after).get("credits").getAsInt(), 0);
+
+        // The run is abandoned, so the tests after this one start between runs
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("rogueAbandon"));
+        host.awaitMatching("rogue", s -> !hasRun(s) && !s.get("busy").getAsBoolean(), "the run was not abandoned");
     }
 
 }
