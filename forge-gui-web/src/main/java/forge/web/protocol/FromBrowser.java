@@ -24,7 +24,7 @@ public final class FromBrowser {
     public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo,
-        rogueOpen, rogueLeave, rogueEnter, rogueAbandon, rogueAetherLevel }
+        rogueOpen, rogueLeave, rogueEnter, rogueAbandon, rogueAetherLevel, rogueDeckUndo }
 
     @Command
     public record Bare(Plain t) {
@@ -354,6 +354,12 @@ public final class FromBrowser {
     /** Rogue Planeswalker: raises the Aetherwork with that id a rank, or with toggle turns it on or off. */
     @Command("rogueAetherwork")
     public record RogueAetherwork(String id, boolean toggle) {
+    }
+
+    /** Rogue Planeswalker: changes the run's deck between battles. card is the key the deck view gives;
+     *  a positive amount adds copies (basic lands only), a negative one removes them, paying removal credits for nonbasic cards. */
+    @Command("rogueDeckEdit")
+    public record RogueDeckEdit(String card, int amount) {
     }
 
     /** Rogue Planeswalker: the answer to the question with that id. picks are option indexes. */

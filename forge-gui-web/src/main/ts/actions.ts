@@ -69,6 +69,8 @@ export interface PageActions {
   rogueAbandon(): void;
   rogueAnswer(id: number, picks: number[], reroll: boolean, skip: boolean): void;
   rogueAetherLevel(): void;
+  rogueDeckEdit(card: string, amount: number): void;
+  rogueDeckUndo(): void;
   rogueAetherwork(id: string, toggle: boolean): void;
   draftStart(d: Omit<DraftStart, 't'>): void;
   /** Picks the card at index from the pack shown in draft state step. */
@@ -223,6 +225,8 @@ export function createActions(send: Send): PageActions {
     rogueAbandon: () => send({ t: 'rogueAbandon' }),
     rogueAnswer: (id, picks, reroll, skip) => send({ t: 'rogueAnswer', id, picks, reroll, skip }),
     rogueAetherLevel: () => send({ t: 'rogueAetherLevel' }),
+    rogueDeckEdit: (card, amount) => send({ t: 'rogueDeckEdit', card, amount }),
+    rogueDeckUndo: () => send({ t: 'rogueDeckUndo' }),
     rogueAetherwork: (id, toggle) => send({ t: 'rogueAetherwork', id, toggle }),
     draftStart: d => send({ t: 'draftStart', ...d }),
     draftPick: (step, index, sideboard) => send({ t: 'draftPick', step, index, sideboard }),

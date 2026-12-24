@@ -9,7 +9,7 @@ import { Pip } from '../symbols';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueMeta, RogueNodeView, RogueOption, RogueRunView, RogueState } from '../protocol';
+import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueMeta, RogueNodeView, RogueOption, RogueRunView, RogueState } from '../protocol';
 import { t } from '../text';
 
 type Tab = 'home' | 'codex' | 'aether' | 'history';
@@ -235,6 +235,7 @@ const ROW_HEIGHT = 150;
 /** The run: its status line, the map, and the button that enters the chosen node. */
 function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
   const [abandoning, setAbandoning] = useState(false);
+  const [editing, setEditing] = useState(false);
   return (
     <div class="rogue-run">
       <div class="rogue-hud">
@@ -256,11 +257,63 @@ function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
       <RogueMap run={run} select={i => actions.rogueSelect(i)} />
       <div class="rogue-actions">
         <button class="primary rogue-cta" onClick={() => actions.rogueEnter()}>{run.enter}</button>
+        <button disabled={!run.deck.editable} onClick={() => setEditing(true)}>{t('lblWebRogueEditDeck')}</button>
         {abandoning
           ? <span class="rogue-confirm">{t('lblRogueAbandonRunConfirm')}
               <button class="danger" onClick={() => { setAbandoning(false); actions.rogueAbandon(); }}>{t('lblRogueAbandonRun')}</button>
               <button onClick={() => setAbandoning(false)}>{t('lblCancel')}</button></span>
           : <button onClick={() => setAbandoning(true)}>{t('lblRogueAbandonRun')}</button>}
+      </div>
+      {run.deck.problem && <p class="rogue-deck-problem">{run.deck.problem}</p>}
+      {editing && <DeckEditor deck={run.deck} actions={actions} close={() => setEditing(false)} />}
+    </div>
+  );
+}
+
+/** The run's deck between battles, with the desktop editor's rules: basic lands are added and taken out freely,
+ *  any other card costs a removal credit, and the last change can be undone. */
+function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Actions; close: () => void }) {
+  const spells = deck.cards.filter(c => !c.basic);
+  const short = deck.size < deck.minimum;
+  return (
+    <div class="rogue-ask-back" onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      <div class="rogue-ask rogue-deck" role="dialog" aria-label={t('lblWebRogueEditDeck')}>
+        <h2>{t('lblWebRogueEditDeck')}</h2>
+        <div class="rogue-deck-bar">
+          <span class={`rogue-chip ${short ? 'vigor' : ''}`}>{t('lblWebRogueDeckSize', deck.size, deck.minimum)}</span>
+          <span class="rogue-chip coins" title={t('lblWebRogueRemovalHint')}>{t('lblWebRogueRemovals', deck.credits)}</span>
+          <button disabled={!deck.canUndo} onClick={() => actions.rogueDeckUndo()}>{t('lblWebRogueUndo')}</button>
+        </div>
+        {deck.problem && <p class="rogue-deck-problem">{deck.problem}</p>}
+        <h3>{t('lblWebRogueBasics')}</h3>
+        <div class="rogue-basics">
+          {deck.basics.map(land => (
+            <div key={land.key} class="rogue-basic">
+              <img src={smallImage(imageUrl(land.cardKey))} alt={land.name} loading="lazy" />
+              <span class="rogue-basic-name">{land.name}</span>
+              <span class="rogue-basic-count">
+                <button aria-label={t('lblWebRogueTakeOut', land.name)} disabled={land.count === 0}
+                  onClick={() => actions.rogueDeckEdit(land.key, -1)}>−</button>
+                <b>{land.count}</b>
+                <button aria-label={t('lblWebRoguePutIn', land.name)} onClick={() => actions.rogueDeckEdit(land.key, 1)}>+</button>
+              </span>
+            </div>
+          ))}
+        </div>
+        <h3>{t('lblWebRogueSpells', spells.reduce((n, c) => n + c.count, 0))}</h3>
+        <div class="rogue-deck-cards">
+          {spells.map(card => (
+            <div key={card.key} class="rogue-deck-card">
+              <img src={smallImage(imageUrl(card.cardKey))} alt={card.name} loading="lazy" />
+              <span class="rogue-deck-count">×{card.count}</span>
+              <button disabled={deck.credits === 0} title={deck.credits === 0 ? t('lblWebRogueRemovalHint') : undefined}
+                onClick={() => actions.rogueDeckEdit(card.key, -1)}>{t('lblWebRogueRemoveOne')}</button>
+            </div>
+          ))}
+        </div>
+        <div class="rogue-ask-buttons">
+          <button class="primary" onClick={close}>{t('lblWebRogueDone')}</button>
+        </div>
       </div>
     </div>
   );

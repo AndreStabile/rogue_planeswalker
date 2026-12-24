@@ -715,7 +715,18 @@ public final class ToBrowser {
     /** The run in progress. current is the chosen node; selectable are the nodes the player may switch to in its row. */
     public record RogueRunView(String character, String cardKey, String progress, int vigor, int maxVigor, int coins, int echoes,
                                int removals, int deckSize, List<String> relics, List<RogueNodeView> nodes, int current,
-                               List<Integer> selectable, @Nullable String opponent, String enter, List<RogueDeckColor> colors) {
+                               List<Integer> selectable, @Nullable String opponent, String enter, List<RogueDeckColor> colors,
+                               RogueDeckView deck) {
+    }
+
+    /** The run's deck as the editor shows it between battles. size counts the signature card; minimum is the next battle's.
+     *  basics are the basic lands that can be added without limit. problem says why the deck cannot be played now, or is null. */
+    public record RogueDeckView(List<RogueDeckCard> cards, List<RogueDeckCard> basics, int size, int minimum, int credits,
+                                boolean canUndo, boolean editable, @Nullable String problem) {
+    }
+
+    /** A card in the deck editor. key names it in rogueDeckEdit; cardKey shows its picture. */
+    public record RogueDeckCard(String key, String name, String cardKey, String type, int cmc, int count, boolean basic) {
     }
 
     /** One of the deck's colors on the map: its one-letter code (drawn as a mana symbol), its name and how many of the deck's spells have it. */

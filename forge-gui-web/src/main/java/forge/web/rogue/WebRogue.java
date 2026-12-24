@@ -4,7 +4,9 @@ import forge.game.GameView;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.rogue.AetherUpgrade;
 import forge.gamemodes.rogue.CodexHelper;
+import forge.deck.CardPool;
 import forge.gamemodes.rogue.RogueDeck;
+import forge.gamemodes.rogue.RogueDeckEdits;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RoguePlanebound;
 import forge.gamemodes.rogue.RoguePlaneboundType;
@@ -50,7 +52,9 @@ import forge.web.protocol.ToBrowser.RogueAsk;
 import forge.web.protocol.ToBrowser.RogueBanner;
 import forge.web.protocol.ToBrowser.RogueCharacter;
 import forge.web.protocol.ToBrowser.RogueCodexEntry;
+import forge.web.protocol.ToBrowser.RogueDeckCard;
 import forge.web.protocol.ToBrowser.RogueDeckColor;
+import forge.web.protocol.ToBrowser.RogueDeckView;
 import forge.web.protocol.ToBrowser.RogueHistoryEntry;
 import forge.web.protocol.ToBrowser.RogueHub;
 import forge.web.protocol.ToBrowser.RogueLine;
@@ -108,7 +112,9 @@ public final class WebRogue implements IHasForgeLog {
             // An answer is not queued: the run's thread is the one waiting for it
             .on(Plain.rogueAetherLevel, (r, ch, c) -> r.queue(r::buyAetherLevel))
             .on(RogueAetherwork.class, (r, ch, w) -> r.queue(() -> r.aetherwork(w.id(), w.toggle())))
-            .on(RogueAnswer.class, (r, ch, a) -> r.decisions.answer(a));
+            .on(RogueAnswer.class, (r, ch, a) -> r.decisions.answer(a))
+            .on(forge.web.protocol.FromBrowser.RogueDeckEdit.class, (r, ch, e) -> r.queue(() -> r.editDeck(e.card(), e.amount())))
+            .on(Plain.rogueDeckUndo, (r, ch, c) -> r.queue(r::undoDeckEdit));
 
     RogueRun run() {
         return flow.run();
@@ -190,6 +196,128 @@ public final class WebRogue implements IHasForgeLog {
 
     private void abandon() {
         flow.abandon();
+    }
+
+    // ---- the deck editor, between battles, with the desktop editor's rules: basic lands are free, other cards cost removal credits ----
+
+    private RogueDeckEdits deckEdits;
+    private RogueRun deckEditsRun;
+
+    /** The undo history of this run's deck; a new run starts with none. */
+    private RogueDeckEdits deckEdits(final RogueRun run) {
+        if (deckEdits == null || deckEditsRun != run) {
+            deckEdits = new RogueDeckEdits(run);
+            deckEditsRun = run;
+        }
+        return deckEdits;
+    }
+
+    private static boolean deckEditable(final RogueRun run) {
+        return run != null && run.getHostedMatch() == null && run.getCurrentDeck() != null;
+    }
+
+    /** The key a card goes by in the editor: its name, edition and art, which tell two prints apart. */
+    private static String deckKey(final PaperCard card) {
+        return card.getName() + "|" + card.getEdition() + "|" + card.getArtIndex();
+    }
+
+    private static PaperCard findCard(final Iterable<Map.Entry<PaperCard, Integer>> cards, final String key) {
+        for (final Map.Entry<PaperCard, Integer> entry : cards) {
+            if (deckKey(entry.getKey()).equals(key)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    void editDeck(final String key, final int amount) {
+        final RogueRun run = flow.run();
+        if (!deckEditable(run) || key == null || amount == 0) {
+            return;
+        }
+        final CardPool main = run.getCurrentDeck().getMain();
+        if (amount > 0) {
+            // Only basic lands can be added, as in the desktop editor
+            PaperCard basic = null;
+            for (final PaperCard land : run.basicLands()) {
+                if (deckKey(land).equals(key)) {
+                    basic = land;
+                }
+            }
+            if (basic == null) {
+                basic = findCard(main, key);
+            }
+            if (basic == null || !basic.getRules().getType().isBasicLand()) {
+                return;
+            }
+            final PaperCard adding = basic;
+            main.add(adding, amount);
+            deckEdits(run).added(List.of(Map.entry(adding, amount)));
+            return;
+        }
+        final PaperCard card = findCard(main, key);
+        if (card == null) {
+            return;
+        }
+        final int count = Math.min(-amount, main.count(card));
+        final String refusal = deckEdits(run).remove(List.of(Map.entry(card, count)), () -> main.remove(card, count));
+        if (refusal != null) {
+            decisions.showMessage(Localizer.getInstance().getMessage("lblRogueRemovalLimitReached"), refusal);
+        }
+    }
+
+    void undoDeckEdit() {
+        final RogueRun run = flow.run();
+        if (!deckEditable(run)) {
+            return;
+        }
+        final CardPool main = run.getCurrentDeck().getMain();
+        deckEdits(run).undo(edit -> {
+            for (final Map.Entry<PaperCard, Integer> entry : edit.cards()) {
+                if (edit.removal()) {
+                    main.add(entry.getKey(), entry.getValue());
+                } else {
+                    main.remove(entry.getKey(), Math.min(entry.getValue(), main.count(entry.getKey())));
+                }
+            }
+        });
+    }
+
+    private RogueDeckView deckView(final RogueRun run) {
+        final List<RogueDeckCard> cards = new ArrayList<>();
+        final List<RogueDeckCard> basics = new ArrayList<>();
+        final boolean editable = deckEditable(run);
+        if (run.getCurrentDeck() == null) {
+            return new RogueDeckView(cards, basics, 0, 0, run.getRemovalCredits(), false, false, null);
+        }
+        final CardPool main = run.getCurrentDeck().getMain();
+        for (final Map.Entry<PaperCard, Integer> entry : main) {
+            cards.add(deckCard(entry.getKey(), entry.getValue()));
+        }
+        cards.sort(java.util.Comparator.comparing(RogueDeckCard::basic).thenComparingInt(RogueDeckCard::cmc)
+                .thenComparing(RogueDeckCard::name));
+        final Set<String> seen = new java.util.HashSet<>();
+        for (final PaperCard land : run.basicLands()) {
+            // One print of each basic land type is enough to add from
+            if (seen.add(land.getName())) {
+                int inDeck = 0;
+                for (final Map.Entry<PaperCard, Integer> entry : main) {
+                    if (entry.getKey().getName().equals(land.getName())) {
+                        inDeck += entry.getValue();
+                    }
+                }
+                basics.add(deckCard(land, inDeck));
+            }
+        }
+        final int battle = run.getCurrentBattleNumber();
+        return new RogueDeckView(cards, basics, RogueStandard.countMain(run.getCurrentDeck()),
+                RogueStandard.minimumDeckSize(run, battle), run.getRemovalCredits(), editable && deckEdits(run).canUndo(), editable,
+                RogueStandard.validateDeck(run, run.getCurrentDeck(), battle));
+    }
+
+    private static RogueDeckCard deckCard(final PaperCard card, final int count) {
+        return new RogueDeckCard(deckKey(card), card.getName(), card.getImageKey(false), card.getRules().getType().toString(),
+                card.getRules().getManaCost().getCMC(), count, card.getRules().getType().isBasicLand());
     }
 
     /** Buys the next Aether upgrade, as the desktop Aether page does. Only between runs, where that page is. */
@@ -444,7 +572,7 @@ public final class WebRogue implements IHasForgeLog {
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
                 RogueStandard.countMain(run.getCurrentDeck()), relics, nodes, run.getCurrentNodeIndex(), selectable,
-                preview == null ? null : preview[0], flow.enterText(), deckColors(run));
+                preview == null ? null : preview[0], flow.enterText(), deckColors(run), deckView(run));
     }
 
     /** The deck's colors as the map shows them, each with how many of its spells have that color. */
