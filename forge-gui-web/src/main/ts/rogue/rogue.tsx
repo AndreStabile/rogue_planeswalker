@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
 import { isPortrait } from '../form';
-import { artUrl, imageUrl, smallImage } from '../images';
+import { artUrl, imageUrl, skinIconUrl, smallImage } from '../images';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
@@ -368,7 +368,19 @@ function Option({ option, picked, plain, onClick }: { option: RogueOption; picke
     <button class={cls} onClick={onClick} disabled={!option.enabled && !plain} title={option.reason ?? undefined}>
       {option.cardKey && <img src={smallImage(imageUrl(option.cardKey))} alt={option.label} loading="lazy" />}
       <span class="rogue-option-label">{option.label}</span>
-      {option.text && <span class="rogue-option-text">{option.text}</span>}
+      {option.lines ? (
+        <ul class="rogue-summary">
+          {option.lines.map((line, i) => (
+            <li key={i}>
+              {line.icon ? <img src={skinIconUrl(line.icon)} alt="" aria-hidden="true" /> : <span class="rogue-summary-dot" />}
+              <span>
+                <span class="rogue-summary-text">{line.text}</span>
+                {line.detail && <span class="rogue-summary-detail">{line.detail}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : option.text && <span class="rogue-option-text">{option.text}</span>}
       {option.price > 0 && <span class="rogue-option-price">{t('lblWebRogueCoins', option.price)}</span>}
       {!option.enabled && option.reason && <span class="rogue-option-reason">{option.reason}</span>}
     </button>

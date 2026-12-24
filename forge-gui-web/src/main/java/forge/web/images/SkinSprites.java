@@ -72,6 +72,16 @@ public final class SkinSprites implements IHasForgeLog {
         return encoded.computeIfAbsent("k" + name, k -> cell(sheetFor(prop), prop, k));
     }
 
+    /** PNG bytes of one skin icon or trophy, named by its FSkinProp, such as the ones beside Rogue Planeswalker's summary lines. */
+    public static byte[] iconPng(final String name) {
+        final FSkinProp prop = prop(name);
+        if (prop == null || !(name.startsWith("ICO_") || name.endsWith("_TROPHY")) || prop.getType() == null
+                || prop.getType().getFilename() == null) {
+            return null;
+        }
+        return encoded.computeIfAbsent("i" + name, k -> cell(iconSheet(prop.getType().getFilename()), prop, k));
+    }
+
     /** A face of the coin tossed before a match's first game. The art is mobile's. */
     public static byte[] coinPng(final boolean heads) {
         final String name = heads ? "coin_heads.png" : "coin_tails.png";

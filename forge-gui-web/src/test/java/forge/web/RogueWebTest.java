@@ -106,6 +106,19 @@ public class RogueWebTest extends WebHubTest {
         host.awaitMatching("rogue", s -> isOn(s, id) != wasOn, "the Aetherwork was not turned on or off");
     }
 
+    // Fails if a summary line's icon cannot be served to the page, or the route serves sprites that are not icons
+    @Test
+    public void theSummaryIconsAreServed() {
+        for (final String icon : new String[] {"ICO_QUEST_BIG_SWORD", "ICO_QUEST_LIFE", "ICO_QUEST_COIN", "ICO_QUEST_CHARM",
+                "ICO_QUEST_GOLD", "ICO_QUEST_MAP", "ICO_QUEST_BIG_SHIELD", "ICO_DECKLIST", "ICO_QUEST_NOTES", "IMG_SPECIAL_TROPHY"}) {
+            final byte[] png = forge.web.images.SkinSprites.iconPng(icon);
+            Assert.assertNotNull(png, "no picture for " + icon);
+            Assert.assertEquals(png[1], (byte) 'P', icon + " is not a PNG");
+        }
+        Assert.assertNull(forge.web.images.SkinSprites.iconPng("IMG_ABILITY_COMMANDER"), "the icon route served a non-icon");
+        Assert.assertNull(forge.web.images.SkinSprites.iconPng("NOT_A_PROP"));
+    }
+
     private static JsonObject work(final JsonObject state, final String id) {
         for (final JsonElement e : state.getAsJsonObject("meta").getAsJsonArray("works")) {
             if (id.equals(e.getAsJsonObject().get("id").getAsString())) {

@@ -67,11 +67,12 @@ public class RogueRunEndSummaryTest extends AITest {
         String all = String.join("\n", lines);
         assertTrue(lines.get(0).toLowerCase(Locale.ROOT).contains("chandra"), all);
         assertTrue(lines.get(0).contains("Absorbing Man") && !lines.get(0).contains("Rogue Planebound"), all);
-        assertEquals(lines.get(1), RogueStandard.message("lblRogueStdRunEndBattles", 3, 9, elites, bosses), all);
+        assertEquals(lines.get(1), RogueStandard.message("lblRogueStdRunEndBattles", 3, 9) + " ("
+            + RogueStandard.message("lblRogueStdRunEndBattlesDetail", elites, bosses) + ")", all);
         assertEquals(bosses, 1, all);
         assertTrue(lines.get(2).contains(RogueStandard.progressText(run)), all);
-        assertTrue(all.contains(RogueStandard.message("lblRogueStdRunEndDeck",
-            RogueStandard.countMain(run.getCurrentDeck()), 2)), all);
+        assertTrue(all.contains(RogueStandard.message("lblRogueStdRunEndDeck", RogueStandard.countMain(run.getCurrentDeck()))
+            + " (" + RogueStandard.message("lblRogueStdRunEndDeckAdded", 2) + ")"), all);
         // the starting relic is one of the relics gathered
         String[] start = RogueStandard.relicNameAndText(run.getSelectedRogueDeck().getStartingRelic());
         if (start != null && !run.getActiveChestEffects().isEmpty()) {
@@ -90,7 +91,7 @@ public class RogueRunEndSummaryTest extends AITest {
         List<String> lines = RogueStandard.runEndSummary(run, true, null);
         assertEquals(lines.get(0), RogueStandard.message("lblRogueStdRunEndWon", RogueStandard.characterName(run)));
         assertFalse(lines.get(0).contains("(Standard)"), lines.get(0));
-        assertTrue(lines.get(1).startsWith(RogueStandard.message("lblRogueStdRunEndBattles", 9, 9, 1, 3)
+        assertTrue(lines.get(1).startsWith(RogueStandard.message("lblRogueStdRunEndBattles", 9, 9)
             .substring(0, 10)), lines.toString());
         assertFalse(String.join("\n", lines).contains(RogueStandard.message("lblRogueStdRunEndStopped", "").trim()));
         assertTrue(RogueStandard.runEndSummary(null, true, null).isEmpty());

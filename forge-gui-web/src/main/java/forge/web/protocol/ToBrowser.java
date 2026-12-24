@@ -732,9 +732,17 @@ public final class ToBrowser {
                            @Nullable String reroll, boolean rerollEnabled, @Nullable String skip, int coins) {
     }
 
-    /** One choice in a question. cardKey shows a card picture; price is 0 outside a shop. */
+    /** One choice in a question. cardKey shows a card picture; price is 0 outside a shop. lines replace text in a battle or run summary. */
     public record RogueOption(String label, @Nullable String text, @Nullable String cardKey, boolean enabled,
-                              @Nullable String reason, int price) {
+                              @Nullable String reason, int price, @Nullable List<RogueLine> lines) {
+        public RogueOption(final String label, final String text, final String cardKey, final boolean enabled,
+                           final String reason, final int price) {
+            this(label, text, cardKey, enabled, reason, price, null);
+        }
+    }
+
+    /** One line of a summary: the skin icon drawn beside it (an FSkinProp name, served at /skinicon), its text and a smaller detail. */
+    public record RogueLine(@Nullable String icon, String text, @Nullable String detail) {
     }
 
     /** The question with that id was answered or withdrawn. */

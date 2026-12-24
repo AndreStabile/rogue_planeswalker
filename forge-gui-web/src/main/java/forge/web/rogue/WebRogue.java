@@ -52,6 +52,7 @@ import forge.web.protocol.ToBrowser.RogueCharacter;
 import forge.web.protocol.ToBrowser.RogueCodexEntry;
 import forge.web.protocol.ToBrowser.RogueHistoryEntry;
 import forge.web.protocol.ToBrowser.RogueHub;
+import forge.web.protocol.ToBrowser.RogueLine;
 import forge.web.protocol.ToBrowser.RogueMeta;
 import forge.web.protocol.ToBrowser.RogueNodeView;
 import forge.web.protocol.ToBrowser.RogueOption;
@@ -333,7 +334,11 @@ public final class WebRogue implements IHasForgeLog {
                     lines.add(new RogueOption(title == null ? "" : title, message, null, true, null, 0));
                 }
                 @Override public void showSummary(final String title, final List<RogueSummaryLine> summary) {
-                    lines.add(new RogueOption(title, String.join("\n", RogueSummaryLine.texts(summary)), null, true, null, 0));
+                    final List<RogueLine> rows = new ArrayList<>();
+                    for (final RogueSummaryLine line : summary) {
+                        rows.add(new RogueLine(line.getIcon() == null ? null : line.getIcon().name(), line.getText(), line.getDetail()));
+                    }
+                    lines.add(new RogueOption(title, String.join("\n", RogueSummaryLine.texts(summary)), null, true, null, 0, rows));
                 }
             };
         }

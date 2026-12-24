@@ -32,6 +32,15 @@ public class RogueSummaryIconsTest extends AITest {
         assertEquals(lines.get(3).getIcon(), FSkinProp.ICO_QUEST_CHARM, "relic effects, as in the preview");
         assertEquals(lines.get(4).getIcon(), FSkinProp.ICO_QUEST_GOLD, "Echoes, as in the top bar");
         assertEquals(lines.get(5).getIcon(), FSkinProp.ICO_QUEST_MAP, "next battle, as the progress in the top bar");
+        // each line says one thing and the detail under it explains it (24/12/2026)
+        assertEquals(lines.get(0).getDetail(), RogueStandard.message("lblRogueStdSummaryOpponentType",
+            RogueStandard.message("lblRogueStdTypeNormal")), "battle type under the opponent");
+        assertEquals(lines.get(1).getText(), RogueStandard.message("lblRogueStdSummaryVigor", 20, 20));
+        assertEquals(lines.get(1).getDetail(), RogueStandard.message("lblRogueStdSummaryVigorLost", 3) + " · "
+            + RogueStandard.message("lblRogueStdSummaryVigorHealed", 3), "what the battle cost and the win gave back");
+        assertEquals(lines.get(2).getDetail(), "V" + RogueStandard.message("lblRogueStdCoinsBase", "+25").substring(1),
+            "where the coins came from, capitalised");
+        assertNotNull(lines.get(4).getDetail(), "what Echoes are for");
         // the texts are the same as the plain summary's
         assertEquals(RogueSummaryLine.texts(lines), RogueStandard.victorySummary("Absorbing Man",
             RoguePlaneboundType.NORMAL, 20, 17, 20, 20, 25, 65, parts, List.of("Relic did something"), 2, "Ato 1"));

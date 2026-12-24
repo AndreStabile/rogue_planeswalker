@@ -368,7 +368,7 @@ public class ViewWinLose implements IWinLoseView<FButton> {
         getPnlCustom().add(lblMessage, CONSTRAINTS_TEXT);
     }
 
-    /** Rogue Planeswalker's summaries: each line with its own icon, in the centred column (15/12/2026). */
+    /** Rogue Planeswalker's summaries: each line with its own icon, in the centred column (15/12/2026), and its detail under it (24/12/2026). */
     @Override
     public void showSummary(final String title, final List<forge.gamemodes.rogue.RogueSummaryLine> lines) {
         if (lines.isEmpty()) {
@@ -381,8 +381,10 @@ public class ViewWinLose implements IWinLoseView<FButton> {
             if (line.getIcon() != null) {
                 icon.setIcon(FSkin.getImage(line.getIcon()).resize(SUMMARY_ICON_SIZE, SUMMARY_ICON_SIZE).getIcon());
             }
-            // html lets a long line wrap inside the column instead of being cut
-            final SkinnedLabel text = new SkinnedLabel("<html>" + escapeHtml(line.getText()) + "</html>");
+            // html lets a long line wrap inside the column instead of being cut. The detail goes under it, smaller and dimmer
+            final String detail = line.getDetail() == null ? ""
+                    : "<br><span style='font-size:85%; color:#b9ab8c'>" + escapeHtml(line.getDetail()) + "</span>";
+            final SkinnedLabel text = new SkinnedLabel("<html>" + escapeHtml(line.getText()) + detail + "</html>");
             text.setFont(FSkin.getRelativeFont(17));
             text.setForeground(FORE_COLOR);
             rows.add(icon, "w " + SUMMARY_ICON_SIZE + "px!, h " + SUMMARY_ICON_SIZE + "px!, ay center");
