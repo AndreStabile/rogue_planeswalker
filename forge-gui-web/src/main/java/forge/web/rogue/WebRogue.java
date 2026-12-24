@@ -50,6 +50,7 @@ import forge.web.protocol.ToBrowser.RogueAsk;
 import forge.web.protocol.ToBrowser.RogueBanner;
 import forge.web.protocol.ToBrowser.RogueCharacter;
 import forge.web.protocol.ToBrowser.RogueCodexEntry;
+import forge.web.protocol.ToBrowser.RogueDeckColor;
 import forge.web.protocol.ToBrowser.RogueHistoryEntry;
 import forge.web.protocol.ToBrowser.RogueHub;
 import forge.web.protocol.ToBrowser.RogueLine;
@@ -443,7 +444,16 @@ public final class WebRogue implements IHasForgeLog {
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
                 RogueStandard.countMain(run.getCurrentDeck()), relics, nodes, run.getCurrentNodeIndex(), selectable,
-                preview == null ? null : preview[0], flow.enterText());
+                preview == null ? null : preview[0], flow.enterText(), deckColors(run));
+    }
+
+    /** The deck's colors as the map shows them, each with how many of its spells have that color. */
+    private static List<RogueDeckColor> deckColors(final RogueRun run) {
+        final List<RogueDeckColor> colors = new ArrayList<>();
+        for (final Map.Entry<String, Integer> color : RogueStandard.deckColorCounts(run.getCurrentDeck()).entrySet()) {
+            colors.add(new RogueDeckColor(color.getKey(), RogueStandard.colorName(color.getKey()), color.getValue()));
+        }
+        return colors;
     }
 
     private static RogueNodeView nodeView(final RogueRun run, final RoguePath path, final int index) {

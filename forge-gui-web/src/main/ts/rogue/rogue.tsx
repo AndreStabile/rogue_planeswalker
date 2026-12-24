@@ -5,6 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
 import { isPortrait } from '../form';
 import { artUrl, imageUrl, skinIconUrl, smallImage } from '../images';
+import { Pip } from '../symbols';
 import { changeUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
@@ -241,6 +242,14 @@ function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
         <span class="rogue-chip vigor">{t('lblRogueStdVigorTotal', run.vigor, run.maxVigor)}</span>
         <span class="rogue-chip coins">{t('lblWebRogueCoins', run.coins)}</span>
         <span class="rogue-chip">{t('lblWebRogueDeck', run.deckSize)}</span>
+        <span class="rogue-chip colors" title={run.colors.map(c => t('lblWebRogueColorCards', c.name, c.cards)).join('\n')}>
+          {t('lblWebRogueColors')}
+          {run.colors.length === 0
+            ? <span>{t('lblRogueStdColorless')}</span>
+            : run.colors.map(c => (
+                <span key={c.color} class="rogue-color"><Pip letter={c.color} />{c.cards}</span>
+              ))}
+        </span>
         {run.relics.length > 0 && <span class="rogue-chip relics" title={run.relics.join('\n')}>{t('lblWebRogueRelics', run.relics.length)}</span>}
       </div>
       {run.opponent && <p class="rogue-preview">{run.opponent}</p>}

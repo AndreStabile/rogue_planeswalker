@@ -64,6 +64,9 @@
 .rogue-hud-face { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-old); }
 .rogue-chip { padding: 6px 12px; border-radius: 999px; background: #0d0b0acc; border: 1px solid #3a2c18; color: #e3d3b0; font-size: 13px; }
 .rogue-chip.vigor { border-color: #8f2f2f; color: #ffb4a8; }
+.rogue-chip.colors { display: inline-flex; align-items: center; gap: 8px; border-color: #3d6bff88; }
+.rogue-color { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: #f1e6cc; }
+.rogue-color .pip { width: 18px; height: 18px; }
 .rogue-chip.coins { border-color: var(--gold-old); color: #f6d98f; }
 .rogue-preview { margin: 0; color: #cbbd9e; font-size: 13px; }
 .rogue-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; position: sticky; bottom: 10px; padding: 10px;
