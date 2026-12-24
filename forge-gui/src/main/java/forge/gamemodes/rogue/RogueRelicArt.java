@@ -34,7 +34,7 @@ public final class RogueRelicArt {
     private static final String LIST = "rogue/ui/relic-art.txt";
     private static final String RELIC_CARD_PREFIX = "Rogue Relic - ";
     private static volatile Map<String, Entry> entries;
-    private static final Set<String> DOWNLOADING = ConcurrentHashMap.newKeySet();
+    private static final Set<String> DOWNLOADING = Collections.newSetFromMap(new ConcurrentHashMap<>()); // newKeySet is missing on iOS
     private static final Map<String, List<Runnable>> WAITING = new ConcurrentHashMap<>();
     private static final List<Consumer<String>> LISTENERS = new CopyOnWriteArrayList<>();
 
