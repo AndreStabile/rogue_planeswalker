@@ -69,6 +69,8 @@ public enum CSubmenuRogueMap implements ICDoc {
 
   @Override
   public void initialize() {
+    // the relics' Art Card art, so the relics have it from the first match
+    RelicPictures.prefetch();
     view.getBtnEnterNode().addActionListener(actEnterNode);
     view.getBtnEditDeck().addActionListener(actEditDeck);
     view.getBtnRerollPlane().addActionListener(actRerollPlane);

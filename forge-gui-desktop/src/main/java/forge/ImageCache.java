@@ -56,6 +56,7 @@ import forge.localinstance.properties.ForgePreferences;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.localinstance.skin.FSkinProp;
 import forge.model.FModel;
+import forge.screens.home.rogue.RelicPictures;
 import forge.toolbox.FSkin;
 import forge.toolbox.FSkin.SkinIcon;
 import forge.toolbox.imaging.FCardImageRenderer;
@@ -520,7 +521,12 @@ public class ImageCache {
                 CardView card = ipc != null ? Card.getCardForUi(ipc).getView() : cardView;
                 String legalString = null;
                 original = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-                if (art != null) {
+                // A Rogue Planeswalker relic has no picture of its own, and is drawn with the art of its Art Card
+                BufferedImage relicArt = art == null ? RelicPictures.art(ipc) : null;
+                if (relicArt != null) {
+                    art = relicArt;
+                    legalString = RelicPictures.credit(ipc);
+                } else if (art != null) {
                     Calendar cal = Calendar.getInstance();
                     cal.setTime(StaticData.instance().getCardEdition(ipc.getEdition()).getDate());
                     int year = cal.get(Calendar.YEAR);

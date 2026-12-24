@@ -1,9 +1,11 @@
 package forge.web.rogue;
 
+import forge.card.CardEdition;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.rogue.RogueEvent;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
+import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.RogueTutorial;
 import forge.gamemodes.rogue.TextHelper;
 import forge.gamemodes.rogue.effect.BazaarItem;
@@ -18,7 +20,9 @@ import forge.gamemodes.rogue.npc.NPCContext;
 import forge.gamemodes.rogue.path.NodePlanebound;
 import forge.gui.GuiBase;
 import forge.item.PaperCard;
+import forge.model.FModel;
 import forge.util.Localizer;
+import forge.web.WebGuiBase;
 import forge.web.protocol.FromBrowser.RogueAnswer;
 import forge.web.protocol.ToBrowser.RogueAsk;
 import forge.web.protocol.ToBrowser.RogueAskClosed;
@@ -62,7 +66,13 @@ final class WebRogueDecisions implements RogueDecisions {
     }
 
     private static String key(final PaperCard card) {
-        return card == null ? null : card.getImageKey(false);
+        if (card == null) {
+            return null;
+        }
+        // A booster for sale is a card with no picture, and shows its set's booster picture, as Forge's other shops do
+        final String boosterSet = RogueStandard.boosterSet(card);
+        final CardEdition edition = boosterSet == null ? null : FModel.getMagicDb().getEditions().get(boosterSet);
+        return edition != null ? WebGuiBase.boosterPicture(WebGuiBase.boosterImage(edition)) : card.getImageKey(false);
     }
 
     private static String plain(final String description) {
@@ -287,8 +297,18 @@ final class WebRogueDecisions implements RogueDecisions {
         for (final BazaarItem item : items) {
             final PaperCard card = item.card();
             final RogueEffect trait = item.traitEffect();
-            final String label = trait != null ? trait.getDisplayName() : card == null ? "" : card.getName();
-            final String body = trait != null ? plain(trait.getRawDescription()) : card == null ? null : card.getRules().getType().toString();
+            String label = trait != null ? trait.getDisplayName() : card == null ? "" : card.getName();
+            String body = trait != null ? plain(trait.getRawDescription()) : card == null ? null : card.getRules().getType().toString();
+            // A relic shows its name and rules in the player's language, as its card does, and a booster names its set
+            final String[] relic = trait == null ? null : RogueStandard.relicNameAndText(trait.getId());
+            final String boosterSet = card == null ? null : RogueStandard.boosterSet(card);
+            if (relic != null) {
+                label = relic[0];
+                body = relic[1];
+            } else if (boosterSet != null) {
+                label = card.getName().substring(RogueStandard.BOOSTER_CARD_PREFIX.length());
+                body = "Booster";
+            }
             options.add(new RogueOption(label, body, key(card), true, null, item.getPrice()));
         }
         while (true) {

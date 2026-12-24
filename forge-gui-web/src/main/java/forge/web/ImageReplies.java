@@ -1,6 +1,7 @@
 package forge.web;
 
 import forge.ImageKeys;
+import forge.gamemodes.rogue.RogueRelicArt;
 import forge.gui.GuiBase;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
@@ -9,6 +10,7 @@ import forge.util.ImageFetcher;
 import forge.web.images.CardThumbnails;
 import forge.web.images.Foil;
 import forge.web.images.ImageFiles;
+import forge.web.images.RelicCards;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.http.HttpResponseStatus;
 
@@ -36,6 +38,18 @@ final class ImageReplies implements IHasForgeLog {
 
     /** When auto is true the page asked without a player's action, and uncached art is downloaded only when online image fetching is on. */
     static void serveSleeveArt(final ChannelHandlerContext ctx, final String asked, final boolean auto, final Runnable arrived) {
+        // A Rogue Planeswalker relic has no picture of its own, and shows the art of its Art Card
+        final String relic = RelicCards.relicId(asked);
+        if (relic != null) {
+            final File art = RelicCards.art(relic);
+            if (art != null) {
+                respondImage(ctx, art);
+                return;
+            }
+            notFound(ctx);
+            RogueRelicArt.fetch(relic, arrived);
+            return;
+        }
         final String key = ImageFiles.artKey(asked);
         final File cached = ImageFiles.sleeveArt(key);
         if (cached != null) {
@@ -51,6 +65,18 @@ final class ImageReplies implements IHasForgeLog {
 
     /** small asks for the card at the size the board draws it. */
     static void serveImage(final ChannelHandlerContext ctx, final String key, final boolean small, final Runnable arrived) {
+        // A Rogue Planeswalker relic is drawn by the server around the art of its Art Card, once that is downloaded
+        final String relic = RelicCards.relicId(key);
+        if (relic != null) {
+            final File card = RelicCards.card(relic);
+            if (card != null) {
+                respondCardImage(ctx, card, small, 0);
+                return;
+            }
+            notFound(ctx);
+            RogueRelicArt.fetch(relic, arrived);
+            return;
+        }
         final File file = ImageFiles.card(key);
         if (file != null) {
             respondCardImage(ctx, file, small, Foil.seed(key));

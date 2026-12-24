@@ -796,7 +796,8 @@ public final class RogueStandard {
         if (relic == null) {
             return null;
         }
-        PaperCard card = relic.getEffectCard();
+        // relics that act in the shop have no effect card, but still have a card that carries their translation
+        PaperCard card = relicCard(relic);
         String name = card != null ? displayName(card.getName()) : relic.getDisplayName();
         String text = card != null ? displayText(card) : relic.getRawDescription();
         return new String[] {name, text == null ? "" : text.trim()};

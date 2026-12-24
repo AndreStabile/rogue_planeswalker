@@ -12,6 +12,7 @@ import forge.gui.download.GuiDownloadService;
 import forge.gui.interfaces.IGuiBase;
 import forge.gui.interfaces.IGuiGame;
 import forge.item.PaperCard;
+import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.skin.FSkinProp;
 import forge.localinstance.skin.ISkinImage;
 import forge.sound.IAudioClip;
@@ -19,6 +20,7 @@ import forge.sound.IAudioMusic;
 import forge.sound.MusicPlaylist;
 import forge.util.BuildInfo;
 import forge.util.FSerializableFunction;
+import forge.util.FileUtil;
 import forge.util.IHasForgeLog;
 import forge.util.ImageFetcher;
 import forge.web.images.Foil;
@@ -262,6 +264,32 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
     /** The image key of a set's booster picture, named as BoosterPack names its first one. */
     public static String boosterImage(final CardEdition edition) {
         return ImageKeys.BOOSTER_PREFIX + edition.getCode() + (edition.getCntBoosterPictures() > 1 ? "_1" : "");
+    }
+
+    /**
+     * The booster picture's key with the file's extension, as the list of booster pictures names it ("b:OTJ.png").
+     * Without it the picture is saved with no extension when it is downloaded, and is then not served as an image.
+     * The list and the set's count of pictures can disagree, so a set with one picture or several both match.
+     */
+    public static String boosterPicture(final String key) {
+        final String name = key.substring(ImageKeys.BOOSTER_PREFIX.length());
+        final String set = name.replaceFirst("_\\d+$", "");
+        String first = null;
+        for (final String line : FileUtil.readFile(ForgeConstants.IMAGE_LIST_QUEST_BOOSTERS_FILE)) {
+            final String file = line.substring(line.lastIndexOf('/') + 1).trim();
+            final int dot = file.lastIndexOf('.');
+            if (dot <= 0) {
+                continue;
+            }
+            final String base = file.substring(0, dot);
+            if (base.equals(name)) {
+                return ImageKeys.BOOSTER_PREFIX + file;
+            }
+            if (first == null && (base.equals(set) || base.equals(set + "_1"))) {
+                first = file;
+            }
+        }
+        return first != null ? ImageKeys.BOOSTER_PREFIX + first : key;
     }
 
     @Override public ISkinImage getSkinIcon(final FSkinProp skinProp) { return SKIN_IMAGE; }
