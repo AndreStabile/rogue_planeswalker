@@ -3,6 +3,7 @@ package forge.gamemodes.rogue.npc;
 import com.google.common.collect.ImmutableList;
 import forge.gamemodes.rogue.RogueEvent;
 import forge.gamemodes.rogue.RogueMetaProgress;
+import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.effect.BazaarContext;
 import forge.gamemodes.rogue.effect.EventEffect;
@@ -51,6 +52,10 @@ public enum NPCEncounterComposite {
      * Returns at most one encounter per NPC.
      */
     public List<NPCEncounter> getEncountersForCurrentLevel(RogueMetaProgress progress) {
+        // Rogue Planeswalker has no NPC encounters for now: André found their boons unclear (24/12/2026) and they are to be reviewed later
+        if (RogueStandard.isActive()) {
+            return new ArrayList<>();
+        }
         Map<NPC, NPCEncounter> encounterPerNpc = new HashMap<>();
         for (NPCEncounter npcEncounter : ALL_ENCOUNTERS) {
             if (npcEncounter instanceof NPCOptionalEncounter) continue;
@@ -67,6 +72,9 @@ public enum NPCEncounterComposite {
 
     public List<NPCContext> onBetweenRuns(RogueMetaProgress progress) {
         List<NPCContext> results = new ArrayList<>();
+        if (RogueStandard.isActive()) {
+            return results;
+        }
         Set<NPC> npcsWithContext = EnumSet.noneOf(NPC.class);
         for (NPCEncounter enc : getEncountersForCurrentLevel(progress)) {
             NPCContext ctx = enc.onBetweenRuns(progress);
