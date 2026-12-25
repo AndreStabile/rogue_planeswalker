@@ -42,6 +42,8 @@ const DESIGNATIONS: Record<string, TextKey> = { 'The Monarch': 'lblTheMonarch', 
 /** The label on a command zone effect's plaque. An emblem or a lasting designation is named, and anything else is an effect. */
 function effectKind(card: CardView, state: Partial<CardStateView>): { label: string; lasting: boolean } {
   if (card.IsEmblem) return { label: t('lblEmblem'), lasting: true };
+  // A Rogue Planeswalker relic lasts the whole match
+  if ((state.Name ?? '').startsWith('Rogue Relic - ')) return { label: t('lblRogueStdRelicType'), lasting: true };
   // The designation's name is the card name the server sends
   const named = DESIGNATIONS[state.Name ?? ''];
   return named ? { label: t(named), lasting: true } : { label: t('lblEffect'), lasting: false };

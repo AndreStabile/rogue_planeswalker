@@ -31,6 +31,8 @@ public enum CSubmenuRogueHub implements ICDoc {
 
   @Override
   public void initialize() {
+    // the relics' Art Card art, so the relics have it from the first match
+    RelicPictures.prefetch();
     view.getPanel().setActions(this::open);
     showArtCard();
   }

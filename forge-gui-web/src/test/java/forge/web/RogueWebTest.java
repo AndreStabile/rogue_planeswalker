@@ -127,6 +127,54 @@ public class RogueWebTest extends WebHubTest {
         Assert.assertNull(forge.web.images.SkinSprites.iconPng("NOT_A_PROP"));
     }
 
+    // Fails if a relic's card is not drawn around its Art Card's art, or a card that is no relic is taken for one
+    @Test
+    public void aRelicIsDrawnAroundItsArt() throws Exception {
+        final forge.gamemodes.rogue.effect.ChestEffect aegis = forge.gamemodes.rogue.effect.ChestEffect.STD_RELIC_SERRAS_AEGIS;
+        final String key = forge.gamemodes.rogue.RogueStandard.relicCard(aegis).getImageKey(false);
+        Assert.assertEquals(forge.web.images.RelicCards.relicId(key), aegis.getId(), key);
+        Assert.assertNull(forge.web.images.RelicCards.relicId("c:Plains|FDN|1"));
+
+        final java.awt.image.BufferedImage red = new java.awt.image.BufferedImage(626, 457, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        final java.awt.Graphics2D g = red.createGraphics();
+        g.setColor(java.awt.Color.RED);
+        g.fillRect(0, 0, 626, 457);
+        g.dispose();
+        final java.awt.image.BufferedImage drawn = forge.web.images.RelicCards.draw(aegis.getId(), red);
+        Assert.assertEquals(drawn.getWidth(), 488);
+        Assert.assertEquals(drawn.getHeight(), 680);
+        final java.awt.Color middle = new java.awt.Color(drawn.getRGB(244, 235));
+        Assert.assertTrue(middle.getRed() > 200 && middle.getGreen() < 60, "the art box does not show the art: " + middle);
+        final java.awt.Color text = new java.awt.Color(drawn.getRGB(60, 600));
+        Assert.assertTrue(text.getRed() < 100, "the art covers the rules text: " + text);
+
+        // once the art is saved, the card the browser asks for is drawn and kept
+        final File art = forge.gamemodes.rogue.RogueRelicArt.file(aegis.getId());
+        final boolean existed = art.isFile();
+        Assert.assertTrue(art.getParentFile().isDirectory() || art.getParentFile().mkdirs());
+        if (!existed) {
+            Assert.assertTrue(javax.imageio.ImageIO.write(red, "jpg", art));
+        }
+        try {
+            final File card = forge.web.images.RelicCards.card(aegis.getId());
+            Assert.assertNotNull(card, "the relic's card was not drawn");
+            Assert.assertEquals(javax.imageio.ImageIO.read(card).getWidth(), 488);
+        } finally {
+            if (!existed) {
+                Assert.assertTrue(art.delete());
+            }
+        }
+    }
+
+    // Fails if a booster for sale is not given its set's booster picture, with the file's extension the download needs
+    @Test
+    public void aBoosterForSaleShowsItsPicture() {
+        Assert.assertEquals(WebGuiBase.boosterPicture("b:OTJ"), "b:OTJ.png");
+        // the set says one picture and the list has several, and the other way round
+        Assert.assertEquals(WebGuiBase.boosterPicture("b:TMT"), "b:TMT_1.png");
+        Assert.assertEquals(WebGuiBase.boosterPicture("b:LCI_1"), "b:LCI.png");
+    }
+
     private static JsonObject work(final JsonObject state, final String id) {
         for (final JsonElement e : state.getAsJsonObject("meta").getAsJsonArray("works")) {
             if (id.equals(e.getAsJsonObject().get("id").getAsString())) {

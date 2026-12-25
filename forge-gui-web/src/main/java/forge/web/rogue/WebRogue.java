@@ -156,6 +156,8 @@ public final class WebRogue implements IHasForgeLog {
         if (!(from instanceof WebSession.Menu) || !session.move(from, new Rogue())) {
             return;
         }
+        // the relics' Art Card art, so the relics have it from the first match
+        forge.gamemodes.rogue.RogueRelicArt.fetchAll();
         queue(() -> {
             if (!loaded) {
                 loaded = true;
