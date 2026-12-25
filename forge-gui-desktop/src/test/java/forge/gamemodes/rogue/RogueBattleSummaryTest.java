@@ -49,7 +49,9 @@ public class RogueBattleSummaryTest extends AITest {
         assertTrue(lines.get(1).contains(RogueStandard.message("lblRogueStdSummaryVigorHealed", 3)), all);
         // coins with where they came from
         assertTrue(lines.get(2).contains("57") && lines.get(2).contains("97"), all);
-        assertTrue(lines.get(2).contains(RogueStandard.message("lblRogueStdCoinsFast", "+25")), all);
+        // each source of coins is capitalised in the detail
+        assertTrue(lines.get(2).toLowerCase(java.util.Locale.ROOT)
+            .contains(RogueStandard.message("lblRogueStdCoinsFast", "+25").toLowerCase(java.util.Locale.ROOT)), all);
         assertEquals(lines.get(3), "Pingente: Vigor +3");
         assertTrue(lines.get(4).contains("2"), all);
         assertTrue(lines.get(5).contains("Ato 2 · Partida 4 de 9"), all);
@@ -59,6 +61,6 @@ public class RogueBattleSummaryTest extends AITest {
         List<String> short_ = RogueStandard.victorySummary(null, RoguePlaneboundType.BOSS, 20, 20, 20, 20, 0, 40,
             null, List.of(), 0, null);
         assertEquals(short_.size(), 1, short_.toString());
-        assertTrue(short_.get(0).contains(RogueStandard.message("lblRogueStdSummaryVigorLost", 0)), short_.toString());
+        assertTrue(short_.get(0).contains(RogueStandard.message("lblRogueStdSummaryVigorNoLoss")), short_.toString());
     }
 }

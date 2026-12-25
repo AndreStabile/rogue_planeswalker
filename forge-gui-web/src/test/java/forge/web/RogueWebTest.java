@@ -56,6 +56,14 @@ public class RogueWebTest extends WebHubTest {
         Assert.assertTrue(run.getAsJsonArray("nodes").size() >= 9, "the map has fewer stops than the 9 battles");
         final JsonArray selectable = run.getAsJsonArray("selectable");
         Assert.assertFalse(selectable.isEmpty(), "nothing on the map can be chosen");
+        // Every opponent the map shows comes with its deck's colors (André, 24/12/2026); a hidden one shows none
+        for (final JsonElement e : run.getAsJsonArray("nodes")) {
+            final JsonObject node = e.getAsJsonObject();
+            final boolean battle = java.util.Set.of("battle", "elite", "boss").contains(node.get("kind").getAsString());
+            final boolean shown = battle && !node.get("hidden").getAsBoolean();
+            Assert.assertEquals(!node.getAsJsonArray("colors").isEmpty(), shown,
+                    "colors of " + node.get("name").getAsString() + " (" + node.get("kind").getAsString() + ")");
+        }
 
         // Choosing another battle of the first row makes it the current stop
         final int other = selectable.get(selectable.size() - 1).getAsInt();
@@ -104,6 +112,19 @@ public class RogueWebTest extends WebHubTest {
         host.got.clear();
         sessions.onMessage(host, message("rogueAetherwork", "id", id, "toggle", true));
         host.awaitMatching("rogue", s -> isOn(s, id) != wasOn, "the Aetherwork was not turned on or off");
+    }
+
+    // Fails if a summary line's icon cannot be served to the page, or the route serves sprites that are not icons
+    @Test
+    public void theSummaryIconsAreServed() {
+        for (final String icon : new String[] {"ICO_QUEST_BIG_SWORD", "ICO_QUEST_LIFE", "ICO_QUEST_COIN", "ICO_QUEST_CHARM",
+                "ICO_QUEST_GOLD", "ICO_QUEST_MAP", "ICO_QUEST_BIG_SHIELD", "ICO_DECKLIST", "ICO_QUEST_NOTES", "IMG_SPECIAL_TROPHY"}) {
+            final byte[] png = forge.web.images.SkinSprites.iconPng(icon);
+            Assert.assertNotNull(png, "no picture for " + icon);
+            Assert.assertEquals(png[1], (byte) 'P', icon + " is not a PNG");
+        }
+        Assert.assertNull(forge.web.images.SkinSprites.iconPng("IMG_ABILITY_COMMANDER"), "the icon route served a non-icon");
+        Assert.assertNull(forge.web.images.SkinSprites.iconPng("NOT_A_PROP"));
     }
 
     private static JsonObject work(final JsonObject state, final String id) {

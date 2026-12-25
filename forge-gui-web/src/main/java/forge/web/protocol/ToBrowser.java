@@ -715,12 +715,23 @@ public final class ToBrowser {
     /** The run in progress. current is the chosen node; selectable are the nodes the player may switch to in its row. */
     public record RogueRunView(String character, String cardKey, String progress, int vigor, int maxVigor, int coins, int echoes,
                                int removals, int deckSize, List<String> relics, List<RogueNodeView> nodes, int current,
-                               List<Integer> selectable, @Nullable String opponent, String enter) {
+                               List<Integer> selectable, @Nullable String opponent, String enter, RogueDeckView deck) {
     }
 
-    /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to. */
+    /** The run's deck as the editor shows it between battles. size counts the signature card; minimum is the next battle's.
+     *  basics are the basic lands that can be added without limit. problem says why the deck cannot be played now, or is null. */
+    public record RogueDeckView(List<RogueDeckCard> cards, List<RogueDeckCard> basics, int size, int minimum, int credits,
+                                boolean canUndo, boolean editable, @Nullable String problem) {
+    }
+
+    /** A card in the deck editor. key names it in rogueDeckEdit; cardKey shows its picture. */
+    public record RogueDeckCard(String key, String name, String cardKey, String type, int cmc, int count, boolean basic) {
+    }
+
+    /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to.
+     *  colors are a revealed opponent's deck colors, as one-letter codes in WUBRG order. */
     public record RogueNodeView(int index, int row, int column, String kind, String name, @Nullable String cardKey,
-                                boolean hidden, boolean done, int life, List<Integer> next) {
+                                boolean hidden, boolean done, int life, List<Integer> next, List<String> colors) {
     }
 
     /**
@@ -732,9 +743,17 @@ public final class ToBrowser {
                            @Nullable String reroll, boolean rerollEnabled, @Nullable String skip, int coins) {
     }
 
-    /** One choice in a question. cardKey shows a card picture; price is 0 outside a shop. */
+    /** One choice in a question. cardKey shows a card picture; price is 0 outside a shop. lines replace text in a battle or run summary. */
     public record RogueOption(String label, @Nullable String text, @Nullable String cardKey, boolean enabled,
-                              @Nullable String reason, int price) {
+                              @Nullable String reason, int price, @Nullable List<RogueLine> lines) {
+        public RogueOption(final String label, final String text, final String cardKey, final boolean enabled,
+                           final String reason, final int price) {
+            this(label, text, cardKey, enabled, reason, price, null);
+        }
+    }
+
+    /** One line of a summary: the skin icon drawn beside it (an FSkinProp name, served at /skinicon), its text and a smaller detail. */
+    public record RogueLine(@Nullable String icon, String text, @Nullable String detail) {
     }
 
     /** The question with that id was answered or withdrawn. */
