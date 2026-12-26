@@ -41,6 +41,8 @@ jobs:
           cp -r forge-gui/res "$D/jogo/res"
           # Dados do modo Aventura, que so o Forge de celular usa (ver ReleaseModules)
           rm -r "$D/jogo/res/adventure"
+          # Menos arquivos para descompactar: cartas num zip so e classes repetidas uma vez so
+          python3 tools/pacote-windows/enxugar.py "$D/jogo"
           # A API da Adoptium passou a recusar (403) o download em 24/12/2026; o mesmo JRE sai das releases dela no GitHub
           if ! curl -fsSL -o jre.zip "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk"; then
             url=$(gh api repos/adoptium/temurin17-binaries/releases/latest \
