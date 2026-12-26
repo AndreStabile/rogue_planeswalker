@@ -66,6 +66,16 @@ public class RogueTowerMapTest extends AITest {
     }
 
     @Test
+    public void theTowerNamesNoOpponentOnTheMap() {
+        // André, 26/12/2026: the tower shows only the kind of each battle; who waits there is for relics to reveal
+        RogueRun run = newRun(7);
+        assertFalse(RogueStandard.mapShowsOpponents(run));
+        RogueRun legacy = newRun(7);
+        legacy.getPath().setFloorsPerAct(0);
+        assertTrue(RogueStandard.mapShowsOpponents(legacy));
+    }
+
+    @Test
     public void eachActHasTwelveFloorsWithTheAscentStops() {
         for (long seed = 1; seed <= 30; seed++) {
             RoguePath path = newRun(seed).getPath();
