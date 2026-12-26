@@ -40,7 +40,21 @@ foreach ($i in 1..120) {
     if (($r.Dir - $r.Esq) -gt $tela.Width * 0.9) { $janela = $p; break }
   }
 }
-if (-not $janela) { Capturar 'nao-abriu'; throw 'O jogo nao abriu em 2 minutos' }
+if (-not $janela) {
+  Capturar 'nao-abriu'
+  # O motivo: processos do jogo, o registro dele e o que o Java do pacote responde sem o .exe
+  Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'java|Rogue' } | Format-List Name, ProcessId, CommandLine | Out-String -Width 400 | Write-Host
+  Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object {
+    $r = New-Object Tela+Ret; [void][Tela]::GetWindowRect($_.MainWindowHandle, [ref]$r)
+    Write-Host "janela $($_.Name) '$($_.MainWindowTitle)' $($r.Esq),$($r.Topo) a $($r.Dir),$($r.Base)"
+  }
+  $registro = Join-Path $env:APPDATA 'Forge\forge.log'
+  if (Test-Path $registro) { Get-Content $registro -Tail 60 | Write-Host } else { Write-Host 'sem forge.log' }
+  $java = Join-Path (Resolve-Path $Pacote) 'jre\bin\java.exe'
+  & $java -version 2>&1 | Out-String | Write-Host
+  Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message | Out-String | Write-Host
+  throw 'O jogo nao abriu em 2 minutos'
+}
 Write-Host "Aberto em $i s: $($janela.MainWindowTitle)"
 Start-Sleep 15
 Capturar '1-abertura'
