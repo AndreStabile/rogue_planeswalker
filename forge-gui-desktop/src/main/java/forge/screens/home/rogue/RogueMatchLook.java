@@ -1,7 +1,6 @@
 package forge.screens.home.rogue;
 
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -220,6 +219,7 @@ public final class RogueMatchLook {
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
             // the arcane circle sits around the middle of the background
             final int bw = bg.getWidth(null);
             final int bh = bg.getHeight(null);
@@ -228,7 +228,7 @@ public final class RogueMatchLook {
             final int cx = (bw - cw) / 2;
             final int cy = Math.max(0, (int) (bh * 0.55) - ch / 2);
             g.drawImage(bg, 0, 0, w, h, cx, cy, cx + cw, Math.min(bh, cy + ch), null);
-            g.setFont(new Font(Font.SERIF, Font.BOLD, 170));
+            g.setFont(RogueFonts.title(190));
             final String mark = "?";
             final FontMetrics fm = g.getFontMetrics();
             final int tx = (w - fm.stringWidth(mark)) / 2;

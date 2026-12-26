@@ -165,6 +165,7 @@ public final class RogueHubPanel extends JPanel {
         final Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         hits.clear();
         tooltips.clear();
@@ -200,7 +201,7 @@ public final class RogueHubPanel extends JPanel {
             {Target.HOME, "lblRogueHubHome"}, {Target.NEW_RUN, "lblRogueHubNewRun"},
             {Target.CODEX, "lblRogueCodex"}, {Target.AETHER, "lblRogueAether"}, {Target.HISTORY, "lblRogueHubHistory"},
         };
-        final Font font = serif(17);
+        final Font font = title(17);
         g.setFont(font);
         final FontMetrics fm = g.getFontMetrics();
         for (final Object[] tab : tabs) {
@@ -342,7 +343,7 @@ public final class RogueHubPanel extends JPanel {
             line = RogueStandard.message("lblRogueHubNewRunText");
         }
         final int textW = cap.width - 70;
-        c.setFont(serif(30));
+        c.setFont(title(30));
         c.setColor(GOLD_LIGHT);
         c.drawString(title, cap.x + 26, cap.y + 44);
         c.setFont(sans(16, false));
@@ -429,7 +430,7 @@ public final class RogueHubPanel extends JPanel {
         final int capH = Math.min(62, b.height / 2);
         c.setColor(GLASS);
         c.fillRect(b.x, b.y + b.height - capH, b.width, capH);
-        c.setFont(serif(19));
+        c.setFont(title(19));
         c.setColor(locked ? new Color(170, 160, 150) : GOLD_LIGHT);
         c.drawString(title, b.x + 16, b.y + b.height - capH + 25);
         c.setFont(sans(13, false));
@@ -528,7 +529,7 @@ public final class RogueHubPanel extends JPanel {
         c.setColor(new Color(255, 236, 200, 200));
         c.setStroke(new BasicStroke(1.5f));
         c.draw(shape);
-        c.setFont(serif(26));
+        c.setFont(title(26));
         final String label = RogueStandard.message(running ? "lblRogueHubContinue" : "lblRogueHubNewRun");
         final FontMetrics fm = c.getFontMetrics();
         c.setColor(new Color(60, 20, 4, 160));
@@ -549,7 +550,7 @@ public final class RogueHubPanel extends JPanel {
         g.setStroke(new BasicStroke(1.5f));
         g.draw(new Ellipse2D.Float(x + 9, y + 9, d - 18, d - 18));
         g.setStroke(new BasicStroke(1f));
-        g.setFont(serif(value.length() > 3 ? 17 : 22));
+        g.setFont(title(value.length() > 3 ? 17 : 22));
         final FontMetrics fm = g.getFontMetrics();
         g.setColor(new Color(246, 214, 150));
         g.drawString(value, x + (d - fm.stringWidth(value)) / 2, y + (d + fm.getAscent()) / 2 - 3);
@@ -693,11 +694,11 @@ public final class RogueHubPanel extends JPanel {
         return t.trim() + "…";
     }
 
-    private static Font serif(final int size) {
-        return new Font(Font.SERIF, Font.BOLD, size);
+    private static Font title(final int size) {
+        return RogueFonts.title(size);
     }
 
     private static Font sans(final int size, final boolean bold) {
-        return new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, size);
+        return bold ? RogueFonts.bold(size) : RogueFonts.text(size);
     }
 }

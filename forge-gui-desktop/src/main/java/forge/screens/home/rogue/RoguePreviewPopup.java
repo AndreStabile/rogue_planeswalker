@@ -531,12 +531,12 @@ public class RoguePreviewPopup {
             setBackground(FSkin.getColor(FSkin.Colors.CLR_THEME2));
             setBorder(new FSkin.LineSkinBorder(FSkin.getColor(FSkin.Colors.CLR_BORDERS)));
 
-            FLabel title = new FLabel.Builder()
+            FLabel title = RogueFonts.asTitle(new FLabel.Builder()
                     .text(hint.getTitle())
                     .fontSize(16)
                     .fontStyle(Font.BOLD)
                     .fontAlign(SwingConstants.LEFT)
-                    .build();
+                    .build());
             title.setForeground(KEYWORD_TITLE_COLOR);
             title.setBorder(BorderFactory.createEmptyBorder(KEYWORD_TITLE_TOP, KEYWORD_SIDE_PADDING, 0, KEYWORD_SIDE_PADDING));
 

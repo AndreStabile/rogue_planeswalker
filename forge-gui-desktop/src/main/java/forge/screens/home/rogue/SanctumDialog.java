@@ -46,12 +46,12 @@ public class SanctumDialog {
   public SanctumDialog(List<SanctumOption> options) {
     panel = new MainPanel();
 
-    FLabel lblTitle = new FLabel.Builder()
+    FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
         .text(Localizer.getInstance().getMessage("lblRogueSanctum"))
         .fontSize(20)
         .fontStyle(Font.BOLD)
         .fontAlign(SwingConstants.CENTER)
-        .build();
+        .build());
 
     FLabel lblDescription = new FLabel.Builder()
         .text(Localizer.getInstance().getMessage("lblRogueChooseAction"))

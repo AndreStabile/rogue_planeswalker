@@ -12,7 +12,7 @@
 .wordmark .bar i:nth-child(3) { --dash: var(--mtg-b); }
 .wordmark .bar i:nth-child(4) { --dash: var(--mtg-r); }
 .wordmark .bar i:nth-child(5) { --dash: var(--mtg-g); }
-.wordmark .beta { padding: .4em .6em; border: 1px solid var(--line-bright); border-radius: .4em; font: 700 .5em/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+.wordmark .beta { padding: .4em .6em; border: 1px solid var(--line-bright); border-radius: .4em; font: 700 .5em/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
 
 .menu-page { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 24px; padding: 40px 20px; }
 .wordmark-block { display: grid; justify-items: center; }

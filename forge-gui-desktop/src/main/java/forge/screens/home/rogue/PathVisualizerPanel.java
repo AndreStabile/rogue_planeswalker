@@ -266,7 +266,7 @@ public class PathVisualizerPanel extends SkinnedPanel {
       acts.merge(act, new Rectangle(r), Rectangle::union);
     }
     Color text = FSkin.getColor(FSkin.Colors.CLR_TEXT).getColor();
-    java.awt.Font font = FSkin.getRelativeBoldFont(16).getBaseFont();
+    java.awt.Font font = RogueFonts.title(20);
     for (java.util.Map.Entry<Integer, Rectangle> e : acts.entrySet()) {
       Rectangle r = e.getValue();
       int top = r.y - ACT_BAND_PAD;
@@ -288,7 +288,7 @@ public class PathVisualizerPanel extends SkinnedPanel {
       int labelY = top + 30;
       g2d.setColor(text);
       g2d.drawString(label, labelX, labelY);
-      g2d.setFont(font.deriveFont(java.awt.Font.PLAIN, font.getSize2D() * 0.8f));
+      g2d.setFont(RogueFonts.text(13));
       g2d.setColor(new Color(text.getRed(), text.getGreen(), text.getBlue(), 170));
       g2d.drawString(sub, labelX, labelY + 20);
     }

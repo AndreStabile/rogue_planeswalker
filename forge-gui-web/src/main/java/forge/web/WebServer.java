@@ -80,6 +80,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
             ".svg", "image/svg+xml",
             ".png", "image/png",
             ".jpg", "image/jpeg",
+            ".woff2", "font/woff2",
             ".webmanifest", "application/manifest+json");
     private final EventLoopGroup group = new NioEventLoopGroup(2, new DefaultThreadFactory("WebServer", true));
     private final Endpoint endpoint;

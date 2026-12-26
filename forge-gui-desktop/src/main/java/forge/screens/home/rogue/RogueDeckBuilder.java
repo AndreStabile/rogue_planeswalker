@@ -76,7 +76,7 @@ final class RogueDeckBuilder {
   private final RogueRun run;
   private final RogueDeckEdits edits;
   private final JDialog dialog;
-  private final JLabel title = NeoLook.label("", NeoLook.bold(25), NeoLook.TITLE);
+  private final JLabel title = NeoLook.label("", RogueFonts.title(30), NeoLook.TITLE);
   private final JLabel summary = NeoLook.label("", NeoLook.font(12), NeoLook.SUMMARY);
   private final JLabel catalogueCount = NeoLook.label("", NeoLook.font(10.5f), new Color(0xb4, 0xbf, 0xca));
   private final JLabel deckCount = NeoLook.label("", NeoLook.bold(14), NeoLook.DECK_COUNT);

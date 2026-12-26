@@ -84,7 +84,7 @@ final class RogueDeckViewer {
     head.setLayout(new BoxLayout(head, BoxLayout.Y_AXIS));
     head.setBorder(BorderFactory.createEmptyBorder(14, 20, 8, 20));
     head.add(centered(NeoLook.label(RogueStandard.message("lblRogueStdBuilderKicker"), NeoLook.bold(11), NeoLook.ACCENT)));
-    head.add(centered(NeoLook.label(RogueStandard.message("lblRogueStdDeckTitle"), NeoLook.bold(25), NeoLook.TITLE)));
+    head.add(centered(NeoLook.label(RogueStandard.message("lblRogueStdDeckTitle"), RogueFonts.title(30), NeoLook.TITLE)));
     head.add(Box.createVerticalStrut(4));
     head.add(centered(label(RogueDeckView.stats(cards), 14, Font.PLAIN, TEXT)));
     head.add(centered(label(RogueDeckView.typeLine(cards), 13, Font.PLAIN, new Color(200, 190, 170))));
@@ -203,7 +203,8 @@ final class RogueDeckViewer {
   }
 
   private static JLabel label(String text, int size, int style, Color color) {
-    JLabel l = new JLabel(text, SwingConstants.CENTER);
+    JLabel l = new RogueFonts.Label(text);
+    l.setHorizontalAlignment(SwingConstants.CENTER);
     l.setFont(style == Font.BOLD ? NeoLook.bold(size) : NeoLook.font(size).deriveFont(style));
     l.setForeground(color);
     return l;
@@ -276,6 +277,7 @@ final class RogueDeckViewer {
       g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
       g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
       g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+      g2.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
       int w = getWidth();
       int h = getHeight() - (caption == null ? 0 : 18);
       if (image != null) {

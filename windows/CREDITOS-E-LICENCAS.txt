@@ -20,7 +20,10 @@ FEITO A PARTIR DE
 
 TAMBEM NO PACOTE
   Eclipse Temurin (Java 17): avisos em jre/NOTICE e jre/legal
-  Fonte Inter: SIL Open Font License 1.1, em licencas/Inter-OFL.txt
+  Fonte Source Sans 3 (Adobe): SIL Open Font License 1.1, em
+    licencas/SourceSans3-OFL.txt
+  Fonte Rogue Title, usada nos titulos: Grenze (Omnibus-Type) com os numeros
+    da Source Sans 3. SIL Open Font License 1.1, em licencas/Grenze-OFL.txt
   Outras bibliotecas: jogo/res/licenses
   Musicas, sons, icones e imagens do Forge: licencas/Forge-creditos.md
 

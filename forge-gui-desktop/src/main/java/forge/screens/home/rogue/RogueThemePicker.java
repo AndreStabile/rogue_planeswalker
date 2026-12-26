@@ -84,7 +84,7 @@ final class RogueThemePicker {
     head.setOpaque(false);
     head.setLayout(new BoxLayout(head, BoxLayout.Y_AXIS));
     head.add(left(NeoLook.label(RogueStandard.message("lblRogueStdPathName").toUpperCase(), NeoLook.bold(11), NeoLook.ACCENT)));
-    head.add(left(NeoLook.label(RogueStandard.message("lblRogueStdPathTitle"), NeoLook.bold(26), NeoLook.TITLE)));
+    head.add(left(NeoLook.label(RogueStandard.message("lblRogueStdPathTitle"), RogueFonts.title(31), NeoLook.TITLE)));
     head.add(Box.createVerticalStrut(4));
     head.add(left(NeoLook.label(RogueStandard.message("lblRogueStdPathPitch") + " "
         + RogueStandard.message("lblRogueStdPathRelic"), NeoLook.font(13), NeoLook.SUMMARY)));

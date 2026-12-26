@@ -211,6 +211,19 @@ public class WebServerTest {
 
     // Fails if the page links more than one stylesheet, the joined one has no version or is not kept, or it leaves out the first or last stylesheet
     @Test
+    public void theStylesheetsFontsAreServed() throws Exception {
+        final Matcher font = Pattern.compile("url\\(\\.\\./(fonts/[^)]+)\\)").matcher(get("/css/page.css?token=secret", null).body());
+        int served = 0;
+        while (font.find()) {
+            final HttpResponse<String> response = get("/" + font.group(1) + "?token=secret", null);
+            Assert.assertEquals(response.statusCode(), 200, font.group(1));
+            Assert.assertEquals(response.headers().firstValue("content-type").orElse(null), "font/woff2");
+            served++;
+        }
+        Assert.assertEquals(served, 3);
+    }
+
+    @Test
     public void thePageLinksOneVersionedStylesheetThatIsKept() throws Exception {
         final String page = get("/?token=secret", null).body();
         Assert.assertEquals(page.split("rel=\"stylesheet\"", -1).length - 1, 1, "the page links more than one stylesheet");
