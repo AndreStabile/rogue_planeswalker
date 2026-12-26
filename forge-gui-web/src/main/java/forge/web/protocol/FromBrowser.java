@@ -24,7 +24,7 @@ public final class FromBrowser {
     public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo,
-        rogueOpen, rogueLeave, rogueEnter, rogueAbandon, rogueAetherLevel, rogueDeckUndo }
+        rogueOpen, rogueLeave, rogueEnter, rogueAbandon, rogueAetherLevel, rogueDeckUndo, rogueDeckComplete }
 
     @Command
     public record Bare(Plain t) {

@@ -115,6 +115,7 @@ public final class WebRogue implements IHasForgeLog {
             .on(RogueAnswer.class, (r, ch, a) -> r.decisions.answer(a))
             .on(forge.web.protocol.FromBrowser.RogueDeckEdit.class, (r, ch, e) -> r.queue(() -> r.editDeck(e.card(), e.amount())))
             .on(Plain.rogueDeckUndo, (r, ch, c) -> r.queue(r::undoDeckEdit))
+            .on(Plain.rogueDeckComplete, (r, ch, c) -> r.queue(r::completeDeck))
             .on(forge.web.protocol.FromBrowser.RogueDeckPrintings.class, (r, ch, p) -> r.queue(() -> r.printings(p.card())))
             .on(forge.web.protocol.FromBrowser.RogueDeckArt.class, (r, ch, a) -> r.queue(() -> r.changeArt(a.card(), a.to())));
 
@@ -291,7 +292,8 @@ public final class WebRogue implements IHasForgeLog {
         for (final PaperCard printing : forge.gamemodes.rogue.RogueDeckView.printingsOf(card)) {
             final RogueDeckCard view = deckCard(printing, printing.equals(card) ? run.getCurrentDeck().getMain().count(card) : 0);
             list.add(new RogueDeckCard(view.key(), printing.getEdition() + " " + printing.getCollectorNumber(), view.cardKey(),
-                    view.type(), view.cmc(), view.count(), view.basic(), view.costGroup(), view.typeGroup(), view.typeOrder(), 0));
+                    view.type(), view.cmc(), view.count(), view.basic(), view.costGroup(), view.typeGroup(), view.typeOrder(), 0,
+                    view.pips(), view.colors()));
         }
         tell(new forge.web.protocol.ToBrowser.RoguePrintings(key, list));
     }
@@ -337,7 +339,8 @@ public final class WebRogue implements IHasForgeLog {
         final List<RogueDeckCard> basics = new ArrayList<>();
         final boolean editable = deckEditable(run);
         if (run.getCurrentDeck() == null) {
-            return new RogueDeckView(cards, basics, 0, 0, run.getRemovalCredits(), false, false, null, "", "", List.of(), false);
+            return new RogueDeckView(cards, basics, 0, 0, run.getRemovalCredits(), false, false, null, "", "", List.of(), false,
+                    List.of(), "");
         }
         final CardPool main = run.getCurrentDeck().getMain();
         for (final Map.Entry<PaperCard, Integer> entry : main) {
@@ -364,7 +367,32 @@ public final class WebRogue implements IHasForgeLog {
                 RogueStandard.minimumDeckSize(run, battle), run.getRemovalCredits(), editable && deckEdits(run).canUndo(), editable,
                 RogueStandard.validateDeck(run, run.getCurrentDeck(), battle),
                 forge.gamemodes.rogue.RogueDeckView.stats(order), forge.gamemodes.rogue.RogueDeckView.typeLine(order),
-                collectionView(run), RogueCollection.active(run));
+                collectionView(run), RogueCollection.active(run), curve(order),
+                run.getSelectedRogueDeck() == null ? "" : run.getSelectedRogueDeck().getName().replaceAll("\\s*\\([^)]*\\)$", ""));
+    }
+
+    private static List<Integer> curve(final List<PaperCard> order) {
+        final List<Integer> list = new ArrayList<>();
+        for (final int n : forge.gamemodes.rogue.RogueDeckView.manaCurve(order)) {
+            list.add(n);
+        }
+        return list;
+    }
+
+    /** NeoForge's "Complete": basic lands up to the act's minimum, split by the deck's colored symbols (26/12/2026). */
+    void completeDeck() {
+        final RogueRun run = flow.run();
+        if (!deckEditable(run)) {
+            return;
+        }
+        final List<Map.Entry<PaperCard, Integer>> lands = forge.gamemodes.rogue.RogueDeckView.basicsToComplete(run);
+        if (lands.isEmpty()) {
+            return;
+        }
+        for (final Map.Entry<PaperCard, Integer> entry : lands) {
+            run.getCurrentDeck().getMain().add(entry.getKey(), entry.getValue());
+        }
+        deckEdits(run).added(lands);
     }
 
     /** The run's collection, dearest first, as the deck. */
@@ -397,7 +425,8 @@ public final class WebRogue implements IHasForgeLog {
         return new RogueDeckCard(deckKey(card), card.getName(), card.getImageKey(false), card.getRules().getType().toString(),
                 card.getRules().getManaCost().getCMC(), count, card.getRules().getType().isBasicLand(),
                 forge.gamemodes.rogue.RogueDeckView.header(card, false), forge.gamemodes.rogue.RogueDeckView.groupName(group),
-                group.ordinal(), forge.gamemodes.rogue.RogueDeckView.printingsOf(card).size());
+                group.ordinal(), forge.gamemodes.rogue.RogueDeckView.printingsOf(card).size(),
+                forge.gamemodes.rogue.RogueDeckView.pips(card), forge.gamemodes.rogue.RogueDeckView.colorsOf(card));
     }
 
     /** Buys the next Aether upgrade, as the desktop Aether page does. Only between runs, where that page is. */

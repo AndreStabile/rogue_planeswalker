@@ -99,6 +99,26 @@ public class RogueDeckEditWebTest extends WebHubTest {
         sessions.onMessage(host, message("rogueDeckEdit", "card", spell, "amount", 1));
         host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size, "the card did not go back in");
 
+        // "Complete" puts basic lands in up to the battle's minimum, and is undone (26/12/2026, as NeoForge's editor)
+        final int minimum = deck.get("minimum").getAsInt();
+        host.got.clear();
+        sessions.onMessage(host, message("rogueDeckEdit", "card", spell, "amount", -1));
+        host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size - 1, "the card was not taken out");
+        if (size - 1 < minimum) {
+            host.got.clear();
+            sessions.onMessage(host, TestBrowser.action("rogueDeckComplete"));
+            final JsonObject full = host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == minimum,
+                    "Complete did not bring the deck to the minimum");
+            Assert.assertTrue(deck(full).get("curve").getAsJsonArray().size() == 8, "the mana curve has not 8 columns");
+            host.got.clear();
+            sessions.onMessage(host, TestBrowser.action("rogueDeckUndo"));
+            host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size - 1, "Complete was not undone");
+        }
+        host.got.clear();
+        sessions.onMessage(host, message("rogueDeckEdit", "card", spell, "amount", 1));
+        host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size, "the card did not go back in");
+        Assert.assertFalse(first(deck, "cards", false).getAsJsonArray("pips").isEmpty(), "a spell came without its mana symbols");
+
         // The counts on top, the cards dearest first under their headers, and another art for a card
         theDeckShowsItsCountsAndCardsChangeArt(host, deck);
 

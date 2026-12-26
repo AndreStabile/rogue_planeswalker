@@ -158,4 +158,113 @@ public final class RogueDeckView {
         }
         return changed;
     }
+
+    // --- The deck editor after NeoForge's Quest editor (André, 26/12/2026) -------------------------------------
+
+    /** Columns of the mana curve: costs 0 to 6, and 7 or more. Lands do not count. */
+    public static final int CURVE_SLOTS = 8;
+
+    public static int[] manaCurve(List<PaperCard> cards) {
+        int[] curve = new int[CURVE_SLOTS];
+        for (PaperCard c : cards) {
+            if (!isLand(c)) {
+                curve[Math.min(CURVE_SLOTS - 1, cost(c))]++;
+            }
+        }
+        return curve;
+    }
+
+    /** The symbols of its mana cost, as the editor's round pips: the generic number first, then each colored one
+     *  ("W", "U", "B", "R", "G", "C", or a hybrid such as "W/U"). */
+    public static List<String> pips(PaperCard card) {
+        List<String> out = new ArrayList<>();
+        if (card == null || card.getRules() == null || card.getRules().getManaCost() == null) {
+            return out;
+        }
+        forge.card.mana.ManaCost mana = card.getRules().getManaCost();
+        if (mana.getGenericCost() > 0) {
+            out.add(String.valueOf(mana.getGenericCost()));
+        }
+        for (forge.card.mana.ManaCostShard shard : mana) {
+            if (shard != forge.card.mana.ManaCostShard.GENERIC) {
+                out.add(shard.toShortString());
+            }
+        }
+        return out;
+    }
+
+    /** Its colors as one-letter codes in WUBRG order, or "C" for a colorless card: the editor's color filter. */
+    public static String colorsOf(PaperCard card) {
+        if (card == null || card.getRules() == null) {
+            return "C";
+        }
+        forge.card.ColorSet colors = card.getRules().getColor();
+        StringBuilder sb = new StringBuilder();
+        if (colors.hasWhite()) sb.append('W');
+        if (colors.hasBlue()) sb.append('U');
+        if (colors.hasBlack()) sb.append('B');
+        if (colors.hasRed()) sb.append('R');
+        if (colors.hasGreen()) sb.append('G');
+        return sb.length() == 0 ? "C" : sb.toString();
+    }
+
+    private static final String[] BASIC_NAMES = {"Plains", "Island", "Swamp", "Mountain", "Forest"};
+    private static final String WUBRG = "WUBRG";
+
+    /**
+     * The basic lands that bring the deck up to the next battle's minimum, as NeoForge's "Complete" button: split
+     * by the colored symbols of the deck's other cards. Empty when the deck already has enough.
+     */
+    public static List<Map.Entry<PaperCard, Integer>> basicsToComplete(RogueRun run) {
+        List<Map.Entry<PaperCard, Integer>> out = new ArrayList<>();
+        if (run == null || run.getCurrentDeck() == null) {
+            return out;
+        }
+        int missing = RogueStandard.minimumDeckSize(run, run.getCurrentBattleNumber())
+            - RogueStandard.countMain(run.getCurrentDeck());
+        if (missing <= 0) {
+            return out;
+        }
+        Map<String, PaperCard> basics = new java.util.LinkedHashMap<>();
+        for (PaperCard land : run.basicLands()) {
+            basics.putIfAbsent(land.getName(), land);
+        }
+        int[] symbols = new int[5];
+        for (PaperCard c : run.getCurrentDeck().getMain().toFlatList()) {
+            if (isLand(c)) continue;
+            for (String pip : pips(c)) {
+                for (char ch : pip.toCharArray()) {
+                    int i = WUBRG.indexOf(ch);
+                    if (i >= 0) symbols[i]++;
+                }
+            }
+        }
+        int total = 0;
+        for (int i = 0; i < 5; i++) {
+            if (!basics.containsKey(BASIC_NAMES[i])) symbols[i] = 0;
+            total += symbols[i];
+        }
+        if (total == 0) {
+            // no colored symbol: the first basic land there is
+            if (!basics.isEmpty()) out.add(Map.entry(basics.values().iterator().next(), missing));
+            return out;
+        }
+        // the largest share first, so rounding leaves the main color the extra land
+        int[] give = new int[5];
+        int given = 0;
+        for (int i = 0; i < 5; i++) {
+            give[i] = missing * symbols[i] / total;
+            given += give[i];
+        }
+        while (given < missing) {
+            int best = 0;
+            for (int i = 1; i < 5; i++) if (symbols[i] > symbols[best]) best = i;
+            give[best]++;
+            given++;
+        }
+        for (int i = 0; i < 5; i++) {
+            if (give[i] > 0) out.add(Map.entry(basics.get(BASIC_NAMES[i]), give[i]));
+        }
+        return out;
+    }
 }

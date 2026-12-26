@@ -75,4 +75,20 @@ public class RogueDeckViewTest extends AITest {
         // never another card's art
         assertEquals(RogueDeckView.switchPrinting(deck, other, card("Shock"), 4), 0);
     }
+
+    // Fails if the editor's mana curve, cost pips or color filter read a card wrong
+    @Test
+    public void curvePipsAndColorsReadTheCards() {
+        int[] curve = RogueDeckView.manaCurve(RogueDeckView.sorted(deck(), false));
+        assertEquals(curve.length, RogueDeckView.CURVE_SLOTS);
+        // lands do not count: 4 elves and 2 shocks cost 1, the angel 5
+        assertEquals(curve[0], 0);
+        assertEquals(curve[1], 6);
+        assertEquals(curve[5], 1);
+        assertEquals(RogueDeckView.pips(card("Serra Angel")), List.of("3", "W", "W"));
+        assertEquals(RogueDeckView.pips(card("Plains")), List.of());
+        assertEquals(RogueDeckView.colorsOf(card("Shock")), "R");
+        assertEquals(RogueDeckView.colorsOf(card("Plains")), "C");
+        assertEquals(RogueDeckView.colorsOf(card("Boros Charm")), "WR");
+    }
 }

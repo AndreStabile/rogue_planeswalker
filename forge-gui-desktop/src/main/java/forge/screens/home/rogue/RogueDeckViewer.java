@@ -5,8 +5,6 @@ import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.RogueStandard;
 import forge.gui.GuiBase;
 import forge.item.PaperCard;
-import forge.toolbox.FButton;
-import forge.toolbox.FSkin;
 import forge.util.ImageFetcher;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
@@ -50,9 +48,9 @@ final class RogueDeckViewer {
   private static final int COLUMNS = 8;
   private static final int CARD_W = 146;
   private static final int CARD_H = 204;
-  private static final Color BACK = new Color(18, 16, 22);
-  private static final Color TEXT = new Color(236, 226, 204);
-  private static final Color GOLD = new Color(232, 196, 120);
+  private static final Color BACK = NeoLook.BG_MID;
+  private static final Color TEXT = NeoLook.SUMMARY;
+  private static final Color GOLD = NeoLook.GROUP;
 
   private final RogueRun run;
   private final JDialog dialog;
@@ -85,8 +83,8 @@ final class RogueDeckViewer {
     head.setOpaque(false);
     head.setLayout(new BoxLayout(head, BoxLayout.Y_AXIS));
     head.setBorder(BorderFactory.createEmptyBorder(14, 20, 8, 20));
-    head.add(centered(label(RogueStandard.message("lblRogueStdDeckTitle").toUpperCase(java.util.Locale.ROOT), 20,
-        Font.BOLD, GOLD)));
+    head.add(centered(NeoLook.label(RogueStandard.message("lblRogueStdBuilderKicker"), NeoLook.bold(11), NeoLook.ACCENT)));
+    head.add(centered(NeoLook.label(RogueStandard.message("lblRogueStdDeckTitle"), NeoLook.bold(25), NeoLook.TITLE)));
     head.add(Box.createVerticalStrut(4));
     head.add(centered(label(RogueDeckView.stats(cards), 14, Font.PLAIN, TEXT)));
     head.add(centered(label(RogueDeckView.typeLine(cards), 13, Font.PLAIN, new Color(200, 190, 170))));
@@ -112,7 +110,7 @@ final class RogueDeckViewer {
     }
     for (Map.Entry<String, Map<PaperCard, Integer>> group : groups.entrySet()) {
       int count = group.getValue().values().stream().mapToInt(Integer::intValue).sum();
-      JLabel title = label(group.getKey() + "  ·  " + count, 15, Font.BOLD, GOLD);
+      JLabel title = label(group.getKey() + " (" + count + ")", 13, Font.BOLD, GOLD);
       title.setBorder(BorderFactory.createEmptyBorder(12, 4, 6, 0));
       JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
       row.setOpaque(false);
@@ -138,10 +136,10 @@ final class RogueDeckViewer {
     scroll.setBorder(null);
     scroll.getViewport().setBackground(BACK);
     scroll.getVerticalScrollBar().setUnitIncrement(32);
+    NeoLook.darkScrollBar(scroll);
     body.add(scroll, BorderLayout.CENTER);
 
-    FButton close = new FButton(RogueStandard.message("lblRogueStdDeckClose"));
-    close.setPreferredSize(new Dimension(160, 36));
+    NeoLook.Button close = new NeoLook.Button(RogueStandard.message("lblRogueStdDeckClose"), NeoLook.Button.Kind.PRIMARY);
     close.addActionListener(e -> dialog.dispose());
     JPanel foot = new JPanel(new FlowLayout(FlowLayout.CENTER));
     foot.setOpaque(false);
@@ -152,12 +150,11 @@ final class RogueDeckViewer {
     body.repaint();
   }
 
-  private FButton sortButton(boolean byType) {
-    FButton b = new FButton(RogueStandard.message(byType ? "lblRogueStdDeckSortType" : "lblRogueStdDeckSortCost"));
-    b.setPreferredSize(new Dimension(130, 32));
+  private NeoLook.Button sortButton(boolean byType) {
+    NeoLook.Button b = new NeoLook.Button(RogueStandard.message(byType ? "lblRogueStdDeckSortType" : "lblRogueStdDeckSortCost"),
+        NeoLook.Button.Kind.SEGMENT);
     // the chosen order shows as pressed
-    RogueMatchLook.colorButton(b, RogueDeckView.byType() == byType ? RogueMatchLook.BUTTON_PRIMARY
-        : RogueMatchLook.BUTTON_SECONDARY, true);
+    b.setOn(RogueDeckView.byType() == byType);
     b.addActionListener(e -> {
       if (RogueDeckView.byType() != byType) {
         RogueDeckView.setByType(byType);
@@ -169,20 +166,25 @@ final class RogueDeckViewer {
 
   /** The other printings of a card; picking one gives all its copies that art. */
   private void choosePrinting(PaperCard card) {
+    choosePrinting(dialog, run, card, this::build);
+  }
+
+  /** The arts a card can change to, over the window; picking one gives every copy in the deck that art. */
+  static void choosePrinting(java.awt.Window owner, RogueRun run, PaperCard card, Runnable changed) {
     List<PaperCard> printings = RogueDeckView.printingsOf(card);
     if (printings.size() <= 1) {
       return;
     }
-    JDialog picker = new JDialog(dialog, card.getName(), true);
+    JDialog picker = new JDialog(owner, card.getName(), java.awt.Dialog.ModalityType.APPLICATION_MODAL);
     JPanel tiles = new JPanel(new GridLayout(0, 6, 10, 10));
-    tiles.setBackground(BACK);
+    tiles.setBackground(NeoLook.DECK_BOTTOM);
     tiles.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
     int copies = run.getCurrentDeck().getMain().count(card);
     for (PaperCard printing : printings) {
       CardTile tile = new CardTile(printing, 0, picked -> {
         picker.dispose();
         if (RogueDeckView.switchPrinting(run, card, picked, copies) > 0) {
-          build();
+          changed.run();
         }
       });
       tile.caption = printing.getEdition() + " " + printing.getCollectorNumber();
@@ -192,15 +194,17 @@ final class RogueDeckViewer {
     JScrollPane scroll = new JScrollPane(tiles);
     scroll.setBorder(null);
     scroll.getVerticalScrollBar().setUnitIncrement(32);
+    NeoLook.darkScrollBar(scroll);
     picker.setContentPane(scroll);
-    picker.setSize(6 * (CARD_W + 10) + 60, Math.min(760, ((printings.size() + 5) / 6) * (CARD_H + 30) + 60));
-    picker.setLocationRelativeTo(dialog);
+    int cols = Math.min(6, printings.size());
+    picker.setSize(Math.max(3, cols) * (CARD_W + 10) + 60, Math.min(760, ((printings.size() + 5) / 6) * (CARD_H + 30) + 70));
+    picker.setLocationRelativeTo(owner);
     picker.setVisible(true);
   }
 
   private static JLabel label(String text, int size, int style, Color color) {
     JLabel l = new JLabel(text, SwingConstants.CENTER);
-    l.setFont(FSkin.getRelativeFont(size).getBaseFont().deriveFont(style));
+    l.setFont(style == Font.BOLD ? NeoLook.bold(size) : NeoLook.font(size).deriveFont(style));
     l.setForeground(color);
     return l;
   }
@@ -281,24 +285,24 @@ final class RogueDeckViewer {
         g2.setColor(new Color(40, 34, 30));
         g2.fillRoundRect(0, 0, w, h, 12, 12);
         g2.setColor(TEXT);
-        g2.setFont(FSkin.getRelativeBoldFont(12).getBaseFont());
+        g2.setFont(NeoLook.bold(12));
         drawWrapped(g2, card.getName(), 8, 22, w - 16);
       }
       g2.setStroke(new BasicStroke(hovered || chosen ? 3f : 1f));
-      g2.setColor(chosen ? new Color(255, 215, 0) : hovered ? GOLD : new Color(90, 80, 70));
+      g2.setColor(chosen || hovered ? NeoLook.ACCENT : new Color(0x34, 0x39, 0x43));
       g2.drawRoundRect(1, 1, w - 3, h - 3, 12, 12);
       if (copies > 1) {
         String badge = "\u00d7" + copies;
-        g2.setFont(FSkin.getRelativeBoldFont(14).getBaseFont());
+        g2.setFont(NeoLook.bold(14));
         FontMetrics fm = g2.getFontMetrics();
         int bw = fm.stringWidth(badge) + 14;
-        g2.setColor(new Color(10, 8, 12, 220));
-        g2.fillRoundRect(w - bw - 6, h - 30, bw, 24, 12, 12);
-        g2.setColor(GOLD);
+        g2.setColor(NeoLook.ACCENT);
+        g2.fillRoundRect(w - bw - 6, h - 30, bw, 24, 24, 24);
+        g2.setColor(NeoLook.BADGE_TEXT);
         g2.drawString(badge, w - bw - 6 + 7, h - 30 + 17);
       }
       if (caption != null) {
-        g2.setFont(FSkin.getRelativeFont(11).getBaseFont());
+        g2.setFont(NeoLook.font(11));
         g2.setColor(TEXT);
         FontMetrics fm = g2.getFontMetrics();
         g2.drawString(caption, (w - fm.stringWidth(caption)) / 2, getHeight() - 4);

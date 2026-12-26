@@ -89,4 +89,25 @@ public class RogueCollectionTest extends AITest {
         assertTrue(side == null || side.isEmpty(), "the collection went into the match");
         assertEquals(RogueCollection.cards(run).count(spell), 1, "making the match deck emptied the collection");
     }
+
+    // Fails if "Complete" does not bring the deck to the act's minimum with the deck's own color, or adds lands to a full deck
+    @Test
+    public void completeAddsBasicsUpToTheMinimumInTheDeckColors() {
+        RogueRun run = newRun();
+        int minimum = RogueStandard.minimumDeckSize(run, run.getCurrentBattleNumber());
+        // take spells out until the deck is three short
+        while (RogueStandard.countMain(run.getCurrentDeck()) > minimum - 3) {
+            run.getCurrentDeck().getMain().remove(aSpell(run), 1);
+        }
+        java.util.List<java.util.Map.Entry<PaperCard, Integer>> lands = RogueDeckView.basicsToComplete(run);
+        int added = lands.stream().mapToInt(java.util.Map.Entry::getValue).sum();
+        assertEquals(added, 3);
+        // Ajani's deck is white: only Plains
+        for (java.util.Map.Entry<PaperCard, Integer> e : lands) {
+            assertEquals(e.getKey().getName(), "Plains");
+            run.getCurrentDeck().getMain().add(e.getKey(), e.getValue());
+        }
+        assertEquals(RogueStandard.countMain(run.getCurrentDeck()), minimum);
+        assertTrue(RogueDeckView.basicsToComplete(run).isEmpty(), "a full deck got more lands");
+    }
 }

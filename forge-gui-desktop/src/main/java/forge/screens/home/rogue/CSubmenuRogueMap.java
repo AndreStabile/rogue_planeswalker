@@ -211,6 +211,12 @@ public enum CSubmenuRogueMap implements ICDoc {
     if (currentRun == null || currentRun.getHostedMatch() != null) {
       return;
     }
+    if (currentRun.isStandard()) {
+      // Rogue Planeswalker: its own editor, laid out as NeoForge's Quest editor (26/12/2026)
+      RogueDeckBuilder.show(currentRun, view.getPathVisualizer());
+      view.updateDisplay(currentRun);
+      return;
+    }
 
     CDeckEditorUI deckEditor = CDeckEditorUI.SINGLETON_INSTANCE;
     deckEditor.setEditorController(new CEditorRogue(currentRun, FScreen.DECK_EDITOR_ROGUE,
