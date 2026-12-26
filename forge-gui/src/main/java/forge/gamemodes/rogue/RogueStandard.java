@@ -348,6 +348,10 @@ public final class RogueStandard {
         Map.entry("std_relic_quandrix_reduction_primer", 95), Map.entry("std_relic_omenpath_travelers_pass", 60));
 
     public static int relicPrice(String relicId) {
+        RogueNeoRelics.Entry neo = RogueNeoRelics.entry(relicId);
+        if (neo != null) {
+            return RogueNeoRelics.price(neo.rarity());
+        }
         return RELIC_PRICES.getOrDefault(relicId, 100);
     }
 

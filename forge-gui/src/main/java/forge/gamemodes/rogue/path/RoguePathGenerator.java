@@ -381,10 +381,8 @@ public class RoguePathGenerator {
             Collections.shuffle(elites, rnd);
             Collections.shuffle(bosses, rnd);
             Collections.shuffle(events, rnd);
-            List<ChestEffect> actTreasure = new ArrayList<>();
-            for (int i = 0; i < 3 && !treasure.isEmpty(); i++) {
-                actTreasure.add(treasure.remove(0));
-            }
+            // NeoForge's relics keep their rarity: boss relics from act 2, a legendary one now and then
+            List<ChestEffect> actTreasure = forge.gamemodes.rogue.RogueNeoRelics.drawForAct(treasure, act, 3, rnd);
 
             List<List<TowerSpot>> floors = drawTowerAct(seed, act);
             java.util.Map<TowerSpot, RoguePlanebound> opponents = new java.util.HashMap<>();

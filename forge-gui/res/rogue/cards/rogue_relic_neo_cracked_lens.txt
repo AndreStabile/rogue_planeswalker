@@ -1,0 +1,6 @@
+Name:Rogue Relic - Cracked Lens
+ManaCost:no cost
+Types:Trait
+T:Mode$ Shuffled | ValidPlayer$ You | TriggerZones$ Command | Execute$ Trig | TriggerDescription$ Whenever you shuffle your library, scry 1.
+SVar:Trig:DB$ Scry | Defined$ You | ScryNum$ 1
+Oracle:Whenever you shuffle your library, scry 1.

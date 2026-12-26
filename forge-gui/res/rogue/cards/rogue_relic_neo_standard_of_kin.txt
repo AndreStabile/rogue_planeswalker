@@ -1,0 +1,6 @@
+Name:Rogue Relic - Standard of Kin
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddPower$ AffectedX | AddToughness$ AffectedX | Description$ Each creature you control gets +1/+1 for each other creature you control that shares a creature type with it.
+SVar:AffectedX:Count$Valid Creature.YouCtrl+sharesCreatureTypeWith+Other
+Oracle:Each creature you control gets +1/+1 for each other creature you control that shares a creature type with it.

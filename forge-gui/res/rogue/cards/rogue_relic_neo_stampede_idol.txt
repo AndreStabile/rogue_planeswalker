@@ -1,0 +1,5 @@
+Name:Rogue Relic - Stampede Idol
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Trample | Description$ Creatures you control have trample.
+Oracle:Creatures you control have trample.

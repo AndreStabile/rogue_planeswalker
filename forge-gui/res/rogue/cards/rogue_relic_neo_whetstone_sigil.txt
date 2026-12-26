@@ -1,0 +1,5 @@
+Name:Rogue Relic - Whetstone Sigil
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Vigilance | Description$ Creatures you control have vigilance.
+Oracle:Creatures you control have vigilance.

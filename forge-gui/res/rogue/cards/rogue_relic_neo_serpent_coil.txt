@@ -1,0 +1,5 @@
+Name:Rogue Relic - Serpent Coil
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Deathtouch | Description$ Creatures you control have deathtouch.
+Oracle:Creatures you control have deathtouch.

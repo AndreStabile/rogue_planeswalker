@@ -1,0 +1,5 @@
+Name:Rogue Relic - Crown of the Eternal
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddPower$ 3 | AddToughness$ 3 | Description$ Creatures you control get +3/+3.
+Oracle:Creatures you control get +3/+3.

@@ -1,0 +1,5 @@
+Name:Rogue Relic - Crown of Ascent
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddPower$ 2 | AddToughness$ 2 | Description$ Creatures you control get +2/+2.
+Oracle:Creatures you control get +2/+2.

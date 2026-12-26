@@ -1,0 +1,5 @@
+Name:Rogue Relic - Vanguard's Gauntlet
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.attacking+YouCtrl | AddKeyword$ First Strike | Description$ Attacking creatures you control have first strike.
+Oracle:Attacking creatures you control have first strike.

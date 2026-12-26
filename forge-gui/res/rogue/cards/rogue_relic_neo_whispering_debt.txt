@@ -1,0 +1,6 @@
+Name:Rogue Relic - Whispering Debt
+ManaCost:no cost
+Types:Trait
+T:Mode$ Drawn | ValidCard$ Card.OppOwn | TriggerZones$ Command | Execute$ TrigLoseLife | TriggerDescription$ Whenever an opponent draws a card, they lose 1 life.
+SVar:TrigLoseLife:DB$ LoseLife | Defined$ TriggeredPlayer | LifeAmount$ 1
+Oracle:Whenever an opponent draws a card, they lose 1 life.

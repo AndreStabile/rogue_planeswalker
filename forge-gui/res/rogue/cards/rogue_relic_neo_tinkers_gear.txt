@@ -1,0 +1,5 @@
+Name:Rogue Relic - Tinker's Gear
+ManaCost:no cost
+Types:Trait
+S:Mode$ ReduceCost | EffectZone$ Command | ValidCard$ Artifact | Type$ Spell | Activator$ You | Amount$ 1 | Description$ Artifact spells you cast cost {1} less to cast.
+Oracle:Artifact spells you cast cost {1} less to cast.

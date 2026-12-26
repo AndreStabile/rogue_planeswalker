@@ -1,0 +1,6 @@
+Name:Rogue Relic - Scrapper's Anvil
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | OptionalDecider$ You | Execute$ TrigDestroy | TriggerDescription$ At the beginning of your upkeep, you may destroy target artifact.
+SVar:TrigDestroy:DB$ Destroy | ValidTgts$ Artifact | TgtPrompt$ Select target artifact
+Oracle:At the beginning of your upkeep, you may destroy target artifact.

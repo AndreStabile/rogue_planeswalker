@@ -1,0 +1,5 @@
+Name:Rogue Relic - Bulwark Pauldron
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | CanBlockAmount$ 1 | Description$ Creatures you control can each block an additional creature.
+Oracle:Creatures you control can each block an additional creature.

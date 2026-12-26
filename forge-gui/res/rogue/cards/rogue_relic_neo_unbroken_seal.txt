@@ -1,0 +1,5 @@
+Name:Rogue Relic - Unbroken Seal
+ManaCost:no cost
+Types:Trait
+R:Event$ Counter | ActiveZones$ Command | ValidSA$ Spell.Creature+YouCtrl | Layer$ CantHappen | Description$ Creature spells you control can't be countered.
+Oracle:Creature spells you control can't be countered.

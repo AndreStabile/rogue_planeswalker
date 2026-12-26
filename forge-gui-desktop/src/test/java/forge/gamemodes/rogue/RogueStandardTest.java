@@ -295,7 +295,7 @@ public class RogueStandardTest extends AITest {
         // the original "Relic Of ..." Traits stay in Rogue Commander
         assertTrue(ChestEffect.getAvailableEffects(cmd, null).contains(ChestEffect.RELIC_OF_AGILITY));
         long standardRelics = Arrays.stream(ChestEffect.values()).filter(ChestEffect::isStandardRelic).count();
-        assertEquals(standardRelics, 48);                          // 38 relics + 10 dark relics
+        assertEquals(standardRelics, 48 + 95);                     // 38 relics + 10 dark relics + 95 from NeoForge
         assertEquals(ChestEffect.values().length - ChestEffect.getAvailableEffects(cmd, null).size(), standardRelics);
     }
 
