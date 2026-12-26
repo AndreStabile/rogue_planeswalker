@@ -312,7 +312,7 @@ function RunPage({ run, actions, printings, clearPrintings }: {
     <div class="rogue-run">
       <div class="rogue-hud">
         {run.cardKey && <img class="rogue-hud-face" src={smallImage(artUrl(run.cardKey))} alt="" />}
-        <span class="rogue-chip vigor">{t('lblRogueStdVigorTotal', run.vigor, run.maxVigor)}</span>
+        <span class="rogue-chip vigor" style={{ '--vigor': `${Math.round(100 * run.vigor / Math.max(1, run.maxVigor))}%` }}>♥ {t('lblRogueStdVigorTotal', run.vigor, run.maxVigor)}</span>
         <span class="rogue-chip coins">{t('lblWebRogueCoins', run.coins)}</span>
         <span class="rogue-chip">{t('lblWebRogueDeck', run.deckSize)}</span>
         {run.relics.length > 0 && <span class="rogue-chip relics" title={run.relics.join('\n')}>{t('lblWebRogueRelics', run.relics.length)}</span>}

@@ -60,10 +60,13 @@
 
 /* The run */
 .rogue-run { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 12px; margin: 14px 0 40px; }
-.rogue-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* The status line stays on screen while the map scrolls, so the Vigor is always in sight */
+.rogue-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: sticky; top: 8px; z-index: 5; padding: 8px 12px;
+  background: #0d0b0af2; border: 1px solid #3a2c18; border-radius: 12px; }
 .rogue-hud-face { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-old); }
 .rogue-chip { padding: 6px 12px; border-radius: 999px; background: #0d0b0acc; border: 1px solid #3a2c18; color: #e3d3b0; font-size: 13px; }
-.rogue-chip.vigor { border-color: #8f2f2f; color: #ffb4a8; }
+.rogue-chip.vigor { min-width: 150px; text-align: center; border-color: #c2453d; color: #fff; font-size: 15px; font-weight: 700; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(90deg, #a32c27 var(--vigor, 100%), #2a1110 var(--vigor, 100%)); }
 .rogue-node-colors { display: flex; justify-content: center; gap: 3px; }
 .rogue-node-colors .pip { width: 16px; height: 16px; }
 .rogue-chip.coins { border-color: var(--gold-old); color: #f6d98f; }

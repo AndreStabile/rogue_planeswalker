@@ -396,7 +396,8 @@ public final class RogueStandard {
         forge.item.BoosterPack pack = new forge.item.BoosterPack(edition.getName(), edition.getBoosterTemplate());
         for (PaperCard pc : pack.getCards()) {
             if (!pc.getRules().getType().isBasicLand() && isLegal(pc)) {
-                cards.add(pc);
+                // a foil is the same card in play, and apart from its regular print it would be a second entry in the deck editors
+                cards.add(pc.getUnFoiled());
             }
         }
         return cards;
