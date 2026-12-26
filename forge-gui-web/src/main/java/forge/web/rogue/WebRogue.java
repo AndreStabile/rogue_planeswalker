@@ -611,7 +611,8 @@ public final class WebRogue implements IHasForgeLog {
                 kind = "boss";
             }
             life = battle.getPlaneboundLife(path.getDifficultyBattle(node.getRowIndex()));
-            if (!hidden && battle.getRoguePlanebound() != null) {
+            // the tower shows only the kind of battle and its life (André, 26/12/2026)
+            if (!hidden && battle.getRoguePlanebound() != null && RogueStandard.mapShowsOpponents(run)) {
                 final String opponent = battle.getRoguePlanebound().planeboundName();
                 name = RogueStandard.displayName(opponent);
                 colors = opponentColors(battle.getRoguePlanebound());

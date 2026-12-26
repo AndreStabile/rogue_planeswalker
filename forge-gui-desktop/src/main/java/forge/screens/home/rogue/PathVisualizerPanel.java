@@ -99,18 +99,15 @@ public class PathVisualizerPanel extends SkinnedPanel {
       int planeboundRowCount = path.getDifficultyBattle(row);
 
       NodePanel nodePanel = path.isTower()
-          ? new RogueTowerNodePanel(node, isFaceDown, planeboundRowCount)
+          ? new RogueTowerNodePanel(node, planeboundRowCount)
           : NodePanelFactory.createPanel(node, isFaceDown, planeboundRowCount, animateReveal);
       nodePanel.setClickHandler(this::handleNodeClick);
       nodePanels.add(nodePanel);
       add(nodePanel);
 
       if (nodePanel instanceof RogueTowerNodePanel token) {
+        // the tower shows no opponent on the map, so no preview of its cards either
         token.setAvailable(available.contains(node));
-        if (node instanceof NodePlanebound battle && !isFaceDown) {
-          commanderPreview.attachCards(token,
-              () -> forge.gamemodes.rogue.CodexHelper.getPlaneboundCommanders(battle.getRoguePlanebound()));
-        }
       }
       if (nodePanel instanceof NodePlaneboundPanel planeboundPanel) {
         planeboundPanel.attachCommanderPreview(commanderPreview);

@@ -599,6 +599,14 @@ public final class RogueStandard {
     }
 
     /**
+     * Whether the map names the opponents of its battles (art, name, colors). On the tower (André, 26/12/2026) it
+     * does not: a battle shows only its kind and life, and seeing who waits there is left for relics that reveal it.
+     */
+    public static boolean mapShowsOpponents(RogueRun run) {
+        return run == null || run.getPath() == null || !run.getPath().isTower();
+    }
+
+    /**
      * What the map tells about a revealed opponent before the battle, as HTML for a tooltip: its
      * colors and each relic it brings, with its text. Its curse, if it is a boss, has its own mark.
      */

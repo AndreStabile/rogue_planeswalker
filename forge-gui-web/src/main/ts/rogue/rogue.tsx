@@ -370,10 +370,10 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
 }
 
 const TOWER_COLUMNS = 7;
-const TOWER_COLUMN = 104;
-const TOWER_ROW = 92;
+const TOWER_COLUMN = 156;
+const TOWER_ROW = 140;
 const TOWER_LANDING = 84;
-const TOWER_SIDE = 90;
+const TOWER_SIDE = 60;
 const TOWER_TOP = 40;
 
 /**
@@ -394,7 +394,7 @@ function TowerMap({ run, select }: { run: RogueRunView; select: (index: number) 
   for (const node of run.nodes) rowSize.set(node.row, (rowSize.get(node.row) ?? 0) + 1);
   // The climb opens on the stop ahead
   useEffect(() => {
-    document.querySelector('.rogue-tower-node.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    document.querySelector('.rogue-tower-card.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [run.current]);
   const acts = Array.from({ length: lastAct + 1 }, (_, act) => act);
   return (
@@ -424,25 +424,18 @@ function TowerMap({ run, select }: { run: RogueRunView; select: (index: number) 
         const p = at(node);
         const isCurrent = node.index === run.current;
         const canPick = run.selectable.includes(node.index) && !isCurrent;
-        const cls = ['rogue-tower-node', node.kind, node.done ? 'done' : '', isCurrent ? 'current' : '', canPick ? 'pickable' : '',
-          node.hidden ? 'hidden' : ''].join(' ');
-        const name = node.name && !node.hidden ? node.name : t(TOWER_KINDS[node.kind] ?? 'lblRogueStdTowerKindBattle');
+        const cls = ['rogue-node', 'rogue-tower-card', node.kind, node.done ? 'done' : '', isCurrent ? 'current' : '',
+          canPick ? 'pickable' : ''].join(' ');
+        // the tower names only the kind of each stop: who waits in a battle shows when it starts (André, 26/12/2026)
+        const name = t(TOWER_KINDS[node.kind] ?? 'lblRogueStdTowerKindBattle');
         const tip = [name, node.life > 0 ? t('lblRogueStdTowerLife', node.life) : ''].filter(Boolean).join(' · ');
         return (
           <button key={node.index} class={cls} style={{ left: `${p.x}px`, top: `${p.y}px` }} disabled={!canPick}
             onClick={() => canPick && select(node.index)} title={tip}>
-            <span class="rogue-tower-token">
-              {node.cardKey && !node.hidden
-                ? <span class="rogue-node-art" style={{ backgroundImage: `url("${artUrl(node.cardKey)}")` }} />
-                : <span class="rogue-tower-icon">{ICONS[node.kind] ?? '•'}</span>}
-              {node.done && <span class="rogue-tower-check">✓</span>}
-            </span>
-            <span class="rogue-tower-name">{name}</span>
-            {node.colors.length > 0 && (
-              <span class="rogue-node-colors" title={t('lblWebRogueOpponentColors')}>
-                {node.colors.map(c => <Pip key={c} letter={c} />)}
-              </span>
-            )}
+            <span class="rogue-node-icon">{ICONS[node.kind] ?? '•'}</span>
+            {node.done && <span class="rogue-tower-check">✓</span>}
+            <span class="rogue-node-name">{name}</span>
+            {node.life > 0 && <span class="rogue-node-life">♥ {node.life}</span>}
           </button>
         );
       })}

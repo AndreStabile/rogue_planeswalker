@@ -1,14 +1,10 @@
 package forge.screens.home.rogue;
 
 import forge.gamemodes.rogue.RoguePlaneboundType;
-import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.path.NodePlanebound;
 import forge.gamemodes.rogue.path.RoguePathNode;
-import forge.gui.GuiBase;
-import forge.item.PaperCard;
 import forge.localinstance.skin.FSkinProp;
 import forge.toolbox.FSkin;
-import forge.util.ImageFetcher;
 import forge.util.Localizer;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -16,67 +12,59 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.Shape;
-import java.awt.geom.Ellipse2D;
-import java.awt.image.BufferedImage;
+import java.awt.geom.RoundRectangle2D;
 
 /**
- * One stop of the Rogue Planeswalker tower map (decided 26/12/2026): a round token with the
- * stop's icon, or the opponent's art once revealed, and its name below. Battles, elites and the
- * boss show their kind even while the opponent is hidden, so a climb can be planned.
+ * One stop of the Rogue Planeswalker tower map, as a card like the map's earlier stops (André, 26/12/2026): a picture
+ * area with the stop's icon, its kind below and, for battles, the opponent's life. Battles never show the opponent's
+ * art, name or colors on the map: that is left for relics that reveal it.
  */
-final class RogueTowerNodePanel extends NodePanel implements ImageFetcher.Callback {
+final class RogueTowerNodePanel extends NodePanel {
 
-  static final int TOKEN = 58;
-  static final int BOSS_TOKEN = 86;
-  static final int WIDTH = 112;
-  static final int LABEL = 30;
+  static final int CARD_WIDTH = 150;
+  static final int CARD_HEIGHT = 116;
+  static final int BOSS_WIDTH = 190;
+  static final int BOSS_HEIGHT = 136;
+  private static final int PICTURE = 64;
+  private static final int ARC = 16;
 
   /** What a stop is, for its look. */
   enum Kind { BATTLE, ELITE, BOSS, EVENT, SHOP, REST, TREASURE }
 
   private final Kind kind;
-  private final boolean faceDown;
   private final String title;
+  private final String detail;
   private boolean available;
-  private transient BufferedImage art;
 
-  RogueTowerNodePanel(RoguePathNode node, boolean faceDown, int difficultyBattle) {
+  RogueTowerNodePanel(RoguePathNode node, int difficultyBattle) {
     super(node);
     this.kind = kindOf(node);
-    this.faceDown = faceDown;
-    int token = kind == Kind.BOSS ? BOSS_TOKEN : TOKEN;
-    Dimension size = new Dimension(Math.max(WIDTH, token + 20), token + LABEL + 6);
+    Dimension size = kind == Kind.BOSS ? new Dimension(BOSS_WIDTH, BOSS_HEIGHT) : new Dimension(CARD_WIDTH, CARD_HEIGHT);
     setPreferredSize(size);
     setMinimumSize(size);
     setMaximumSize(size);
     setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-    String name = kindName(kind);
-    StringBuilder tip = new StringBuilder("<html>");
+    Localizer loc = Localizer.getInstance();
+    this.title = kindName(kind);
+    StringBuilder tip = new StringBuilder("<html><b>").append(escape(title)).append("</b><br>");
     if (node instanceof NodePlanebound battle) {
-      if (!faceDown) {
-        name = RogueStandard.displayName(battle.getRoguePlanebound().planeboundName());
-        loadArt(battle);
-      }
-      tip.append("<b>").append(escape(name)).append("</b><br>").append(escape(kindName(kind)));
-      tip.append(" · ").append(Localizer.getInstance().getMessage("lblRogueStdTowerLife",
-          battle.getPlaneboundLife(difficultyBattle)));
+      this.detail = "\u2665 " + battle.getPlaneboundLife(difficultyBattle);
+      tip.append(escape(loc.getMessage("lblRogueStdTowerTip" + camel(kind)))).append("<br>")
+          .append(escape(loc.getMessage("lblRogueStdTowerLife", battle.getPlaneboundLife(difficultyBattle))));
       forge.gamemodes.rogue.effect.StandardCurse curse = battle.getBossCurse() == null ? null
           : forge.gamemodes.rogue.effect.StandardCurse.fromId(battle.getBossCurse());
       if (curse != null) {
-        tip.append("<br><b>").append(escape(Localizer.getInstance().getMessage("lblRogueStdBossCurse",
-            curse.getTranslatedName()))).append("</b><br>").append(escape(curse.getDescription()));
+        tip.append("<br><b>").append(escape(loc.getMessage("lblRogueStdBossCurse", curse.getTranslatedName())))
+            .append("</b><br>").append(escape(curse.getDescription()));
       }
     } else {
-      tip.append("<b>").append(escape(name)).append("</b><br>")
-          .append(escape(Localizer.getInstance().getMessage("lblRogueStdTowerTip" + camel(kind))));
+      this.detail = null;
+      tip.append(escape(loc.getMessage("lblRogueStdTowerTip" + camel(kind))));
     }
-    this.title = name;
     setToolTipText(tip.append("</html>").toString());
   }
 
@@ -107,6 +95,10 @@ final class RogueTowerNodePanel extends NodePanel implements ImageFetcher.Callba
     return kind;
   }
 
+  String getTitle() {
+    return title;
+  }
+
   /** Whether the player may climb to this stop now. */
   void setAvailable(boolean available) {
     this.available = available;
@@ -115,38 +107,6 @@ final class RogueTowerNodePanel extends NodePanel implements ImageFetcher.Callba
 
   boolean isAvailable() {
     return available;
-  }
-
-  /** The center of the token, in this panel's coordinates. */
-  java.awt.Point tokenCenter() {
-    int token = kind == Kind.BOSS ? BOSS_TOKEN : TOKEN;
-    return new java.awt.Point(getWidth() / 2, 3 + token / 2);
-  }
-
-  private void loadArt(NodePlanebound battle) {
-    try {
-      PaperCard card = forge.model.FModel.getMagicDb().getCommonCards()
-          .getCard(battle.getRoguePlanebound().planeboundName());
-      if (card == null) {
-        return;
-      }
-      BufferedImage image = CardUtil.getCardImageAndFetchIfNeeded(card.getImageKey(false), this);
-      if (image != null && !forge.ImageCache.isDefaultImage(image)) {
-        art = NodePlaneboundPanel.cropArt(image);
-      }
-    } catch (RuntimeException e) {
-      art = null;
-    }
-  }
-
-  @Override
-  public void onImageFetched() {
-    if (node instanceof NodePlanebound battle && !faceDown) {
-      GuiBase.getInterface().invokeInEdtLater(() -> {
-        loadArt(battle);
-        repaint();
-      });
-    }
   }
 
   static Color ringColor(Kind kind) {
@@ -179,72 +139,68 @@ final class RogueTowerNodePanel extends NodePanel implements ImageFetcher.Callba
     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
     g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-    int token = kind == Kind.BOSS ? BOSS_TOKEN : TOKEN;
-    int x = (getWidth() - token) / 2;
-    int y = 3;
+    int w = getWidth();
+    int h = getHeight();
     boolean dim = isCompleted || !available && !isSelected;
     Color ring = ringColor(kind);
 
-    if (available || isSelected || isHovered) {
-      // a glow behind the stops the player can climb to
-      for (int i = 10; i > 0; i -= 2) {
-        g2.setColor(new Color(ring.getRed(), ring.getGreen(), ring.getBlue(), isHovered ? 34 : 22));
-        g2.fill(new Ellipse2D.Double(x - i, y - i, token + 2 * i, token + 2 * i));
-      }
+    // the card, as the map's stops were before the tower
+    RoundRectangle2D card = new RoundRectangle2D.Double(1, 1, w - 3, h - 3, ARC, ARC);
+    g2.setColor(new Color(22, 20, 26, 235));
+    g2.fill(card);
+
+    // the picture area: the stop's icon on a soft glow of its color
+    int pad = 6;
+    int picH = kind == Kind.BOSS ? PICTURE + 14 : PICTURE;
+    RoundRectangle2D picture = new RoundRectangle2D.Double(pad, pad, w - 2 * pad, picH, ARC - 6, ARC - 6);
+    g2.setPaint(new java.awt.RadialGradientPaint(w / 2f, pad + picH / 2f, w / 2f, new float[] {0f, 1f},
+        new Color[] {new Color(ring.getRed(), ring.getGreen(), ring.getBlue(), 90), new Color(26, 22, 34)}));
+    g2.fill(picture);
+    int size = (int) (picH * 0.78);
+    FSkin.drawImage(g2, FSkin.getImage(icon(kind)), (w - size) / 2, pad + (picH - size) / 2, size, size);
+
+    Font font = FSkin.getRelativeBoldFont(kind == Kind.BOSS ? 14 : 12).getBaseFont();
+    g2.setFont(font);
+    FontMetrics fm = g2.getFontMetrics();
+    int ty = pad + picH + fm.getAscent() + 4;
+    String text = fit(title, fm, w - 10);
+    g2.setColor(kind == Kind.ELITE || kind == Kind.BOSS ? ring.brighter() : new Color(240, 230, 210));
+    g2.drawString(text, (w - fm.stringWidth(text)) / 2, ty);
+    if (detail != null) {
+      Font small = font.deriveFont(Font.PLAIN, font.getSize2D() - 1f);
+      g2.setFont(small);
+      FontMetrics sm = g2.getFontMetrics();
+      g2.setColor(new Color(240, 110, 110));
+      g2.drawString(detail, (w - sm.stringWidth(detail)) / 2, ty + sm.getHeight());
     }
 
-    Shape circle = new Ellipse2D.Double(x, y, token, token);
-    g2.setPaint(new GradientPaint(x, y, new Color(52, 44, 38), x, y + token, new Color(18, 15, 13)));
-    g2.fill(circle);
-    if (art != null) {
-      Graphics2D clip = (Graphics2D) g2.create();
-      clip.clip(circle);
-      double scale = Math.max(token / (double) art.getWidth(), token / (double) art.getHeight());
-      int w = (int) Math.round(art.getWidth() * scale);
-      int h = (int) Math.round(art.getHeight() * scale);
-      clip.drawImage(art, x + (token - w) / 2, y + (token - h) / 2, w, h, null);
-      clip.dispose();
-    } else {
-      int size = (int) (token * 0.56);
-      FSkin.drawImage(g2, FSkin.getImage(icon(kind)), x + (token - size) / 2, y + (token - size) / 2, size, size);
-      if (faceDown && node instanceof NodePlanebound) {
-        g2.setFont(FSkin.getRelativeBoldFont(14).getBaseFont());
-        g2.setColor(new Color(240, 228, 200));
-        g2.drawString("?", x + token - 15, y + token - 6);
-      }
-    }
     if (dim) {
-      g2.setColor(new Color(10, 8, 6, isCompleted ? 150 : 110));
-      g2.fill(circle);
+      g2.setColor(new Color(8, 6, 10, isCompleted ? 150 : 105));
+      g2.fill(card);
     }
-
-    float stroke = isSelected ? 4f : available || isHovered ? 3f : 2f;
+    if (available || isHovered) {
+      for (int i = 1; i <= 3; i++) {
+        g2.setColor(new Color(ring.getRed(), ring.getGreen(), ring.getBlue(), 50 - 12 * i));
+        g2.setStroke(new BasicStroke(2f + 2 * i));
+        g2.draw(card);
+      }
+    }
+    float stroke = isSelected ? 3.5f : available || isHovered ? 2.5f : 1.5f;
     g2.setStroke(new BasicStroke(stroke));
-    g2.setColor(isSelected ? new Color(70, 120, 255) : isHovered ? new Color(255, 215, 0)
-        : dim ? ring.darker().darker() : ring);
-    g2.draw(new Ellipse2D.Double(x + stroke / 2, y + stroke / 2, token - stroke, token - stroke));
+    g2.setColor(isSelected ? new Color(255, 215, 0) : isHovered ? new Color(255, 230, 150)
+        : dim ? new Color(120, 110, 100, 160) : ring);
+    g2.draw(card);
 
     if (isCompleted) {
-      int c = 20;
-      int cx = x + token - c + 2;
-      int cy = y - 2;
+      int c = 22;
+      int cx = w - c - 4;
+      int cy = 4;
       g2.setColor(new Color(60, 170, 90));
       g2.fillOval(cx, cy, c, c);
       g2.setColor(Color.WHITE);
       g2.setStroke(new BasicStroke(2f));
-      g2.drawPolyline(new int[] {cx + 5, cx + 9, cx + 15}, new int[] {cy + 10, cy + 14, cy + 6}, 3);
+      g2.drawPolyline(new int[] {cx + 6, cx + 10, cx + 16}, new int[] {cy + 11, cy + 15, cy + 7}, 3);
     }
-
-    Font font = FSkin.getRelativeBoldFont(kind == Kind.BOSS ? 13 : 11).getBaseFont();
-    g2.setFont(font);
-    FontMetrics fm = g2.getFontMetrics();
-    String text = fit(title, fm, getWidth() - 4);
-    int tx = (getWidth() - fm.stringWidth(text)) / 2;
-    int ty = y + token + fm.getAscent() + 3;
-    g2.setColor(new Color(0, 0, 0, 170));
-    g2.drawString(text, tx + 1, ty + 1);
-    g2.setColor(dim ? new Color(170, 160, 145) : new Color(242, 230, 205));
-    g2.drawString(text, tx, ty);
     g2.dispose();
   }
 
@@ -253,10 +209,10 @@ final class RogueTowerNodePanel extends NodePanel implements ImageFetcher.Callba
       return text;
     }
     String t = text;
-    while (t.length() > 1 && fm.stringWidth(t + "…") > width) {
+    while (t.length() > 1 && fm.stringWidth(t + "\u2026") > width) {
       t = t.substring(0, t.length() - 1);
     }
-    return t + "…";
+    return t + "\u2026";
   }
 
   private static String escape(String text) {
