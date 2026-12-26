@@ -7,15 +7,13 @@ Nada para instalar: o Java ja vem na pasta "jre".
    Nao abra direto de dentro do zip.
 2. Clique duas vezes em "Rogue Planeswalker.exe" (o icone com a centelha ambar).
    O jogo abre direto na escolha de personagem do Rogue Planeswalker, ou no mapa
-   se houver uma run em andamento. Os outros modos do Forge ficam escondidos.
+   se houver uma run em andamento.
    Se o Windows mostrar "O Windows protegeu o computador", clique em
    "Mais informacoes" e depois em "Executar assim mesmo".
    Se o .exe nao abrir, use Jogar.bat: abre a mesma versao.
 3. Na primeira vez, o jogo pergunta se pode baixar o indice de imagens das
    cartas. Escolha "Download Now" (precisa de internet).
-4. Para o Forge com todos os modos (Construido, Draft, Missoes...), use
-   "Forge completo.bat". Os dois usam os mesmos saves.
-5. Para jogar o Rogue Planeswalker no navegador, use "Jogar no navegador.bat".
+4. Para jogar o Rogue Planeswalker no navegador, use "Jogar no navegador.bat".
    O jogo roda neste PC e a pagina abre sozinha no navegador (se nao abrir,
    clique no link da janelinha). Na pagina, escolha Rogue Planeswalker.
    Feche a janelinha para sair. Se o Windows perguntar sobre a rede, pode

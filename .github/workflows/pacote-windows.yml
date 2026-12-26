@@ -7,6 +7,11 @@ name: Pacote Windows (Rogue Planeswalker)
 
 on:
   workflow_dispatch:
+    inputs:
+      so_rogue:
+        description: "So o Rogue Planeswalker (desmarque para levar todos os modos do Forge)"
+        type: boolean
+        default: true
   push:
     branches: [pacote-windows]
 
@@ -31,6 +36,8 @@ jobs:
       - name: Montar a pasta
         env:
           GH_TOKEN: ${{ github.token }}
+          # Vazio quando roda pelo envio da branch: vale o padrao, so o Rogue
+          SO_ROGUE: ${{ inputs.so_rogue }}
         run: |
           D=pacote/RoguePlaneswalker
           mkdir -p "$D/jogo"
@@ -42,7 +49,7 @@ jobs:
           # Dados do modo Aventura, que so o Forge de celular usa (ver ReleaseModules)
           rm -r "$D/jogo/res/adventure"
           # Menos arquivos para descompactar: cartas num zip so e classes repetidas uma vez so
-          python3 tools/pacote-windows/enxugar.py "$D/jogo"
+          python3 tools/pacote-windows/enxugar.py $([ "$SO_ROGUE" = false ] || echo --so-rogue) "$D/jogo"
           # A API da Adoptium passou a recusar (403) o download em 24/12/2026; o mesmo JRE sai das releases dela no GitHub
           if ! curl -fsSL -o jre.zip "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk"; then
             url=$(gh api repos/adoptium/temurin17-binaries/releases/latest \
@@ -64,6 +71,12 @@ jobs:
           cp "forge-gui-desktop/target/Rogue Planeswalker.exe" "$D/"
           # O git guarda com LF; o Windows prefere CRLF
           sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt" "$D/Forge completo.bat" "$D/Jogar no navegador.bat" "$D/CREDITOS-E-LICENCAS.txt"
+          if [ "$SO_ROGUE" = false ]; then
+            # Com todos os modos, o navegador mostra o menu inteiro
+            sed -i 's/ -Drogue.planeswalker=true//' "$D/Jogar no navegador.bat"
+          else
+            rm "$D/Forge completo.bat"
+          fi
           du -sh "$D"
 
       - uses: actions/upload-artifact@v7

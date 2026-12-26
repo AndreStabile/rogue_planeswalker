@@ -49,6 +49,22 @@ public class WebSessionTest {
         Assert.assertNotNull(second.awaitMatching("error", m -> true), "the second browser was not told why");
     }
 
+    // Fails if the package with only Rogue Planeswalker still offers the modes whose data it does not carry, or if Forge's own page loses them
+    @Test
+    public void thePageIsToldWhenOnlyRoguePlaneswalkerIsOffered() throws Exception {
+        final TestBrowser full = new TestBrowser();
+        opened().connected(full, "full", true);
+        Assert.assertFalse(full.awaitNewest("hello").get("rogueOnly").getAsBoolean(), "Forge's page hid its modes");
+        System.setProperty("rogue.planeswalker", "true");
+        try {
+            final TestBrowser rogue = new TestBrowser();
+            opened().connected(rogue, "rogue", true);
+            Assert.assertTrue(rogue.awaitNewest("hello").get("rogueOnly").getAsBoolean(), "the page was not told");
+        } finally {
+            System.clearProperty("rogue.planeswalker");
+        }
+    }
+
     private static JsonObject claim(final String password) {
         final JsonObject m = TestBrowser.action("claimHost");
         m.addProperty("password", password);
