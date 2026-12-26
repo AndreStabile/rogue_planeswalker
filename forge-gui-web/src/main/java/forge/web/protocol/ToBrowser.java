@@ -721,13 +721,26 @@ public final class ToBrowser {
     }
 
     /** The run's deck as the editor shows it between battles. size counts the signature card; minimum is the next battle's.
-     *  basics are the basic lands that can be added without limit. problem says why the deck cannot be played now, or is null. */
+     *  basics are the basic lands that can be added without limit. problem says why the deck cannot be played now, or is null.
+     *  collection holds the cards won in the run and left out of the deck; free says deck edits cost nothing
+     *  (Rogue Planeswalker, 26/12/2026), so there are no removal credits to show. */
     public record RogueDeckView(List<RogueDeckCard> cards, List<RogueDeckCard> basics, int size, int minimum, int credits,
-                                boolean canUndo, boolean editable, @Nullable String problem) {
+                                boolean canUndo, boolean editable, @Nullable String problem, String stats, String typeLine,
+                                List<RogueDeckCard> collection, boolean free, List<Integer> curve, String name) {
     }
 
-    /** A card in the deck editor. key names it in rogueDeckEdit; cardKey shows its picture. */
-    public record RogueDeckCard(String key, String name, String cardKey, String type, int cmc, int count, boolean basic) {
+    /** A card in the deck editor. key names it in rogueDeckEdit; cardKey shows its picture. The cards come dearest first,
+     *  lands last; costGroup and typeGroup are the headers they show under, and typeOrder places their type group.
+     *  pips are the mana symbols of its cost (W, U, 2...), colors its color letters (WUBRG, or C).
+     *  printings counts the arts the card can change to. */
+    public record RogueDeckCard(String key, String name, String cardKey, String type, int cmc, int count, boolean basic,
+                                String costGroup, String typeGroup, int typeOrder, int printings, List<String> pips,
+                                String colors) {
+    }
+
+    /** Rogue Planeswalker: the arts a card of the run's deck can change to, for rogueDeckArt. name is the edition and number. */
+    @Message("roguePrintings")
+    public record RoguePrintings(String card, List<RogueDeckCard> printings) {
     }
 
     /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to.

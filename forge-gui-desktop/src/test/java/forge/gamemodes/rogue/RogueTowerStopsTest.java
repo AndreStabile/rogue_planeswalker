@@ -132,7 +132,9 @@ public class RogueTowerStopsTest extends AITest {
         RogueDecisions.SanctumOffer offer = new RogueDecisions.SanctumOffer("", true, null, new SanctumContext(), run);
         assertTrue(offer.options().stream().noneMatch(o -> o.action() == RogueDecisions.SanctumAction.COOK));
         assertFalse(offer.accepts(new RogueDecisions.SanctumAnswer(RogueDecisions.SanctumAction.COOK, null)));
-        assertTrue(offer.options().stream().anyMatch(o -> o.action() == RogueDecisions.SanctumAction.REFLECT));
+        // deck edits are free (26/12/2026), so a rest gives no removal credits either
+        assertTrue(offer.options().stream().noneMatch(o -> o.action() == RogueDecisions.SanctumAction.REFLECT));
+        assertFalse(offer.accepts(new RogueDecisions.SanctumAnswer(RogueDecisions.SanctumAction.REFLECT, null)));
     }
 
     @Test

@@ -73,6 +73,7 @@ public enum CSubmenuRogueMap implements ICDoc {
     RelicPictures.prefetch();
     view.getBtnEnterNode().addActionListener(actEnterNode);
     view.getBtnEditDeck().addActionListener(actEditDeck);
+    view.getBtnViewDeck().addActionListener(e -> RogueDeckViewer.show(flow.run(), view.getPathVisualizer()));
     view.getBtnRerollPlane().addActionListener(actRerollPlane);
     view.getBtnBackToHome().addActionListener(e -> backToHome());
     view.getBtnAbandonRun().addActionListener(actAbandonRun);
@@ -208,6 +209,12 @@ public enum CSubmenuRogueMap implements ICDoc {
   public void editDeck() {
     RogueRun currentRun = flow.run();
     if (currentRun == null || currentRun.getHostedMatch() != null) {
+      return;
+    }
+    if (currentRun.isStandard()) {
+      // Rogue Planeswalker: its own editor, laid out as NeoForge's Quest editor (26/12/2026)
+      RogueDeckBuilder.show(currentRun, view.getPathVisualizer());
+      view.updateDisplay(currentRun);
       return;
     }
 

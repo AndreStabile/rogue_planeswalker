@@ -891,6 +891,10 @@ public final class RogueStandard {
      */
     public static Deck toMatchDeck(Deck deck) {
         Deck copy = new Deck(deck);
+        // the run's collection lives in the sideboard and stays out of the match
+        if (copy.has(DeckSection.Sideboard)) {
+            copy.get(DeckSection.Sideboard).clear();
+        }
         CardPool commanders = copy.get(DeckSection.Commander);
         if (commanders != null && !commanders.isEmpty()) {
             copy.getMain().addAll(commanders);

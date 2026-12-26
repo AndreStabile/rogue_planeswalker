@@ -53,8 +53,11 @@ public interface RogueDecisions extends CardRewardHelper.RewardDialog {
                 options.add(new SanctumOption(SanctumAction.COOK, localizer.getMessage("lblRogueCook"),
                     localizer.getMessage("lblRogueCookDescription", "{{Item}}"), true, null, null));
             }
-            options.add(new SanctumOption(SanctumAction.REFLECT, localizer.getMessage("lblRogueReflect"),
-                localizer.getMessage("lblRogueReflectDescription", "{{Removal Credits}}"), true, null, null));
+            if (run == null || !run.isStandard()) {
+                // Rogue Planeswalker's deck edits are free (26/12/2026), so its rests give no removal credits
+                options.add(new SanctumOption(SanctumAction.REFLECT, localizer.getMessage("lblRogueReflect"),
+                    localizer.getMessage("lblRogueReflectDescription", "{{Removal Credits}}"), true, null, null));
+            }
             for (SanctumContext.SanctumChoice choice : context.extraChoices) {
                 options.add(new SanctumOption(SanctumAction.CUSTOM, choice.label(), choice.description(), true, null, choice));
             }
@@ -66,7 +69,8 @@ public interface RogueDecisions extends CardRewardHelper.RewardDialog {
                 case HEAL -> restEnabled;
                 case CUSTOM -> context.extraChoices.contains(answer.custom());
                 case COOK -> run == null || !run.isStandard();
-                case REFLECT, SKIP -> true;
+                case REFLECT -> run == null || !run.isStandard();
+                case SKIP -> true;
             };
         }
     }

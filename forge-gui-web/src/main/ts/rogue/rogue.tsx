@@ -5,11 +5,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
 import { isPortrait } from '../form';
 import { artUrl, imageUrl, skinIconUrl, smallImage } from '../images';
-import { Pip } from '../symbols';
-import { changeUi } from '../ui';
+import { Pip, toggled } from '../symbols';
+import { changeUi, redrawUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueMeta, RogueNodeView, RogueOption, RogueRunView, RogueState } from '../protocol';
+import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueMeta, RogueNodeView, RogueOption, RoguePrintings, RogueRunView, RogueState } from '../protocol';
+import type { RogueDeckCard } from '../protocol';
 import { t } from '../text';
 
 type Tab = 'home' | 'codex' | 'aether' | 'history';
@@ -45,7 +46,7 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
       {!state
         ? <p class="rogue-wait">{t('lblWebRoguePreparing')}</p>
         : run
-          ? <RunPage run={run} actions={actions} />
+          ? <RunPage run={run} actions={actions} printings={model.roguePrintings} clearPrintings={() => { model.roguePrintings = null; redrawUi(); }} />
           : choosing
             ? <Characters characters={state.characters} start={i => actions.rogueStart(i)} />
             : <>
@@ -233,7 +234,9 @@ function Characters({ characters, start }: { characters: RogueCharacter[]; start
 const ROW_HEIGHT = 150;
 
 /** The run: its status line, the map, and the button that enters the chosen node. */
-function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
+function RunPage({ run, actions, printings, clearPrintings }: {
+  run: RogueRunView; actions: Actions; printings: RoguePrintings | null; clearPrintings: () => void;
+}) {
   const [abandoning, setAbandoning] = useState(false);
   const [editing, setEditing] = useState(false);
   return (
@@ -259,55 +262,219 @@ function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
           : <button onClick={() => setAbandoning(true)}>{t('lblRogueAbandonRun')}</button>}
       </div>
       {run.deck.problem && <p class="rogue-deck-problem">{run.deck.problem}</p>}
-      {editing && <DeckEditor deck={run.deck} actions={actions} close={() => setEditing(false)} />}
+      {editing && <DeckEditor deck={run.deck} actions={actions} close={() => { setEditing(false); clearPrintings(); }} />}
+      {editing && printings && <ArtPicker printings={printings} actions={actions} close={clearPrintings} />}
     </div>
   );
 }
 
 /** The run's deck between battles, with the desktop editor's rules: basic lands are added and taken out freely,
  *  any other card costs a removal credit, and the last change can be undone. */
-function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Actions; close: () => void }) {
-  const spells = deck.cards.filter(c => !c.basic);
-  const short = deck.size < deck.minimum;
+const SORT_KEY = 'rogueDeckSort';
+
+/** The deck's cards under their headers: by cost (dearest first, as the server sends them) or by type, as NeoForge's Ascent deck view groups them. */
+export function groups(cards: RogueDeckCard[], byType: boolean): [string, RogueDeckCard[]][] {
+  const ordered = byType ? [...cards].sort((a, b) => a.typeOrder - b.typeOrder) : cards;
+  const out: [string, RogueDeckCard[]][] = [];
+  for (const card of ordered) {
+    const title = byType ? card.typeGroup : card.costGroup;
+    const last = out[out.length - 1];
+    if (last && last[0] === title) last[1].push(card);
+    else out.push([title, [card]]);
+  }
+  return out;
+}
+
+/** The arts a card can change to. Picking one gives all its copies that art; only the picture changes. */
+function ArtPicker({ printings, actions, close }: { printings: RoguePrintings; actions: Actions; close: () => void }) {
   return (
-    <div class="rogue-ask-back" onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div class="rogue-ask rogue-deck" role="dialog" aria-label={t('lblWebRogueEditDeck')}>
-        <h2>{t('lblWebRogueEditDeck')}</h2>
-        <div class="rogue-deck-bar">
-          <span class={`rogue-chip ${short ? 'vigor' : ''}`}>{t('lblWebRogueDeckSize', deck.size, deck.minimum)}</span>
-          <span class="rogue-chip coins" title={t('lblWebRogueRemovalHint')}>{t('lblWebRogueRemovals', deck.credits)}</span>
-          <button disabled={!deck.canUndo} onClick={() => actions.rogueDeckUndo()}>{t('lblWebRogueUndo')}</button>
-        </div>
-        {deck.problem && <p class="rogue-deck-problem">{deck.problem}</p>}
-        <h3>{t('lblWebRogueBasics')}</h3>
-        <div class="rogue-basics">
-          {deck.basics.map(land => (
-            <div key={land.key} class="rogue-basic">
-              <img src={smallImage(imageUrl(land.cardKey))} alt={land.name} loading="lazy" />
-              <span class="rogue-basic-name">{land.name}</span>
-              <span class="rogue-basic-count">
-                <button aria-label={t('lblWebRogueTakeOut', land.name)} disabled={land.count === 0}
-                  onClick={() => actions.rogueDeckEdit(land.key, -1)}>−</button>
-                <b>{land.count}</b>
-                <button aria-label={t('lblWebRoguePutIn', land.name)} onClick={() => actions.rogueDeckEdit(land.key, 1)}>+</button>
-              </span>
-            </div>
-          ))}
-        </div>
-        <h3>{t('lblWebRogueSpells', spells.reduce((n, c) => n + c.count, 0))}</h3>
+    <div class="rogue-ask-back rogue-art-back" onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      <div class="rogue-ask rogue-deck" role="dialog" aria-label={t('lblRogueStdDeckArtHint')}>
         <div class="rogue-deck-cards">
-          {spells.map(card => (
-            <div key={card.key} class="rogue-deck-card">
-              <img src={smallImage(imageUrl(card.cardKey))} alt={card.name} loading="lazy" />
-              <span class="rogue-deck-count">×{card.count}</span>
-              <button disabled={deck.credits === 0} title={deck.credits === 0 ? t('lblWebRogueRemovalHint') : undefined}
-                onClick={() => actions.rogueDeckEdit(card.key, -1)}>{t('lblWebRogueRemoveOne')}</button>
-            </div>
+          {printings.printings.map(p => (
+            <button key={p.key} class={`rogue-deck-art ${p.count > 0 ? 'chosen' : ''}`}
+              onClick={() => { actions.rogueDeckArt(printings.card, p.key); close(); }}>
+              <img src={smallImage(imageUrl(p.cardKey))} alt={p.name} loading="lazy" />
+              <span>{p.name}</span>
+            </button>
           ))}
         </div>
         <div class="rogue-ask-buttons">
-          <button class="primary" onClick={close}>{t('lblWebRogueDone')}</button>
+          <button onClick={close}>{t('lblCancel')}</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** One card of the editor's catalogue: how many copies are in the deck, and how many the run owns (Infinity for basic lands). */
+interface Owned { card: RogueDeckCard; inDeck: number; total: number }
+
+/** The catalogue: the run's collection, the deck's own cards (so a card all in the deck still shows) and the basic lands. */
+function catalogue(deck: RogueDeckView): Owned[] {
+  const inDeck = new Map(deck.cards.map(c => [c.key, c.count]));
+  const out = new Map<string, Owned>();
+  for (const card of deck.cards) {
+    if (!card.basic) out.set(card.key, { card, inDeck: card.count, total: card.count });
+  }
+  for (const card of deck.collection) {
+    const have = inDeck.get(card.key) ?? 0;
+    out.set(card.key, { card, inDeck: have, total: have + card.count });
+  }
+  const list = [...out.values()];
+  for (const land of deck.basics) list.push({ card: land, inDeck: land.count, total: Infinity });
+  return list;
+}
+
+const CURVE_LABELS = ['0', '1', '2', '3', '4', '5', '6', '7+'];
+
+const PIP_COLOURS: Record<string, string> = { W: '#f0e9c6', U: '#88c4e7', B: '#b4a6bc', R: '#e6987e', G: '#98c7a1' };
+
+/** One mana symbol of a cost, as NeoForge's deck list draws it: a coloured disc, split in two for hybrid mana, a number for generic. */
+function ManaPip({ symbol }: { symbol: string }) {
+  const [a, b] = symbol.split('/');
+  const one = PIP_COLOURS[a] ?? '#c0c6cd';
+  const two = b ? PIP_COLOURS[b] ?? '#c0c6cd' : one;
+  const generic = !PIP_COLOURS[a] && !b;
+  return <i title={symbol} style={{ background: `linear-gradient(135deg, ${one} 50%, ${two} 50%)` }}>{generic ? symbol : b ? '' : a}</i>;
+}
+
+/** The Quest deck editor of NeoForge (André, 26/12/2026): the run's collection in a grid on the left, the deck as a list on the right,
+ *  with the mana curve and the deck in numbers under it. Cards move freely between the two. */
+function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Actions; close: () => void }) {
+  const short = deck.size < deck.minimum;
+  const [byType, setByType] = useState(() => localStorage.getItem(SORT_KEY) === 'type');
+  const [byCost, setByCost] = useState(false);
+  const [onlyOut, setOnlyOut] = useState(false);
+  const [search, setSearch] = useState('');
+  const [colours, setColours] = useState<ReadonlySet<string>>(new Set());
+  const sortBy = (type: boolean) => {
+    localStorage.setItem(SORT_KEY, type ? 'type' : 'cost');
+    setByType(type);
+  };
+  const kept = new Map(deck.collection.map(c => [c.key, c.count]));
+  const canTakeOut = (card: RogueDeckCard) => card.basic || deck.free || deck.credits > 0;
+  const canPutIn = (card: RogueDeckCard) => card.basic || (kept.get(card.key) ?? 0) > 0;
+  const needle = search.trim().toLowerCase();
+  const shown = catalogue(deck)
+    .filter(o => !onlyOut || o.total > o.inDeck)
+    .filter(o => !needle || o.card.name.toLowerCase().includes(needle) || o.card.type.toLowerCase().includes(needle))
+    .filter(o => colours.size === 0 || [...o.card.colors].some(c => colours.has(c)))
+    .sort((a, b) => (a.card.basic ? 1 : 0) - (b.card.basic ? 1 : 0)
+      || (byCost ? a.card.cmc - b.card.cmc : 0) || a.card.name.localeCompare(b.card.name));
+  const highest = Math.max(1, ...deck.curve);
+  const spells = deck.curve.reduce((n, c) => n + c, 0);
+  return (
+    <div class="rogue-ask-back rogue-neo-back">
+      <div class="rogue-neo" role="dialog" aria-label={t('lblWebRogueEditDeck')}>
+        <header class="rogue-neo-head">
+          <div>
+            <div class="rogue-neo-kicker">{t('lblRogueStdBuilderKicker')}</div>
+            <h2>{deck.name || t('lblWebRogueEditDeck')}</h2>
+            <div class={`rogue-neo-summary ${short ? 'warn' : ''}`}>
+              {short ? t('lblRogueStdBuilderSummaryShort', deck.size, deck.minimum - deck.size, deck.minimum)
+                : t('lblRogueStdBuilderSummaryOk', deck.size)}
+              {!deck.free && <> · {t('lblWebRogueRemovals', deck.credits)}</>}
+            </div>
+          </div>
+        </header>
+        {deck.problem && !short && <p class="rogue-deck-problem">{deck.problem}</p>}
+        <div class="rogue-neo-cols">
+          <section class="rogue-neo-catalog">
+            <div class="rogue-neo-bar">
+              <span class="rogue-neo-caption">{t('lblRogueStdBuilderCollection')}</span>
+              <span class="rogue-neo-segs">
+                <button class={byCost ? '' : 'on'} onClick={() => setByCost(false)}>{t('lblRogueStdBuilderSortName')}</button>
+                <button class={byCost ? 'on' : ''} onClick={() => setByCost(true)}>{t('lblRogueStdDeckSortCost')}</button>
+              </span>
+              <span class="rogue-neo-segs">
+                <button class={onlyOut ? '' : 'on'} onClick={() => setOnlyOut(false)}>{t('lblRogueStdBuilderAll')}</button>
+                <button class={onlyOut ? 'on' : ''} onClick={() => setOnlyOut(true)}>{t('lblRogueStdBuilderOut')}</button>
+              </span>
+            </div>
+            <div class="rogue-neo-bar">
+              <input class="rogue-neo-search" type="search" value={search} placeholder={t('lblRogueStdBuilderSearch')}
+                onInput={e => setSearch((e.target as HTMLInputElement).value)} />
+              <span class="rogue-neo-filters">
+                {['W', 'U', 'B', 'R', 'G', 'C'].map(c => (
+                  <button key={c} class={`rogue-neo-filter f-${c} ${colours.has(c) ? 'on' : ''}`} aria-pressed={colours.has(c)}
+                    onClick={() => setColours(toggled(colours, c))}>{c}</button>
+                ))}
+              </span>
+            </div>
+            <div class="rogue-neo-grid">
+              {shown.length === 0 && <p class="rogue-deck-hint">{deck.collection.length === 0 && !needle && colours.size === 0
+                ? t('lblWebRogueCollectionEmpty') : t('lblRogueStdBuilderEmpty')}</p>}
+              {shown.map(o => (
+                <button key={o.card.key} class={`rogue-neo-tile ${o.total <= o.inDeck ? 'spent' : ''}`}
+                  title={t('lblWebRoguePutIn', o.card.name)}
+                  onClick={() => canPutIn(o.card) && actions.rogueDeckEdit(o.card.key, 1)}
+                  onContextMenu={e => { e.preventDefault(); if (o.inDeck > 0 && canTakeOut(o.card)) actions.rogueDeckEdit(o.card.key, -1); }}>
+                  <img src={smallImage(imageUrl(o.card.cardKey))} alt={o.card.name} loading="lazy" />
+                  <span class="rogue-neo-badge">{o.total === Infinity ? o.inDeck : `${o.inDeck}/${o.total}`}</span>
+                </button>
+              ))}
+            </div>
+            <div class="rogue-neo-foot">
+              <span>{t('lblRogueStdBuilderCards', shown.length)}</span>
+              <span>{t('lblRogueStdBuilderHint')}</span>
+            </div>
+          </section>
+          <section class="rogue-neo-deck">
+            <div class="rogue-neo-bar">
+              <span class="rogue-neo-caption">{t('lblRogueStdBuilderDeck')}</span>
+              <b class="rogue-neo-count">{t('lblRogueStdBuilderCards', deck.size)}</b>
+            </div>
+            <span class="rogue-neo-segs">
+              <button class={byType ? '' : 'on'} onClick={() => sortBy(false)}>{t('lblRogueStdDeckSortCost')}</button>
+              <button class={byType ? 'on' : ''} onClick={() => sortBy(true)}>{t('lblRogueStdDeckSortType')}</button>
+            </span>
+            <div class="rogue-neo-list">
+              {groups(deck.cards, byType).map(([title, cards]) => (
+                <div key={title}>
+                  <h4>{title} ({cards.reduce((n, c) => n + c.count, 0)})</h4>
+                  {cards.map(card => (
+                    <div key={card.key} class="rogue-neo-row">
+                      <span class="rogue-neo-art" style={{ backgroundImage: `url("${artUrl(card.cardKey)}")` }} />
+                      <b class="rogue-neo-n">{card.count}</b>
+                      <button class="rogue-neo-name" disabled={card.printings < 2}
+                        title={card.printings < 2 ? card.type : t('lblRogueStdDeckArtHint')}
+                        onClick={() => actions.rogueDeckPrintings(card.key)}>{card.name}</button>
+                      <span class="rogue-neo-pips">{card.pips.map((p, i) => <ManaPip key={i} symbol={p} />)}</span>
+                      <button class="rogue-neo-step" aria-label={t('lblWebRogueTakeOut', card.name)} disabled={!canTakeOut(card)}
+                        title={canTakeOut(card) ? undefined : t('lblWebRogueRemovalHint')}
+                        onClick={() => actions.rogueDeckEdit(card.key, -1)}>−</button>
+                      <button class="rogue-neo-step" aria-label={t('lblWebRoguePutIn', card.name)} disabled={!canPutIn(card)}
+                        onClick={() => actions.rogueDeckEdit(card.key, 1)}>+</button>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div class="rogue-neo-box">
+              <div class="rogue-neo-boxtitle">{t('lblRogueStdBuilderCurve', spells)}</div>
+              <div class="rogue-neo-curve">
+                {deck.curve.map((n, i) => (
+                  <div key={i} class="rogue-neo-slot">
+                    <span>{n > 0 ? n : ''}</span>
+                    <i style={{ height: `${Math.round(n / highest * 100)}%` }} />
+                    <small>{CURVE_LABELS[i]}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="rogue-neo-box">
+              <div class="rogue-neo-boxtitle">{t('lblRogueStdBuilderNumbers')}</div>
+              <div class="rogue-neo-numbers"><div>{deck.stats}</div><div>{deck.typeLine}</div></div>
+            </div>
+          </section>
+        </div>
+        <footer class="rogue-neo-footer">
+          <button title={t('lblRogueStdBuilderCompleteHint')} disabled={!deck.editable || !short}
+            onClick={() => actions.rogueDeckComplete()}>{t('lblRogueStdBuilderComplete')}</button>
+          <button disabled={!deck.canUndo} onClick={() => actions.rogueDeckUndo()}>{t('lblRogueStdBuilderUndo')}</button>
+          <button class="primary" onClick={close}>{t('lblRogueStdBuilderDone')}</button>
+        </footer>
       </div>
     </div>
   );

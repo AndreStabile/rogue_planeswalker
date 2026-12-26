@@ -24,7 +24,7 @@ public final class FromBrowser {
     public enum Plain { decks, join, lobby, leaveLobby, addresses, cardSets, netDecks, leave, limitedLeave, poolClose, draftDiscard, gauntletNext, gauntletRestart, eventStart, eventNew,
         ok, cancel, endTurn, stopYield, autoPass, undo, concede, macroRepeat,
         editorClose, editorUndo,
-        rogueOpen, rogueLeave, rogueEnter, rogueAbandon, rogueAetherLevel, rogueDeckUndo }
+        rogueOpen, rogueLeave, rogueEnter, rogueAbandon, rogueAetherLevel, rogueDeckUndo, rogueDeckComplete }
 
     @Command
     public record Bare(Plain t) {
@@ -357,9 +357,20 @@ public final class FromBrowser {
     }
 
     /** Rogue Planeswalker: changes the run's deck between battles. card is the key the deck view gives;
-     *  a positive amount adds copies (basic lands only), a negative one removes them, paying removal credits for nonbasic cards. */
+     *  a positive amount adds copies (basic lands, or cards of the run's collection), a negative one removes them, paying
+     *  removal credits for nonbasic cards unless the run keeps a collection, which then keeps them. */
     @Command("rogueDeckEdit")
     public record RogueDeckEdit(String card, int amount) {
+    }
+
+    /** Rogue Planeswalker: asks for the arts a card of the run's deck can change to (a roguePrintings answers). */
+    @Command("rogueDeckPrintings")
+    public record RogueDeckPrintings(String card) {
+    }
+
+    /** Rogue Planeswalker: gives every copy of a card of the run's deck another art; to is a key from roguePrintings. */
+    @Command("rogueDeckArt")
+    public record RogueDeckArt(String card, String to) {
     }
 
     /** Rogue Planeswalker: the answer to the question with that id. picks are option indexes. */
