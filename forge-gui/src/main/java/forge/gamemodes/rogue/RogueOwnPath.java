@@ -528,9 +528,72 @@ public final class RogueOwnPath {
         return deck;
     }
 
+    /** How many different theme cards a deck in these colors can draw on (empty colors: the theme's best pair). */
+    public static int cardsIn(Theme theme, String colors) {
+        String set = bestColors(theme, colors);
+        if (set == null) {
+            return 0;
+        }
+        int n = 0;
+        for (PaperCard c : theme.cards()) {
+            if (fits(c, set)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** The colors the deck of a theme would have, as WUBRG letters, or null if the theme does not fit them. */
+    public static String deckColors(Theme theme, String colors) {
+        return bestColors(theme, colors);
+    }
+
+    /** A theme at random among those that fit the colors, for "Surprise me". */
+    public static Theme surprise(String colors, Random rnd) {
+        List<Theme> all = new ArrayList<>();
+        for (Kind k : Kind.values()) {
+            all.addAll(options(k, colors));
+        }
+        return all.isEmpty() ? null : all.get(rnd.nextInt(all.size()));
+    }
+
+    /**
+     * The sixth choice on the character page, before a theme is picked: it shows the path's Art Card and text, and
+     * picking it opens the theme choice. It holds only the placeholder card.
+     */
+    public static RogueDeck placeholder() {
+        Deck start = new Deck(RogueStandard.message("lblRogueStdPathName"));
+        PaperCard path = RogueConfig.getRogueCard(PATH_CARD);
+        if (path == null) {
+            return null;
+        }
+        start.getOrCreate(DeckSection.Commander).add(path);
+        RogueDeck deck = new RogueDeck();
+        deck.setName(RogueStandard.message("lblRogueStdPathName"));
+        deck.setCommanderCardName(PATH_CARD);
+        deck.setStartDeck(start);
+        deck.setStandard(true);
+        deck.setLandEdition("FDN");
+        deck.setDescription(RogueStandard.message("lblRogueStdPathPitch"));
+        deck.setThemeDescription(RogueStandard.message("lblRogueStdPathDescription"));
+        return deck;
+    }
+
+    /** Whether a character is the "make my own path" choice whose theme is still to be picked. */
+    public static boolean isPlaceholder(RogueDeck deck) {
+        return deck != null && PATH_CARD.equals(deck.getCommanderCardName()) && deck.getStartDeck() != null
+            && deck.getStartDeck().getMain().isEmpty();
+    }
+
     /** Whether a card is the placeholder that stands for the character on one's own path. */
     public static boolean isPathCard(PaperCard card) {
         return card != null && PATH_CARD.equals(card.getName());
+    }
+
+    /** Whether a search finds the theme by how it shows in the interface language ("fichas" finds Tokens). */
+    public static boolean matchesLabel(Theme theme, String search) {
+        String q = fold(search == null ? "" : search.trim());
+        return q.isEmpty() || fold(label(theme)).contains(q);
     }
 
     /** Lower case without accents, for the theme search. */

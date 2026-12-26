@@ -860,6 +860,8 @@ public final class RogueStandard {
                 text = text.substring(0, text.length() - 1);
             }
             sb.append(message("lblRogueStdStartingRelic", relic[0], text));
+        } else if (RogueOwnPath.PATH_CARD.equals(deck.getCommanderCardName())) {
+            sb.append(message("lblRogueStdPathRelic"));
         }
         if (sb.length() > 0) {
             sb.append("\n");

@@ -6,6 +6,7 @@ import forge.gamemodes.rogue.AetherUpgrade;
 import forge.gamemodes.rogue.CodexHelper;
 import forge.deck.CardPool;
 import forge.gamemodes.rogue.RogueDeck;
+import forge.gamemodes.rogue.RogueOwnPath;
 import forge.gamemodes.rogue.RogueCollection;
 import forge.gamemodes.rogue.RogueDeckEdits;
 import forge.gamemodes.rogue.RogueMetaProgress;
@@ -52,6 +53,8 @@ import forge.web.protocol.ToBrowser.RogueAetherworkView;
 import forge.web.protocol.ToBrowser.RogueAsk;
 import forge.web.protocol.ToBrowser.RogueBanner;
 import forge.web.protocol.ToBrowser.RogueCharacter;
+import forge.web.protocol.ToBrowser.RogueTheme;
+import forge.web.protocol.ToBrowser.RogueThemes;
 import forge.web.protocol.ToBrowser.RogueCodexEntry;
 import forge.web.protocol.ToBrowser.RogueDeckCard;
 import forge.web.protocol.ToBrowser.RogueDeckView;
@@ -108,6 +111,8 @@ public final class WebRogue implements IHasForgeLog {
             .on(Plain.rogueEnter, (r, ch, c) -> r.queue(r::enter))
             .on(Plain.rogueAbandon, (r, ch, c) -> r.queue(r::abandon))
             .on(forge.web.protocol.FromBrowser.RogueStart.class, (r, ch, s) -> r.queue(() -> r.begin(s.character())))
+            .on(forge.web.protocol.FromBrowser.RogueThemesAsk.class, (r, ch, a) -> r.themes(a.colors()))
+            .on(forge.web.protocol.FromBrowser.RogueStartPath.class, (r, ch, p) -> r.queue(() -> r.beginOwnPath(p.theme(), p.colors())))
             .on(RogueSelect.class, (r, ch, s) -> r.queue(() -> r.select(s.node())))
             // An answer is not queued: the run's thread is the one waiting for it
             .on(Plain.rogueAetherLevel, (r, ch, c) -> r.queue(r::buyAetherLevel))
@@ -179,12 +184,58 @@ public final class WebRogue implements IHasForgeLog {
         }
     }
 
+    /** The characters on the page: the planeswalkers, then "make my own path" (André, 26/12/2026). */
+    private static List<RogueDeck> characters() {
+        final List<RogueDeck> roster = new ArrayList<>(RogueStart.roster(false));
+        if (!roster.isEmpty() && roster.stream().allMatch(RogueDeck::isStandard)) {
+            final RogueDeck ownPath = RogueOwnPath.placeholder();
+            if (ownPath != null) {
+                roster.add(ownPath);
+            }
+        }
+        return roster;
+    }
+
     private void begin(final int character) {
-        final List<RogueDeck> roster = RogueStart.roster(false);
-        if (character < 0 || character >= roster.size()) {
+        final List<RogueDeck> roster = characters();
+        if (character < 0 || character >= roster.size() || RogueOwnPath.isPlaceholder(roster.get(character))) {
             return;
         }
         flow.begin(new RogueStart(roster.get(character), false, Set.of(), 0));
+    }
+
+    /** One or two of W, U, B, R, G, in that order; anything else is dropped. */
+    static String cleanColors(final String colors) {
+        final StringBuilder sb = new StringBuilder();
+        for (final char ch : "WUBRG".toCharArray()) {
+            if (colors != null && colors.indexOf(ch) >= 0 && sb.length() < 2) {
+                sb.append(ch);
+            }
+        }
+        return sb.toString();
+    }
+
+    private void themes(final String asked) {
+        final String colors = cleanColors(asked);
+        final List<RogueTheme> list = new ArrayList<>();
+        for (final RogueOwnPath.Kind kind : RogueOwnPath.Kind.values()) {
+            for (final RogueOwnPath.Theme theme : RogueOwnPath.options(kind, colors)) {
+                list.add(new RogueTheme(theme.id(), kind.name().toLowerCase(java.util.Locale.ROOT), RogueOwnPath.label(theme),
+                        RogueOwnPath.cardsIn(theme, colors), RogueOwnPath.deckColors(theme, colors)));
+            }
+        }
+        tell(new RogueThemes(colors, list));
+    }
+
+    private void beginOwnPath(final String themeId, final String asked) {
+        final RogueOwnPath.Theme theme = themeId == null ? null : RogueOwnPath.themes().get(themeId);
+        if (theme == null) {
+            return;
+        }
+        final RogueDeck deck = RogueOwnPath.character(theme, cleanColors(asked), System.nanoTime());
+        if (deck != null) {
+            flow.begin(new RogueStart(deck, false, Set.of(), 0));
+        }
     }
 
     private void select(final int node) {
@@ -594,13 +645,18 @@ public final class WebRogue implements IHasForgeLog {
         final RogueHub hub = new RogueHub(progress.getTotalRunsStarted(), progress.getTotalRunsWon(), progress.getTotalMatchesWon(),
                 progress.getDistinctCommandersWon(), roster.size());
         final List<RogueCharacter> characters = new ArrayList<>();
-        for (int i = 0; i < roster.size(); i++) {
-            final RogueDeck deck = roster.get(i);
+        final List<RogueDeck> shown = characters();
+        for (int i = 0; i < shown.size(); i++) {
+            final RogueDeck deck = shown.get(i);
             final PaperCard card = deck.getCommanderCard();
             final String[] art = ArtCards.character(deck.getCommanderCardName());
+            // the own path says first what it does, as its card says on desktop
+            final String summary = RogueOwnPath.isPlaceholder(deck)
+                    ? deck.getDescription() + "\n" + RogueStandard.characterSummary(deck) : RogueStandard.characterSummary(deck);
             characters.add(new RogueCharacter(i, RogueStandard.displayName(deck.getCommanderCardName()),
-                    RogueStandard.characterSummary(deck), card == null ? "" : card.getImageKey(false),
-                    art == null ? null : art[0], art == null ? null : Localizer.getInstance().getMessage("lblRogueHubArtCredit", art[1], art[2])));
+                    summary, card == null ? "" : card.getImageKey(false),
+                    art == null ? null : art[0], art == null ? null : Localizer.getInstance().getMessage("lblRogueHubArtCredit", art[1], art[2]),
+                    RogueOwnPath.isPlaceholder(deck)));
         }
         final RogueRun run = flow.run();
         return new RogueState(hub, characters, run == null ? null : runView(run), busy, meta(progress), banner);

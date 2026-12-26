@@ -346,6 +346,17 @@ public final class FromBrowser {
     public record RogueStart(int character) {
     }
 
+    /** Rogue Planeswalker, "make my own path": asks for the themes a deck of these colors (WUBRG letters, none for any)
+     *  can be built from; a rogueThemes answers. */
+    @Command("rogueThemes")
+    public record RogueThemesAsk(String colors) {
+    }
+
+    /** Rogue Planeswalker, "make my own path": starts a run with a deck of that theme (an id from rogueThemes) in these colors. */
+    @Command("rogueStartPath")
+    public record RogueStartPath(String theme, String colors) {
+    }
+
     /** Rogue Planeswalker: chooses the map node at that index as the next stop. */
     @Command("rogueSelect")
     public record RogueSelect(int node) {

@@ -46,7 +46,10 @@ public class RogueWebTest extends WebHubTest {
     public void aRunStartsWithAMap() throws Exception {
         final TestBrowser host = host();
         final JsonObject home = host.awaitMatching("rogue", s -> !s.get("busy").getAsBoolean() && !hasRun(s), "the mode's home never came");
-        Assert.assertEquals(home.getAsJsonArray("characters").size(), 5, "the roster is not the five planeswalkers");
+        // the five planeswalkers, then "make my own path" (26/12/2026)
+        Assert.assertEquals(home.getAsJsonArray("characters").size(), 6, "the roster is not the five planeswalkers and the own path");
+        Assert.assertTrue(home.getAsJsonArray("characters").get(5).getAsJsonObject().get("ownPath").getAsBoolean(),
+                "the sixth choice is not the own path");
         Assert.assertTrue(home.has("meta"), "the page has no Aether, Codex or history");
 
         host.got.clear();
@@ -78,6 +81,35 @@ public class RogueWebTest extends WebHubTest {
                 "the chosen stop did not become the current one");
 
         // Abandoning ends the run, after the page asked the player, and the home comes back
+        host.got.clear();
+        sessions.onMessage(host, TestBrowser.action("rogueAbandon"));
+        host.awaitMatching("rogue", s -> !hasRun(s) && !s.get("busy").getAsBoolean(), "the abandoned run did not end");
+    }
+
+    // Fails if the own path does not list themes for the colors picked, or its run does not start with a 30-card deck of the theme
+    @Test(timeOut = 180_000)
+    public void theOwnPathStartsARunWithAThemeDeck() throws Exception {
+        final TestBrowser host = host();
+        host.awaitMatching("rogue", s -> !s.get("busy").getAsBoolean() && !hasRun(s), "the mode's home never came");
+        sessions.onMessage(host, message("rogueThemes", "colors", "GXG"));
+        final JsonObject themes = host.awaitMatching("rogueThemes", m -> "G".equals(m.get("colors").getAsString()),
+                "no themes came for green");
+        boolean elf = false;
+        final java.util.Set<String> kinds = new java.util.HashSet<>();
+        for (final JsonElement e : themes.getAsJsonArray("themes")) {
+            final JsonObject theme = e.getAsJsonObject();
+            kinds.add(theme.get("kind").getAsString());
+            Assert.assertEquals(theme.get("deckColors").getAsString(), "G", theme.get("id").getAsString());
+            elf |= "Elf".equals(theme.get("id").getAsString());
+        }
+        Assert.assertTrue(elf, "green has no Elf theme");
+        Assert.assertEquals(kinds, java.util.Set.of("tribe", "mechanic", "style"));
+
+        host.got.clear();
+        sessions.onMessage(host, message("rogueStartPath", "theme", "Elf", "colors", "G"));
+        final JsonObject started = host.awaitMatching("rogue", s -> hasRun(s) && !s.get("busy").getAsBoolean(), "the run never started");
+        Assert.assertEquals(started.getAsJsonObject("run").get("deckSize").getAsInt(), 30, "the theme deck is not 30 cards");
+        Assert.assertFalse(started.getAsJsonObject("run").getAsJsonArray("relics").isEmpty(), "the run has no random relic");
         host.got.clear();
         sessions.onMessage(host, TestBrowser.action("rogueAbandon"));
         host.awaitMatching("rogue", s -> !hasRun(s) && !s.get("busy").getAsBoolean(), "the abandoned run did not end");

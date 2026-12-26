@@ -329,3 +329,32 @@
 .rogue-neo-footer button { padding: 8px 14px; border: 1px solid #716149; border-radius: 4px; background: transparent; color: #e0d6c4; font-size: 14px; cursor: pointer; }
 .rogue-neo-footer button:disabled { opacity: .45; cursor: default; }
 .rogue-neo-footer .primary { margin-left: auto; padding: 8px 26px; border-color: #f5d69f; background: linear-gradient(#edc68a, #be8a45); color: #16140f; font-weight: 700; }
+
+/* "Make my own path" (26/12/2026): the theme choice, in NeoForge's Ascent colors */
+.rogue-path { justify-self: center; width: min(100% - 40px, 1040px); display: grid; gap: 12px; margin: 20px 0 40px; padding: 20px 24px;
+  background: linear-gradient(#242b35, #090e14); border: 1px solid #343943; border-radius: 12px; color: #b7c2cf; }
+.rogue-path h2 { margin: 0; font: 700 26px Inter, system-ui, sans-serif; color: #f2eadb; }
+.rogue-path-kicker { margin: 0; font: 700 11px Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #d4a466; }
+.rogue-path-pitch { margin: 0; font-size: 13px; }
+.rogue-path button { font: 12px Inter, system-ui, sans-serif; color: #c3cbd6; background: #202832; border: 1px solid #404a56; border-radius: 6px;
+  padding: 6px 12px; cursor: pointer; }
+.rogue-path button.on { background: #705532; color: #fff2da; border-color: #9c773f; }
+.rogue-path button.primary { background: linear-gradient(#edc68a, #be8a45); color: #16140f; border-color: #f5d69f; font-weight: 700; padding: 9px 22px; }
+.rogue-path button:disabled { opacity: .45; cursor: default; }
+.rogue-path-tabs { display: flex; gap: 6px; }
+.rogue-path-search { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.rogue-path-search input { background: #090f17; color: #f2eadb; border: 1px solid #55606e; padding: 8px 12px; font: 13px Inter, system-ui, sans-serif; }
+.rogue-path-colors { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #cbb992; }
+.rogue-path .rogue-path-color { width: 34px; height: 34px; border-radius: 50%; padding: 0; font-weight: 700; background: #10151c; }
+.rogue-path .rogue-path-color.pip-w { color: #f0e6c8; } .rogue-path .rogue-path-color.pip-u { color: #6fa8dc; }
+.rogue-path .rogue-path-color.pip-b { color: #a89bb0; } .rogue-path .rogue-path-color.pip-r { color: #e07a5f; }
+.rogue-path .rogue-path-color.pip-g { color: #7fbf7f; }
+.rogue-path .rogue-path-color.on { border: 2px solid #f5d69f; background: #2a2f38; }
+.rogue-path-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 420px; overflow-y: auto; padding: 8px;
+  border: 1px solid #343943; background: rgba(10, 15, 22, .48); }
+.rogue-path-chips span { color: #8d9aab; }
+.rogue-path-chips button.on span { color: #f3d5a4; }
+.rogue-path-none { grid-column: 1 / -1; color: #e2b775; margin: 6px; }
+.rogue-path-foot { display: flex; align-items: center; gap: 8px; }
+.rogue-path-foot > span { flex: 1; color: #8d9aab; font-size: 14px; }
+.rogue-path-foot > span.chosen { color: #f2eadb; }

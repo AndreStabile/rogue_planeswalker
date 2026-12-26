@@ -9,7 +9,7 @@ import { Pip, toggled } from '../symbols';
 import { changeUi, redrawUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueMeta, RogueNodeView, RogueOption, RoguePrintings, RogueRunView, RogueState } from '../protocol';
+import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueMeta, RogueNodeView, RogueOption, RoguePrintings, RogueRunView, RogueState, RogueThemes } from '../protocol';
 import type { RogueDeckCard } from '../protocol';
 import { t } from '../text';
 
@@ -48,7 +48,7 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
         : run
           ? <RunPage run={run} actions={actions} printings={model.roguePrintings} clearPrintings={() => { model.roguePrintings = null; redrawUi(); }} />
           : choosing
-            ? <Characters characters={state.characters} start={i => actions.rogueStart(i)} />
+            ? <Characters characters={state.characters} start={i => actions.rogueStart(i)} actions={actions} themes={model.rogueThemes} />
             : <>
               <Tabs tab={tab} open={state.meta.open} pick={setTab} />
               {tab === 'home' && <Hub state={state} newRun={() => setChoosing(true)} />}
@@ -204,9 +204,13 @@ function Stat({ value, label }: { value: number | string; label: string }) {
 }
 
 /** The five planeswalkers, each with its card and what its deck does. */
-function Characters({ characters, start }: { characters: RogueCharacter[]; start: (index: number) => void }) {
+function Characters({ characters, start, actions, themes }: {
+  characters: RogueCharacter[]; start: (index: number) => void; actions: Actions; themes: RogueThemes | null;
+}) {
   const [picked, setPicked] = useState(0);
+  const [ownPath, setOwnPath] = useState(false);
   const chosen = characters[picked];
+  if (ownPath) return <ThemePicker actions={actions} themes={themes} back={() => setOwnPath(false)} />;
   return (
     <div class="rogue-characters">
       <div class="rogue-roster">
@@ -223,10 +227,75 @@ function Characters({ characters, start }: { characters: RogueCharacter[]; start
         <div class="rogue-walker-info">
           <h2>{chosen.name}</h2>
           <p>{chosen.summary}</p>
-          <button class="primary rogue-cta" onClick={() => start(chosen.index)}>{t('lblWebRogueStart')}</button>
+          <button class="primary rogue-cta" onClick={() => chosen.ownPath ? setOwnPath(true) : start(chosen.index)}>{t('lblWebRogueStart')}</button>
           {chosen.artCredit && <p class="rogue-credit">{chosen.artCredit}</p>}
         </div>
       )}
+    </div>
+  );
+}
+
+const THEME_KINDS = ['tribe', 'mechanic', 'style'] as const;
+const THEME_TABS = { tribe: 'lblRogueStdPathTabTribe', mechanic: 'lblRogueStdPathTabMechanic', style: 'lblRogueStdPathTabStyle' } as const;
+
+/** Lower case without accents, so that a search for "cemiterio" finds "Cemitério". */
+function fold(s: string): string {
+  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/** "Make my own path", after NeoForge's Ascent setup: a theme from three tabs, a search, "Surprise me", and one or two colors. */
+function ThemePicker({ actions, themes, back }: { actions: Actions; themes: RogueThemes | null; back: () => void }) {
+  const [kind, setKind] = useState<typeof THEME_KINDS[number]>('tribe');
+  const [colors, setColors] = useState('');
+  const [search, setSearch] = useState('');
+  const [theme, setTheme] = useState<string | null>(null);
+  useEffect(() => actions.rogueThemes(colors), [colors]);
+  const current = themes && themes.colors === colors ? themes.themes : [];
+  const chosen = current.find(x => x.id === theme) ?? null;
+  const q = fold(search.trim());
+  const shown = current.filter(x => x.kind === kind && (!q || fold(x.label).includes(q) || fold(x.id).includes(q)));
+  const toggle = (c: string) => {
+    if (colors.includes(c)) setColors(colors.replace(c, ''));
+    else if (colors.length < 2) setColors('WUBRG'.split('').filter(x => x === c || colors.includes(x)).join(''));
+  };
+  const surprise = () => {
+    if (!current.length) return;
+    const pick = current[Math.floor(Math.random() * current.length)];
+    setKind(pick.kind as typeof THEME_KINDS[number]);
+    setSearch('');
+    setTheme(pick.id);
+  };
+  return (
+    <div class="rogue-path">
+      <p class="rogue-path-kicker">{t('lblRogueStdPathName')}</p>
+      <h2>{t('lblRogueStdPathTitle')}</h2>
+      <p class="rogue-path-pitch">{t('lblRogueStdPathPitch')} {t('lblRogueStdPathRelic')}</p>
+      <div class="rogue-path-tabs">
+        {THEME_KINDS.map(k => <button key={k} class={k === kind ? 'on' : ''} onClick={() => setKind(k)}>{t(THEME_TABS[k])}</button>)}
+      </div>
+      <div class="rogue-path-search">
+        <input type="search" value={search} placeholder={t('lblRogueStdPathSearch')} onInput={e => setSearch((e.target as HTMLInputElement).value)} />
+        <button onClick={surprise}>{t('lblRogueStdPathSurprise')}</button>
+      </div>
+      <div class="rogue-path-colors">
+        <span>{t('lblRogueStdPathColors')}</span>
+        {'WUBRG'.split('').map(c => (
+          <button key={c} class={'rogue-path-color pip-' + c.toLowerCase() + (colors.includes(c) ? ' on' : '')} onClick={() => toggle(c)}>{c}</button>
+        ))}
+      </div>
+      <div class="rogue-path-chips">
+        {shown.map(x => (
+          <button key={x.id} class={x.id === theme ? 'on' : ''} onClick={() => setTheme(x.id)}>{x.label} <span>· {x.cards}</span></button>
+        ))}
+        {themes && !shown.length && <p class="rogue-path-none">{t('lblRogueStdPathNone')}</p>}
+      </div>
+      <div class="rogue-path-foot">
+        <span class={chosen ? 'chosen' : ''}>{chosen
+          ? `${chosen.label} · ${t('lblRogueStdPathCards', chosen.cards)} · ${chosen.deckColors}`
+          : t('lblRogueStdPathNoTheme')}</span>
+        <button onClick={back}>{t('lblRogueStdPathBack')}</button>
+        <button class="primary" disabled={!chosen} onClick={() => chosen && actions.rogueStartPath(chosen.id, colors)}>{t('lblRogueStdPathStart')}</button>
+      </div>
     </div>
   );
 }

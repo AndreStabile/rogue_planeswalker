@@ -336,6 +336,7 @@ function apply(msg: ServerMessage): void {
     case 'rogue': model.rogue = msg; break;
     case 'rogueAsk': model.rogueAsk = msg; break;
     case 'roguePrintings': model.roguePrintings = msg; break;
+    case 'rogueThemes': model.rogueThemes = msg; break;
     case 'rogueAskClosed':
       if (model.rogueAsk?.id === msg.id) model.rogueAsk = null;
       break;

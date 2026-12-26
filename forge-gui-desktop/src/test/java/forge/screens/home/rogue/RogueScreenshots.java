@@ -65,6 +65,12 @@ public final class RogueScreenshots {
             if (p.getCommander().isStandard() && p.getCommander().getCommanderCardName().startsWith("Ajani")) ajani = p;
         }
         if (ajani == null) throw new IllegalStateException("Ajani not on the start screen");
+        boolean ownPath = Arrays.asList(args).contains("--caminho");
+        if (ownPath) {
+            for (CommanderCardPanel p : VSubmenuRogueStart.SINGLETON_INSTANCE.getCommanderPanels()) {
+                if (forge.gamemodes.rogue.RogueOwnPath.isPlaceholder(p.getCommander())) ajani = p;
+            }
+        }
         CommanderCardPanel chosen = ajani;
         edt(() -> invoke(CSubmenuRogueStart.SINGLETON_INSTANCE, "onCommanderSelected",
             new Class<?>[] {CommanderCardPanel.class}, chosen));
@@ -72,6 +78,21 @@ public final class RogueScreenshots {
 
         // begin the run; it may ask or announce things before the map shows
         later(() -> invoke(CSubmenuRogueStart.SINGLETON_INSTANCE, "beginNewRun", new Class<?>[0]));
+        if (ownPath) {
+            // the theme choice: a first look, then green, the Elf theme, and start
+            sleep(4000);
+            shot("04b-caminho-temas");
+            click("themeTabMECHANIC");
+            sleep(800);
+            shot("04c-caminho-mecanicas");
+            click("themeTabTRIBE");
+            click("themeColorG");
+            sleep(500);
+            click("theme:Elf");
+            sleep(800);
+            shot("04d-caminho-elfo-verde");
+            click("themeStart");
+        }
         RogueFlow flow = CSubmenuRogueMap.SINGLETON_INSTANCE.getFlow();
         for (int i = 0; i < 8 && (flow.run() == null || dialogShowing()); i++) {
             sleep(4000);
@@ -281,6 +302,35 @@ public final class RogueScreenshots {
                 }
             }
         });
+    }
+
+    /** Clicks the named button in whichever window shows it. */
+    private static void click(String name) throws Exception {
+        edt(() -> {
+            for (java.awt.Window w : java.awt.Window.getWindows()) {
+                javax.swing.AbstractButton b = findButton(w, name);
+                if (b != null && w.isShowing()) {
+                    b.doClick();
+                    return;
+                }
+            }
+            System.out.println("SHOTS no button " + name);
+        });
+    }
+
+    private static javax.swing.AbstractButton findButton(java.awt.Container c, String name) {
+        for (java.awt.Component child : c.getComponents()) {
+            if (child instanceof javax.swing.AbstractButton && name.equals(child.getName())) {
+                return (javax.swing.AbstractButton) child;
+            }
+            if (child instanceof java.awt.Container) {
+                javax.swing.AbstractButton found = findButton((java.awt.Container) child, name);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     private static boolean dialogShowing() {

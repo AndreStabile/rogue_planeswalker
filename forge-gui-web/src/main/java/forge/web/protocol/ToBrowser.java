@@ -705,7 +705,8 @@ public final class ToBrowser {
     }
 
     /** A planeswalker that a run can start with. cardKey names the planeswalker's card picture. */
-    public record RogueCharacter(int index, String name, String summary, String cardKey, @Nullable String art, @Nullable String artCredit) {
+    public record RogueCharacter(int index, String name, String summary, String cardKey, @Nullable String art, @Nullable String artCredit,
+                                 boolean ownPath) {
     }
 
     /** The Art Card on the home banner: its picture, the quarter turns counterclockwise that lay its art flat, and its credit. */
@@ -736,6 +737,16 @@ public final class ToBrowser {
     public record RogueDeckCard(String key, String name, String cardKey, String type, int cmc, int count, boolean basic,
                                 String costGroup, String typeGroup, int typeOrder, int printings, List<String> pips,
                                 String colors) {
+    }
+
+    /** Rogue Planeswalker, "make my own path": a theme a deck can be built from. kind is tribe, mechanic or style; cards
+     *  counts its different cards in the deck's colors, deckColors (WUBRG letters) the colors its deck would have. */
+    public record RogueTheme(String id, String kind, String label, int cards, String deckColors) {
+    }
+
+    /** Rogue Planeswalker, "make my own path": the themes for the colors asked, in each tab's order. */
+    @Message("rogueThemes")
+    public record RogueThemes(String colors, List<RogueTheme> themes) {
     }
 
     /** Rogue Planeswalker: the arts a card of the run's deck can change to, for rogueDeckArt. name is the edition and number. */
