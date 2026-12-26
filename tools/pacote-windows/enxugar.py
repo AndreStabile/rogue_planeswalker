@@ -62,6 +62,9 @@ OTHER_MODES_BY_WORLD = ("quest/world", "conquest/planes")
 def only_rogue(res: Path) -> None:
     for name in OTHER_MODES:
         shutil.rmtree(res / name)
+        # O Forge reclama ao abrir se a pasta nao existe, e pastas vazias se perdem nos zips
+        (res / name).mkdir()
+        (res / name / ".gitkeep").touch()
     for name in OTHER_MODES_BY_WORLD:
         for world in (res / name).iterdir():
             if world.is_dir():
