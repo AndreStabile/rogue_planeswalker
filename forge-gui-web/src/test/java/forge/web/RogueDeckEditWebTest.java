@@ -1,5 +1,6 @@
 package forge.web;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import forge.gamemodes.rogue.RogueIO;
@@ -9,8 +10,8 @@ import org.testng.annotations.Test;
 
 import java.io.File;
 
-/** The run's deck edited from the browser between battles (André, 24/12/2026), with the desktop editor's rules:
- *  basic lands go in and out freely, any other card costs a removal credit, and the last change can be undone. */
+/** The run's deck edited from the browser between battles (André, 24/12/2026): basic lands go in and out freely, and
+ *  since 26/12/2026 other cards too, kept in the run's collection when they leave; the last change can be undone. */
 public class RogueDeckEditWebTest extends WebHubTest {
     @Override
     WebGuiBase gui() {
@@ -34,7 +35,7 @@ public class RogueDeckEditWebTest extends WebHubTest {
         throw new AssertionError("no " + (basic ? "basic land" : "card") + " in " + list);
     }
 
-    // Fails if a basic land cannot be added and undone, or a card that is not a basic land can be taken out with no removal credit
+    // Fails if a basic land cannot be added and undone, or a card taken out is not kept in the collection and cannot go back in
     @Test(timeOut = 180_000)
     public void theDeckIsEditedBetweenBattles() throws Exception {
         final File[] saved = RogueIO.getRogueFiles();
@@ -70,19 +71,36 @@ public class RogueDeckEditWebTest extends WebHubTest {
         sessions.onMessage(host, TestBrowser.action("rogueDeckUndo"));
         host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size, "the addition was not undone");
 
-        // Taking out another card costs a removal credit, and there is none
+        // Taking out another card is free and keeps it in the run's collection (26/12/2026), and it goes back in
+        Assert.assertTrue(deck.get("free").getAsBoolean(), "the mode's deck edits are not free");
+        Assert.assertEquals(deck.getAsJsonArray("collection").size(), 0, "a new run starts with a collection");
         final String spell = first(deck, "cards", false).get("key").getAsString();
         host.got.clear();
         sessions.onMessage(host, message("rogueDeckEdit", "card", spell, "amount", -1));
-        final JsonObject refused = host.awaitMatching("rogueAsk", a -> true, "taking out a card with no removal credit said nothing");
-        Assert.assertEquals(refused.get("kind").getAsString(), "info");
+        final JsonObject out = host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size - 1,
+                "the card was not taken out");
+        final JsonArray kept = deck(out).getAsJsonArray("collection");
+        Assert.assertEquals(kept.size(), 1, "the card taken out was not kept");
+        Assert.assertEquals(kept.get(0).getAsJsonObject().get("key").getAsString(), spell);
+        Assert.assertEquals(deck(out).get("credits").getAsInt(), 0);
         host.got.clear();
-        final JsonObject answer = message("rogueAnswer", "id", refused.get("id").getAsInt(), "reroll", false, "skip", true);
-        answer.add("picks", new com.google.gson.JsonArray());
-        sessions.onMessage(host, answer);
-        final JsonObject after = host.awaitMatching("rogue", RogueDeckEditWebTest::hasRun, "no state after the refusal");
-        Assert.assertEquals(deck(after).get("size").getAsInt(), size, "a card was taken out with no removal credit");
-        Assert.assertEquals(deck(after).get("credits").getAsInt(), 0);
+        sessions.onMessage(host, message("rogueDeckEdit", "card", spell, "amount", 1));
+        final JsonObject after = host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size,
+                "the card did not go back in");
+        Assert.assertEquals(deck(after).getAsJsonArray("collection").size(), 0, "the card stayed in the collection");
+        // a card the collection does not hold cannot go in
+        host.got.clear();
+        sessions.onMessage(host, message("rogueDeckEdit", "card", spell, "amount", 1));
+        sessions.onMessage(host, TestBrowser.action("rogueDeckUndo"));
+        final JsonObject undone = host.awaitMatching("rogue", s -> hasRun(s) && deck(s).getAsJsonArray("collection").size() == 1,
+                "undoing the return did not keep the card again");
+        Assert.assertEquals(deck(undone).get("size").getAsInt(), size - 1, "a card went in that the collection did not hold");
+        host.got.clear();
+        sessions.onMessage(host, message("rogueDeckEdit", "card", spell, "amount", 1));
+        host.awaitMatching("rogue", s -> hasRun(s) && deck(s).get("size").getAsInt() == size, "the card did not go back in");
+
+        // The counts on top, the cards dearest first under their headers, and another art for a card
+        theDeckShowsItsCountsAndCardsChangeArt(host, deck);
 
         // The run is abandoned, so the tests after this one start between runs
         host.got.clear();
@@ -90,4 +108,64 @@ public class RogueDeckEditWebTest extends WebHubTest {
         host.awaitMatching("rogue", s -> !hasRun(s) && !s.get("busy").getAsBoolean(), "the run was not abandoned");
     }
 
+    // Fails if the deck view has no counts or headers, the cards are not dearest first, or a card cannot change its art
+    // (called by the test above with its run, since one browser hosts the mode at a time)
+    private void theDeckShowsItsCountsAndCardsChangeArt(final TestBrowser host, final JsonObject deck) throws InterruptedException {
+        int inMain = 0;
+        for (final JsonElement e : deck.getAsJsonArray("cards")) {
+            inMain += e.getAsJsonObject().get("count").getAsInt();
+        }
+        // the signature card is not in the main deck, so the line counts one less than the size
+        Assert.assertTrue(deck.get("stats").getAsString().startsWith(inMain + " "), deck.get("stats").getAsString());
+        Assert.assertFalse(deck.get("typeLine").getAsString().isEmpty());
+        int last = Integer.MAX_VALUE;
+        JsonObject changeable = null;
+        for (final JsonElement e : deck.getAsJsonArray("cards")) {
+            final JsonObject card = e.getAsJsonObject();
+            Assert.assertFalse(card.get("costGroup").getAsString().isEmpty());
+            Assert.assertFalse(card.get("typeGroup").getAsString().isEmpty());
+            if (!card.get("basic").getAsBoolean()) {
+                Assert.assertTrue(card.get("cmc").getAsInt() <= last, "the cards are not dearest first");
+                last = card.get("cmc").getAsInt();
+                if (changeable == null && card.get("printings").getAsInt() > 1) {
+                    changeable = card;
+                }
+            }
+        }
+        Assert.assertNotNull(changeable, "no card of the starting deck has another art");
+        final String key = changeable.get("key").getAsString();
+        final int copies = changeable.get("count").getAsInt();
+        host.got.clear();
+        sessions.onMessage(host, message("rogueDeckPrintings", "card", key));
+        final JsonObject printings = host.awaitMatching("roguePrintings", p -> key.equals(p.get("card").getAsString()), "no arts came");
+        String other = null;
+        for (final JsonElement e : printings.getAsJsonArray("printings")) {
+            if (!key.equals(e.getAsJsonObject().get("key").getAsString())) {
+                other = e.getAsJsonObject().get("key").getAsString();
+                break;
+            }
+        }
+        Assert.assertNotNull(other);
+        final String to = other;
+        host.got.clear();
+        sessions.onMessage(host, message("rogueDeckArt", "card", key, "to", to));
+        final JsonObject changed = host.awaitMatching("rogue", s -> {
+            if (!hasRun(s)) {
+                return false;
+            }
+            for (final JsonElement e : deck(s).getAsJsonArray("cards")) {
+                if (to.equals(e.getAsJsonObject().get("key").getAsString())) {
+                    return true;
+                }
+            }
+            return false;
+        }, "the card did not take the new art");
+        Assert.assertEquals(deck(changed).get("size").getAsInt(), deck.get("size").getAsInt(), "changing art changed the deck size");
+        for (final JsonElement e : deck(changed).getAsJsonArray("cards")) {
+            if (to.equals(e.getAsJsonObject().get("key").getAsString())) {
+                Assert.assertEquals(e.getAsJsonObject().get("count").getAsInt(), copies, "not every copy took the new art");
+            }
+            Assert.assertNotEquals(e.getAsJsonObject().get("key").getAsString(), key, "a copy kept the old art");
+        }
+    }
 }

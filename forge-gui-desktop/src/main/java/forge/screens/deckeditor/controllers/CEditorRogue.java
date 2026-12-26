@@ -29,6 +29,7 @@ import forge.deck.DeckSection;
 import forge.game.GameType;
 import forge.gamemodes.rogue.RogueDeckEdits;
 import forge.gamemodes.rogue.RogueIO;
+import forge.gamemodes.rogue.RogueCollection;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gui.GuiBase;
 import forge.gui.UiCommand;
@@ -142,17 +143,9 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
     protected void onAddItems(Iterable<Entry<PaperCard, Integer>> items, boolean toAlternate) {
         if (toAlternate || sectionMode != DeckSection.Main || !isCurrentRun()) { return; }
 
-        // Only allow adding if all items are basic lands
-        for (Entry<PaperCard, Integer> entry : items) {
-            if (!entry.getKey().getRules().getType().isBasicLand()) {
-                // Non-basic land detected - reject all additions
-                return;
-            }
-        }
-
-        // Get allowed additions (applies card limits if needed)
+        // Basic lands always; other cards only from the run's collection (Rogue Planeswalker)
         ItemPool<PaperCard> itemsToAdd = getAllowedAdditions(items);
-        if (itemsToAdd.isEmpty()) { return; }
+        if (itemsToAdd.isEmpty() || !edits.canAdd(itemsToAdd)) { return; }
 
         // Add to deck manager
         this.getDeckManager().addItems(itemsToAdd);
@@ -160,9 +153,13 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
 
         edits.added(itemsToAdd);
 
-        // Since catalog is infinite, just select the added items
-        // (don't remove them from catalog)
-        this.getCatalogManager().selectItemEntrys(itemsToAdd);
+        if (RogueCollection.active(rogueRun)) {
+            refreshCatalog();
+        } else {
+            // Since catalog is infinite, just select the added items
+            // (don't remove them from catalog)
+            this.getCatalogManager().selectItemEntrys(itemsToAdd);
+        }
 
         this.getDeckController().notifyModelChanged();
 
@@ -185,7 +182,33 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
             return;
         }
 
+        refreshCatalog();
         updateRemovalCreditsLabel();
+    }
+
+    /** Basic lands shown in the collection's catalog: as many as the largest deck, since they never run out. */
+    private static final int BASICS_SHOWN = 40;
+
+    /**
+     * The catalog: the basic lands, and in a Rogue Planeswalker run the cards of its collection, with the copies
+     * left in it (André, 26/12/2026, after the Quest deck editor of NeoForge).
+     */
+    private void refreshCatalog() {
+        if (!RogueCollection.active(rogueRun) || sectionMode != DeckSection.Main) {
+            return;
+        }
+        ItemPool<PaperCard> pool = new ItemPool<>(PaperCard.class);
+        Set<String> shown = new LinkedHashSet<>();
+        for (Entry<PaperCard, Integer> land : basicLandPool) {
+            // one print of each basic land is enough to add from
+            if (shown.add(land.getKey().getName())) {
+                pool.add(land.getKey(), BASICS_SHOWN);
+            }
+        }
+        for (Entry<PaperCard, Integer> entry : RogueCollection.cards(rogueRun)) {
+            pool.add(entry.getKey(), entry.getValue());
+        }
+        getCatalogManager().setPool(pool, false);
     }
 
     @Override
@@ -249,7 +272,8 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
 
         // Set title
         VCurrentDeck.SINGLETON_INSTANCE.getLblTitle().setText(localizer.getMessage("lblRogueDeckTitle"));
-        VCardCatalog.SINGLETON_INSTANCE.getTabLabel().setText(localizer.getMessage("lblRogueBasicLands"));
+        VCardCatalog.SINGLETON_INSTANCE.getTabLabel().setText(localizer.getMessage(
+            RogueCollection.active(rogueRun) ? "lblRogueStdCollection" : "lblRogueBasicLands"));
         getCbxSection().setVisible(true);
 
         final JPanel buttonPanel = this.getDeckManager().getPnlButtons();
@@ -260,7 +284,10 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
                 .fontSize(14)
                 .build();
         }
-        if (lblRemovalCredits.getParent() != buttonPanel) {
+        // Rogue Planeswalker's edits are free, so it shows no removal credits
+        if (RogueCollection.active(rogueRun)) {
+            buttonPanel.remove(lblRemovalCredits);
+        } else if (lblRemovalCredits.getParent() != buttonPanel) {
             buttonPanel.add(lblRemovalCredits, "w 22%!, h 30px!, gapx 5");
         }
 
@@ -434,13 +461,19 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
 
     @Override
     protected ItemPool<PaperCard> getAllowedAdditions(Iterable<Entry<PaperCard, Integer>> itemsToAdd) {
-        // Only basic lands can be added
+        // Basic lands, and in a Rogue Planeswalker run the cards of its collection
         final ItemPool<PaperCard> additions = new ItemPool<>(PaperCard.class);
+        final boolean collection = RogueCollection.active(rogueRun);
 
         for (final Entry<PaperCard, Integer> itemEntry : itemsToAdd) {
             final PaperCard card = itemEntry.getKey();
             if (card.getRules().getType().isBasicLand()) {
                 additions.add(card, itemEntry.getValue());
+            } else if (collection) {
+                int left = RogueCollection.cards(rogueRun).count(card);
+                if (left > 0) {
+                    additions.add(card, Math.min(left, itemEntry.getValue()));
+                }
             }
         }
 
@@ -472,6 +505,9 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
         }
 
         this.sectionMode = sectionMode;
+        refreshCatalog();
+        // with a collection, cards also go back in from the catalog
+        getBtnAdd().setVisible(sectionMode == DeckSection.Main && RogueCollection.active(rogueRun));
         updateRemovalCreditsLabel();
         this.getDeckController().updateCaptions();
     }
@@ -525,6 +561,7 @@ public final class CEditorRogue extends CDeckEditor<Deck> {
             this.getDeckController().notifyModelChanged();
         });
 
+        refreshCatalog();
         updateRemovalCreditsLabel();
     }
 }

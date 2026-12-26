@@ -71,6 +71,10 @@ export interface PageActions {
   rogueAetherLevel(): void;
   rogueDeckEdit(card: string, amount: number): void;
   rogueDeckUndo(): void;
+  /** Asks for the arts a card of the run's deck can change to; a roguePrintings answers. */
+  rogueDeckPrintings(card: string): void;
+  /** Gives every copy of a card of the run's deck the art with key to. */
+  rogueDeckArt(card: string, to: string): void;
   rogueAetherwork(id: string, toggle: boolean): void;
   draftStart(d: Omit<DraftStart, 't'>): void;
   /** Picks the card at index from the pack shown in draft state step. */
@@ -227,6 +231,8 @@ export function createActions(send: Send): PageActions {
     rogueAetherLevel: () => send({ t: 'rogueAetherLevel' }),
     rogueDeckEdit: (card, amount) => send({ t: 'rogueDeckEdit', card, amount }),
     rogueDeckUndo: () => send({ t: 'rogueDeckUndo' }),
+    rogueDeckPrintings: card => send({ t: 'rogueDeckPrintings', card }),
+    rogueDeckArt: (card, to) => send({ t: 'rogueDeckArt', card, to }),
     rogueAetherwork: (id, toggle) => send({ t: 'rogueAetherwork', id, toggle }),
     draftStart: d => send({ t: 'draftStart', ...d }),
     draftPick: (step, index, sideboard) => send({ t: 'draftPick', step, index, sideboard }),

@@ -111,6 +111,25 @@ public final class RogueScreenshots {
                 new Rectangle(0, 0, 10, 10)));
             sleep(1500);
             shot("07d-torre-topo");
+            if (Arrays.asList(args).contains("--deck")) {
+                java.awt.Component map = VSubmenuRogueMap.SINGLETON_INSTANCE.getPathVisualizer();
+                modal("07e-deck-por-custo", () -> RogueDeckViewer.show(run, map));
+                forge.gamemodes.rogue.RogueDeckView.setByType(true);
+                modal("07f-deck-por-tipo", () -> RogueDeckViewer.show(run, map));
+                forge.gamemodes.rogue.RogueDeckView.setByType(false);
+            }
+            if (Arrays.asList(args).contains("--editor")) {
+                // two cards wait in the collection, as after taking them out
+                for (PaperCard spell : run.getCurrentDeck().getMain().toFlatList().stream()
+                        .filter(c -> !c.getRules().getType().isBasicLand()).limit(2).toList()) {
+                    run.getCurrentDeck().getMain().remove(spell, 1);
+                    forge.gamemodes.rogue.RogueCollection.kept(run, spell, 1);
+                }
+                forge.gamemodes.rogue.RogueMetaProgress.getInstance().markAllTutorialsSeen();
+                later(() -> CSubmenuRogueMap.SINGLETON_INSTANCE.editDeck());
+                sleep(6000);
+                shot("07g-editor-com-colecao");
+            }
             if (Arrays.asList(args).contains("--so-mapa")) {
                 System.exit(0);
             }

@@ -9,7 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Removal credits and undo for editing a run's deck. The client moves the cards itself, through the callbacks. */
+/** Removal credits, the run's collection and undo for editing a run's deck. The client moves the cards in the deck
+ *  itself, through the callbacks; the collection is kept here. */
 public final class RogueDeckEdits {
 
     public record Edit(boolean removal, List<Map.Entry<PaperCard, Integer>> cards, int cost) { }
@@ -21,20 +22,41 @@ public final class RogueDeckEdits {
         this.run = run;
     }
 
+    /** Cards the client put into the deck. In a run with a collection they come out of it (see canAdd). */
     public void added(Iterable<Map.Entry<PaperCard, Integer>> cards) {
-        edits.push(new Edit(false, copy(cards), 0));
+        List<Map.Entry<PaperCard, Integer>> list = copy(cards);
+        for (Map.Entry<PaperCard, Integer> entry : list) {
+            RogueCollection.taken(run, entry.getKey(), entry.getValue());
+        }
+        edits.push(new Edit(false, list, 0));
         RogueIO.saveRun(run);
     }
 
-    /** Null when the cards were removed; otherwise why not, and nothing changed. */
+    /** Whether the cards may go into the deck: basic lands always; other cards only from the run's collection. */
+    public boolean canAdd(Iterable<Map.Entry<PaperCard, Integer>> cards) {
+        for (Map.Entry<PaperCard, Integer> entry : cards) {
+            if (!RogueCollection.canAdd(run, entry.getKey(), entry.getValue())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Null when the cards were removed; otherwise why not, and nothing changed. With a collection, the cards are
+     *  kept there and removing costs nothing. */
     public String remove(Iterable<Map.Entry<PaperCard, Integer>> cards, Runnable moveCards) {
-        int cost = RogueRun.removalCost(cards);
+        boolean free = RogueCollection.active(run);
+        int cost = free ? 0 : RogueRun.removalCost(cards);
         if (cost > run.getRemovalCredits()) {
             return Localizer.getInstance().getMessage("lblRogueRemovalLimitHint");
         }
+        List<Map.Entry<PaperCard, Integer>> list = copy(cards);
         moveCards.run();
+        for (Map.Entry<PaperCard, Integer> entry : list) {
+            RogueCollection.kept(run, entry.getKey(), entry.getValue());
+        }
         run.setRemovalCredits(run.getRemovalCredits() - cost);
-        edits.push(new Edit(true, copy(cards), cost));
+        edits.push(new Edit(true, list, cost));
         RogueIO.saveRun(run);
         return null;
     }
@@ -50,6 +72,13 @@ public final class RogueDeckEdits {
         }
         Edit edit = edits.pop();
         moveCards.accept(edit);
+        for (Map.Entry<PaperCard, Integer> entry : edit.cards()) {
+            if (edit.removal()) {
+                RogueCollection.taken(run, entry.getKey(), entry.getValue());
+            } else {
+                RogueCollection.kept(run, entry.getKey(), entry.getValue());
+            }
+        }
         run.setRemovalCredits(run.getRemovalCredits() + edit.cost());
         RogueIO.saveRun(run);
     }

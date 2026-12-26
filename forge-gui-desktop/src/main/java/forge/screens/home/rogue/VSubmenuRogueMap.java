@@ -128,6 +128,8 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
   private final JPanel pnlActions = new JPanel(new MigLayout());
   private final FButton btnEnterNode;
   private final FButton btnEditDeck;
+  /** Rogue Planeswalker: the deck to look at, with its counts, groups and arts (26/12/2026). */
+  private final FButton btnViewDeck;
   private final FButton btnRerollPlane;
   private final FButton btnBackToHome;
   private final FButton btnAbandonRun;
@@ -150,6 +152,9 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     // Setup buttons with icons
     btnEditDeck = new FButton(localizer.getMessage("lblRogueEditDeck"));
     btnEditDeck.setIcon(FSkin.getIcon(FSkinProp.ICO_CARD_IMAGE));
+    btnViewDeck = new FButton(localizer.getMessage("lblRogueStdDeckTitle"));
+    btnViewDeck.setIcon(FSkin.getIcon(FSkinProp.ICO_CARD_IMAGE));
+    btnViewDeck.setVisible(false);
 
     btnEnterNode = new FButton(localizer.getMessage("lblRogueEnterNode"));
     btnEnterNode.setIcon(FSkin.getIcon(FSkinProp.ICO_OPEN));
@@ -218,6 +223,9 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       lblProgress.setText(standard ? forge.gamemodes.rogue.RogueStandard.progressText(run) : "");
       lblGold.setText(localizer.getMessage(GOLD_TOTAL_KEY, run.getCurrentGold()));
       lblRemovalCredits.setText(localizer.getMessage(REMOVAL_CREDITS_KEY, run.getRemovalCredits()));
+      // Rogue Planeswalker's deck edits are free (26/12/2026): no removal credits, and a deck to look at
+      lblRemovalCredits.setVisible(!forge.gamemodes.rogue.RogueCollection.active(run));
+      btnViewDeck.setVisible(standard);
       updateDescension(run.getDescensionLevel());
       int endlessLevel = run.getEndlessLevel();
       lblEndless.setVisible(endlessLevel > 0);
@@ -322,6 +330,7 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     pnlActions.removeAll();
     pnlActions.add(btnEnterNode);
     pnlActions.add(btnEditDeck);
+    pnlActions.add(btnViewDeck);
     pnlActions.add(btnRerollPlane);
     pnlActions.add(btnBackToHome);
     pnlActions.add(btnAbandonRun);
@@ -349,6 +358,10 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
 
   public JButton getBtnEditDeck() {
     return btnEditDeck;
+  }
+
+  public JButton getBtnViewDeck() {
+    return btnViewDeck;
   }
 
   public JButton getBtnRerollPlane() {
