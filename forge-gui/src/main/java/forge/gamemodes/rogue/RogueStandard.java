@@ -534,8 +534,30 @@ public final class RogueStandard {
         return Math.max(1, battleAhead ? upToHere : upToHere + 1);
     }
 
-    /** The map header's "Act 1 - Battle 2 of 9" text. */
+    /**
+     * Where a tower run stands: the 0-based global row of the next stop to play (the current stop
+     * while it is not done, otherwise the floor above it). -1 when the run has no tower map.
+     */
+    public static int nextTowerRow(RogueRun run) {
+        if (run == null || run.getPath() == null || !run.getPath().isTower()) {
+            return -1;
+        }
+        forge.gamemodes.rogue.path.RoguePathNode node = run.getCurrentNode();
+        if (node == null) {
+            return 0;
+        }
+        int last = run.getPath().getNodes().stream().mapToInt(forge.gamemodes.rogue.path.RoguePathNode::getRowIndex).max().orElse(0);
+        return Math.min(last, node.isCompleted() ? node.getRowIndex() + 1 : node.getRowIndex());
+    }
+
+    /** The map header's "Act 1 - Battle 2 of 9" text, or "Act 1 · Floor 3 of 12" on a tower. */
     public static String progressText(RogueRun run) {
+        int towerRow = nextTowerRow(run);
+        if (towerRow >= 0) {
+            forge.gamemodes.rogue.path.RoguePath path = run.getPath();
+            return message("lblRogueStdProgressTower", path.actOfRow(towerRow) + 1, path.floorOfRow(towerRow) + 1,
+                path.getFloorsPerAct());
+        }
         int battle = Math.min(BATTLES, nextBattleNumber(run));
         return message("lblRogueStdProgress", actOf(battle), battle, BATTLES);
     }
@@ -648,8 +670,9 @@ public final class RogueStandard {
                 }
             }
         }
+        boolean tower = run.getPath() != null && run.getPath().isTower();
         lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SHIELD,
-            message("lblRogueStdRunEndBattles", battles, BATTLES),
+            tower ? message("lblRogueStdRunEndBattlesTower", battles) : message("lblRogueStdRunEndBattles", battles, BATTLES),
             message("lblRogueStdRunEndBattlesDetail", elites, bosses)));
         if (!won) {
             lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_MAP, message("lblRogueStdRunEndStopped", progressText(run))));

@@ -24,6 +24,35 @@ public class RoguePath {
     /** Rogue Standard (GDD map): every node reaches every node of the next row. */
     private boolean fullyConnected;
 
+    /**
+     * Rogue Standard tower map (decided 26/12/2026, after NeoForge's Ascent): the floors of each act,
+     * 0 for maps saved before it. Rows count floors from the bottom, act after act.
+     */
+    private int floorsPerAct;
+    /** The seed the tower map was drawn from: the same seed draws the same map. */
+    private long seed;
+
+    public int getFloorsPerAct() {
+        return floorsPerAct;
+    }
+
+    public void setFloorsPerAct(int floorsPerAct) {
+        this.floorsPerAct = floorsPerAct;
+    }
+
+    /** Whether this is the Rogue Standard tower map, with acts of {@link #getFloorsPerAct()} floors. */
+    public boolean isTower() {
+        return floorsPerAct > 0;
+    }
+
+    public long getSeed() {
+        return seed;
+    }
+
+    public void setSeed(long seed) {
+        this.seed = seed;
+    }
+
     public boolean isFullyConnected() {
         return fullyConnected;
     }
@@ -505,6 +534,26 @@ public class RoguePath {
             }
         }
         return count;
+    }
+
+    /** The 0-based act of a row in a tower map, or -1 on any other map. */
+    public int actOfRow(int row) {
+        return isTower() ? Math.max(0, row) / floorsPerAct : -1;
+    }
+
+    /** The 0-based floor of a row inside its act in a tower map, or -1 on any other map. */
+    public int floorOfRow(int row) {
+        return isTower() ? Math.max(0, row) % floorsPerAct : -1;
+    }
+
+    /**
+     * The battle number the mode's difficulty rules read for a stop on this row (opponent life,
+     * smallest deck, which opponents may appear). On a tower every stop of an act reads as the
+     * act's first battle (1, 4 or 7), so an act is as hard as its three battles were on the old map;
+     * on any other map it is the number of battle rows up to the row.
+     */
+    public int getDifficultyBattle(int row) {
+        return isTower() ? actOfRow(row) * 3 + 1 : countPlaneboundRowsUpTo(row);
     }
 
     @Override

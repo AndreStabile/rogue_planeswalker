@@ -85,7 +85,7 @@ class NodeEventHelper {
     private RogueEvent generateRerolledEvent(RogueEvent currentEvent) {
         List<RogueEvent> events = new ArrayList<>();
         for (RogueEvent event : RogueEvent.values()) {
-            if (event.isAvailable()) {
+            if (event.isAvailableFor(flow.run())) {
                 events.add(event);
             }
         }

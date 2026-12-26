@@ -49,6 +49,11 @@ class NodeSanctumHelper {
         NPCEncounterComposite.INSTANCE.onBeforeSanctum(sanctumCtx, currentRun, progress);
         showNpcDialogs(sanctumCtx.preSanctumDialogs);
 
+        if (currentRun.isStandard()) {
+            // Rogue Planeswalker (decided 26/12/2026, after the Ascent mode of NeoForge): resting
+            // restores all Vigor, at no cost
+            sanctumCtx.restFullHeal = true;
+        }
         int baseHealAmount = 0;
         if (!sanctumCtx.restLifeGainDisabled) {
             baseHealAmount = sanctumCtx.restFullHeal ? currentRun.getMaxLife() : sanctumNode.getHealAmount();
@@ -113,6 +118,8 @@ class NodeSanctumHelper {
         String restDescription;
         if (sanctumCtx.restLifeGainDisabled) {
             restDescription = localizer.getMessage("lblRogueCureWounds", woundMarker);
+        } else if (sanctumCtx.restFullHeal && currentRun.isStandard() && sanctumCtx.restMaxLifeCost == 0) {
+            restDescription = localizer.getMessage("lblRogueStdRestFull", effectiveHealAmount);
         } else if (sanctumCtx.restFullHeal) {
             restDescription = localizer.getMessage("lblRogueFullRest", sanctumCtx.restMaxLifeCost, woundMarker);
         } else {

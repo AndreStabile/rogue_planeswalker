@@ -88,20 +88,30 @@ public class PathVisualizerPanel extends SkinnedPanel {
     // Create panels for each node
     List<NodePlanebound> newlyRevealed = path.revealVisible(run);
     List<NodePlaneboundPanel> toReveal = new ArrayList<>();
+    java.util.Set<RoguePathNode> available = path.isTower()
+        ? RogueTowerLayout.available(run) : java.util.Set.of();
     for (RoguePathNode node : path.getNodes()) {
       int row = node.getRowIndex();
       boolean isFaceDown = path.isFaceDown(run, node);
       boolean animateReveal = newlyRevealed.contains(node) && row >= currentRow;
 
       // Calculate planebound row count for life display
-      int planeboundRowCount = path.countPlaneboundRowsUpTo(row);
+      int planeboundRowCount = path.getDifficultyBattle(row);
 
-      NodePanel nodePanel = NodePanelFactory.createPanel(node, isFaceDown, planeboundRowCount,
-          animateReveal);
+      NodePanel nodePanel = path.isTower()
+          ? new RogueTowerNodePanel(node, isFaceDown, planeboundRowCount)
+          : NodePanelFactory.createPanel(node, isFaceDown, planeboundRowCount, animateReveal);
       nodePanel.setClickHandler(this::handleNodeClick);
       nodePanels.add(nodePanel);
       add(nodePanel);
 
+      if (nodePanel instanceof RogueTowerNodePanel token) {
+        token.setAvailable(available.contains(node));
+        if (node instanceof NodePlanebound battle && !isFaceDown) {
+          commanderPreview.attachCards(token,
+              () -> forge.gamemodes.rogue.CodexHelper.getPlaneboundCommanders(battle.getRoguePlanebound()));
+        }
+      }
       if (nodePanel instanceof NodePlaneboundPanel planeboundPanel) {
         planeboundPanel.attachCommanderPreview(commanderPreview);
         if (animateReveal) {
@@ -114,6 +124,21 @@ public class PathVisualizerPanel extends SkinnedPanel {
     revalidate();
     repaint();
     animateReveals(toReveal);
+    if (path.isTower()) {
+      // the climb starts at the bottom: keep the stops ahead in view
+      javax.swing.SwingUtilities.invokeLater(() -> {
+        doLayout();
+        Rectangle focus = RogueTowerLayout.focus(run, nodePanels);
+        if (focus != null) {
+          scrollRectToVisible(focus);
+        }
+      });
+    }
+  }
+
+  /** Whether the run on show climbs a tower (Rogue Planeswalker since 26/12/2026). */
+  boolean isTower() {
+    return currentRun != null && currentRun.getPath() != null && currentRun.getPath().isTower();
   }
 
   private static void animateReveals(List<NodePlaneboundPanel> toReveal) {
@@ -185,6 +210,10 @@ public class PathVisualizerPanel extends SkinnedPanel {
    * Calculate the preferred size based on number of nodes.
    */
   private void calculatePreferredSize() {
+    if (isTower()) {
+      setPreferredSize(RogueTowerLayout.preferredSize(currentRun.getPath()));
+      return;
+    }
     List<RowLayout> rowLayouts = calculateRowLayouts(0);
     if (rowLayouts.isEmpty()) {
       setPreferredSize(new Dimension(0, 0));
@@ -204,6 +233,13 @@ public class PathVisualizerPanel extends SkinnedPanel {
 
   @Override
   public void doLayout() {
+    if (isTower()) {
+      List<Rectangle> bounds = RogueTowerLayout.bounds(currentRun.getPath(), nodePanels, getWidth());
+      for (int i = 0; i < bounds.size(); i++) {
+        nodePanels.get(i).setBounds(bounds.get(i));
+      }
+      return;
+    }
     List<RowLayout> rowLayouts = calculateRowLayouts(getWidth());
     for (RowLayout rowLayout : rowLayouts) {
       List<NodePanel> rowPanels = rowLayout.panels();
@@ -278,6 +314,12 @@ public class PathVisualizerPanel extends SkinnedPanel {
 
     Graphics2D g2d = (Graphics2D) g;
     g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+    if (path.isTower()) {
+      g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      RogueTowerLayout.paint(g2d, currentRun, nodePanels, getWidth(), getHeight());
+      return;
+    }
 
     if (currentRun.isStandard()) {
       paintActBands(g2d, path);

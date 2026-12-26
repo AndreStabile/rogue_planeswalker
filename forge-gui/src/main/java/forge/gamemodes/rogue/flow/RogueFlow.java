@@ -256,7 +256,7 @@ public final class RogueFlow {
             }
         }
 
-        int planeboundRow = currentRun.getPath().countPlaneboundRowsUpTo(currentRow);
+        int planeboundRow = currentRun.getPath().getDifficultyBattle(currentRow);
         List<RoguePlanebound> candidates = new ArrayList<>(RogueConfig.loadPlanebounds());
         candidates.removeIf(planebound -> planebound.type() != selectedNode.getPlaneboundType()
             || planebound.minRow() > planeboundRow

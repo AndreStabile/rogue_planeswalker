@@ -1004,7 +1004,7 @@ public enum ChestEffect implements RogueEffect {
         for (ChestEffect chestEffect : ChestEffect.values()) {
             if ((effectType == null || chestEffect.getEffectType() == effectType)
                 && !activeChestEffectIds.contains(chestEffect.getId())
-                && (run.isStandard() || !chestEffect.isStandardRelic())
+                && (run.isStandard() == chestEffect.isStandardRelic())
                 && !chestEffect.isDarkRelic()) {
                 effects.add(chestEffect);
             }

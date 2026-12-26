@@ -14,16 +14,12 @@ import forge.gamemodes.rogue.effect.ChestEffect;
 import forge.gamemodes.rogue.effect.EffectResultContext;
 import forge.gamemodes.rogue.effect.StandardCurse;
 import forge.gamemodes.rogue.flow.NodeBazaarHelper;
-import forge.gamemodes.rogue.path.NodeBazaar;
-import forge.gamemodes.rogue.path.NodeChest;
 import forge.gamemodes.rogue.path.NodePlanebound;
-import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathGenerator;
 import forge.gamemodes.rogue.path.RoguePathNode;
 import forge.item.IPaperCard;
 import forge.item.PaperCard;
 import forge.localinstance.properties.ForgeConstants;
-import forge.util.MyRandom;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
@@ -62,63 +58,8 @@ public class RogueStandardActsTest extends AITest {
         return run;
     }
 
-    // ------------------------------------------------------------------ map (GDD 1.5, 2.4, 3.2)
-
-    @Test
-    public void mapHasThreeActsLikeTheGdd() {
-        for (int seed = 0; seed < 30; seed++) {
-            MyRandom.getRandom().setSeed(seed);
-            RogueRun run = newRun();
-            RoguePath path = run.getPath();
-            assertTrue(path.isFullyConnected());
-
-            List<List<RoguePathNode>> rows = new ArrayList<>();
-            for (int r = 0; r <= path.getMaxRow(); r++) rows.add(path.getNodesInRow(r));
-            // act = route(2-4) route(2-4) shop boss [dark chest]; 14 rows
-            assertEquals(rows.size(), 14);
-            Set<String> curses = new HashSet<>();
-            Set<String> opponents = new HashSet<>();
-            int battle = 0, row = 0;
-            for (int act = 0; act < 3; act++) {
-                for (int route = 0; route < 2; route++, row++) {
-                    List<RoguePathNode> nodes = rows.get(row);
-                    assertTrue(nodes.size() >= 2 && nodes.size() <= 4, "route row " + row + ": " + nodes.size());
-                    battle++;
-                    long elites = nodes.stream().filter(n -> ((NodePlanebound) n).getPlaneboundType() == RoguePlaneboundType.ELITE).count();
-                    assertEquals(elites, route == 0 ? 0 : 1, "elites in row " + row);
-                    for (RoguePathNode n : nodes) {
-                        RoguePlanebound pb = ((NodePlanebound) n).getRoguePlanebound();
-                        assertEquals(pb.minRow() / 3, act, pb.planeboundName() + " belongs to act " + (pb.minRow() / 3 + 1));
-                        assertTrue(opponents.add(pb.planeboundName()), "opponent repeated: " + pb.planeboundName());
-                        assertEquals(path.countPlaneboundRowsUpTo(n.getRowIndex()), battle);
-                    }
-                    // the first route row leads on only by its trails (RogueTrailsTest checks them)
-                    if (route == 0) {
-                        for (RoguePathNode n : nodes) assertNotNull(path.getTrail(n), "trail from row " + row);
-                    }
-                }
-                assertTrue(rows.get(row).size() == 1 && rows.get(row).get(0) instanceof NodeBazaar, "shop before boss " + (act + 1));
-                row++;
-                NodePlanebound boss = (NodePlanebound) rows.get(row).get(0);
-                battle++;
-                assertEquals(boss.getPlaneboundType(), RoguePlaneboundType.BOSS);
-                assertEquals(path.countPlaneboundRowsUpTo(boss.getRowIndex()), 3 * (act + 1));
-                assertNotNull(StandardCurse.fromId(boss.getBossCurse()));
-                assertTrue(curses.add(boss.getBossCurse()));
-                row++;
-                if (act < 2) {
-                    NodeChest chest = (NodeChest) rows.get(row).get(0);
-                    assertEquals(chest.getChestEffects().size(), 3);
-                    assertTrue(chest.getChestEffects().stream().allMatch(ChestEffect::isDarkRelic));
-                    row++;
-                }
-            }
-            assertEquals(battle, 9);
-            // the last node is the final boss, so the run ends there
-            assertTrue(path.getNode(path.getNodeCount() - 1) instanceof NodePlanebound last
-                && last.getPlaneboundType() == RoguePlaneboundType.BOSS);
-        }
-    }
+    // ------------------------------------------------------------------ map
+    // The tower of 26/12/2026 replaced the GDD map of 9 battles: RogueTowerMapTest checks it.
 
     @Test
     public void opponentLifeGrowsByActOnTheMap() {
@@ -126,8 +67,8 @@ public class RogueStandardActsTest extends AITest {
         List<Integer> bossLife = new ArrayList<>();
         for (RoguePathNode n : run.getPath().getNodes()) {
             if (n instanceof NodePlanebound pb) {
-                int battle = run.getPath().countPlaneboundRowsUpTo(n.getRowIndex());
-                int act = (battle - 1) / 3;
+                int battle = run.getPath().getDifficultyBattle(n.getRowIndex());
+                int act = run.getPath().actOfRow(n.getRowIndex());
                 int expected = 10 + 5 * act + (pb.getPlaneboundType() == RoguePlaneboundType.BOSS ? 5 : 0);
                 assertEquals(pb.getPlaneboundLife(battle), expected, "battle " + battle);
                 if (pb.getPlaneboundType() == RoguePlaneboundType.BOSS) bossLife.add(pb.getPlaneboundLife(battle));

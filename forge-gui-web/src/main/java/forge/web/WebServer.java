@@ -411,6 +411,11 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 respondOrNotFound(ctx, icon == null ? null : SkinSprites.iconPng(icon), "image/png", ifNoneMatch);
                 return;
             }
+            if ("/roguetower".equals(path)) {
+                // the wall behind the Rogue Planeswalker tower map, drawn for the mode
+                respondOrNotFound(ctx, rogueTowerWall(), "image/jpeg", ifNoneMatch);
+                return;
+            }
             if ("/coin".equals(path)) {
                 respondOrNotFound(ctx, SkinSprites.coinPng(!"tails".equals(param(q, "side"))), "image/png", ifNoneMatch);
                 return;
@@ -521,5 +526,20 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
             }
             ctx.fireChannelInactive();
         }
+    }
+
+    private static byte[] towerWall;
+
+    /** The tower map's wall (res/rogue/ui/bg_tower.jpg), read once. */
+    private static synchronized byte[] rogueTowerWall() {
+        if (towerWall == null) {
+            try {
+                towerWall = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(
+                        forge.localinstance.properties.ForgeConstants.RES_DIR, "rogue", "ui", "bg_tower.jpg"));
+            } catch (final java.io.IOException e) {
+                return null;
+            }
+        }
+        return towerWall;
     }
 }

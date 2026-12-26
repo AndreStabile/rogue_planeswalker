@@ -40,24 +40,21 @@ public class RogueRunEndSummaryTest extends AITest {
     public void lostRunTellsWhoWonWhereItStoppedAndWhatWasGathered() {
         RogueRun run = newRun();
         RoguePath path = run.getPath();
-        // win the first act: two battles on the way and its boss
+        // climb the first act to its boss and win every battle on the way
         int won = 0;
         int bosses = 0;
         int elites = 0;
-        RoguePathNode stop = null;
-        for (int row = 0; row <= path.getMaxRow() && stop == null; row++) {
-            RoguePathNode node = path.getNodesInRow(row).get(0);
+        RoguePathNode node = path.getNodesInRow(0).get(0);
+        while (path.actOfRow(node.getRowIndex()) == 0) {
             if (node instanceof NodePlanebound battle) {
-                if (won == RogueStandard.BATTLES_PER_ACT) {
-                    stop = node;
-                    break;
-                }
-                battle.setCompleted(true);
                 won++;
                 if (battle.getPlaneboundType() == RoguePlaneboundType.BOSS) bosses++;
                 if (battle.getPlaneboundType() == RoguePlaneboundType.ELITE) elites++;
             }
+            node.setCompleted(true);
+            node = path.getReachableNodes(node).get(0);
         }
+        RoguePathNode stop = node;
         assertNotNull(stop);
         run.setCurrentNodeIndex(path.getNodes().indexOf(stop));
         PaperCard extra = FModel.getMagicDb().getCommonCards().getCard("Shock");
@@ -67,7 +64,7 @@ public class RogueRunEndSummaryTest extends AITest {
         String all = String.join("\n", lines);
         assertTrue(lines.get(0).toLowerCase(Locale.ROOT).contains("chandra"), all);
         assertTrue(lines.get(0).contains("Absorbing Man") && !lines.get(0).contains("Rogue Planebound"), all);
-        assertEquals(lines.get(1), RogueStandard.message("lblRogueStdRunEndBattles", 3, 9) + " ("
+        assertEquals(lines.get(1), RogueStandard.message("lblRogueStdRunEndBattlesTower", won) + " ("
             + RogueStandard.message("lblRogueStdRunEndBattlesDetail", elites, bosses) + ")", all);
         assertEquals(bosses, 1, all);
         assertTrue(lines.get(2).contains(RogueStandard.progressText(run)), all);

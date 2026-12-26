@@ -573,7 +573,7 @@ public final class WebRogue implements IHasForgeLog {
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
                 RogueStandard.countMain(run.getCurrentDeck()), relics, nodes, run.getCurrentNodeIndex(), selectable,
-                preview == null ? null : preview[0], flow.enterText(), deckView(run));
+                preview == null ? null : preview[0], flow.enterText(), deckView(run), path.isTower() ? path.getFloorsPerAct() : 0);
     }
 
     /** The colors of each opponent's deck, read once: the map asks for them on every update. */
@@ -610,7 +610,7 @@ public final class WebRogue implements IHasForgeLog {
             } else if (type == RoguePlaneboundType.BOSS) {
                 kind = "boss";
             }
-            life = battle.getPlaneboundLife(path.countPlaneboundRowsUpTo(node.getRowIndex()));
+            life = battle.getPlaneboundLife(path.getDifficultyBattle(node.getRowIndex()));
             if (!hidden && battle.getRoguePlanebound() != null) {
                 final String opponent = battle.getRoguePlanebound().planeboundName();
                 name = RogueStandard.displayName(opponent);

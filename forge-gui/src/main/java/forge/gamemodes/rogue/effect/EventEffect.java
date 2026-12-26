@@ -1088,6 +1088,167 @@ public enum EventEffect implements RogueEffect {
             selectCardsForDeck(run, ctx, getDBCardsFilter(), 20, 0, 5, null);
         }
     },
+    // --- Rogue Planeswalker events (decided 26/12/2026, after the Ascent mode of NeoForge) --------
+    // Names and texts are interface keys (lblRogueStdEff_<id>_name / _desc), so each button says
+    // in the player's language exactly what it costs and what it gives.
+    STD_SHRINE_OFFER("std_ev_shrine_offer", "lblRogueStdEff_shrine_offer", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.loseLife(4);
+            ctx.trigger = EffectResultContext.ActionTriggerType.CHEST;
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.getCurrentLife() > 4; }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : vigorReason(); }
+    },
+    STD_GAMBLER_BET("std_ev_gambler_bet", "lblRogueStdEff_gambler_bet", EffectType.ONESHOT, 25) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.spendGold(getGoldCost());
+            if (MyRandom.getRandom().nextBoolean()) {
+                run.addGold(60);
+                ctx.resultTextOverride = stdText("lblRogueStdEv_GAMBLER_won");
+            } else {
+                ctx.resultTextOverride = stdText("lblRogueStdEv_GAMBLER_lost");
+            }
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.hasEnoughGold(getGoldCost()); }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : coinsReason(); }
+    },
+    STD_TRAPPED_CHEST_OPEN("std_ev_trapped_chest_open", "lblRogueStdEff_trapped_chest_open", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.loseLife(4);
+            run.addGold(40);
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.getCurrentLife() > 4; }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : vigorReason(); }
+    },
+    STD_ECHO_RECALL("std_ev_echo_recall", "lblRogueStdEff_echo_recall", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.loseLife(3);
+            ctx.trigger = EffectResultContext.ActionTriggerType.CARD_REWARD;
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.getCurrentLife() > 3; }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : vigorReason(); }
+    },
+    STD_FOUNTAIN_PAY("std_ev_fountain_pay", "lblRogueStdEff_fountain_pay", EffectType.ONESHOT, 40) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.spendGold(getGoldCost());
+            run.addMaxLife(3);
+            run.gainLifeUpToMax(3);
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.hasEnoughGold(getGoldCost()); }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : coinsReason(); }
+    },
+    STD_FOUNTAIN_DRINK("std_ev_fountain_drink", "lblRogueStdEff_fountain_drink", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.gainLifeUpToMax(4);
+        }
+    },
+    STD_CAMPFIRE_REST("std_ev_campfire_rest", "lblRogueStdEff_campfire_rest", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.gainLifeUpToMax(6);
+        }
+    },
+    STD_CAMPFIRE_BURN("std_ev_campfire_burn", "lblRogueStdEff_campfire_burn", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            selectCardsFromDeck(run, ctx, pc -> !pc.getRules().getType().isBasicLand(), 1, 1, null, null);
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) {
+            return !run.getSelectableDeckCards(pc -> !pc.getRules().getType().isBasicLand()).isEmpty();
+        }
+    },
+    STD_PACT_ACCEPT("std_ev_pact_accept", "lblRogueStdEff_pact_accept", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.loseMaxLife(3);
+            List<ChestEffect> dark = ChestEffect.getAvailableDarkRelics(run);
+            Collections.shuffle(dark, MyRandom.getRandom());
+            ctx.chestChoices = new ArrayList<>(dark.subList(0, Math.min(3, dark.size())));
+            ctx.trigger = EffectResultContext.ActionTriggerType.CHEST;
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) {
+            return run.getMaxLife() > 6 && !ChestEffect.getAvailableDarkRelics(run).isEmpty();
+        }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : vigorReason(); }
+    },
+    STD_MERCHANT_BUY("std_ev_merchant_buy", "lblRogueStdEff_merchant_buy", EffectType.ONESHOT, 35) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.spendGold(getGoldCost());
+            ctx.trigger = EffectResultContext.ActionTriggerType.CARD_REWARD;
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.hasEnoughGold(getGoldCost()); }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : coinsReason(); }
+    },
+    STD_STATUE_PRAY("std_ev_statue_pray", "lblRogueStdEff_statue_pray", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.gainLifeUpToMax(8);
+        }
+    },
+    STD_STATUE_LOOT("std_ev_statue_loot", "lblRogueStdEff_statue_loot", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.loseLife(3);
+            run.addGold(30);
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.getCurrentLife() > 3; }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : vigorReason(); }
+    },
+    STD_TEACHER_TRAIN("std_ev_teacher_train", "lblRogueStdEff_teacher_train", EffectType.ONESHOT, 0) {
+        @Override
+        public void applyEffect(RogueRun run, EffectResultContext ctx) {
+            run.loseLife(4);
+            run.addMaxLife(2);
+        }
+
+        @Override
+        public boolean isChoiceAvailable(RogueRun run) { return run.getCurrentLife() > 4; }
+
+        @Override
+        public String getUnavailableReason(RogueRun run) { return isChoiceAvailable(run) ? null : vigorReason(); }
+    },
+    STD_LEAVE("std_ev_leave", "lblRogueStdEff_leave", EffectType.ONESHOT, 0),
     NOTHING("nothing", "Nothing", "No effect.",
         EffectType.ONESHOT, null),
     PLANAR_EXCHANGE_EXCHANGE("planar_exchange_exchange", "Planar Exchange",
@@ -1289,6 +1450,11 @@ public enum EventEffect implements RogueEffect {
     private final EffectType effectType;
     private final int goldCost;
     private final String effectCardReference;
+    /** A Rogue Planeswalker event choice, named and described by the interface key {@code key}. */
+    EventEffect(String id, String key, EffectType effectType, int goldCost) {
+        this(id, key + "_name", key + "_desc", effectType, goldCost, null);
+    }
+
     EventEffect(String id, String displayName, String description, EffectType effectType,
                 String effectCardReference) {
         this(id, displayName, description, effectType, 0, effectCardReference);
@@ -1314,10 +1480,23 @@ public enum EventEffect implements RogueEffect {
     public String getId() { return id; }
 
     @Override
-    public String getDisplayName() { return displayName; }
+    public String getDisplayName() { return stdText(displayName); }
 
     @Override
-    public String getRawDescription() { return formatEffectCardDescription(description); }
+    public String getRawDescription() { return formatEffectCardDescription(stdText(description)); }
+
+    /** Whether this choice belongs to a Rogue Planeswalker event. */
+    public boolean isStandardEvent() { return id.startsWith("std_ev_"); }
+
+    /** A Rogue Planeswalker text from its interface key; any other text as it is. */
+    public static String stdText(String text) {
+        return text != null && text.startsWith("lblRogueStd")
+            ? forge.util.Localizer.getInstance().getMessage(text) : text;
+    }
+
+    private static String vigorReason() { return stdText("lblRogueStdEvNotEnoughVigor"); }
+
+    private static String coinsReason() { return stdText("lblRogueStdEvNotEnoughCoins"); }
 
     @Override
     public String getEffectCardReference() { return effectCardReference; }

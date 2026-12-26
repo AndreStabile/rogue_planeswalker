@@ -712,10 +712,12 @@ public final class ToBrowser {
     public record RogueBanner(String url, int turn, String credit) {
     }
 
-    /** The run in progress. current is the chosen node; selectable are the nodes the player may switch to in its row. */
+    /** The run in progress. current is the chosen node; selectable are the nodes the player may switch to in its row.
+     *  floors is the floors of an act when the map is a tower (Rogue Planeswalker since 26/12/2026), otherwise 0. */
     public record RogueRunView(String character, String cardKey, String progress, int vigor, int maxVigor, int coins, int echoes,
                                int removals, int deckSize, List<String> relics, List<RogueNodeView> nodes, int current,
-                               List<Integer> selectable, @Nullable String opponent, String enter, RogueDeckView deck) {
+                               List<Integer> selectable, @Nullable String opponent, String enter, RogueDeckView deck,
+                               int floors) {
     }
 
     /** The run's deck as the editor shows it between battles. size counts the signature card; minimum is the next battle's.

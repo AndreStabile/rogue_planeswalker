@@ -56,7 +56,7 @@ final class RogueMapPanel extends SkinnedPanel {
     Integer currentNodeIndex = run != null && run.getCurrentNodeIndex() >= 0
         ? run.getCurrentNodeIndex() : null;
     pathVisualizer.setSelectedNode(currentNodeIndex);
-    if (newTrail) {
+    if (newTrail && !pathVisualizer.isTower()) {
       SwingUtilities.invokeLater(() -> scrollPathDisplay.getVerticalScrollBar().setValue(0));
     }
   }
