@@ -5,7 +5,7 @@ André (20/12/2026): fantasia sombria e epica. Base em cinza-carvao, preto e mar
 destaques em dourado envelhecido e bronze; brasas laranja; pontos focais azul-violeta neon.
 
 Uso: python3 tools/marca-rogue/gerar-marca.py  (a partir da raiz do repositorio)
-Precisa do Pillow e da fonte DejaVu Serif Bold (pacote fonts-dejavu).
+Precisa do Pillow. As letras sao da fonte de titulos do modo (tools/fontes-rogue).
 """
 import math
 import os
@@ -16,7 +16,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BRAND = os.path.join(ROOT, "forge-gui", "res", "rogue", "ui", "brand")
 ICO = os.path.join(ROOT, "forge-gui-desktop", "src", "main", "config", "rogue-planeswalker.ico")
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+FONT = os.path.join(ROOT, "forge-gui", "res", "rogue", "ui", "fonts", "RogueTitle-Bold.ttf")
 
 CHARCOAL = (20, 18, 17)
 BROWN = (38, 28, 21)
@@ -152,8 +152,8 @@ def wordmark(width):
     """'ROGUE' pequeno e espaçado sobre 'PLANESWALKER' em ouro velho, com contorno de bronze."""
     s = 4
     W = width * s
-    big = ImageFont.truetype(FONT, 30 * s)
-    small = ImageFont.truetype(FONT, 17 * s)
+    big = ImageFont.truetype(FONT, 36 * s)
+    small = ImageFont.truetype(FONT, 19 * s)
     probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     big_sp = 1 * s
     while text_width(probe, "PLANESWALKER", big, big_sp) > W * 0.96:

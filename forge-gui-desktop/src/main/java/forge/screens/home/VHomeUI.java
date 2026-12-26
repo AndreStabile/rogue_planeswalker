@@ -229,7 +229,7 @@ public enum VHomeUI implements IVTopLevelUI {
 
     /** The standalone version's sidebar header: the Rogue Planeswalker emblem over its name. */
     private static final class BrandHeader extends JPanel {
-        static final int HEIGHT = 196;
+        static final int HEIGHT = 209;
         private static final int EMBLEM_SIZE = 132;
 
         BrandHeader() {

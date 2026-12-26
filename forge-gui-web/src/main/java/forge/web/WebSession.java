@@ -726,7 +726,9 @@ public final class WebSession implements IHasForgeLog {
                 // The jar's manifest holds the version, so a server run from classes has none
                 WebSession.class.getPackage().getImplementationVersion(),
                 // The menu's volume slider and music need the settings before any match sends them with its controls
-                Options.values(settings), number);
+                Options.values(settings), number,
+                // The package that holds only Rogue Planeswalker, the same switch as the desktop's standalone version
+                Boolean.getBoolean("rogue.planeswalker"));
     }
 
     private static Screen screen(final Stage stage) {

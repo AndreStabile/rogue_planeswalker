@@ -53,7 +53,7 @@ public final class ToBrowser {
             boolean canClaimHost, boolean hostPassword, boolean networked, @Nullable String playerName, List<Integer> avatars, List<Integer> sleeves, int avatarCount,
             int sleeveCount, List<SavedSleeveArt> sleeveArt, @Nullable String eventPool, int sealedPools,
             @Nullable EventFormat eventKind, boolean drafting, int draftPools,
-            @Nullable String version, ServerSettings settings, int session) {
+            @Nullable String version, ServerSettings settings, int session, boolean rogueOnly) {
     }
 
     public record SavedSleeveArt(String key, int offset) {

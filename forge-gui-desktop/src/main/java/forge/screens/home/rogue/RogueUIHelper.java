@@ -244,12 +244,12 @@ public final class RogueUIHelper {
     SkinnedPanel wrapper = new SkinnedPanel(new BorderLayout(0, 10));
     wrapper.setOpaque(false);
 
-    FLabel headingLabel = new FLabel.Builder()
+    FLabel headingLabel = RogueFonts.asTitle(new FLabel.Builder()
         .text(heading)
         .fontSize(16)
         .fontStyle(Font.BOLD)
         .fontAlign(SwingConstants.CENTER)
-        .build();
+        .build());
 
     SkinnedPanel header = new SkinnedPanel(new GridLayout(2, 1));
     header.setOpaque(false);

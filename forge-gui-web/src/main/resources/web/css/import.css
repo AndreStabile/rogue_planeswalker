@@ -25,7 +25,7 @@ html[data-motion="reduced"] .spinner { animation: none; }
 .gutter { overflow: hidden; background: #0b0e14; font: 12.5px/22px ui-monospace, monospace; padding: 6px 0; }
 .gl { height: 22px; display: grid; grid-template-columns: 30px 22px; align-items: center; }
 .gl .ln { color: var(--faint); text-align: right; padding-right: 6px; font-size: 11px; }
-.gl .mk { text-align: center; font-family: system-ui, sans-serif; font-weight: 700; font-size: 12px; }
+.gl .mk { text-align: center; font-family: var(--font-text); font-weight: 700; font-size: 12px; }
 /* The mark classes use a k- prefix. Without it, a line marked read would match the result panel's .read rules. */
 .gl.k-read .mk { color: var(--muted); }
 .gl.k-problem .mk { color: var(--select); }

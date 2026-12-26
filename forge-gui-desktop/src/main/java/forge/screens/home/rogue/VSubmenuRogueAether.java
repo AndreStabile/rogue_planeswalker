@@ -38,12 +38,12 @@ public enum VSubmenuRogueAether implements IVSubmenu<CSubmenuRogueAether> {
   private final Localizer localizer = Localizer.getInstance();
   private final DragTab tab = new DragTab(localizer.getMessage("lblRogueAether"));
 
-  private final FLabel lblTitle = new FLabel.Builder()
+  private final FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
       .text(Localizer.getInstance().getMessage("lblRogueTheAether"))
       .fontAlign(SwingConstants.CENTER)
       .opaque(true)
       .fontSize(16)
-      .build();
+      .build());
 
   private final FLabel lblEchoes = new FLabel.Builder()
       .text(localizer.getMessage("lblRogueEchoTotal", 0))
@@ -291,9 +291,9 @@ public enum VSubmenuRogueAether implements IVSubmenu<CSubmenuRogueAether> {
         @Override public void mouseExited(MouseEvent e)  { isHovered = false; repaint(); }
       });
 
-      lblName = new FLabel.Builder()
+      lblName = RogueFonts.asTitle(new FLabel.Builder()
           .text("")
-          .fontSize(16).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build();
+          .fontSize(16).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build());
 
       lblDescription = new FLabel.Builder()
           .text("")
@@ -504,12 +504,12 @@ public enum VSubmenuRogueAether implements IVSubmenu<CSubmenuRogueAether> {
       setOpaque(true);
       setBackground(FSkin.getColor(FSkin.Colors.CLR_THEME2));
 
-      lblName = new FLabel.Builder()
+      lblName = RogueFonts.asTitle(new FLabel.Builder()
           .text(aetherEffect.getDisplayName())
           .fontSize(16)
           .fontStyle(Font.BOLD)
           .fontAlign(SwingConstants.CENTER)
-          .build();
+          .build());
 
       lblDescription = new FLabel.Builder()
           .text("")

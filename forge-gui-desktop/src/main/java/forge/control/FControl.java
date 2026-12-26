@@ -103,7 +103,7 @@ public enum FControl implements KeyEventDispatcher {
         return localizer;
     }
 
-    private boolean hasCurrentMatches() {
+    public boolean hasCurrentMatches() {
         cleanMatches();
         return !currentMatches.isEmpty();
     }

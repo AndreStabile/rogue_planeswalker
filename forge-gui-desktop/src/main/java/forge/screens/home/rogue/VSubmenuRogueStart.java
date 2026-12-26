@@ -49,11 +49,11 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
   private DragCell parentCell;
   private final DragTab tab = new DragTab(localizer.getMessage("lblRogueStartNewRun"));
 
-  private final FLabel lblTitle = new FLabel.Builder()
+  private final FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
       .text(Localizer.getInstance().getMessage("lblRoguePickYourRogueCommander"))
       .opaque(true)
       .fontSize(16)
-      .build();
+      .build());
 
   // Commander carousel
   private final List<CommanderCardPanel> commanderPanels = new ArrayList<>();
@@ -63,12 +63,12 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
   private CardUtil zoomUtil; // Lazily initialized on first use
 
   // Commander details
-  private final FLabel lblCommanderName = new FLabel.Builder()
+  private final FLabel lblCommanderName = RogueFonts.asTitle(new FLabel.Builder()
       .text("")
       .fontSize(18)
       .fontStyle(Font.BOLD)
       .fontAlign(SwingConstants.LEFT)
-      .build();
+      .build());
   private final FLabel lblContributor = new FLabel.Builder().fontSize(13).build();
 
   private final FLabel lblDescriptionLabel = new FLabel.Builder()
@@ -170,7 +170,7 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
       // The standalone version's title: aged gold over a bronze rule, no grey bar.
       lblTitle.setOpaque(false);
       lblTitle.setForeground(RogueBrand.GOLD);
-      lblTitle.setFont(FSkin.getRelativeBoldFont(20).getBaseFont());
+      lblTitle.setFont(RogueFonts.title(24));
       lblTitle.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, RogueBrand.BRONZE));
     }
 
@@ -295,7 +295,7 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
     scrollDescription = new FScrollPane(txtDescription, false,
         ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
         ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-    panel.add(scrollDescription, "cell 1 1, growx, h 60px!, gaptop 10px");
+    panel.add(scrollDescription, "cell 1 1, growx, h 72px!, gaptop 10px");
 
     // Row 2: Theme (hidden for locked commanders)
     panel.add(lblThemeLabel, "cell 0 2, alignx left, aligny top, gaptop 10px");
@@ -452,7 +452,7 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
     MigLayout detailsLayout = (MigLayout) pnlDetails.getLayout();
     String rowTop = ", gaptop " + rowGap + "px";
     String hiddenRowTop = rowTop + ", hidemode 3";
-    int descriptionHeight = compact ? 24 : 60;
+    int descriptionHeight = compact ? 24 : 72;
     int themeHeight = compact ? 24 : 40;
 
     detailsLayout.setComponentConstraints(descriptionHeader,

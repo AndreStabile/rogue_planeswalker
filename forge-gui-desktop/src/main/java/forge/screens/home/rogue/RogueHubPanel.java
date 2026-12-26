@@ -40,7 +40,7 @@ public final class RogueHubPanel extends JPanel {
     private static final long serialVersionUID = 1L;
 
     /** A clickable part of the screen. */
-    public enum Target { HOME, NEW_RUN, CODEX, AETHER, HISTORY, SETTINGS, HERO, PLAY }
+    public enum Target { HOME, NEW_RUN, CODEX, AETHER, HISTORY, BROWSER, SETTINGS, HERO, PLAY }
 
     /** What the screen shows; built by the controller from the run and the saved progress. */
     public static final class State {
@@ -51,6 +51,8 @@ public final class RogueHubPanel extends JPanel {
         /** The planeswalkers offered for a new run: card name, shown name and one-line summary. */
         public final List<String[]> roster = new ArrayList<>();
         public boolean tabsUnlocked;
+        /** Whether this copy has the browser version, which gets a button on the top bar. */
+        public boolean browser;
         public int runsPlayed;
         public int runsWon;
         public int matchesWon;
@@ -165,6 +167,7 @@ public final class RogueHubPanel extends JPanel {
         final Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         hits.clear();
         tooltips.clear();
@@ -200,7 +203,7 @@ public final class RogueHubPanel extends JPanel {
             {Target.HOME, "lblRogueHubHome"}, {Target.NEW_RUN, "lblRogueHubNewRun"},
             {Target.CODEX, "lblRogueCodex"}, {Target.AETHER, "lblRogueAether"}, {Target.HISTORY, "lblRogueHubHistory"},
         };
-        final Font font = serif(17);
+        final Font font = title(17);
         g.setFont(font);
         final FontMetrics fm = g.getFontMetrics();
         for (final Object[] tab : tabs) {
@@ -236,7 +239,30 @@ public final class RogueHubPanel extends JPanel {
         g.setFont(sans(15, true));
         rx = paintCurrency(g, rx, state.sparks, RogueStandard.message("lblRogueHubSparks"), RogueBrand.ARCANE, true);
         rx -= 18;
-        paintCurrency(g, rx, state.echoes, RogueStandard.message("lblRogueHubEchoes"), RogueBrand.GOLD, false);
+        rx = paintCurrency(g, rx, state.echoes, RogueStandard.message("lblRogueHubEchoes"), RogueBrand.GOLD, false);
+        if (state.browser) {
+            paintBrowserButton(g, rx - 22);
+        }
+    }
+
+    /** The outlined "Play in the browser" button, ending at right. */
+    private void paintBrowserButton(final Graphics2D g, final int right) {
+        final String text = RogueStandard.message("lblRogueHubBrowser");
+        final boolean hover = hovered == Target.BROWSER;
+        g.setFont(sans(14, true));
+        final FontMetrics fm = g.getFontMetrics();
+        final int bw = fm.stringWidth(text) + 32;
+        final int bh = 32;
+        final int x = right - bw;
+        final int y = (TOP_BAR - bh) / 2 - 1;
+        final Shape shape = new RoundRectangle2D.Float(x, y, bw, bh, bh, bh);
+        g.setColor(hover ? new Color(214, 172, 98, 60) : new Color(255, 255, 255, 14));
+        g.fill(shape);
+        g.setColor(hover ? GOLD_LIGHT : RogueBrand.BRONZE);
+        g.draw(shape);
+        g.setColor(hover ? GOLD_LIGHT : RogueBrand.TEXT);
+        g.drawString(text, x + 16, y + (bh + fm.getAscent() - fm.getDescent()) / 2);
+        hits.put(Target.BROWSER, shape);
     }
 
     /** Paints "icon value" ending at x, returns where it starts. */
@@ -342,7 +368,7 @@ public final class RogueHubPanel extends JPanel {
             line = RogueStandard.message("lblRogueHubNewRunText");
         }
         final int textW = cap.width - 70;
-        c.setFont(serif(30));
+        c.setFont(title(30));
         c.setColor(GOLD_LIGHT);
         c.drawString(title, cap.x + 26, cap.y + 44);
         c.setFont(sans(16, false));
@@ -429,7 +455,7 @@ public final class RogueHubPanel extends JPanel {
         final int capH = Math.min(62, b.height / 2);
         c.setColor(GLASS);
         c.fillRect(b.x, b.y + b.height - capH, b.width, capH);
-        c.setFont(serif(19));
+        c.setFont(title(19));
         c.setColor(locked ? new Color(170, 160, 150) : GOLD_LIGHT);
         c.drawString(title, b.x + 16, b.y + b.height - capH + 25);
         c.setFont(sans(13, false));
@@ -528,7 +554,7 @@ public final class RogueHubPanel extends JPanel {
         c.setColor(new Color(255, 236, 200, 200));
         c.setStroke(new BasicStroke(1.5f));
         c.draw(shape);
-        c.setFont(serif(26));
+        c.setFont(title(26));
         final String label = RogueStandard.message(running ? "lblRogueHubContinue" : "lblRogueHubNewRun");
         final FontMetrics fm = c.getFontMetrics();
         c.setColor(new Color(60, 20, 4, 160));
@@ -549,7 +575,7 @@ public final class RogueHubPanel extends JPanel {
         g.setStroke(new BasicStroke(1.5f));
         g.draw(new Ellipse2D.Float(x + 9, y + 9, d - 18, d - 18));
         g.setStroke(new BasicStroke(1f));
-        g.setFont(serif(value.length() > 3 ? 17 : 22));
+        g.setFont(title(value.length() > 3 ? 17 : 22));
         final FontMetrics fm = g.getFontMetrics();
         g.setColor(new Color(246, 214, 150));
         g.drawString(value, x + (d - fm.stringWidth(value)) / 2, y + (d + fm.getAscent()) / 2 - 3);
@@ -693,11 +719,11 @@ public final class RogueHubPanel extends JPanel {
         return t.trim() + "…";
     }
 
-    private static Font serif(final int size) {
-        return new Font(Font.SERIF, Font.BOLD, size);
+    private static Font title(final int size) {
+        return RogueFonts.title(size);
     }
 
     private static Font sans(final int size, final boolean bold) {
-        return new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, size);
+        return bold ? RogueFonts.bold(size) : RogueFonts.text(size);
     }
 }

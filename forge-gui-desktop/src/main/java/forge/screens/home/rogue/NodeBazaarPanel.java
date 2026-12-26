@@ -51,7 +51,7 @@ public class NodeBazaarPanel extends NodeCircularPanel {
 
     // Draw dollar sign or similar marking
     g2d.setColor(new Color(139, 90, 0));
-    g2d.setFont(new Font("Arial", Font.BOLD, size / 2));
+    g2d.setFont(RogueFonts.bold(size / 2));
     FontMetrics fm = g2d.getFontMetrics();
     String symbol = "$";
     int textX = centerX - fm.stringWidth(symbol) / 2;

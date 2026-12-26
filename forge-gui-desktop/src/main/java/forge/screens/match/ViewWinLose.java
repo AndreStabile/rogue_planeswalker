@@ -25,6 +25,8 @@ import forge.item.PaperCard;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.localinstance.skin.FSkinProp;
 import forge.model.FModel;
+import forge.screens.home.rogue.RogueBrand;
+import forge.screens.home.rogue.RogueFonts;
 import forge.toolbox.FButton;
 import forge.toolbox.FLabel;
 import forge.toolbox.FOverlay;
@@ -122,6 +124,9 @@ public class ViewWinLose implements IWinLoseView<FButton> {
         lblTitle.setForeground(Color.white);
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
         lblTitle.setFont(FSkin.getRelativeBoldFont(30));
+        if (RogueBrand.isDirect()) {
+            lblTitle.setFont(RogueFonts.title(38));
+        }
 
         lblStats.setForeground(Color.white);
         lblStats.setHorizontalAlignment(SwingConstants.CENTER);

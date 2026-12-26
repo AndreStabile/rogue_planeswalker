@@ -7,23 +7,21 @@ Nada para instalar: o Java ja vem na pasta "jre".
    Nao abra direto de dentro do zip.
 2. Clique duas vezes em "Rogue Planeswalker.exe" (o icone com a centelha ambar).
    O jogo abre direto na escolha de personagem do Rogue Planeswalker, ou no mapa
-   se houver uma run em andamento. Os outros modos do Forge ficam escondidos.
+   se houver uma run em andamento.
    Se o Windows mostrar "O Windows protegeu o computador", clique em
    "Mais informacoes" e depois em "Executar assim mesmo".
-   Se o .exe nao abrir, use Jogar.bat: abre a mesma versao.
 3. Na primeira vez, o jogo pergunta se pode baixar o indice de imagens das
    cartas. Escolha "Download Now" (precisa de internet).
-4. Para o Forge com todos os modos (Construido, Draft, Missoes...), use
-   "Forge completo.bat". Os dois usam os mesmos saves.
-5. Para jogar no navegador (Forge Web, beta do Forge oficial), use "Forge Web.bat".
-   Abre uma janelinha com o link: clique nele, ou abra-o no navegador.
-   No navegador da para jogar Construido, Draft e Selado contra a IA ou com
-   amigos. O Rogue Planeswalker ainda nao existe no navegador.
+4. Para jogar no navegador, clique em "Jogar no navegador", no alto da tela
+   inicial do jogo. O programa fecha e a pagina abre sozinha (se nao abrir,
+   clique no link da janelinha). Os saves sao os mesmos. Feche a janelinha para
+   sair. Se o Windows perguntar sobre a rede, pode cancelar: isso so serve para
+   jogar com amigos de outros PCs.
 
 Seus saves ficam em %APPDATA%\Forge. Para atualizar o jogo, troque esta pasta
 pela nova; os saves continuam.
 
-O jogo usa ate 3 GB de memoria. Se o PC tiver pouca memoria e o jogo nao abrir,
-edite Jogar.bat e troque -Xmx3g por -Xmx2g (e abra por ele).
+O jogo usa ate 3 GB de memoria.
 
-Para o playtest: anote cada partida em playtest/partidas.csv (projeto Jogos).
+Jogo gratuito, de codigo aberto (GPLv3). Creditos, licencas e o endereco do
+codigo-fonte estao em licencas\CREDITOS-E-LICENCAS.txt.

@@ -4,6 +4,7 @@ import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckSection;
 import forge.game.GameFormat;
+import forge.gamemodes.rogue.effect.SanctumContext;
 import forge.item.PaperCard;
 import forge.model.FModel;
 
@@ -301,6 +302,41 @@ public final class RogueStandard {
 
     public static final int BOOSTER_PRICE = 35;
     public static final int SHOP_BOOSTERS = 2;
+
+    /**
+     * A rest reached with full Vigor (decided 26/12/2026) gives one of two bonuses instead: a higher
+     * maximum, or coins. The mana fountain's trade, 40 coins for 3 of maximum Vigor, sets their worth.
+     */
+    public static final int REST_MAX_VIGOR = 3;
+    public static final int REST_COINS = 40;
+    private static final String REST_MAX_VIGOR_ID = "std_rest_max_vigor";
+    private static final String REST_COINS_ID = "std_rest_coins";
+
+    /** Adds the two bonuses to the rest's choices when the run has full Vigor. */
+    public static void addFullVigorRestChoices(SanctumContext rest, RogueRun run) {
+        if (run.getCurrentLife() < run.getMaxLife()) {
+            return;
+        }
+        rest.extraChoices.add(new SanctumContext.SanctumChoice(REST_MAX_VIGOR_ID, message("lblRogueStdRestMaxVigor"),
+            message("lblRogueStdRestMaxVigorText", REST_MAX_VIGOR, run.getMaxLife() + REST_MAX_VIGOR)));
+        rest.extraChoices.add(new SanctumContext.SanctumChoice(REST_COINS_ID, message("lblRogueStdRestCoins"),
+            message("lblRogueStdRestCoinsText", REST_COINS)));
+    }
+
+    /** Gives the bonus chosen at a rest; false when the choice is not one of the two. */
+    public static boolean takeFullVigorRest(SanctumContext.SanctumChoice choice, RogueRun run) {
+        if (REST_MAX_VIGOR_ID.equals(choice.id())) {
+            run.addMaxLife(REST_MAX_VIGOR);
+            run.setCurrentLife(run.getMaxLife());
+            return true;
+        }
+        if (REST_COINS_ID.equals(choice.id())) {
+            run.addGold(REST_COINS);
+            return true;
+        }
+        return false;
+    }
+
     public static final int SHOP_SINGLES = 4;
     public static final int SHOP_RELICS = 3;
     public static final int REROLL_BASE = 10;
@@ -396,7 +432,8 @@ public final class RogueStandard {
         forge.item.BoosterPack pack = new forge.item.BoosterPack(edition.getName(), edition.getBoosterTemplate());
         for (PaperCard pc : pack.getCards()) {
             if (!pc.getRules().getType().isBasicLand() && isLegal(pc)) {
-                cards.add(pc);
+                // a foil is the same card in play, and apart from its regular print it would be a second entry in the deck editors
+                cards.add(pc.getUnFoiled());
             }
         }
         return cards;

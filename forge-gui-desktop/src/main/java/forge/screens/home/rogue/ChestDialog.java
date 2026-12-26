@@ -51,9 +51,9 @@ public class ChestDialog {
     this.rerollCtx = rerollCtx;
     panel = new MainPanel();
 
-    FLabel lblTitle = new FLabel.Builder()
+    FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
         .text(Localizer.getInstance().getMessage(standard() ? "lblRogueStdChooseDarkRelic" : "lblRogueChooseYourLoot"))
-        .fontSize(20).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build();
+        .fontSize(20).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build());
 
     int choiceButtonWidth = (DIALOG_WIDTH - 2 * PANEL_INSETS) * 4 / 5;
 

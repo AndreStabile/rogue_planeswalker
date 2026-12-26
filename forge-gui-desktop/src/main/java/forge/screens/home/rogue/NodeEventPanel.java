@@ -53,7 +53,7 @@ public class NodeEventPanel extends NodeCircularPanel {
 
     // Question mark symbol (mysterious event)
     g2d.setColor(new Color(139, 69, 19));
-    g2d.setFont(new Font("Arial", Font.BOLD, (int) (scrollWidth * 0.7)));
+    g2d.setFont(RogueFonts.title((int) (scrollWidth * 0.8)));
     FontMetrics fm = g2d.getFontMetrics();
     String symbol = "?";
     int textX = centerX - fm.stringWidth(symbol) / 2;

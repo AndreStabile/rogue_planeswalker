@@ -50,14 +50,14 @@ export function Menu({ model, actions }: { model: Model; actions: Actions }) {
         <div class="start-step" hidden={!!choosing}>
           <SetupHead trail={[{ label: t('lblStart') }]} title={t('lblWebMenuHowToPlay')} />
           <div class="modes">
-            <Mode id="play" name={t('lblWebMenuVersusAi')} blurb={t('lblWebMenuVersusAiBlurb')} onClick={() => setChoosing('play')} />
+            {!model.rogueOnly && <Mode id="play" name={t('lblWebMenuVersusAi')} blurb={t('lblWebMenuVersusAiBlurb')} onClick={() => setChoosing('play')} />}
             <Mode id="rogue" name={t('lblRogueCommander')} blurb={t('lblWebRogueBlurb')} onClick={() => actions.rogueOpen()} />
-            <Mode id="multiplayer" name={t('lblWebMenuWithFriends')} blurb={t('lblWebMenuWithFriendsBlurb')} onClick={() => setChoosing('friends')} />
-            <Mode id="editor" name={t('lblWebMenuManageDecks')} blurb={t('lblWebMenuDecksBlurb')}
+            {!model.rogueOnly && <Mode id="multiplayer" name={t('lblWebMenuWithFriends')} blurb={t('lblWebMenuWithFriendsBlurb')} onClick={() => setChoosing('friends')} />}
+            {!model.rogueOnly && <Mode id="editor" name={t('lblWebMenuManageDecks')} blurb={t('lblWebMenuDecksBlurb')}
               onClick={() => {
                 changeUi(u => { u.browse = { format: 'Constructed' }; });
                 actions.browseFormat('Constructed');
-              }} />
+              }} />}
           </div>
         </div>
         <p class={model.error ? 'menu-note bad' : 'menu-note'}>{model.error ?? ''}</p>

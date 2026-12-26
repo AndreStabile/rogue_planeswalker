@@ -36,6 +36,8 @@ export interface Model {
   addresses: Address[] | null;
   host: boolean;
   canClaimHost: boolean;
+  /** Whether this server offers only Rogue Planeswalker, so the menu hides the other modes. */
+  rogueOnly: boolean;
   /** Whether the host's seat needs the host password from this browser. */
   hostPassword: boolean;
   /** Game events since the board was last drawn, oldest first. The render empties it so each event is shown once. */
@@ -135,6 +137,7 @@ export function createModel(): Model {
     addresses: null,
     host: true,
     canClaimHost: false,
+    rogueOnly: false,
     hostPassword: false,
     events: [],
     cardDetails: new Map(),

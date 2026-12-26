@@ -31,12 +31,12 @@ public class NPCProgressDialog {
   public NPCProgressDialog(RogueMetaProgress progress) {
     panel = new MainPanel();
 
-    FLabel lblTitle = new FLabel.Builder()
+    FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
         .text(Localizer.getInstance().getMessage("lblRogueSetNPCProgressLevels"))
         .fontSize(18)
         .fontStyle(Font.BOLD)
         .fontAlign(SwingConstants.CENTER)
-        .build();
+        .build());
 
     FLabel lblDescription = new FLabel.Builder()
         .text(Localizer.getInstance().getMessage("lblRogueAdjustStoredNPCProgressionValuesForDevelopment"))

@@ -96,12 +96,12 @@ public class BazaarDialog {
 
     panel = new MainPanel();
 
-    FLabel lblTitle = new FLabel.Builder()
+    FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
         .text(dialogTitle)
         .fontSize(20)
         .fontStyle(Font.BOLD)
         .fontAlign(SwingConstants.CENTER)
-        .build();
+        .build());
 
     FLabel lblGold = new FLabel.Builder()
         .text(Localizer.getInstance().getMessage("lblRogueGoldTotal", availableGold))
@@ -476,8 +476,8 @@ public class BazaarDialog {
           List<FLabel> rowTitles = new ArrayList<>();
           List<SelectableCardPanel> flat = new ArrayList<>();
           for (Shelf shelf : shelfRow) {
-            FLabel title = new FLabel.Builder().text(shelf.title()).fontSize(15).fontStyle(Font.BOLD)
-                .fontAlign(SwingConstants.LEFT).build();
+            FLabel title = RogueFonts.asTitle(new FLabel.Builder().text(shelf.title()).fontSize(15).fontStyle(Font.BOLD)
+                .fontAlign(SwingConstants.LEFT).build());
             add(title);
             rowTitles.add(title);
             List<SelectableCardPanel> panels = new ArrayList<>();
@@ -682,7 +682,7 @@ public class BazaarDialog {
       int iconY = labelY + (priceLabelHeight - iconSize) / 2;
       g2d.drawImage(coinIcon, iconX, iconY, iconSize, iconSize, null);
 
-      Font priceFont = new Font("Arial", Font.BOLD, fontSize);
+      Font priceFont = RogueFonts.bold(fontSize);
       g2d.setFont(priceFont);
       FontMetrics fm = g2d.getFontMetrics();
       int textX = iconX + iconSize + 8;

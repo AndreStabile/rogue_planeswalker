@@ -83,13 +83,12 @@ public class RogueBrandTest extends AITest {
         String rogueExe = pom.substring(exec, pom.indexOf("</execution>", exec));
         assertTrue(rogueExe.contains("-Drogue.planeswalker=true"), "the exe turns the standalone version on");
         assertTrue(rogueExe.contains("<jar>jogo/forge.jar</jar>"), "the jar sits in the package's jogo folder");
+        assertTrue(rogueExe.contains("<preCp>forge.jar</preCp>"), "the exe enters the jogo folder before reading the classpath");
         assertTrue(rogueExe.contains("<chdir>jogo</chdir>"), "Forge looks for res/ next to the jar");
         assertTrue(rogueExe.contains("<path>jre</path>"), "uses the Java bundled in the package");
         assertTrue(rogueExe.contains("rogue-planeswalker.ico"), "its own icon");
         assertTrue(new File("src/main/config/rogue-planeswalker.ico").isFile());
 
-        String jogar = new String(Files.readAllBytes(new File("../windows/Jogar.bat").toPath()), StandardCharsets.UTF_8);
-        assertTrue(jogar.contains("-Drogue.planeswalker=true"), "Jogar.bat opens the same standalone version");
         String completo = new String(Files.readAllBytes(new File("../windows/Forge completo.bat").toPath()),
                 StandardCharsets.UTF_8);
         assertFalse(completo.contains("rogue.planeswalker"), "Forge completo.bat keeps every mode");
@@ -98,5 +97,7 @@ public class RogueBrandTest extends AITest {
                 StandardCharsets.UTF_8);
         assertTrue(workflow.contains("-Drogue.exe.skip=false"), "the package build makes the exe");
         assertTrue(workflow.contains("Rogue Planeswalker.exe"), "and copies it into the package");
+        assertFalse(workflow.contains("Jogar.bat") || workflow.contains("Jogar no navegador.bat"),
+                "one executable only: the browser version opens from inside the game");
     }
 }

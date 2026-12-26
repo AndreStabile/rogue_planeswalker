@@ -37,7 +37,7 @@
 @keyframes card-pressed { from { filter: brightness(1.5); } }
 /* The tags on a target. The tag for the top of the stack is filled and the others are outlined, so they differ in brightness and shape. */
 .target-tags { position: absolute; left: -6px; top: -6px; z-index: 6; display: flex; gap: 2px; pointer-events: none; }
-.target-tag, html[data-form="portrait"] #stack.chip .stack-item::after { min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; font: 800 10px/14px system-ui, sans-serif; text-align: center; background: var(--bg-deep); color: var(--text); border: 2px solid var(--text); }
+.target-tag, html[data-form="portrait"] #stack.chip .stack-item::after { min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; font: 800 10px/14px var(--font-text); text-align: center; background: var(--bg-deep); color: var(--text); border: 2px solid var(--text); }
 .target-tag.top, html[data-form="portrait"] #stack.chip .stack-item[data-n="1"]::after { background: var(--accent-2); color: var(--on-brass); border-color: var(--accent-2); }
 #seat-switch svg { width: 18px; height: 18px; fill: none; stroke: var(--text); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 #seat-switch.asked { box-shadow: 0 0 0 2px var(--bg-deep), 0 0 0 4px var(--selectable); }
@@ -260,13 +260,13 @@ html[data-form="portrait"] {
   /* One opponent is shown at a time. A players button next to the menu button opens the list of opponents. */
   #seat-switch:not([hidden]) { display: grid; place-items: center; position: fixed; top: 5px; right: 52px; z-index: 27; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: var(--surface-3); border: 1px solid var(--line-bright); }
   #match.tabbed #seat-tabs.sheet:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; padding: 46px 10px 12px; }
-  #seat-tabs.sheet::after { content: attr(aria-label); position: absolute; left: 18px; top: 22px; flex: none; border: 0; color: var(--muted); font: 700 12px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  #seat-tabs.sheet::after { content: attr(aria-label); position: absolute; left: 18px; top: 22px; flex: none; border: 0; color: var(--muted); font: 700 12px/1 var(--font-text); letter-spacing: .08em; text-transform: uppercase; }
   .sheet .seat-tab { flex: none; min-width: 0; max-width: none; height: 46px; grid-template-columns: 34px auto minmax(0, 1fr) auto; column-gap: 12px; padding: 0 12px 0 8px; border: 0; border-radius: 10px; }
   .sheet .seat-tab::after { display: none; }
   .sheet .seat-tab.on { background: var(--surface-3); box-shadow: inset 3px 0 0 var(--tint); }
   .sheet .seat-tab .pic { width: 34px; height: 34px; }
   .sheet .seat-tab .who { font-size: 15px; }
-  .sheet .seat-tab .note { display: block; font: 600 11.5px/1 system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
+  .sheet .seat-tab .note { display: block; font: 600 11.5px/1 var(--font-text); color: var(--muted); white-space: nowrap; }
   .sheet .seat-tab.turn .note { color: var(--accent-2); }
   .sheet .seat-tab .life { font-size: 16px; }
   /* One seat fills the opponents' row, whatever the table layout setting is */
@@ -279,7 +279,7 @@ html[data-form="portrait"] {
   #match.many #me { margin-bottom: 0; padding-bottom: 0; border: 0; --under: 0px; }
 
   /* The attacker that your creature will block if you touch it. The game may have chosen that attacker for you. */
-  .battlefield .card .combat-tag:not(:empty) { display: block; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); z-index: 4; padding: 0 5px; border-radius: 8px; background: var(--pick); color: var(--on-brass); font: 800 8.5px/14px system-ui, sans-serif; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+  .battlefield .card .combat-tag:not(:empty) { display: block; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); z-index: 4; padding: 0 5px; border-radius: 8px; background: var(--pick); color: var(--on-brass); font: 800 8.5px/14px var(--font-text); text-transform: uppercase; white-space: nowrap; pointer-events: none; }
   /* Each cost symbol draws its own disc. The lobby's colour pip uses the same class name, and would draw a larger grey disc behind it. */
   #hand .card .cost-badge .pip { width: auto; height: auto; background: none; }
   /* Your attackers move up toward the phase strip, so the extra space is at the top of your half */

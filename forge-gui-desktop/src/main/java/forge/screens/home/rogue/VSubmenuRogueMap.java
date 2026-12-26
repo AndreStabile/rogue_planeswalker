@@ -70,6 +70,9 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       .fontStyle(Font.BOLD)
       .build();
 
+  /** Rogue Planeswalker: the Vigor as a bar, in place of lblLife. */
+  private final VigorBar vigorBar = new VigorBar();
+
   private final FLabel lblGold = new FLabel.Builder()
       .text(localizer.getMessage(GOLD_TOTAL_KEY, 0))
       .fontSize(14)
@@ -219,6 +222,10 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       lblLife.setText(localizer.getMessage(standard ? "lblRogueStdVigorTotal" : LIFE_TOTAL_KEY,
           run.getCurrentLife(), run.getMaxLife()));
       lblLife.setToolTipText(standard ? localizer.getMessage("lblRogueTut_MAP_NAVIGATION_4") : null);
+      lblLife.setVisible(!standard);
+      vigorBar.setVisible(standard);
+      vigorBar.set(run.getCurrentLife(), run.getMaxLife(), lblLife.getText());
+      vigorBar.setToolTipText(lblLife.getToolTipText());
       lblProgress.setVisible(standard);
       lblProgress.setText(standard ? forge.gamemodes.rogue.RogueStandard.progressText(run) : "");
       lblGold.setText(localizer.getMessage(GOLD_TOTAL_KEY, run.getCurrentGold()));
@@ -485,6 +492,8 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     infoRow.setOpaque(false);
     lblCommanderAvatar.setPreferredSize(new Dimension(45, 45));
     infoRow.add(lblCommanderAvatar);
+    vigorBar.setVisible(false);
+    infoRow.add(vigorBar);
     infoRow.add(lblCommanderName);
     infoRow.add(lblProgress);
     infoRow.add(lblLife);
