@@ -10,6 +10,7 @@ import forge.gamemodes.rogue.effect.ChoiceRerollContext;
 import forge.gamemodes.rogue.flow.NodeBazaarHelper;
 import forge.gamemodes.rogue.flow.RogueFlow;
 import forge.gamemodes.rogue.path.NodePlanebound;
+import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathNode;
 import forge.gui.framework.EDocID;
 import forge.item.PaperCard;
@@ -89,6 +90,30 @@ public final class RogueScreenshots {
             shot("07b-inicio-com-run");
             later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUEMAP));
             sleep(3000);
+        }
+
+        if (Arrays.asList(args).contains("--torre") && run.getPath().isTower()) {
+            // climb part of the tower, so the map shows walked climbs and the stops ahead
+            RoguePath tower = run.getPath();
+            RoguePathNode step = tower.getNodesInRow(0).get(tower.getNodesInRow(0).size() / 2);
+            for (int floor = 0; floor < 7; floor++) {
+                step.setCompleted(true);
+                run.setCurrentNodeIndex(tower.getNodes().indexOf(step));
+                List<RoguePathNode> next = tower.getReachableNodes(step);
+                if (floor < 6) {
+                    step = next.get(next.size() / 2);
+                }
+            }
+            later(() -> VSubmenuRogueMap.SINGLETON_INSTANCE.updateDisplay(run));
+            sleep(3000);
+            shot("07c-torre-andar-8");
+            later(() -> VSubmenuRogueMap.SINGLETON_INSTANCE.getPathVisualizer().scrollRectToVisible(
+                new Rectangle(0, 0, 10, 10)));
+            sleep(1500);
+            shot("07d-torre-topo");
+            if (Arrays.asList(args).contains("--so-mapa")) {
+                System.exit(0);
+            }
         }
 
         // the tutorials were captured above; the dialogs below are shown without them

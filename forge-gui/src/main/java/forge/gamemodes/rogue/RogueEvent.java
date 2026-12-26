@@ -10,6 +10,58 @@ import java.util.List;
  */
 public enum RogueEvent {
 
+    // --- Rogue Planeswalker events (decided 26/12/2026, after the Ascent mode of NeoForge) --------
+    // Texts are interface keys (lblRogueStdEv_<NAME>_title, _desc, _c1, _c1r, _c2, _c2r).
+    STD_SHRINE("lblRogueStdEv_SHRINE_title", "lblRogueStdEv_SHRINE_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_SHRINE_c1", "lblRogueStdEv_SHRINE_c1r", EventEffect.STD_SHRINE_OFFER),
+            new EventChoice("lblRogueStdEv_SHRINE_c2", "lblRogueStdEv_SHRINE_c2r", EventEffect.STD_LEAVE))),
+
+    STD_GAMBLER("lblRogueStdEv_GAMBLER_title", "lblRogueStdEv_GAMBLER_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_GAMBLER_c1", "lblRogueStdEv_GAMBLER_c1r", EventEffect.STD_GAMBLER_BET),
+            new EventChoice("lblRogueStdEv_GAMBLER_c2", "lblRogueStdEv_GAMBLER_c2r", EventEffect.STD_LEAVE))),
+
+    STD_TRAPPED_CHEST("lblRogueStdEv_TRAPPED_CHEST_title", "lblRogueStdEv_TRAPPED_CHEST_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_TRAPPED_CHEST_c1", "lblRogueStdEv_TRAPPED_CHEST_c1r", EventEffect.STD_TRAPPED_CHEST_OPEN),
+            new EventChoice("lblRogueStdEv_TRAPPED_CHEST_c2", "lblRogueStdEv_TRAPPED_CHEST_c2r", EventEffect.STD_LEAVE))),
+
+    STD_ECHO("lblRogueStdEv_ECHO_title", "lblRogueStdEv_ECHO_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_ECHO_c1", "lblRogueStdEv_ECHO_c1r", EventEffect.STD_ECHO_RECALL),
+            new EventChoice("lblRogueStdEv_ECHO_c2", "lblRogueStdEv_ECHO_c2r", EventEffect.STD_LEAVE))),
+
+    STD_FOUNTAIN("lblRogueStdEv_FOUNTAIN_title", "lblRogueStdEv_FOUNTAIN_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_FOUNTAIN_c1", "lblRogueStdEv_FOUNTAIN_c1r", EventEffect.STD_FOUNTAIN_PAY),
+            new EventChoice("lblRogueStdEv_FOUNTAIN_c2", "lblRogueStdEv_FOUNTAIN_c2r", EventEffect.STD_FOUNTAIN_DRINK))),
+
+    STD_CAMPFIRE("lblRogueStdEv_CAMPFIRE_title", "lblRogueStdEv_CAMPFIRE_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_CAMPFIRE_c1", "lblRogueStdEv_CAMPFIRE_c1r", EventEffect.STD_CAMPFIRE_REST),
+            new EventChoice("lblRogueStdEv_CAMPFIRE_c2", "lblRogueStdEv_CAMPFIRE_c2r", EventEffect.STD_CAMPFIRE_BURN))),
+
+    STD_PACT("lblRogueStdEv_PACT_title", "lblRogueStdEv_PACT_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_PACT_c1", "lblRogueStdEv_PACT_c1r", EventEffect.STD_PACT_ACCEPT),
+            new EventChoice("lblRogueStdEv_PACT_c2", "lblRogueStdEv_PACT_c2r", EventEffect.STD_LEAVE))),
+
+    STD_MERCHANT("lblRogueStdEv_MERCHANT_title", "lblRogueStdEv_MERCHANT_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_MERCHANT_c1", "lblRogueStdEv_MERCHANT_c1r", EventEffect.STD_MERCHANT_BUY),
+            new EventChoice("lblRogueStdEv_MERCHANT_c2", "lblRogueStdEv_MERCHANT_c2r", EventEffect.STD_LEAVE))),
+
+    STD_STATUE("lblRogueStdEv_STATUE_title", "lblRogueStdEv_STATUE_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_STATUE_c1", "lblRogueStdEv_STATUE_c1r", EventEffect.STD_STATUE_PRAY),
+            new EventChoice("lblRogueStdEv_STATUE_c2", "lblRogueStdEv_STATUE_c2r", EventEffect.STD_STATUE_LOOT))),
+
+    STD_TEACHER("lblRogueStdEv_TEACHER_title", "lblRogueStdEv_TEACHER_desc",
+        ImmutableList.of(
+            new EventChoice("lblRogueStdEv_TEACHER_c1", "lblRogueStdEv_TEACHER_c1r", EventEffect.STD_TEACHER_TRAIN),
+            new EventChoice("lblRogueStdEv_TEACHER_c2", "lblRogueStdEv_TEACHER_c2r", EventEffect.STD_LEAVE))),
+
     AFTER_DUSK("After Dusk",
         "Rain drives you into an isolated mansion after midnight. Claw marks score the doors along the upper hall, and something heavy paces inside the walls.",
         ImmutableList.of(
@@ -299,7 +351,13 @@ public enum RogueEvent {
                 EventEffect.NOTHING)
         ));
 
-    public record EventChoice(String label, String resultText, EventEffect effect) {}
+    public record EventChoice(String label, String resultText, EventEffect effect) {
+        @Override
+        public String label() { return EventEffect.stdText(label); }
+
+        @Override
+        public String resultText() { return EventEffect.stdText(resultText); }
+    }
 
     private final String displayName;
     private final String description;
@@ -311,15 +369,23 @@ public enum RogueEvent {
         this.choices = choices;
     }
 
-    public String getDisplayName() { return displayName; }
-    public String getRawDescription() { return description; }
+    public String getDisplayName() { return EventEffect.stdText(displayName); }
+    public String getRawDescription() { return EventEffect.stdText(description); }
     public String getDescription() { return TextHelper.stripPreviewMarkers(getRawDescription()); }
     public List<PreviewReference> getPreviewReferences() { return TextHelper.extractPreviewReferences(getRawDescription()); }
     public List<EventChoice> getChoices() { return choices; }
 
     /** Whether this event should appear in the event pool. Override for one-time events. */
-    public boolean isAvailable() { return true; }
+    public boolean isAvailable() { return !isStandardEvent(); }
+
+    /** The events of Rogue Planeswalker, which only its tower map holds. */
+    public boolean isStandardEvent() { return name().startsWith("STD_"); }
+
+    /** Whether the event may be drawn in the running mode: Rogue Planeswalker draws only its own. */
+    public boolean isAvailableFor(RogueRun run) {
+        return run != null && run.isStandard() ? isStandardEvent() : isAvailable();
+    }
 
     @Override
-    public String toString() { return displayName; }
+    public String toString() { return getDisplayName(); }
 }

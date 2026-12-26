@@ -2,12 +2,10 @@ package forge.gamemodes.rogue;
 
 import forge.ai.AITest;
 import forge.gamemodes.rogue.flow.RogueStart;
-import forge.gamemodes.rogue.path.NodePlanebound;
 import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathGenerator;
 import forge.gamemodes.rogue.path.RoguePathNode;
 import forge.localinstance.properties.ForgeConstants;
-import forge.util.MyRandom;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
@@ -88,31 +86,31 @@ public class RogueInterfaceTest extends AITest {
         }
     }
 
-    /** Walks a whole map: the header counts the battle ahead, and shops lead to the next battle. */
+    /** Climbs a whole tower: the header names the act and the floor of the stop ahead. */
     @Test
-    public void headerCountsTheNextBattleAlongTheWholeMap() {
+    public void headerCountsTheFloorAheadAlongTheWholeTower() {
         for (int seed = 0; seed < 10; seed++) {
-            MyRandom.getRandom().setSeed(seed);
             RogueStandard.setActive(true);
             RogueRun run = new RogueRun(standardDeck("ajani"));
-            RoguePathGenerator.generateRandomPath(run);
+            RoguePathGenerator.generateStandardPath(run, seed);
             RoguePath path = run.getPath();
-            assertEquals(path.countPlaneboundRowsUpTo(path.getMaxRow()), RogueStandard.BATTLES);
-
-            int won = 0;
+            int floors = path.getFloorsPerAct();
+            assertEquals(RogueStandard.progressText(run), RogueStandard.message("lblRogueStdProgressTower", 1, 1, floors));
+            RoguePathNode node = path.getNodesInRow(0).get(0);
             for (int row = 0; row <= path.getMaxRow(); row++) {
-                RoguePathNode node = path.getNodesInRow(row).get(0);
                 run.setCurrentNodeIndex(path.getNodes().indexOf(node));
-                assertEquals(RogueStandard.nextBattleNumber(run), won + 1, "seed " + seed + " row " + row);
-                if (node instanceof NodePlanebound) {
-                    node.setCompleted(true);
-                    won++;
-                    assertEquals(RogueStandard.nextBattleNumber(run), won + 1, "seed " + seed + " row " + row + " won");
+                String here = RogueStandard.message("lblRogueStdProgressTower", row / floors + 1, row % floors + 1, floors);
+                assertEquals(RogueStandard.progressText(run), here, "seed " + seed + " row " + row);
+                node.setCompleted(true);
+                if (row < path.getMaxRow()) {
+                    int next = row + 1;
+                    assertEquals(RogueStandard.progressText(run),
+                        RogueStandard.message("lblRogueStdProgressTower", next / floors + 1, next % floors + 1, floors));
+                    node = path.getReachableNodes(node).get(0);
                 }
             }
-            assertEquals(won, RogueStandard.BATTLES);
-            // after the last boss the header stays on battle 9
-            assertTrue(RogueStandard.progressText(run).contains("9"), RogueStandard.progressText(run));
+            // after the last boss the header stays on the top floor
+            assertEquals(RogueStandard.progressText(run), RogueStandard.message("lblRogueStdProgressTower", 3, floors, floors));
         }
     }
 

@@ -139,7 +139,8 @@ public class RogueInterfacePhase3Test extends AITest {
         assertTrue(caption.startsWith(RogueStandard.progressText(run)), caption);
         assertTrue(caption.contains(RogueStandard.message("lblRogueStdTypeBoss")), caption);
         assertTrue(caption.endsWith(" | Ajani vs Boss (0-0)"), caption);
-        assertTrue(caption.contains("9"), caption);
+        // the tower (26/12/2026): the last boss stands on the 12th floor of act 3
+        assertTrue(caption.contains("12"), caption);
     }
 
     @Test

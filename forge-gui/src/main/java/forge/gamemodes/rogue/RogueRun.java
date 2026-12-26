@@ -1009,7 +1009,7 @@ public class RogueRun {
     /** 1-based number of the Planebound battle at the current node (rows with Planebounds up to it). */
     public int getCurrentBattleNumber() {
         RoguePathNode node = getCurrentNode();
-        return path == null || node == null ? 1 : Math.max(1, path.countPlaneboundRowsUpTo(node.getRowIndex()));
+        return path == null || node == null ? 1 : Math.max(1, path.getDifficultyBattle(node.getRowIndex()));
     }
 
     private RogueRunEffect findRunEffect(String id) {

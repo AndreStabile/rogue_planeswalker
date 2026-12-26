@@ -242,6 +242,105 @@ public class RogueStandardSimulation extends AITest {
         System.out.println(report);
     }
 
+    /**
+     * Whole runs on the tower map (26/12/2026): the real generated map, climbed by a player who picks the next stop
+     * at random among those its climb allows, except that it goes to a rest when one is open and its Vigor is under
+     * half. Rests heal all the Vigor, shops buy boosters as in simulateRuns; events and treasures are walked past
+     * (their gains are not modeled, so this errs on the hard side).
+     */
+    @Test
+    public void simulateTowerRuns() {
+        int runs = Integer.getInteger("rogue.sim.towerruns", 0);
+        if (runs <= 0) {
+            return;
+        }
+        Random rnd = setUp();
+        StringBuilder report = new StringBuilder();
+        Map<String, int[]> byCharType = new TreeMap<>();
+        Map<String, int[]> runTotals = new TreeMap<>(); // runs, completed, battles won, vigor deaths, stops, rests, shops
+        Map<String, Integer> endedAct = new TreeMap<>();
+        for (RogueDeck c : characters()) {
+            ColorSet colors = deckColors(c.getStartDeck());
+            for (int r = 0; r < runs; r++) {
+                forge.gamemodes.rogue.RogueRun run = new forge.gamemodes.rogue.RogueRun(c);
+                forge.gamemodes.rogue.path.RoguePathGenerator.generateStandardPath(run, rnd.nextLong());
+                forge.gamemodes.rogue.path.RoguePath map = run.getPath();
+                Deck deck = RogueStandard.toMatchDeck(c.getStartDeck());
+                int maxVigor = 20;
+                int vigor = maxVigor;
+                int coins = RogueStandard.STARTING_COINS;
+                int won = 0;
+                int[] t = runTotals.computeIfAbsent(name(c), k -> new int[7]);
+                String end = "completed";
+                StringBuilder path = new StringBuilder();
+                List<forge.gamemodes.rogue.path.RoguePathNode> choices = new ArrayList<>(map.getNodesInRow(0));
+                forge.gamemodes.rogue.path.RoguePathNode node = null;
+                while (!choices.isEmpty()) {
+                    final int v = vigor;
+                    forge.gamemodes.rogue.path.RoguePathNode rest = choices.stream()
+                        .filter(n -> n instanceof forge.gamemodes.rogue.path.NodeSanctum && v * 2 < maxVigor)
+                        .findFirst().orElse(null);
+                    node = rest != null ? rest : choices.get(rnd.nextInt(choices.size()));
+                    t[4]++;
+                    if (node instanceof forge.gamemodes.rogue.path.NodePlanebound battle) {
+                        RoguePlanebound pb = battle.getRoguePlanebound();
+                        int number = map.getDifficultyBattle(node.getRowIndex());
+                        fillToMinimum(deck, colors, RogueStandard.minimumDeckSize(number));
+                        StandardCurse curse = battle.getBossCurse() == null ? null : StandardCurse.fromId(battle.getBossCurse());
+                        MatchResult m = play(c, deck, vigor, pb, curse, 0, rnd);
+                        count(byCharType, name(c) + " | " + pb.type(), m);
+                        count(byCharType, "ALL | " + pb.type(), m);
+                        path.append(String.format(" %s(%d)=%s", pb.type().name().charAt(0), vigor, m.outcome()));
+                        if (!m.won()) {
+                            end = "lost to " + pb.planeboundName() + " (" + pb.type() + ")";
+                            break;
+                        }
+                        won++;
+                        vigor -= RogueStandard.vigorLoss(RogueStandard.startingLife(vigor), m.heroLife());
+                        if (vigor <= 0) {
+                            end = "Vigor 0";
+                            t[3]++;
+                            break;
+                        }
+                        vigor = Math.min(maxVigor, vigor + RogueStandard.victoryHeal(pb.type()));
+                        coins += RogueStandard.victoryCoins(m.spells(), m.creatureTypes(), m.turns(),
+                            pb.type() == RoguePlaneboundType.BOSS);
+                        coins = steal(deck, colors, pb, coins, rnd, path);
+                    } else if (node instanceof forge.gamemodes.rogue.path.NodeSanctum) {
+                        t[5]++;
+                        vigor = maxVigor;
+                        path.append(" rest");
+                    } else if (node instanceof forge.gamemodes.rogue.path.NodeBazaar) {
+                        t[6]++;
+                        coins = shop(deck, colors, coins, rnd, path);
+                    } else {
+                        path.append(' ').append(node.getType().name().toLowerCase(Locale.ROOT));
+                    }
+                    List<Integer> trail = map.getTrail(node);
+                    List<forge.gamemodes.rogue.path.RoguePathNode> next = map.getNodesInRow(node.getRowIndex() + 1);
+                    choices = trail == null ? new ArrayList<>(next) : next.stream()
+                        .filter(n -> trail.contains(n.getColumnIndex())).collect(Collectors.toCollection(ArrayList::new));
+                }
+                t[0]++;
+                boolean completed = "completed".equals(end);
+                if (completed) t[1]++;
+                t[2] += won;
+                endedAct.merge(completed ? "completed" : "act " + (map.actOfRow(node.getRowIndex()) + 1)
+                    + " floor " + (map.floorOfRow(node.getRowIndex()) + 1), 1, Integer::sum);
+                report.append(String.format("ROGUE-SIM tower | %s | %s | battles won %d | Vigor %d | coins %d | deck %d |%s%n",
+                    name(c), end, won, Math.max(0, vigor), coins, deck.getMain().countAll(), path));
+            }
+        }
+        report.append("ROGUE-SIM tower summary: character | runs | completed | battles won | Vigor 0 | stops | rests | shops\n");
+        runTotals.forEach((k, t) -> report.append(String.format("ROGUE-SIM towerruns | %s | %d | %d (%.0f%%) | %.1f | %d | %.1f | %.1f | %.1f%n",
+            k, t[0], t[1], 100.0 * t[1] / t[0], t[2] / (double) t[0], t[3], t[4] / (double) t[0], t[5] / (double) t[0],
+            t[6] / (double) t[0])));
+        endedAct.forEach((k, n) -> report.append(String.format("ROGUE-SIM tower ended | %s | %d%n", k, n)));
+        byCharType.forEach((k, t) -> report.append(String.format("ROGUE-SIM tower in-run | %s | %d-%d-%d | %.0f%%%n",
+            k, t[0], t[1], t[2], 100.0 * t[0] / Math.max(1, t[0] + t[1] + t[2]))));
+        System.out.println(report);
+    }
+
     // ------------------------------------------------------------------ run policy of the simulated player
 
     /** Shop before the boss: up to the two boosters of the stock, keeping the best-ranked cards of the deck's colors. */

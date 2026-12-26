@@ -48,8 +48,11 @@ public interface RogueDecisions extends CardRewardHelper.RewardDialog {
             List<SanctumOption> options = new ArrayList<>();
             options.add(new SanctumOption(SanctumAction.HEAL, localizer.getMessage("lblRogueRest"), restDescription,
                 restEnabled, restDisabledReason, null));
-            options.add(new SanctumOption(SanctumAction.COOK, localizer.getMessage("lblRogueCook"),
-                localizer.getMessage("lblRogueCookDescription", "{{Item}}"), true, null, null));
+            if (run == null || !run.isStandard()) {
+                // Rogue Planeswalker has no food items, so its rests do not cook
+                options.add(new SanctumOption(SanctumAction.COOK, localizer.getMessage("lblRogueCook"),
+                    localizer.getMessage("lblRogueCookDescription", "{{Item}}"), true, null, null));
+            }
             options.add(new SanctumOption(SanctumAction.REFLECT, localizer.getMessage("lblRogueReflect"),
                 localizer.getMessage("lblRogueReflectDescription", "{{Removal Credits}}"), true, null, null));
             for (SanctumContext.SanctumChoice choice : context.extraChoices) {
@@ -62,7 +65,8 @@ public interface RogueDecisions extends CardRewardHelper.RewardDialog {
             return switch (answer.action()) {
                 case HEAL -> restEnabled;
                 case CUSTOM -> context.extraChoices.contains(answer.custom());
-                case COOK, REFLECT, SKIP -> true;
+                case COOK -> run == null || !run.isStandard();
+                case REFLECT, SKIP -> true;
             };
         }
     }

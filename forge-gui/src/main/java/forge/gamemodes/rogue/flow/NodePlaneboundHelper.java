@@ -47,7 +47,7 @@ class NodePlaneboundHelper {
 
         boolean standard = currentRun.isStandard();
         if (standard) {
-            int battle = currentRun.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
+            int battle = currentRun.getPath().getDifficultyBattle(node.getRowIndex());
             String problem = RogueStandard.validateDeck(currentRun, currentRun.getCurrentDeck(), battle);
             if (problem != null) {
                 flow.decisions().showMessage(
@@ -147,7 +147,7 @@ class NodePlaneboundHelper {
                 RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(planebound), ai);
             }
 
-            int planeboundRowCount = currentRun.getPath().countPlaneboundRowsUpTo(node.getRowIndex());
+            int planeboundRowCount = currentRun.getPath().getDifficultyBattle(node.getRowIndex());
             // Rogue Standard's base life comes from getPlaneboundLife too, so Hardened and Endless life bonuses apply
             ai.setStartingLife(node.getPlaneboundLife(planeboundRowCount));
 

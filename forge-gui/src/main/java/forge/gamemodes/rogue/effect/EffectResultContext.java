@@ -57,6 +57,8 @@ public class EffectResultContext {
 
     /** Optional replacement result text supplied by the effect itself. Null = use the effect result text. */
     public String resultTextOverride;
+    /** The relics a chest trigger offers, or null for the usual draw. */
+    public List<forge.gamemodes.rogue.effect.ChestEffect> chestChoices;
 
     public EffectResultContext() {
         removedCards = new ArrayList<>();

@@ -243,8 +243,7 @@ public class RogueWinLoseController {
         }
         String next = null;
         if (!currentRun.isRunComplete()) {
-            int battle = Math.min(RogueStandard.BATTLES, RogueStandard.nextBattleNumber(currentRun));
-            next = RogueStandard.message("lblRogueStdProgress", RogueStandard.actOf(battle), battle, RogueStandard.BATTLES);
+            next = RogueStandard.progressText(currentRun);
         }
         String opponent = node == null ? null : node.getRoguePlanebound().planeboundName();
         List<RogueSummaryLine> lines = RogueStandard.victorySummaryLines(opponent, type, vigorBefore, vigorAfterBattle,

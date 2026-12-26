@@ -34,7 +34,7 @@ class NodeEffectResultHelper {
                 yield NodeFlowOutcome.COMPLETE_NODE;
             }
             case PLANEBOUND -> handlePlaneboundTrigger(sourceNode, ctx);
-            case CHEST -> handleChestTrigger(sourceNode, currentRun);
+            case CHEST -> handleChestTrigger(sourceNode, currentRun, ctx);
             case SANCTUM -> {
                 sanctumHelper.resolveSanctum(currentRun, new NodeSanctum());
                 flow.completeSideNode(sourceNode);
@@ -48,8 +48,10 @@ class NodeEffectResultHelper {
         };
     }
 
-    private NodeFlowOutcome handleChestTrigger(RoguePathNode sourceNode, RogueRun currentRun) {
-        NodeFlowOutcome chestOutcome = chestHelper.resolveChest(currentRun, new NodeChest());
+    private NodeFlowOutcome handleChestTrigger(RoguePathNode sourceNode, RogueRun currentRun, EffectResultContext ctx) {
+        NodeChest chest = ctx.chestChoices != null && !ctx.chestChoices.isEmpty()
+            ? new NodeChest(ctx.chestChoices) : new NodeChest();
+        NodeFlowOutcome chestOutcome = chestHelper.resolveChest(currentRun, chest);
         if (chestOutcome == NodeFlowOutcome.COMPLETE_NODE) {
             flow.completeSideNode(sourceNode);
             return NodeFlowOutcome.NODE_ALREADY_COMPLETED;

@@ -246,7 +246,9 @@ function RunPage({ run, actions }: { run: RogueRunView; actions: Actions }) {
         {run.relics.length > 0 && <span class="rogue-chip relics" title={run.relics.join('\n')}>{t('lblWebRogueRelics', run.relics.length)}</span>}
       </div>
       {run.opponent && <p class="rogue-preview">{run.opponent}</p>}
-      <RogueMap run={run} select={i => actions.rogueSelect(i)} />
+      {run.floors > 0
+        ? <TowerMap run={run} select={i => actions.rogueSelect(i)} />
+        : <RogueMap run={run} select={i => actions.rogueSelect(i)} />}
       <div class="rogue-actions">
         <button class="primary rogue-cta" onClick={() => actions.rogueEnter()}>{run.enter}</button>
         <button disabled={!run.deck.editable} onClick={() => setEditing(true)}>{t('lblWebRogueEditDeck')}</button>
@@ -366,6 +368,94 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
     </div>
   );
 }
+
+const TOWER_COLUMNS = 7;
+const TOWER_COLUMN = 104;
+const TOWER_ROW = 92;
+const TOWER_LANDING = 84;
+const TOWER_SIDE = 90;
+const TOWER_TOP = 40;
+
+/**
+ * The Rogue Planeswalker tower (decided 26/12/2026): climbed from the bottom of the page to the top, one floor per row and
+ * one place per column, with a stone landing at the foot of each act and the mode's tower wall behind it.
+ */
+function TowerMap({ run, select }: { run: RogueRunView; select: (index: number) => void }) {
+  const floors = run.floors;
+  const lastRow = Math.max(0, ...run.nodes.map(n => n.row));
+  const lastAct = Math.floor(lastRow / floors);
+  const centerY = (row: number) => TOWER_TOP + (lastRow - row) * TOWER_ROW + (lastAct - Math.floor(row / floors)) * TOWER_LANDING
+    + TOWER_ROW / 2;
+  const width = TOWER_COLUMNS * TOWER_COLUMN + 2 * TOWER_SIDE;
+  const height = centerY(0) + TOWER_ROW / 2 + TOWER_LANDING;
+  const at = (node: RogueNodeView) => ({ x: TOWER_SIDE + node.column * TOWER_COLUMN + TOWER_COLUMN / 2, y: centerY(node.row) });
+  const current = run.nodes[run.current];
+  const rowSize = new Map<number, number>();
+  for (const node of run.nodes) rowSize.set(node.row, (rowSize.get(node.row) ?? 0) + 1);
+  // The climb opens on the stop ahead
+  useEffect(() => {
+    document.querySelector('.rogue-tower-node.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [run.current]);
+  const acts = Array.from({ length: lastAct + 1 }, (_, act) => act);
+  return (
+    <div class="rogue-tower" style={{ width: `${width}px`, height: `${height}px` }}>
+      {acts.map(act => (
+        <div key={act} class="rogue-tower-landing" style={{ top: `${centerY(act * floors) + TOWER_ROW / 2 + 22}px` }}>
+          <span>{t('lblRogueStdActLabel', act + 1)}</span>
+        </div>
+      ))}
+      <svg class="rogue-lines" viewBox={`0 0 ${width} ${height}`}>
+        {run.nodes.flatMap(node => {
+          // the boss leads to the whole floor above it: the landing says so, without lines across the act's name
+          if (rowSize.get(node.row) === 1 && node.row % floors === floors - 1) return [];
+          return node.next.map(to => {
+            const target = run.nodes[to];
+            if (!target) return null;
+            const a = at(node);
+            const b = at(target);
+            const walked = node.done && target.done;
+            const ahead = node.index === run.current && node.done;
+            return <line key={`${node.index}-${to}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+              class={ahead ? 'ahead' : walked ? 'lit' : 'dim'} />;
+          });
+        })}
+      </svg>
+      {run.nodes.map(node => {
+        const p = at(node);
+        const isCurrent = node.index === run.current;
+        const canPick = run.selectable.includes(node.index) && !isCurrent;
+        const cls = ['rogue-tower-node', node.kind, node.done ? 'done' : '', isCurrent ? 'current' : '', canPick ? 'pickable' : '',
+          node.hidden ? 'hidden' : ''].join(' ');
+        const name = node.name && !node.hidden ? node.name : t(TOWER_KINDS[node.kind] ?? 'lblRogueStdTowerKindBattle');
+        const tip = [name, node.life > 0 ? t('lblRogueStdTowerLife', node.life) : ''].filter(Boolean).join(' · ');
+        return (
+          <button key={node.index} class={cls} style={{ left: `${p.x}px`, top: `${p.y}px` }} disabled={!canPick}
+            onClick={() => canPick && select(node.index)} title={tip}>
+            <span class="rogue-tower-token">
+              {node.cardKey && !node.hidden
+                ? <span class="rogue-node-art" style={{ backgroundImage: `url("${artUrl(node.cardKey)}")` }} />
+                : <span class="rogue-tower-icon">{ICONS[node.kind] ?? '•'}</span>}
+              {node.done && <span class="rogue-tower-check">✓</span>}
+            </span>
+            <span class="rogue-tower-name">{name}</span>
+            {node.colors.length > 0 && (
+              <span class="rogue-node-colors" title={t('lblWebRogueOpponentColors')}>
+                {node.colors.map(c => <Pip key={c} letter={c} />)}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const TOWER_KINDS: Record<string, 'lblRogueStdTowerKindBattle' | 'lblRogueStdTowerKindElite' | 'lblRogueStdTowerKindBoss'
+  | 'lblRogueStdTowerKindEvent' | 'lblRogueStdTowerKindShop' | 'lblRogueStdTowerKindRest' | 'lblRogueStdTowerKindTreasure'> = {
+  battle: 'lblRogueStdTowerKindBattle', elite: 'lblRogueStdTowerKindElite', boss: 'lblRogueStdTowerKindBoss',
+  event: 'lblRogueStdTowerKindEvent', shop: 'lblRogueStdTowerKindShop', sanctum: 'lblRogueStdTowerKindRest',
+  chest: 'lblRogueStdTowerKindTreasure',
+};
 
 const ICONS: Record<string, string> = { shop: '⚖', chest: '⛁', event: '✦', sanctum: '✚', battle: '⚔', elite: '★', boss: '♛' };
 const KIND_NAMES: Record<string, 'lblWebRogueBattle' | 'lblWebRogueElite' | 'lblWebRogueBoss'> = {
