@@ -15,10 +15,11 @@ Nada para instalar: o Java ja vem na pasta "jre".
    cartas. Escolha "Download Now" (precisa de internet).
 4. Para o Forge com todos os modos (Construido, Draft, Missoes...), use
    "Forge completo.bat". Os dois usam os mesmos saves.
-5. Para jogar no navegador (Forge Web, beta do Forge oficial), use "Forge Web.bat".
-   Abre uma janelinha com o link: clique nele, ou abra-o no navegador.
-   No navegador da para jogar Construido, Draft e Selado contra a IA ou com
-   amigos. O Rogue Planeswalker ainda nao existe no navegador.
+5. Para jogar o Rogue Planeswalker no navegador, use "Jogar no navegador.bat".
+   O jogo roda neste PC e a pagina abre sozinha no navegador (se nao abrir,
+   clique no link da janelinha). Na pagina, escolha Rogue Planeswalker.
+   Feche a janelinha para sair. Se o Windows perguntar sobre a rede, pode
+   cancelar: isso so serve para jogar com amigos de outros PCs.
 
 Seus saves ficam em %APPDATA%\Forge. Para atualizar o jogo, troque esta pasta
 pela nova; os saves continuam.
@@ -26,4 +27,5 @@ pela nova; os saves continuam.
 O jogo usa ate 3 GB de memoria. Se o PC tiver pouca memoria e o jogo nao abrir,
 edite Jogar.bat e troque -Xmx3g por -Xmx2g (e abra por ele).
 
-Para o playtest: anote cada partida em playtest/partidas.csv (projeto Jogos).
+Jogo gratuito, de codigo aberto (GPLv3). Creditos, licencas e o endereco do
+codigo-fonte estao em CREDITOS-E-LICENCAS.txt.

@@ -39,6 +39,8 @@ jobs:
           cp forge-gui-web/target/forge-gui-web-*-jar-with-dependencies.jar "$D/jogo/forge-web.jar"
           # O Forge procura os recursos em res/, ao lado do jar
           cp -r forge-gui/res "$D/jogo/res"
+          # Dados do modo Aventura, que so o Forge de celular usa (ver ReleaseModules)
+          rm -r "$D/jogo/res/adventure"
           # A API da Adoptium passou a recusar (403) o download em 24/12/2026; o mesmo JRE sai das releases dela no GitHub
           if ! curl -fsSL -o jre.zip "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk"; then
             url=$(gh api repos/adoptium/temurin17-binaries/releases/latest \
@@ -49,15 +51,22 @@ jobs:
           unzip -q jre.zip -d jre-tmp
           mv jre-tmp/* "$D/jre"
           test -f "$D/jre/bin/javaw.exe"
-          cp windows/Jogar.bat windows/LEIA-ME.txt "windows/Forge completo.bat" "windows/Forge Web.bat" "$D/"
+          cp windows/Jogar.bat windows/LEIA-ME.txt "windows/Forge completo.bat" "windows/Jogar no navegador.bat" "$D/"
+          # Licencas, creditos e o endereco do codigo-fonte (GPLv3), e os botoes do aplicativo do itch.io
+          cp windows/CREDITOS-E-LICENCAS.txt windows/.itch.toml "$D/"
+          sed -i "s/@COMMIT@/$GITHUB_SHA/" "$D/CREDITOS-E-LICENCAS.txt"
+          cp LICENSE "$D/LICENSE.txt"
+          cp -r windows/licencas "$D/licencas"
+          cp docs/Credit-and-Thanks.md "$D/licencas/Forge-creditos.md"
           # O executavel do Rogue Planeswalker: abre direto no modo, com o visual proprio
           cp "forge-gui-desktop/target/Rogue Planeswalker.exe" "$D/"
           # O git guarda com LF; o Windows prefere CRLF
-          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt" "$D/Forge completo.bat" "$D/Forge Web.bat"
+          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt" "$D/Forge completo.bat" "$D/Jogar no navegador.bat" "$D/CREDITOS-E-LICENCAS.txt"
           du -sh "$D"
 
       - uses: actions/upload-artifact@v7
         with:
           name: RoguePlaneswalker-Windows
           path: pacote/
+          include-hidden-files: true
           retention-days: 14

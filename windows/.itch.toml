@@ -1,0 +1,18 @@
+# Botoes do aplicativo do itch.io (https://itch.io/docs/itch/integrating/manifest.html)
+[[actions]]
+name = "play"
+path = "Rogue Planeswalker.exe"
+
+[[actions]]
+name = "Play in the browser"
+path = "Jogar no navegador.bat"
+
+[actions.locales.pt-BR]
+name = "Jogar no navegador"
+
+[[actions]]
+name = "Credits and source code"
+path = "https://github.com/AndreStabile/rogue_planeswalker"
+
+[actions.locales.pt-BR]
+name = "Creditos e codigo-fonte"
