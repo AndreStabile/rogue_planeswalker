@@ -1,0 +1,6 @@
+Name:Rogue Relic - Chalice of Ages
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Command | Execute$ Trig | TriggerDescription$ At the beginning of your end step, you gain 4 life.
+SVar:Trig:DB$ GainLife | LifeAmount$ 4
+Oracle:At the beginning of your end step, you gain 4 life.

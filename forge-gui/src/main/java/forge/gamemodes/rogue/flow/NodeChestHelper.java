@@ -112,6 +112,9 @@ class NodeChestHelper {
     private List<ChestEffect> generateChestLootChoices(RogueRun currentRun,
                                                        List<ChestEffect> excludedChoices) {
         List<ChestEffect> chestEffects = ChestEffect.getAvailableEffects(currentRun, null);
+        // NeoForge's relics keep their rarity here too (boss relics from act 2, legendary ones never redrawn)
+        int act = forge.gamemodes.rogue.RogueNeoRelics.currentAct(currentRun);
+        chestEffects.removeIf(e -> !forge.gamemodes.rogue.RogueNeoRelics.offeredInAct(e, act));
         if (chestEffects.size() - excludedChoices.size() >= CHEST_LOOT_CHOICE_COUNT) {
             chestEffects.removeAll(excludedChoices);
         }

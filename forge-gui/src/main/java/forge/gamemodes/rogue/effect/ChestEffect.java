@@ -869,6 +869,674 @@ public enum ChestEffect implements RogueEffect {
     STD_RELIC_OMENPATH_TRAVELERS_PASS("std_relic_omenpath_travelers_pass", "Omenpath Traveler's Pass",
         "Shops offer one more booster.", EffectType.PERMANENT, null),
 
+    // Relics brought from NeoForge's Ascent mode (André, 26/12/2026): the cards are in res/rogue/cards/rogue_relic_neo_*,
+    // their rarity and color in res/rogue/ui/neo-relics.txt (RogueNeoRelics)
+    STD_RELIC_NEO_AEGIS_ETERNAL("std_relic_neo_aegis_eternal", "Aegis Eternal", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Aegis Eternal") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_ASCENDANT_GEODE("std_relic_neo_ascendant_geode", "Ascendant Geode", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Ascendant Geode") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_BANNER_OF_LEGIONS("std_relic_neo_banner_of_legions", "Banner of Legions", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Banner of Legions") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_BEHEMOTH_BESTIARY("std_relic_neo_behemoth_bestiary", "Behemoth Bestiary", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Behemoth Bestiary") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_BERSERKERS_MASK("std_relic_neo_berserkers_mask", "Berserker's Mask", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Berserker's Mask") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_BLOODSWORN_BLADE("std_relic_neo_bloodsworn_blade", "Bloodsworn Blade", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Bloodsworn Blade") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_BONE_RATTLE("std_relic_neo_bone_rattle", "Bone Rattle", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Bone Rattle") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_BULWARK_PAULDRON("std_relic_neo_bulwark_pauldron", "Bulwark Pauldron", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Bulwark Pauldron") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CANOPY_MANTLE("std_relic_neo_canopy_mantle", "Canopy Mantle", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Canopy Mantle") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CHALICE_OF_AGES("std_relic_neo_chalice_of_ages", "Chalice of Ages", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Chalice of Ages") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CHALICE_OF_WELCOME("std_relic_neo_chalice_of_welcome", "Chalice of Welcome", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Chalice of Welcome") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CHARNEL_MOUND("std_relic_neo_charnel_mound", "Charnel Mound", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Charnel Mound") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CHRONICLE_PAGE("std_relic_neo_chronicle_page", "Chronicle Page", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Chronicle Page") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_COFFERS_KEY("std_relic_neo_coffers_key", "Coffers Key", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Coffers Key") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_COPPER_RING("std_relic_neo_copper_ring", "Copper Ring", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Copper Ring") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CRACKED_LENS("std_relic_neo_cracked_lens", "Cracked Lens", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Cracked Lens") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CROWN_OF_ASCENT("std_relic_neo_crown_of_ascent", "Crown of Ascent", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Crown of Ascent") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_CROWN_OF_THE_ETERNAL("std_relic_neo_crown_of_the_eternal", "Crown of the Eternal", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Crown of the Eternal") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_DENIAL_CODEX("std_relic_neo_denial_codex", "Denial Codex", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Denial Codex") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_EARTHWAKER_RING("std_relic_neo_earthwaker_ring", "Earthwaker Ring", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Earthwaker Ring") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_ECHOING_CADENCE("std_relic_neo_echoing_cadence", "Echoing Cadence", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Echoing Cadence") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_EMBER_TOTEM("std_relic_neo_ember_totem", "Ember Totem", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Ember Totem") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_FIREBRAND_URN("std_relic_neo_firebrand_urn", "Firebrand Urn", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Firebrand Urn") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_FONT_OF_SOULS("std_relic_neo_font_of_souls", "Font of Souls", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Font of Souls") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_FORGEFATHERS_ANVIL("std_relic_neo_forgefathers_anvil", "Forgefather's Anvil", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Forgefather's Anvil") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_FROSTBOUND_HEART("std_relic_neo_frostbound_heart", "Frostbound Heart", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Frostbound Heart") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_GAMBLERS_DIE("std_relic_neo_gamblers_die", "Gambler's Die", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Gambler's Die") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_GHOULS_LANTERN("std_relic_neo_ghouls_lantern", "Ghoul's Lantern", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Ghoul's Lantern") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_GILDED_GEAR("std_relic_neo_gilded_gear", "Gilded Gear", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Gilded Gear") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_GLASS_WINGS("std_relic_neo_glass_wings", "Glass Wings", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Glass Wings") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_GRAVEBOUND_CENSER("std_relic_neo_gravebound_censer", "Gravebound Censer", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Gravebound Censer") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_GRAVECALLERS_TITHE("std_relic_neo_gravecallers_tithe", "Gravecaller's Tithe", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Gravecaller's Tithe") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_HEART_OF_THE_MOUNTAIN("std_relic_neo_heart_of_the_mountain", "Heart of the Mountain", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Heart of the Mountain") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_HERALDS_LAUREL("std_relic_neo_heralds_laurel", "Herald's Laurel", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Herald's Laurel") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_HOARDERS_CROWN("std_relic_neo_hoarders_crown", "Hoarder's Crown", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Hoarder's Crown") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_HOURGLASS_OF_KINGS("std_relic_neo_hourglass_of_kings", "Hourglass of Kings", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Hourglass of Kings") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_HUNGERING_SKULL("std_relic_neo_hungering_skull", "Hungering Skull", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Hungering Skull") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_HUNTERS_CHARM("std_relic_neo_hunters_charm", "Hunter's Charm", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Hunter's Charm") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_KINDLERS_FLINT("std_relic_neo_kindlers_flint", "Kindler's Flint", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Kindler's Flint") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_KINDLING_BLADE("std_relic_neo_kindling_blade", "Kindling Blade", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Kindling Blade") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_LEDGER_OF_MERCIES("std_relic_neo_ledger_of_mercies", "Ledger of Mercies", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Ledger of Mercies") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_LUCKY_COIN("std_relic_neo_lucky_coin", "Lucky Coin", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Lucky Coin") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_MIDNIGHT_OFFERING("std_relic_neo_midnight_offering", "Midnight Offering", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Midnight Offering") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_MINDWELL_CHARM("std_relic_neo_mindwell_charm", "Mindwell Charm", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Mindwell Charm") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_MIRRORWAKE_SHIELD("std_relic_neo_mirrorwake_shield", "Mirrorwake Shield", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Mirrorwake Shield") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_MOSSGROWN_SIGIL("std_relic_neo_mossgrown_sigil", "Mossgrown Sigil", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Mossgrown Sigil") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_MUSTER_HORN("std_relic_neo_muster_horn", "Muster Horn", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Muster Horn") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_ORACLE_LENS("std_relic_neo_oracle_lens", "Oracle Lens", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Oracle Lens") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_PATHFINDERS_MAP("std_relic_neo_pathfinders_map", "Pathfinder's Map", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Pathfinder's Map") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_PHOENIX_HEART("std_relic_neo_phoenix_heart", "Phoenix Heart", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Phoenix Heart") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_PILGRIMS_CHALICE("std_relic_neo_pilgrims_chalice", "Pilgrim's Chalice", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Pilgrim's Chalice") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_PILGRIMS_WARD("std_relic_neo_pilgrims_ward", "Pilgrim's Ward", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Pilgrim's Ward") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_PREDATORS_FANG("std_relic_neo_predators_fang", "Predator's Fang", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Predator's Fang") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_RECRUITERS_PENNANT("std_relic_neo_recruiters_pennant", "Recruiter's Pennant", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Recruiter's Pennant") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_RELENTLESS_TOTEM("std_relic_neo_relentless_totem", "Relentless Totem", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Relentless Totem") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_RELIQUARY_OF_DAWN("std_relic_neo_reliquary_of_dawn", "Reliquary of Dawn", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Reliquary of Dawn") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_ROOTSONG_HORN("std_relic_neo_rootsong_horn", "Rootsong Horn", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Rootsong Horn") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_ROTTING_HOURGLASS("std_relic_neo_rotting_hourglass", "Rotting Hourglass", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Rotting Hourglass") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_RUMMAGERS_TORCH("std_relic_neo_rummagers_torch", "Rummager's Torch", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Rummager's Torch") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_RUSTED_BUCKLER("std_relic_neo_rusted_buckler", "Rusted Buckler", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Rusted Buckler") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SCHOLARS_QUILL("std_relic_neo_scholars_quill", "Scholar's Quill", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Scholar's Quill") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SCOUTS_MAP("std_relic_neo_scouts_map", "Scout's Map", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Scout's Map") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SCRAPPERS_ANVIL("std_relic_neo_scrappers_anvil", "Scrapper's Anvil", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Scrapper's Anvil") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SERAPHS_ACCORD("std_relic_neo_seraphs_accord", "Seraph's Accord", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Seraph's Accord") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SERPENT_COIL("std_relic_neo_serpent_coil", "Serpent Coil", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Serpent Coil") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SHARPENED_FANG("std_relic_neo_sharpened_fang", "Sharpened Fang", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Sharpened Fang") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SHEPHERDS_LANTERN("std_relic_neo_shepherds_lantern", "Shepherd's Lantern", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Shepherd's Lantern") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SKYREEF_SHELL("std_relic_neo_skyreef_shell", "Skyreef Shell", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Skyreef Shell") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SMITHS_BLESSING("std_relic_neo_smiths_blessing", "Smith's Blessing", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Smith's Blessing") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SMOLDERING_VEIN("std_relic_neo_smoldering_vein", "Smoldering Vein", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Smoldering Vein") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_STAMPEDE_IDOL("std_relic_neo_stampede_idol", "Stampede Idol", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Stampede Idol") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_STANDARD_OF_KIN("std_relic_neo_standard_of_kin", "Standard of Kin", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Standard of Kin") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_STONEHEART_IDOL("std_relic_neo_stoneheart_idol", "Stoneheart Idol", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Stoneheart Idol") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SUNLIT_AEGIS("std_relic_neo_sunlit_aegis", "Sunlit Aegis", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Sunlit Aegis") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SWIFTFOOT_ANKLET("std_relic_neo_swiftfoot_anklet", "Swiftfoot Anklet", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Swiftfoot Anklet") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_SWINDLERS_MASK("std_relic_neo_swindlers_mask", "Swindler's Mask", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Swindler's Mask") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_TAUNTING_BANNER("std_relic_neo_taunting_banner", "Taunting Banner", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Taunting Banner") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_THE_INFINITE_TOME("std_relic_neo_the_infinite_tome", "The Infinite Tome", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - The Infinite Tome") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_THORNVEIL_CLOAK("std_relic_neo_thornveil_cloak", "Thornveil Cloak", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Thornveil Cloak") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_TIDAL_COMPASS("std_relic_neo_tidal_compass", "Tidal Compass", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Tidal Compass") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_TINKERS_GEAR("std_relic_neo_tinkers_gear", "Tinker's Gear", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Tinker's Gear") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_TITANS_GRASP("std_relic_neo_titans_grasp", "Titan's Grasp", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Titan's Grasp") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_TYRANTS_MIRROR("std_relic_neo_tyrants_mirror", "Tyrant's Mirror", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Tyrant's Mirror") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_UNBROKEN_SEAL("std_relic_neo_unbroken_seal", "Unbroken Seal", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Unbroken Seal") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_VANGUARDS_GAUNTLET("std_relic_neo_vanguards_gauntlet", "Vanguard's Gauntlet", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Vanguard's Gauntlet") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WANDERERS_COMPASS("std_relic_neo_wanderers_compass", "Wanderer's Compass", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Wanderer's Compass") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WARDEN_SEAL("std_relic_neo_warden_seal", "Warden's Seal", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Warden's Seal") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WARLORDS_STANDARD("std_relic_neo_warlords_standard", "Warlord's Standard", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Warlord's Standard") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WELLSPRING_STONE("std_relic_neo_wellspring_stone", "Wellspring Stone", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Wellspring Stone") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WHETSTONE_SIGIL("std_relic_neo_whetstone_sigil", "Whetstone Sigil", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Whetstone Sigil") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WHISPERING_DEBT("std_relic_neo_whispering_debt", "Whispering Debt", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Whispering Debt") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WIDOWS_TOLL("std_relic_neo_widows_toll", "Widow's Toll", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Widow's Toll") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WILDWOOD_COMPASS("std_relic_neo_wildwood_compass", "Wildwood Compass", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Wildwood Compass") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WINDRIDER_CLOAK("std_relic_neo_windrider_cloak", "Windrider Cloak", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Windrider Cloak") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+    STD_RELIC_NEO_WINGS_OF_THE_ASCENDED("std_relic_neo_wings_of_the_ascended", "Wings of the Ascended", TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT,
+        "Rogue Relic - Wings of the Ascended") {
+        @Override
+        public void onMatchStart(RegisteredPlayer human, RegisteredPlayer opponent, RogueRun run) {
+            addEffectCardToCommandZone(human);
+        }
+    },
+
     // Dark relics (GDD: strong benefit with a drawback; choose 1 of 3 after the first and second boss)
     STD_DARK_CROWN_OF_THE_SENGIR("std_dark_crown_of_the_sengir", "Crown of the Sengir",
         TRAIT_GAIN_DESCRIPTION, EffectType.PERMANENT, "Rogue Relic - Crown of the Sengir") {
@@ -1005,7 +1673,8 @@ public enum ChestEffect implements RogueEffect {
             if ((effectType == null || chestEffect.getEffectType() == effectType)
                 && !activeChestEffectIds.contains(chestEffect.getId())
                 && (run.isStandard() == chestEffect.isStandardRelic())
-                && !chestEffect.isDarkRelic()) {
+                && !chestEffect.isDarkRelic()
+                && forge.gamemodes.rogue.RogueNeoRelics.fitsDeck(chestEffect, run)) {
                 effects.add(chestEffect);
             }
         }

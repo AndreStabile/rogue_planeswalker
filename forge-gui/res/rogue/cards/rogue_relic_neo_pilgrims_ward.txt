@@ -1,0 +1,5 @@
+Name:Rogue Relic - Pilgrim's Ward
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ You | AddKeyword$ Hexproof | Description$ You have hexproof.
+Oracle:You have hexproof.

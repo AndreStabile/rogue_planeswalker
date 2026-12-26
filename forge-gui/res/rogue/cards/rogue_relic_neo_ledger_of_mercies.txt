@@ -1,0 +1,6 @@
+Name:Rogue Relic - Ledger of Mercies
+ManaCost:no cost
+Types:Trait
+T:Mode$ LifeGained | ValidPlayer$ You | TriggerZones$ Command | ActivationLimit$ 1 | Execute$ TrigDraw | TriggerDescription$ Whenever you gain life, draw a card. This ability triggers only once each turn.
+SVar:TrigDraw:DB$ Draw | NumCards$ 1
+Oracle:Whenever you gain life, draw a card. This ability triggers only once each turn.

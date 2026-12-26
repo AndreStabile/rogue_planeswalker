@@ -1,0 +1,5 @@
+Name:Rogue Relic - Aegis Eternal
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Indestructible | Description$ Creatures you control have indestructible.
+Oracle:Creatures you control have indestructible.

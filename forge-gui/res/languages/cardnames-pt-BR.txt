@@ -26033,3 +26033,99 @@ Rogue Booster - Avatar: The Last Airbender|Booster - Avatar: A Lenda de Aang|Boo
 Rogue Booster - Teenage Mutant Ninja Turtles|Booster - Tartarugas Ninja|Booster|Um Play Booster de Tartarugas Ninja (TMT). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
 Rogue Booster - Star Trek|Booster - Star Trek|Booster|Um Play Booster de Star Trek (TRK). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
 Rogue Booster - Wilds of Eldraine|Booster - Terras Selvagens de Eldraine|Booster|Um Play Booster de Terras Selvagens de Eldraine (WOE). Ao comprá-lo, abra-o e coloque no seu deck as cartas que quiser.
+Rogue Relic - Aegis Eternal|Relíquia - Égide Eterna|Relíquia|As criaturas que você controla têm indestrutível.
+Rogue Relic - Ascendant Geode|Relíquia - Geodo Ascendente|Relíquia|No início da sua fase principal pré-combate, adicione {C}{C}.
+Rogue Relic - Banner of Legions|Relíquia - Estandarte das Legiões|Relíquia|Toda vez que uma criatura que você controla entrar, coloque um marcador +1/+1 nela.
+Rogue Relic - Behemoth Bestiary|Relíquia - Bestiário do Colosso|Relíquia|Toda vez que uma criatura que você controla entrar, se ela tiver poder maior que o de cada outra criatura no campo de batalha, compre um card.
+Rogue Relic - Berserker's Mask|Relíquia - Máscara do Berserker|Relíquia|As criaturas que você controla recebem +2/+0 e têm ameaçar.
+Rogue Relic - Bloodsworn Blade|Relíquia - Lâmina do Pacto de Sangue|Relíquia|As criaturas que você controla recebem +3/+3. No início da sua manutenção, você perde 1 ponto de vida.
+Rogue Relic - Bone Rattle|Relíquia - Chocalho de Ossos|Relíquia|Toda vez que uma criatura que você controla morrer, cada oponente perde 1 ponto de vida. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Bulwark Pauldron|Relíquia - Ombreira do Baluarte|Relíquia|Cada criatura que você controla pode bloquear uma criatura adicional.
+Rogue Relic - Canopy Mantle|Relíquia - Manto da Copa|Relíquia|As criaturas que você controla recebem +0/+2 e têm alcance.
+Rogue Relic - Chalice of Ages|Relíquia - Cálice das Eras|Relíquia|No início da sua etapa final, você ganha 4 pontos de vida.
+Rogue Relic - Chalice of Welcome|Relíquia - Cálice das Boas-Vindas|Relíquia|Toda vez que uma criatura que você controla entrar, você ganha 1 ponto de vida. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Charnel Mound|Relíquia - Monte Ossuário|Relíquia|No início da sua etapa final, se houver sete ou mais cards no seu cemitério, crie uma ficha de criatura Zumbi preta 2/2.
+Rogue Relic - Chronicle Page|Relíquia - Página da Crônica|Relíquia|No início da sua manutenção, vidência 2.
+Rogue Relic - Coffers Key|Relíquia - Chave dos Cofres|Relíquia|Enquanto você controlar quatro ou mais Pântanos, toda vez que você virar um Pântano para gerar mana, adicione {B} adicional.
+Rogue Relic - Copper Ring|Relíquia - Anel de Cobre|Relíquia|No início da sua fase principal pré-combate, adicione {C}.
+Rogue Relic - Cracked Lens|Relíquia - Lente Rachada|Relíquia|Toda vez que você embaralhar seu grimório, vidência 1.
+Rogue Relic - Crown of Ascent|Relíquia - Coroa da Ascensão|Relíquia|As criaturas que você controla recebem +2/+2.
+Rogue Relic - Crown of the Eternal|Relíquia - Coroa do Eterno|Relíquia|As criaturas que você controla recebem +3/+3.
+Rogue Relic - Denial Codex|Relíquia - Códice da Negação|Relíquia|Toda vez que uma mágica ou habilidade que você controla anular uma mágica, compre um card e depois descarte um card.
+Rogue Relic - Earthwaker Ring|Relíquia - Anel Desperta-Terra|Relíquia|No início do combate no seu turno, o terreno alvo que você controla se torna uma criatura com ímpeto até o final do turno, com "O poder e a resistência desta criatura são iguais ao número de terrenos que você controla." Ele continua sendo um terreno.
+Rogue Relic - Echoing Cadence|Relíquia - Cadência Ecoante|Relíquia|A segunda mágica que você conjura a cada turno custa {1} a menos para ser conjurada.
+Rogue Relic - Ember Totem|Relíquia - Totem de Brasa|Relíquia|As criaturas que você controla recebem +1/+0 e têm atropelar.
+Rogue Relic - Firebrand Urn|Relíquia - Urna Tição|Relíquia|Toda vez que uma criatura que você controla morrer, a Urna Tição causa 1 ponto de dano a qualquer alvo.
+Rogue Relic - Font of Souls|Relíquia - Fonte das Almas|Relíquia|Toda vez que uma criatura que você controla morrer, compre um card.
+Rogue Relic - Forgefather's Anvil|Relíquia - Bigorna do Pai da Forja|Relíquia|No início da partida, procure um card de Equipamento no seu grimório, coloque-o no campo de batalha e depois embaralhe.
+Rogue Relic - Frostbound Heart|Relíquia - Coração Congelado|Relíquia|Toda vez que uma criatura que um oponente controla entrar, coloque um marcador de atordoamento nela.
+Rogue Relic - Gambler's Die|Relíquia - Dado do Apostador|Relíquia|No início da sua manutenção, jogue uma moeda. Se você ganhar, compre um card. Se perder, descarte um card.
+Rogue Relic - Ghoul's Lantern|Relíquia - Lanterna do Carniçal|Relíquia|No início da sua etapa final, se uma criatura morreu neste turno, devolva o card de criatura alvo com valor de mana 2 ou menos do seu cemitério para a sua mão.
+Rogue Relic - Gilded Gear|Relíquia - Engrenagem Dourada|Relíquia|No início da sua etapa final, prolifere. (Escolha qualquer número de permanentes e/ou jogadores e dê a cada um outro marcador de cada tipo que já esteja lá.)
+Rogue Relic - Glass Wings|Relíquia - Asas de Vidro|Relíquia|As criaturas que você controla recebem +2/+2. Toda vez que uma criatura que você controla morrer, você perde 1 ponto de vida.
+Rogue Relic - Gravebound Censer|Relíquia - Incensário Sepulcral|Relíquia|No início da sua etapa final, devolva um card de permanente com valor de mana 3 ou menos do seu cemitério para o campo de batalha.
+Rogue Relic - Gravecaller's Tithe|Relíquia - Dízimo do Invocador de Túmulos|Relíquia|Toda vez que uma criatura que um oponente controla morrer, você ganha 1 ponto de vida. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Heart of the Mountain|Relíquia - Coração da Montanha|Relíquia|No início da sua fase principal pré-combate, adicione {C}{C}{C}.
+Rogue Relic - Herald's Laurel|Relíquia - Louro do Arauto|Relíquia|As criaturas que você controla têm renome 1.
+Rogue Relic - Hoarder's Crown|Relíquia - Coroa do Acumulador|Relíquia|Você não tem tamanho máximo de mão.
+Rogue Relic - Hourglass of Kings|Relíquia - Ampulheta dos Reis|Relíquia|No início da sua primeira manutenção, compre três cards.
+Rogue Relic - Hungering Skull|Relíquia - Crânio Faminto|Relíquia|No início da sua manutenção, você compra um card e perde 1 ponto de vida.
+Rogue Relic - Hunter's Charm|Relíquia - Amuleto do Caçador|Relíquia|As criaturas que você controla recebem +0/+2.
+Rogue Relic - Kindler's Flint|Relíquia - Pederneira do Incendiário|Relíquia|Toda vez que você conjurar uma mágica instantânea ou feitiço, a Pederneira do Incendiário causa 1 ponto de dano a cada oponente. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Kindling Blade|Relíquia - Lâmina Incandescente|Relíquia|Se uma fonte que você controla for causar dano a um oponente ou a uma permanente que um oponente controla, em vez disso ela causa esse dano mais 1.
+Rogue Relic - Ledger of Mercies|Relíquia - Livro das Misericórdias|Relíquia|Toda vez que você ganhar vida, compre um card. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Lucky Coin|Relíquia - Moeda da Sorte|Relíquia|No início da sua primeira manutenção, você ganha 4 pontos de vida.
+Rogue Relic - Midnight Offering|Relíquia - Oferenda da Meia-Noite|Relíquia|No início da sua primeira fase principal pré-combate, adicione {B}{B}{B}.
+Rogue Relic - Mindwell Charm|Relíquia - Amuleto do Poço da Mente|Relíquia|Toda vez que você comprar um card, exceto o primeiro que você compra em cada etapa de compra, coloque um marcador +1/+1 na criatura alvo que você controla.
+Rogue Relic - Mirrorwake Shield|Relíquia - Escudo Desperta-Espelho|Relíquia|No início da sua manutenção, crie uma ficha que é uma cópia da permanente alvo que não seja terreno.
+Rogue Relic - Mossgrown Sigil|Relíquia - Sigilo Musgoso|Relíquia|Toda vez que uma criatura que você controla entrar, coloque um marcador +1/+1 nela. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Muster Horn|Relíquia - Trompa da Convocação|Relíquia|Toda vez que você atacar com duas ou mais criaturas que não sejam fichas, compre um card. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Oracle Lens|Relíquia - Lente do Oráculo|Relíquia|No início da sua primeira manutenção, compre dois cards.
+Rogue Relic - Pathfinder's Map|Relíquia - Mapa do Desbravador|Relíquia|Você pode jogar um terreno adicional em cada um dos seus turnos.
+Rogue Relic - Phoenix Heart|Relíquia - Coração da Fênix|Relíquia|No início da sua etapa final, você ganha 3 pontos de vida.
+Rogue Relic - Pilgrim's Chalice|Relíquia - Cálice do Peregrino|Relíquia|No início da sua manutenção, você ganha 1 ponto de vida.
+Rogue Relic - Pilgrim's Ward|Relíquia - Proteção do Peregrino|Relíquia|Você tem resistência a magia.
+Rogue Relic - Predator's Fang|Relíquia - Presa do Predador|Relíquia|No início da sua manutenção, você pode fazer com que a criatura alvo que você controla lute com a criatura alvo que você não controla.
+Rogue Relic - Recruiter's Pennant|Relíquia - Flâmula do Recrutador|Relíquia|Você começa a partida com uma ficha de criatura Humano branca 1/1 no campo de batalha.
+Rogue Relic - Relentless Totem|Relíquia - Totem Implacável|Relíquia|Toda vez que você atacar, se for a primeira fase de combate do turno, há uma fase de combate adicional depois desta, seguida de uma fase principal adicional.
+Rogue Relic - Reliquary of Dawn|Relíquia - Relicário da Aurora|Relíquia|No início da sua etapa final, se você ganhou 3 ou mais pontos de vida neste turno, crie uma ficha de criatura Humano branca 1/1.
+Rogue Relic - Rootsong Horn|Relíquia - Trompa do Canto das Raízes|Relíquia|Toda vez que um terreno que você controla entrar, você ganha 1 ponto de vida.
+Rogue Relic - Rotting Hourglass|Relíquia - Ampulheta Pútrida|Relíquia|No início da sua manutenção, cada oponente tritura um card.
+Rogue Relic - Rummager's Torch|Relíquia - Tocha do Vasculhador|Relíquia|Toda vez que você atacar, você pode descartar um card. Se fizer isso, compre um card.
+Rogue Relic - Rusted Buckler|Relíquia - Broquel Enferrujado|Relíquia|No início da sua etapa final, se você não controlar criaturas, você ganha 2 pontos de vida.
+Rogue Relic - Scholar's Quill|Relíquia - Pena do Erudito|Relíquia|Quando você conjurar sua primeira mágica instantânea ou feitiço em cada batalha, compre um card. (Depois esta relíquia fica exilada até a sua próxima batalha.)
+Rogue Relic - Scout's Map|Relíquia - Mapa do Batedor|Relíquia|No início da sua manutenção, vidência 1.
+Rogue Relic - Scrapper's Anvil|Relíquia - Bigorna do Sucateiro|Relíquia|No início da sua manutenção, você pode destruir o artefato alvo.
+Rogue Relic - Seraph's Accord|Relíquia - Pacto do Serafim|Relíquia|No início da sua etapa final, se você ganhou 4 ou mais pontos de vida neste turno, crie uma ficha de criatura Anjo branca 4/4 com voar.
+Rogue Relic - Serpent Coil|Relíquia - Espiral da Serpente|Relíquia|As criaturas que você controla têm toque mortífero.
+Rogue Relic - Sharpened Fang|Relíquia - Presa Afiada|Relíquia|As criaturas que você controla recebem +1/+0.
+Rogue Relic - Shepherd's Lantern|Relíquia - Lanterna do Pastor|Relíquia|No início da sua etapa final, você pode exilar a permanente alvo que você controla e depois devolvê-la ao campo de batalha sob o controle de seu dono.
+Rogue Relic - Skyreef Shell|Relíquia - Concha do Recife Celeste|Relíquia|As criaturas com voar que você controla recebem +1/+0.
+Rogue Relic - Smith's Blessing|Relíquia - Bênção do Ferreiro|Relíquia|As criaturas que você controla recebem +1/+1.
+Rogue Relic - Smoldering Vein|Relíquia - Veio Fumegante|Relíquia|Toda vez que você jogar um terreno, adicione {R}.
+Rogue Relic - Stampede Idol|Relíquia - Ídolo da Debandada|Relíquia|As criaturas que você controla têm atropelar.
+Rogue Relic - Standard of Kin|Relíquia - Estandarte dos Parentes|Relíquia|Cada criatura que você controla recebe +1/+1 para cada outra criatura que você controla que compartilhe um tipo de criatura com ela.
+Rogue Relic - Stoneheart Idol|Relíquia - Ídolo Coração de Pedra|Relíquia|As criaturas que você controla recebem +0/+3.
+Rogue Relic - Sunlit Aegis|Relíquia - Égide Ensolarada|Relíquia|As criaturas que você controla têm vínculo com a vida.
+Rogue Relic - Swiftfoot Anklet|Relíquia - Tornozeleira Pés-Ligeiros|Relíquia|As criaturas que você controla têm ímpeto.
+Rogue Relic - Swindler's Mask|Relíquia - Máscara do Trapaceiro|Relíquia|No início da sua etapa final, você pode trocar o controle de duas permanentes alvo que não sejam terrenos e compartilhem um tipo de card.
+Rogue Relic - Taunting Banner|Relíquia - Estandarte da Provocação|Relíquia|As criaturas que você controla têm atropelar e devem ser bloqueadas se possível.
+Rogue Relic - The Infinite Tome|Relíquia - O Tomo Infinito|Relíquia|No início da sua manutenção, compre um card.
+Rogue Relic - Thornveil Cloak|Relíquia - Capa Véu de Espinhos|Relíquia|As criaturas que você controla têm resistência a magia.
+Rogue Relic - Tidal Compass|Relíquia - Bússola das Marés|Relíquia|Toda vez que você conjurar uma mágica da sua mão, vire ou desvire a permanente alvo.
+Rogue Relic - Tinker's Gear|Relíquia - Engrenagem do Inventor|Relíquia|As mágicas de artefato que você conjura custam {1} a menos para serem conjuradas.
+Rogue Relic - Titan's Grasp|Relíquia - Garra do Titã|Relíquia|As criaturas que você controla têm atropelar e ímpeto.
+Rogue Relic - Tyrant's Mirror|Relíquia - Espelho do Tirano|Relíquia|No início da sua manutenção, o oponente alvo revela a mão. Você escolhe um card dela. Aquele jogador descarta aquele card.
+Rogue Relic - Unbroken Seal|Relíquia - Selo Inquebrável|Relíquia|As mágicas de criatura que você controla não podem ser anuladas.
+Rogue Relic - Vanguard's Gauntlet|Relíquia - Manopla da Vanguarda|Relíquia|As criaturas atacantes que você controla têm iniciativa.
+Rogue Relic - Wanderer's Compass|Relíquia - Bússola do Andarilho|Relíquia|No início da sua primeira manutenção, compre um card.
+Rogue Relic - Warden's Seal|Relíquia - Selo do Guardião|Relíquia|No início da sua manutenção, você ganha 2 pontos de vida.
+Rogue Relic - Warlord's Standard|Relíquia - Estandarte do Senhor da Guerra|Relíquia|As criaturas que você controla recebem +2/+1 e têm ímpeto.
+Rogue Relic - Wellspring Stone|Relíquia - Pedra da Nascente|Relíquia|No início da sua fase principal pré-combate, adicione {C}.
+Rogue Relic - Whetstone Sigil|Relíquia - Sigilo da Pedra de Amolar|Relíquia|As criaturas que você controla têm vigilância.
+Rogue Relic - Whispering Debt|Relíquia - Dívida Sussurrante|Relíquia|Toda vez que um oponente comprar um card, ele perde 1 ponto de vida.
+Rogue Relic - Widow's Toll|Relíquia - Dobre da Viúva|Relíquia|Toda vez que uma criatura que um oponente controla morrer, aquele jogador descarta um card. Esta habilidade só é desencadeada uma vez por turno.
+Rogue Relic - Wildwood Compass|Relíquia - Bússola da Mata Selvagem|Relíquia|No início da partida, procure um card de Floresta no seu grimório, coloque-o no campo de batalha virado e depois embaralhe.
+Rogue Relic - Windrider Cloak|Relíquia - Capa do Cavaleiro dos Ventos|Relíquia|As criaturas que você controla têm voar e vigilância.
+Rogue Relic - Wings of the Ascended|Relíquia - Asas dos Ascendidos|Relíquia|As criaturas que você controla têm voar, atropelar e ímpeto.
+Rogue Path - Your Own Path|Caminho - Fazer meu caminho|Caminho|Você escolheu seu próprio caminho: um deck do tema que escolheu e uma relíquia aleatória.

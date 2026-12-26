@@ -1,0 +1,6 @@
+Name:Rogue Relic - Wanderer's Compass
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | CheckSVar$ Count$YourTurns | SVarCompare$ EQ1 | Execute$ TrigDraw | TriggerDescription$ At the beginning of your first upkeep, draw a card.
+SVar:TrigDraw:DB$ Draw | NumCards$ 1
+Oracle:At the beginning of your first upkeep, draw a card.

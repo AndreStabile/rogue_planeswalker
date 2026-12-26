@@ -1,0 +1,5 @@
+Name:Rogue Relic - Sunlit Aegis
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Lifelink | Description$ Creatures you control have lifelink.
+Oracle:Creatures you control have lifelink.

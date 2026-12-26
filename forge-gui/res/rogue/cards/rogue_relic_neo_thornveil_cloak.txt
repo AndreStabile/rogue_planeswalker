@@ -1,0 +1,5 @@
+Name:Rogue Relic - Thornveil Cloak
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Hexproof | Description$ Creatures you control have hexproof.
+Oracle:Creatures you control have hexproof.

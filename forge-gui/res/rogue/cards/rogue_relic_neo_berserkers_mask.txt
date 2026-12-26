@@ -1,0 +1,5 @@
+Name:Rogue Relic - Berserker's Mask
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddPower$ 2 | AddKeyword$ Menace | Description$ Creatures you control get +2/+0 and have menace.
+Oracle:Creatures you control get +2/+0 and have menace.

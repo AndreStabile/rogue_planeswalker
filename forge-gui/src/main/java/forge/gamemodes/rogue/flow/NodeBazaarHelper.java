@@ -129,8 +129,10 @@ public class NodeBazaarHelper {
         }
         // Relics the run does not have (dark relics are never sold)
         List<ChestEffect> relics = new ArrayList<>();
+        int act = forge.gamemodes.rogue.RogueNeoRelics.currentAct(run);
         for (ChestEffect relic : ChestEffect.getAvailableEffects(run, null)) {
-            if (relic.isStandardRelic() && !relic.isDarkRelic() && RogueStandard.relicCard(relic) != null) {
+            if (relic.isStandardRelic() && !relic.isDarkRelic() && RogueStandard.relicCard(relic) != null
+                && forge.gamemodes.rogue.RogueNeoRelics.offeredInAct(relic, act)) {
                 relics.add(relic);
             }
         }

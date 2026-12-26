@@ -221,7 +221,15 @@ public enum CSubmenuRogueStart implements ICDoc {
     // Clear existing commander panels
     view.getCommanderCarouselPanel().clear();
 
-    for (RogueDeck deck : RogueStart.roster(experimental)) {
+    List<RogueDeck> roster = new java.util.ArrayList<>(RogueStart.roster(experimental));
+    // Rogue Planeswalker (André, 26/12/2026): a sixth choice, "make my own path", after the five planeswalkers
+    if (!roster.isEmpty() && roster.stream().allMatch(RogueDeck::isStandard)) {
+      RogueDeck ownPath = forge.gamemodes.rogue.RogueOwnPath.placeholder();
+      if (ownPath != null) {
+        roster.add(ownPath);
+      }
+    }
+    for (RogueDeck deck : roster) {
       CommanderCardPanel cardPanel = new CommanderCardPanel(deck, view);
       cardPanel.setSelectionCallback(this::onCommanderSelected);
       view.getCommanderCarouselPanel().addCommanderPanel(cardPanel);
@@ -544,12 +552,21 @@ public enum CSubmenuRogueStart implements ICDoc {
       return;
     }
     RogueStart start = selectedStart();
+    if (forge.gamemodes.rogue.RogueOwnPath.isPlaceholder(selectedDeck)) {
+      // "make my own path": the theme is picked first, then the run starts with the deck built from it
+      RogueDeck own = RogueThemePicker.pick(view.getCommanderCarouselPanel());
+      if (own == null) {
+        return;
+      }
+      start = new RogueStart(own, false, EnumSet.noneOf(CustomRunModification.class), 0);
+    }
     RogueFlow flow = CSubmenuRogueMap.SINGLETON_INSTANCE.getFlow();
     startingRun = true;
     updateStartButtonState();
+    final RogueStart chosen = start;
     FThreads.invokeInBackgroundThread(() -> {
       try {
-        flow.begin(start);
+        flow.begin(chosen);
       } catch (RuntimeException e) {
         Logger.error(e, "Could not start Rogue Commander run");
         FThreads.invokeInEdtLater(() -> FOptionPane.showErrorDialog(

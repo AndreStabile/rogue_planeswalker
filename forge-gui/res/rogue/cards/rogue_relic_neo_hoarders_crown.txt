@@ -1,0 +1,5 @@
+Name:Rogue Relic - Hoarder's Crown
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ You | SetMaxHandSize$ Unlimited | Description$ You have no maximum hand size.
+Oracle:You have no maximum hand size.

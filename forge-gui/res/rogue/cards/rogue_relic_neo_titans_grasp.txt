@@ -1,0 +1,5 @@
+Name:Rogue Relic - Titan's Grasp
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Trample & Haste | Description$ Creatures you control have trample and haste.
+Oracle:Creatures you control have trample and haste.

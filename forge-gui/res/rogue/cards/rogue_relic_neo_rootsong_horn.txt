@@ -1,0 +1,6 @@
+Name:Rogue Relic - Rootsong Horn
+ManaCost:no cost
+Types:Trait
+T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Land.YouCtrl | TriggerZones$ Command | Execute$ TrigGainLife | TriggerDescription$ Whenever a land you control enters, you gain 1 life.
+SVar:TrigGainLife:DB$ GainLife | Defined$ You | LifeAmount$ 1
+Oracle:Whenever a land you control enters, you gain 1 life.

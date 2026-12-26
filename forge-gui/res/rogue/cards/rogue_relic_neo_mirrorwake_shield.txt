@@ -1,0 +1,6 @@
+Name:Rogue Relic - Mirrorwake Shield
+ManaCost:no cost
+Types:Trait
+T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | TriggerZones$ Command | Execute$ TrigCopy | TriggerDescription$ At the beginning of your upkeep, create a token that's a copy of target nonland permanent.
+SVar:TrigCopy:DB$ CopyPermanent | ValidTgts$ Permanent.nonLand | TgtPrompt$ Select target nonland permanent
+Oracle:At the beginning of your upkeep, create a token that's a copy of target nonland permanent.

@@ -422,7 +422,7 @@ public class RogueStandardActsTest extends AITest {
             assertTrue(translated.contains(m.group(1).trim()), "pt-BR translation for " + m.group(1));
             count++;
         }
-        assertEquals(count, 48 + 15 + 20);
+        assertEquals(count, 48 + 15 + 20 + 95);                  // + 95 relics from NeoForge (26/12/2026)
     }
 
     @Test

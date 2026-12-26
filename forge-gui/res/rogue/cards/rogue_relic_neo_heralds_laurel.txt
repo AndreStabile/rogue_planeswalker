@@ -1,0 +1,5 @@
+Name:Rogue Relic - Herald's Laurel
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Renown:1 | Description$ Creatures you control have renown 1.
+Oracle:Creatures you control have renown 1.

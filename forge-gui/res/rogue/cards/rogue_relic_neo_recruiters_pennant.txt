@@ -1,0 +1,6 @@
+Name:Rogue Relic - Recruiter's Pennant
+ManaCost:no cost
+Types:Trait
+T:Mode$ NewGame | TriggerZones$ Command | Execute$ TrigToken | Static$ True | TriggerDescription$ You begin the game with a 1/1 white Human creature token on the battlefield.
+SVar:TrigToken:DB$ Token | TokenScript$ w_1_1_human | TokenOwner$ You
+Oracle:You begin the game with a 1/1 white Human creature token on the battlefield.

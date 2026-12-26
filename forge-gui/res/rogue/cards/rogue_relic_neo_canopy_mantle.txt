@@ -1,0 +1,5 @@
+Name:Rogue Relic - Canopy Mantle
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddToughness$ 2 | AddKeyword$ Reach | Description$ Creatures you control get +0/+2 and have reach.
+Oracle:Creatures you control get +0/+2 and have reach.

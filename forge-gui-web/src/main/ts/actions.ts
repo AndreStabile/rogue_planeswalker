@@ -64,6 +64,9 @@ export interface PageActions {
   rogueOpen(): void;
   rogueLeave(): void;
   rogueStart(character: number): void;
+  /** "Make my own path": asks for the themes a deck of these colors can have (a rogueThemes answers), and starts a run with one. */
+  rogueThemes(colors: string): void;
+  rogueStartPath(theme: string, colors: string): void;
   rogueSelect(node: number): void;
   rogueEnter(): void;
   rogueAbandon(): void;
@@ -225,6 +228,8 @@ export function createActions(send: Send): PageActions {
     rogueOpen: () => send({ t: 'rogueOpen' }),
     rogueLeave: () => send({ t: 'rogueLeave' }),
     rogueStart: character => send({ t: 'rogueStart', character }),
+    rogueThemes: colors => send({ t: 'rogueThemes', colors }),
+    rogueStartPath: (theme, colors) => send({ t: 'rogueStartPath', theme, colors }),
     rogueSelect: node => send({ t: 'rogueSelect', node }),
     rogueEnter: () => send({ t: 'rogueEnter' }),
     rogueAbandon: () => send({ t: 'rogueAbandon' }),

@@ -348,6 +348,10 @@ public final class RogueStandard {
         Map.entry("std_relic_quandrix_reduction_primer", 95), Map.entry("std_relic_omenpath_travelers_pass", 60));
 
     public static int relicPrice(String relicId) {
+        RogueNeoRelics.Entry neo = RogueNeoRelics.entry(relicId);
+        if (neo != null) {
+            return RogueNeoRelics.price(neo.rarity());
+        }
         return RELIC_PRICES.getOrDefault(relicId, 100);
     }
 
@@ -479,7 +483,16 @@ public final class RogueStandard {
     public static int countMain(Deck deck) {
         int total = deck.getMain().countAll();
         CardPool commanders = deck.get(DeckSection.Commander);
-        return commanders == null ? total : total + commanders.countAll();
+        if (commanders == null) {
+            return total;
+        }
+        for (java.util.Map.Entry<PaperCard, Integer> e : commanders) {
+            // "make my own path" has a placeholder in place of a planeswalker: not a card of the deck
+            if (!RogueOwnPath.isPathCard(e.getKey())) {
+                total += e.getValue();
+            }
+        }
+        return total;
     }
 
 
@@ -847,6 +860,8 @@ public final class RogueStandard {
                 text = text.substring(0, text.length() - 1);
             }
             sb.append(message("lblRogueStdStartingRelic", relic[0], text));
+        } else if (RogueOwnPath.PATH_CARD.equals(deck.getCommanderCardName())) {
+            sb.append(message("lblRogueStdPathRelic"));
         }
         if (sb.length() > 0) {
             sb.append("\n");
@@ -897,7 +912,11 @@ public final class RogueStandard {
         }
         CardPool commanders = copy.get(DeckSection.Commander);
         if (commanders != null && !commanders.isEmpty()) {
-            copy.getMain().addAll(commanders);
+            for (java.util.Map.Entry<PaperCard, Integer> e : commanders) {
+                if (!RogueOwnPath.isPathCard(e.getKey())) {
+                    copy.getMain().add(e.getKey(), e.getValue());
+                }
+            }
             commanders.clear();
         }
         return copy;

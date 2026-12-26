@@ -1,0 +1,6 @@
+Name:Rogue Relic - Relentless Totem
+ManaCost:no cost
+Types:Trait
+T:Mode$ AttackersDeclared | AttackingPlayer$ You | FirstCombat$ True | TriggerZones$ Command | Execute$ TrigAddCombat | TriggerDescription$ Whenever you attack, if it's the first combat phase of the turn, there is an additional combat phase after this one, followed by an additional main phase.
+SVar:TrigAddCombat:DB$ AddPhase | ExtraPhase$ Combat | FollowedBy$ Main2 | AfterPhase$ EndCombat
+Oracle:Whenever you attack, if it's the first combat phase of the turn, there is an additional combat phase after this one, followed by an additional main phase.

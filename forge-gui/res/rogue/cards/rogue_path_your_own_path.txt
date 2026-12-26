@@ -1,0 +1,4 @@
+Name:Rogue Path - Your Own Path
+ManaCost:no cost
+Types:Trait
+Oracle:You chose your own path: a deck of the theme you picked and a random relic.

@@ -1,0 +1,5 @@
+Name:Rogue Relic - Windrider Cloak
+ManaCost:no cost
+Types:Trait
+S:Mode$ Continuous | EffectZone$ Command | Affected$ Creature.YouCtrl | AddKeyword$ Flying & Vigilance | Description$ Creatures you control have flying and vigilance.
+Oracle:Creatures you control have flying and vigilance.
