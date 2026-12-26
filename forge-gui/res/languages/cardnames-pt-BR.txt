@@ -26128,3 +26128,4 @@ Rogue Relic - Widow's Toll|Relíquia - Dobre da Viúva|Relíquia|Toda vez que um
 Rogue Relic - Wildwood Compass|Relíquia - Bússola da Mata Selvagem|Relíquia|No início da partida, procure um card de Floresta no seu grimório, coloque-o no campo de batalha virado e depois embaralhe.
 Rogue Relic - Windrider Cloak|Relíquia - Capa do Cavaleiro dos Ventos|Relíquia|As criaturas que você controla têm voar e vigilância.
 Rogue Relic - Wings of the Ascended|Relíquia - Asas dos Ascendidos|Relíquia|As criaturas que você controla têm voar, atropelar e ímpeto.
+Rogue Path - Your Own Path|Caminho - Fazer meu caminho|Caminho|Você escolheu seu próprio caminho: um deck do tema que escolheu e uma relíquia aleatória.

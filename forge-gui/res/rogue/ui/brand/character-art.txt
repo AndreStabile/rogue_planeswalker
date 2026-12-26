@@ -5,3 +5,4 @@ The Theorist, Jace Beleren|afra|47|The Theorist, Jace Beleren|Miles Johnston|htt
 Liliana, Dreadhorde General|admu|24|Liliana of the Veil|Brom|https://cards.scryfall.io/large/front/a/6/a6a55b7d-cab2-4efe-b8f3-da75ec2eee82.jpg|0|0.5
 Chandra, Torch of Defiance|amom|30|Chandra, Hope's Beacon|Kieran Yanner|https://cards.scryfall.io/large/front/3/f/3fa79310-ea64-4cef-a06e-f05d0adfb5fb.jpg|0|0.5
 Garruk, Curse Breaker|awoe|72|Garruk's Uprising|Harry Conway|https://cards.scryfall.io/large/front/c/f/cf515830-a2c2-479a-8e64-6afb9a9ba406.jpg|0|0.5
+Rogue Path - Your Own Path|aone|3|The Eternal Wanderer|Alix Branwyn|https://cards.scryfall.io/large/front/c/e/ceabbe4a-3ae5-4a79-82a6-5bc2b1125bea.jpg|0|0.5

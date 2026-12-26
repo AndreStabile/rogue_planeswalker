@@ -483,7 +483,16 @@ public final class RogueStandard {
     public static int countMain(Deck deck) {
         int total = deck.getMain().countAll();
         CardPool commanders = deck.get(DeckSection.Commander);
-        return commanders == null ? total : total + commanders.countAll();
+        if (commanders == null) {
+            return total;
+        }
+        for (java.util.Map.Entry<PaperCard, Integer> e : commanders) {
+            // "make my own path" has a placeholder in place of a planeswalker: not a card of the deck
+            if (!RogueOwnPath.isPathCard(e.getKey())) {
+                total += e.getValue();
+            }
+        }
+        return total;
     }
 
 
@@ -901,7 +910,11 @@ public final class RogueStandard {
         }
         CardPool commanders = copy.get(DeckSection.Commander);
         if (commanders != null && !commanders.isEmpty()) {
-            copy.getMain().addAll(commanders);
+            for (java.util.Map.Entry<PaperCard, Integer> e : commanders) {
+                if (!RogueOwnPath.isPathCard(e.getKey())) {
+                    copy.getMain().add(e.getKey(), e.getValue());
+                }
+            }
             commanders.clear();
         }
         return copy;
