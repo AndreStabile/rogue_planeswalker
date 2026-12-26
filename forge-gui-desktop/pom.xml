@@ -152,7 +152,8 @@
                             <classPath>
                                 <mainClass>forge.view.Main</mainClass>
                                 <addDependencies>false</addDependencies>
-                                <preCp>anything</preCp>
+                                <!-- The classpath is read after chdir, so the jar above, written from the exe's folder, isn't found there -->
+                                <preCp>forge.jar</preCp>
                             </classPath>
                             <jre>
                                 <path>jre</path>

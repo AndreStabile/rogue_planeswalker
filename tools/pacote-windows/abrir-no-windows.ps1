@@ -50,6 +50,9 @@ if (-not $janela) {
   }
   $registro = Join-Path $env:APPDATA 'Forge\forge.log'
   if (Test-Path $registro) { Get-Content $registro -Tail 60 | Write-Host } else { Write-Host 'sem forge.log' }
+  Start-Process $exes[0].FullName -ArgumentList '--l4j-debug-all'
+  Start-Sleep 20
+  Get-ChildItem $Pacote -Recurse -Filter 'launch4j.log' | Get-Content | Write-Host
   $java = Join-Path (Resolve-Path $Pacote) 'jre\bin\java.exe'
   & $java -version 2>&1 | Out-String | Write-Host
   Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message | Out-String | Write-Host
