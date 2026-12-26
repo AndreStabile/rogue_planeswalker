@@ -28,7 +28,7 @@ $exes = @(Get-ChildItem $Pacote -File | Where-Object { $_.Extension -in '.exe', 
 if ($exes.Count -ne 1) { throw "O pacote deve ter um unico executavel: $($exes.Name -join ', ')" }
 Start-Process $exes[0].FullName
 
-# A tela de abertura tambem e uma janela: a do jogo ocupa a tela quase toda
+# A tela de abertura tambem e uma janela, menor: a do jogo tem pelo menos 800 de largura
 $janela = $null
 $tela = [Windows.Forms.Screen]::PrimaryScreen.Bounds
 foreach ($i in 1..120) {
@@ -37,7 +37,7 @@ foreach ($i in 1..120) {
   if ($p) {
     $r = New-Object Tela+Ret
     [void][Tela]::GetWindowRect($p.MainWindowHandle, [ref]$r)
-    if (($r.Dir - $r.Esq) -gt $tela.Width * 0.9) { $janela = $p; break }
+    if (($r.Dir - $r.Esq) -ge 790) { $janela = $p; break }
   }
 }
 if (-not $janela) {
@@ -49,7 +49,7 @@ if (-not $janela) {
     Write-Host "janela $($_.Name) '$($_.MainWindowTitle)' $($r.Esq),$($r.Topo) a $($r.Dir),$($r.Base)"
   }
   $registro = Join-Path $env:APPDATA 'Forge\forge.log'
-  if (Test-Path $registro) { Get-Content $registro -Tail 60 | Write-Host } else { Write-Host 'sem forge.log' }
+  if (Test-Path $registro) { Get-Content $registro -Tail 60 -ErrorAction Continue | Write-Host } else { Write-Host 'sem forge.log' }
   Start-Process $exes[0].FullName -ArgumentList '--l4j-debug-all'
   Start-Sleep 20
   Get-ChildItem $Pacote -Recurse -Filter 'launch4j.log' | Get-Content | Write-Host
