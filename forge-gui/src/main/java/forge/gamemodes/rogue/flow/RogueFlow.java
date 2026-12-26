@@ -158,6 +158,7 @@ public final class RogueFlow {
     public String[] opponentPreview() {
         RoguePathNode node = currentRun == null ? null : currentRun.getCurrentNode();
         if (!(node instanceof NodePlanebound battle) || !currentRun.isStandard() || battle.isCompleted()
+                || !forge.gamemodes.rogue.RogueStandard.mapShowsOpponents(currentRun)
                 || (pathContext().hidePlanes && !battle.isRevealed())) {
             return null;
         }
@@ -179,6 +180,14 @@ public final class RogueFlow {
         return switch (node.getType()) {
             case PLANEBOUND -> {
                 NodePlanebound nodePlanebound = (NodePlanebound) node;
+                if (currentRun.isStandard() && !forge.gamemodes.rogue.RogueStandard.mapShowsOpponents(currentRun)) {
+                    // the tower names only the kind of battle: who waits there shows when it starts
+                    forge.gamemodes.rogue.RoguePlaneboundType type = nodePlanebound.getPlaneboundType();
+                    String kind = type == forge.gamemodes.rogue.RoguePlaneboundType.BOSS ? "Boss"
+                        : type == forge.gamemodes.rogue.RoguePlaneboundType.ELITE ? "Elite" : "Battle";
+                    yield Localizer.getInstance().getMessage("lblRogueStdFaceTower",
+                        Localizer.getInstance().getMessage("lblRogueStdTowerKind" + kind));
+                }
                 if (currentRun.isStandard()) {
                     // Rogue Planeswalker has no planes: the button names the opponent
                     String opponent = pathContext().hidePlanes && !nodePlanebound.isRevealed() ? "???"

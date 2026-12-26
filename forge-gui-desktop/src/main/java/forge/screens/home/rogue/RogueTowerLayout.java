@@ -3,7 +3,6 @@ package forge.screens.home.rogue;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathNode;
-import forge.localinstance.properties.ForgeConstants;
 import forge.toolbox.FSkin;
 import forge.util.Localizer;
 import java.awt.BasicStroke;
@@ -15,34 +14,25 @@ import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.imageio.ImageIO;
 
 /**
  * Where the stops of a Rogue Planeswalker tower sit and how the tower is drawn (decided 26/12/2026):
  * the climb goes from the bottom of the screen to the top, one floor per row and one place per
- * column, with a landing between acts and the mode's own tower wall behind it.
+ * column, with a landing between acts, over the map's usual background.
  */
 final class RogueTowerLayout {
 
-  /** The tower's wall, drawn for this fork (tools/marca-rogue/gerar-torre.py). */
-  static final String BACKGROUND_FILE = ForgeConstants.RES_DIR + "rogue" + File.separator + "ui"
-      + File.separator + "bg_tower.jpg";
-
-  static final int COLUMN = 112;
-  static final int ROW = 94;
+  static final int COLUMN = 170;
+  static final int ROW = 150;
   static final int LANDING = 64;
   static final int MARGIN_TOP = 70;
   static final int MARGIN_BOTTOM = 40;
-  static final int SIDE = 120;
+  static final int SIDE = 90;
 
-  private static BufferedImage background;
-  private static boolean backgroundLoaded;
 
   private RogueTowerLayout() {
   }
@@ -88,10 +78,7 @@ final class RogueTowerLayout {
       NodePanel panel = panels.get(i);
       Dimension size = panel.getPreferredSize();
       int centerX = left + node.getColumnIndex() * COLUMN + COLUMN / 2;
-      int tokenY = panel instanceof RogueTowerNodePanel token
-          ? (token.getKind() == RogueTowerNodePanel.Kind.BOSS ? RogueTowerNodePanel.BOSS_TOKEN
-              : RogueTowerNodePanel.TOKEN) / 2 + 3
-          : size.height / 2;
+      int tokenY = size.height / 2;
       out.add(new Rectangle(centerX - size.width / 2, rowCenter(path, node.getRowIndex()) - tokenY,
           size.width, size.height));
     }
@@ -118,40 +105,37 @@ final class RogueTowerLayout {
     return out;
   }
 
-  static synchronized BufferedImage background() {
-    if (!backgroundLoaded) {
-      backgroundLoaded = true;
-      try {
-        File file = new File(BACKGROUND_FILE);
-        background = file.isFile() ? ImageIO.read(file) : null;
-      } catch (Exception e) {
-        background = null;
-      }
-    }
-    return background;
-  }
-
-  /** The wall, the act landings and the climbs between the stops. */
+  /** The act bands, the act landings and the climbs between the stops. */
   static void paint(Graphics2D g, RogueRun run, List<NodePanel> panels, int width, int height) {
     RoguePath path = run.getPath();
     int towerLeft = Math.max(0, (width - towerWidth()) / 2);
     int towerWidth = towerWidth();
 
-    g.setColor(new Color(12, 10, 9));
-    g.fillRect(0, 0, width, height);
-    BufferedImage wall = background();
-    if (wall != null) {
-      int w = towerWidth + 2 * SIDE;
-      int h = (int) Math.round(wall.getHeight() * (w / (double) wall.getWidth()));
-      int x = towerLeft - SIDE;
-      // stacked from the bottom, so the ground floor always shows the same stones
-      for (int y = height - h; y > -h; y -= h) {
-        g.drawImage(wall, x, y, w, h, null);
-      }
-    }
+    paintActBands(g, path, towerLeft, towerWidth);
 
     paintLandings(g, path, towerLeft, towerWidth);
     paintClimbs(g, run, panels);
+  }
+
+  /**
+   * The map's earlier look (André, 26/12/2026: keep the old background, not a tower wall): the screen's own texture
+   * shows through, with a faint band behind each act.
+   */
+  private static void paintActBands(Graphics2D g, RoguePath path, int towerLeft, int towerWidth) {
+    int last = lastRow(path);
+    int acts = path.actOfRow(last) + 1;
+    int floors = path.getFloorsPerAct();
+    for (int act = 0; act < acts; act++) {
+      int top = rowCenter(path, Math.min(last, act * floors + floors - 1)) - ROW / 2 - 10;
+      int bottom = rowCenter(path, act * floors) + ROW / 2 + 8 + LANDING - 6;
+      int left = towerLeft + SIDE - 40;
+      int width = towerWidth - 2 * SIDE + 80;
+      g.setColor(new Color(255, 255, 255, act % 2 == 1 ? 18 : 30));
+      g.fillRoundRect(left, top, width, bottom - top, 24, 24);
+      g.setColor(new Color(255, 255, 255, 60));
+      g.setStroke(new BasicStroke(1.5f));
+      g.drawRoundRect(left, top, width, bottom - top, 24, 24);
+    }
   }
 
   private static void paintLandings(Graphics2D g, RoguePath path, int towerLeft, int towerWidth) {
@@ -224,10 +208,6 @@ final class RogueTowerLayout {
   }
 
   private static Point center(NodePanel panel) {
-    if (panel instanceof RogueTowerNodePanel token) {
-      Point c = token.tokenCenter();
-      return new Point(panel.getX() + c.x, panel.getY() + c.y);
-    }
     return new Point(panel.getX() + panel.getWidth() / 2, panel.getY() + panel.getHeight() / 2);
   }
 

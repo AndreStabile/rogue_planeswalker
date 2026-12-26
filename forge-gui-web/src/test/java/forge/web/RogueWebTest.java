@@ -56,14 +56,19 @@ public class RogueWebTest extends WebHubTest {
         Assert.assertTrue(run.getAsJsonArray("nodes").size() >= 9, "the map has fewer stops than the 9 battles");
         final JsonArray selectable = run.getAsJsonArray("selectable");
         Assert.assertFalse(selectable.isEmpty(), "nothing on the map can be chosen");
-        // Every opponent the map shows comes with its deck's colors (André, 24/12/2026); a hidden one shows none
+        // The tower (André, 26/12/2026) shows only the kind of each battle: no opponent's name, art or colors on the map,
+        // no preview line, and the button names the kind of battle
+        Assert.assertTrue(run.get("floors").getAsInt() > 0, "the map is not the tower");
         for (final JsonElement e : run.getAsJsonArray("nodes")) {
             final JsonObject node = e.getAsJsonObject();
-            final boolean battle = java.util.Set.of("battle", "elite", "boss").contains(node.get("kind").getAsString());
-            final boolean shown = battle && !node.get("hidden").getAsBoolean();
-            Assert.assertEquals(!node.getAsJsonArray("colors").isEmpty(), shown,
-                    "colors of " + node.get("name").getAsString() + " (" + node.get("kind").getAsString() + ")");
+            if (java.util.Set.of("battle", "elite", "boss").contains(node.get("kind").getAsString())) {
+                Assert.assertEquals(node.get("name").getAsString(), "", "a battle on the tower names its opponent");
+                Assert.assertTrue(node.get("cardKey") == null || node.get("cardKey").isJsonNull(), "a battle on the tower shows art");
+                Assert.assertTrue(node.getAsJsonArray("colors").isEmpty(), "a battle on the tower shows colors");
+            }
         }
+        Assert.assertTrue(!run.has("opponent") || run.get("opponent").isJsonNull(), "the tower previews the opponent");
+        Assert.assertTrue(run.get("enter").getAsString().contains(":"), "the button names the opponent: " + run.get("enter"));
 
         // Choosing another battle of the first row makes it the current stop
         final int other = selectable.get(selectable.size() - 1).getAsInt();
