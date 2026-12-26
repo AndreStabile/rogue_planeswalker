@@ -2,7 +2,7 @@ ROGUE PLANESWALKER - CREDITOS E LICENCAS
 ========================================
 
 Este jogo e gratuito e de codigo aberto, sob a GNU General Public License,
-versao 3 (texto completo em LICENSE.txt). Voce pode usar, estudar, copiar,
+versao 3 (texto completo em LICENSE.txt, nesta pasta). Voce pode usar, estudar, copiar,
 modificar e redistribuir, nos termos dessa licenca. Vem SEM NENHUMA GARANTIA.
 
 CODIGO-FONTE DESTA VERSAO
@@ -19,6 +19,7 @@ FEITO A PARTIR DE
   de 2026. Nao e um produto oficial do Forge nem do NeoForge.
 
 TAMBEM NO PACOTE
+  (os caminhos abaixo partem da pasta do jogo)
   Eclipse Temurin (Java 17): avisos em jre/NOTICE e jre/legal
   Fonte Source Sans 3 (Adobe): SIL Open Font License 1.1, em
     licencas/SourceSans3-OFL.txt

@@ -10,20 +10,18 @@ Nada para instalar: o Java ja vem na pasta "jre".
    se houver uma run em andamento.
    Se o Windows mostrar "O Windows protegeu o computador", clique em
    "Mais informacoes" e depois em "Executar assim mesmo".
-   Se o .exe nao abrir, use Jogar.bat: abre a mesma versao.
 3. Na primeira vez, o jogo pergunta se pode baixar o indice de imagens das
    cartas. Escolha "Download Now" (precisa de internet).
-4. Para jogar o Rogue Planeswalker no navegador, use "Jogar no navegador.bat".
-   O jogo roda neste PC e a pagina abre sozinha no navegador (se nao abrir,
-   clique no link da janelinha). Na pagina, escolha Rogue Planeswalker.
-   Feche a janelinha para sair. Se o Windows perguntar sobre a rede, pode
-   cancelar: isso so serve para jogar com amigos de outros PCs.
+4. Para jogar no navegador, clique em "Jogar no navegador", no alto da tela
+   inicial do jogo. O programa fecha e a pagina abre sozinha (se nao abrir,
+   clique no link da janelinha). Os saves sao os mesmos. Feche a janelinha para
+   sair. Se o Windows perguntar sobre a rede, pode cancelar: isso so serve para
+   jogar com amigos de outros PCs.
 
 Seus saves ficam em %APPDATA%\Forge. Para atualizar o jogo, troque esta pasta
 pela nova; os saves continuam.
 
-O jogo usa ate 3 GB de memoria. Se o PC tiver pouca memoria e o jogo nao abrir,
-edite Jogar.bat e troque -Xmx3g por -Xmx2g (e abra por ele).
+O jogo usa ate 3 GB de memoria.
 
 Jogo gratuito, de codigo aberto (GPLv3). Creditos, licencas e o endereco do
-codigo-fonte estao em CREDITOS-E-LICENCAS.txt.
+codigo-fonte estao em licencas\CREDITOS-E-LICENCAS.txt.

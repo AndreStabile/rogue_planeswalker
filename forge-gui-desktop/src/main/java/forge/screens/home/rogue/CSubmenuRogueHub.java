@@ -81,10 +81,16 @@ public enum CSubmenuRogueHub implements ICDoc {
       return;
     }
     RogueRun run = CSubmenuRogueMap.SINGLETON_INSTANCE.getFlow().load().orElse(null);
-    view.getPanel().setState(RogueHub.state(run, RogueMetaProgress.getInstance(), RogueStart.roster(false)));
+    RogueHubPanel.State state = RogueHub.state(run, RogueMetaProgress.getInstance(), RogueStart.roster(false));
+    state.browser = BrowserVersion.isAvailable();
+    view.getPanel().setState(state);
   }
 
   private void open(RogueHubPanel.Target target, String cardName) {
+    if (target == RogueHubPanel.Target.BROWSER) {
+      BrowserVersion.open();
+      return;
+    }
     String name = RogueHub.destination(target, view.getPanel().getState().runCard != null);
     if (name == null) {
       return;

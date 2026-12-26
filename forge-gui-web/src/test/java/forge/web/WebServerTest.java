@@ -1,6 +1,7 @@
 package forge.web;
 
 import com.google.gson.JsonObject;
+import forge.gui.GuiBase;
 import forge.item.PaperCard;
 import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences;
@@ -221,6 +222,28 @@ public class WebServerTest {
             served++;
         }
         Assert.assertEquals(served, 3);
+    }
+
+    // Fails if the browser's map loses the picture that the desktop version has behind its map
+    @Test
+    public void theMapHasTheDesktopVersionsPicture() throws Exception {
+        Assert.assertTrue(get("/css/page.css?token=secret", null).body().contains("url(../roguemap)"));
+        final HttpResponse<String> picture = get("/roguemap?token=secret", null);
+        Assert.assertEquals(picture.statusCode(), 200);
+        Assert.assertEquals(picture.headers().firstValue("content-type").orElse(null), "image/jpeg");
+    }
+
+    // Fails if a player whose card art is not downloaded yet has no face, or if the browser keeps the stand-in after the art arrives
+    @Test
+    public void aFaceShowsItsPortraitUntilTheArtIsHere() throws Exception {
+        Assert.assertTrue(GuiBase.getInterface().getAvatarCount() > 100, "the battles would show everyone with the first portrait");
+        final HttpResponse<String> face = get("/sleeveart?key=c:No+Such+Card&face=55&token=secret", null);
+        Assert.assertEquals(face.statusCode(), 200);
+        Assert.assertEquals(face.headers().firstValue("content-type").orElse(null), "image/png");
+        Assert.assertEquals(face.headers().firstValue("cache-control").orElse(null), "no-cache");
+        Assert.assertEquals(face.body(), get("/avatar?i=55&token=secret", null).body());
+        Assert.assertNotEquals(face.body(), get("/avatar?i=0&token=secret", null).body());
+        Assert.assertEquals(get("/sleeveart?key=c:No+Such+Card&token=secret", null).statusCode(), 404);
     }
 
     @Test

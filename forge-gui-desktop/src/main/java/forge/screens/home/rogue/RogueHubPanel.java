@@ -40,7 +40,7 @@ public final class RogueHubPanel extends JPanel {
     private static final long serialVersionUID = 1L;
 
     /** A clickable part of the screen. */
-    public enum Target { HOME, NEW_RUN, CODEX, AETHER, HISTORY, SETTINGS, HERO, PLAY }
+    public enum Target { HOME, NEW_RUN, CODEX, AETHER, HISTORY, BROWSER, SETTINGS, HERO, PLAY }
 
     /** What the screen shows; built by the controller from the run and the saved progress. */
     public static final class State {
@@ -51,6 +51,8 @@ public final class RogueHubPanel extends JPanel {
         /** The planeswalkers offered for a new run: card name, shown name and one-line summary. */
         public final List<String[]> roster = new ArrayList<>();
         public boolean tabsUnlocked;
+        /** Whether this copy has the browser version, which gets a button on the top bar. */
+        public boolean browser;
         public int runsPlayed;
         public int runsWon;
         public int matchesWon;
@@ -237,7 +239,30 @@ public final class RogueHubPanel extends JPanel {
         g.setFont(sans(15, true));
         rx = paintCurrency(g, rx, state.sparks, RogueStandard.message("lblRogueHubSparks"), RogueBrand.ARCANE, true);
         rx -= 18;
-        paintCurrency(g, rx, state.echoes, RogueStandard.message("lblRogueHubEchoes"), RogueBrand.GOLD, false);
+        rx = paintCurrency(g, rx, state.echoes, RogueStandard.message("lblRogueHubEchoes"), RogueBrand.GOLD, false);
+        if (state.browser) {
+            paintBrowserButton(g, rx - 22);
+        }
+    }
+
+    /** The outlined "Play in the browser" button, ending at right. */
+    private void paintBrowserButton(final Graphics2D g, final int right) {
+        final String text = RogueStandard.message("lblRogueHubBrowser");
+        final boolean hover = hovered == Target.BROWSER;
+        g.setFont(sans(14, true));
+        final FontMetrics fm = g.getFontMetrics();
+        final int bw = fm.stringWidth(text) + 32;
+        final int bh = 32;
+        final int x = right - bw;
+        final int y = (TOP_BAR - bh) / 2 - 1;
+        final Shape shape = new RoundRectangle2D.Float(x, y, bw, bh, bh, bh);
+        g.setColor(hover ? new Color(214, 172, 98, 60) : new Color(255, 255, 255, 14));
+        g.fill(shape);
+        g.setColor(hover ? GOLD_LIGHT : RogueBrand.BRONZE);
+        g.draw(shape);
+        g.setColor(hover ? GOLD_LIGHT : RogueBrand.TEXT);
+        g.drawString(text, x + 16, y + (bh + fm.getAscent() - fm.getDescent()) / 2);
+        hits.put(Target.BROWSER, shape);
     }
 
     /** Paints "icon value" ending at x, returns where it starts. */

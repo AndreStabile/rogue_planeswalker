@@ -11,6 +11,8 @@
   display: grid; grid-template-rows: auto auto auto 1fr; align-content: start;
   background: radial-gradient(ellipse at 50% 0%, #2a2118 0%, var(--char) 55%, #08070a 100%);
 }
+/* The run has the desktop map's picture behind it, dark stone and smoke with embers, which stays still while the climb scrolls */
+.rogue-page.climbing { background: linear-gradient(#06050559, #06050559) fixed, url(../roguemap) center / cover fixed no-repeat, #110f0e; }
 .rogue-page > .setup-head { justify-self: center; width: min(100% - 40px, 1100px); margin-top: 28px; }
 .rogue-error { justify-self: center; color: var(--error); }
 .rogue-wait { justify-self: center; color: var(--muted); margin-top: 40px; }
@@ -77,7 +79,7 @@
 
 .rogue-map {
   position: relative; border-radius: 14px; border: 1px solid #3a2c18; overflow: hidden;
-  background: repeating-linear-gradient(180deg, #ffffff05 0 150px, transparent 150px 300px), #0b0908;
+  background: repeating-linear-gradient(180deg, #ffffff12 0 150px, transparent 150px 300px);
 }
 .rogue-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rogue-lines line { stroke: #5a4628; stroke-width: 2; }
@@ -198,11 +200,10 @@
 .rogue-deck-count { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 999px; background: #000c; color: #f6d98f; font-weight: 700; }
 .rogue-deck-card button { font-size: 12px; }
 
-/* The Rogue Planeswalker tower (26/12/2026): climbed from the bottom up, over the mode's own tower wall */
-.rogue-tower {
-  position: relative; margin: 0 auto; border-radius: 14px; border: 1px solid #3a2c18; overflow: hidden;
-  background: repeating-linear-gradient(180deg, #ffffff05 0 150px, transparent 150px 300px), #0b0908;
-}
+/* The Rogue Planeswalker tower (26/12/2026): climbed from the bottom up, over the run's picture with a faint band behind each act */
+.rogue-tower { position: relative; margin: 0 auto; }
+.rogue-tower-act { position: absolute; left: 20px; right: 20px; border-radius: 12px; border: 1.5px solid #ffffff3c; background: #ffffff1e; }
+.rogue-tower-act:nth-child(even) { background: #ffffff12; }
 .rogue-tower .rogue-lines { width: 100%; height: 100%; }
 .rogue-tower .rogue-lines line { stroke: #96806899; stroke-width: 2; stroke-dasharray: 6 6; }
 .rogue-tower .rogue-lines line.lit { stroke: #d6a05a; stroke-width: 3; stroke-dasharray: none; }

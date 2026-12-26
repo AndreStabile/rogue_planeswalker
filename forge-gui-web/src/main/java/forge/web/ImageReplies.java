@@ -36,8 +36,9 @@ final class ImageReplies implements IHasForgeLog {
     private ImageReplies() {
     }
 
-    /** When auto is true the page asked without a player's action, and uncached art is downloaded only when online image fetching is on. */
-    static void serveSleeveArt(final ChannelHandlerContext ctx, final String asked, final boolean auto, final Runnable arrived) {
+    /** When auto is true the page asked without a player's action, and uncached art is downloaded only when online image fetching is on.
+     *  standIn is a PNG to show while the art is missing, or null to answer that there is none. */
+    static void serveSleeveArt(final ChannelHandlerContext ctx, final String asked, final boolean auto, final byte[] standIn, final Runnable arrived) {
         // A Rogue Planeswalker relic has no picture of its own, and shows the art of its Art Card
         final String relic = RelicCards.relicId(asked);
         if (relic != null) {
@@ -56,7 +57,11 @@ final class ImageReplies implements IHasForgeLog {
             respondImage(ctx, cached);
             return;
         }
-        notFound(ctx);
+        if (standIn == null) {
+            notFound(ctx);
+        } else {
+            respond(ctx, HttpResponseStatus.OK, standIn, "image/png");
+        }
         // Only a card has art to crop, not a token or an effect such as the Ring
         if (key.startsWith(ImageKeys.CARD_PREFIX) && (!auto || FModel.getPreferences().getPrefBoolean(FPref.UI_ENABLE_ONLINE_IMAGE_FETCHER))) {
             fetch(true, key, arrived);

@@ -1,5 +1,5 @@
 # Monta o Rogue Planeswalker para Windows: o jogo, os recursos e um Java 17 portatil,
-# com o Rogue Planeswalker.exe (e o Jogar.bat) de dois cliques. Nada para instalar no PC de quem joga.
+# com um unico executavel, o Rogue Planeswalker.exe (o modo no navegador abre por dentro do jogo). Nada para instalar no PC de quem joga.
 # Roda ao enviar a branch pacote-windows ou pelo botao "Run workflow".
 # O zip sai em Artifacts, na pagina da execucao.
 
@@ -60,23 +60,22 @@ jobs:
           unzip -q jre.zip -d jre-tmp
           mv jre-tmp/* "$D/jre"
           test -f "$D/jre/bin/javaw.exe"
-          cp windows/Jogar.bat windows/LEIA-ME.txt "windows/Forge completo.bat" "windows/Jogar no navegador.bat" "$D/"
-          # Licencas, creditos e o endereco do codigo-fonte (GPLv3), e os botoes do aplicativo do itch.io
-          cp windows/CREDITOS-E-LICENCAS.txt windows/.itch.toml "$D/"
-          sed -i "s/@COMMIT@/$GITHUB_SHA/" "$D/CREDITOS-E-LICENCAS.txt"
-          cp LICENSE "$D/LICENSE.txt"
+          cp windows/LEIA-ME.txt windows/.itch.toml "$D/"
+          # Licencas, creditos e o endereco do codigo-fonte (GPLv3), juntos numa pasta para a raiz ficar limpa
           cp -r windows/licencas "$D/licencas"
+          cp windows/CREDITOS-E-LICENCAS.txt "$D/licencas/"
+          sed -i "s/@COMMIT@/$GITHUB_SHA/" "$D/licencas/CREDITOS-E-LICENCAS.txt"
+          cp LICENSE "$D/licencas/LICENSE.txt"
           cp docs/Credit-and-Thanks.md "$D/licencas/Forge-creditos.md"
           # O executavel do Rogue Planeswalker: abre direto no modo, com o visual proprio
           cp "forge-gui-desktop/target/Rogue Planeswalker.exe" "$D/"
-          # O git guarda com LF; o Windows prefere CRLF
-          sed -i 's/\r\?$/\r/' "$D/Jogar.bat" "$D/LEIA-ME.txt" "$D/Forge completo.bat" "$D/Jogar no navegador.bat" "$D/CREDITOS-E-LICENCAS.txt"
+          # So o pacote com todos os modos precisa de um segundo atalho, para o Forge inteiro
           if [ "$SO_ROGUE" = false ]; then
-            # Com todos os modos, o navegador mostra o menu inteiro
-            sed -i 's/ -Drogue.planeswalker=true//' "$D/Jogar no navegador.bat"
-          else
-            rm "$D/Forge completo.bat"
+            cp "windows/Forge completo.bat" "$D/"
           fi
+          # O git guarda com LF; o Windows prefere CRLF
+          sed -i 's/\r\?$/\r/' "$D"/*.txt "$D/licencas/CREDITOS-E-LICENCAS.txt"
+          if [ -f "$D/Forge completo.bat" ]; then sed -i 's/\r\?$/\r/' "$D/Forge completo.bat"; fi
           du -sh "$D"
 
       - uses: actions/upload-artifact@v7
@@ -84,4 +83,26 @@ jobs:
           name: RoguePlaneswalker-Windows
           path: pacote/
           include-hidden-files: true
+          retention-days: 14
+
+  # Abre o pacote num Windows de verdade: o .exe, com o Java que vai junto, e o "Jogar no navegador" do jogo
+  abrir:
+    needs: pacote
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/pacote-windows
+      - uses: actions/download-artifact@v7
+        with:
+          name: RoguePlaneswalker-Windows
+          path: pacote
+      - name: Abrir o jogo
+        run: tools/pacote-windows/abrir-no-windows.ps1 pacote/RoguePlaneswalker telas
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: telas-do-windows
+          path: telas
           retention-days: 14

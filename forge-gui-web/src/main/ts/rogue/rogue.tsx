@@ -30,7 +30,7 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
   ];
   const title = choosing ? t('lblWebRogueChooseCharacter') : run ? run.character : t('lblRogueCommander');
   return (
-    <div class="rogue-page">
+    <div class={run ? 'rogue-page climbing' : 'rogue-page'}>
       {isPortrait()
         ? <PhoneHead back={backStep(trail)} title={title} />
         : (
@@ -614,7 +614,7 @@ const TOWER_TOP = 40;
 
 /**
  * The Rogue Planeswalker tower (decided 26/12/2026): climbed from the bottom of the page to the top, one floor per row and
- * one place per column, with a stone landing at the foot of each act and the mode's tower wall behind it.
+ * one place per column, with a faint band behind each act and a stone landing at its foot, as in the desktop version.
  */
 function TowerMap({ run, select }: { run: RogueRunView; select: (index: number) => void }) {
   const floors = run.floors;
@@ -635,6 +635,11 @@ function TowerMap({ run, select }: { run: RogueRunView; select: (index: number) 
   const acts = Array.from({ length: lastAct + 1 }, (_, act) => act);
   return (
     <div class="rogue-tower" style={{ width: `${width}px`, height: `${height}px` }}>
+      {acts.map(act => {
+        const top = centerY(Math.min(lastRow, act * floors + floors - 1)) - TOWER_ROW / 2 - 10;
+        const bottom = centerY(act * floors) + TOWER_ROW / 2 + TOWER_LANDING - 6;
+        return <div key={`band-${act}`} class="rogue-tower-act" style={{ top: `${top}px`, height: `${bottom - top}px` }} />;
+      })}
       {acts.map(act => (
         <div key={act} class="rogue-tower-landing" style={{ top: `${centerY(act * floors) + TOWER_ROW / 2 + 22}px` }}>
           <span>{t('lblRogueStdActLabel', act + 1)}</span>
