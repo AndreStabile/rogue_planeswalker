@@ -14,8 +14,10 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -154,7 +156,13 @@ public final class MainActivity extends Activity implements GameStart.Watcher {
         // The page sizes its own text for small screens
         settings.setTextZoom(100);
         final String home = Uri.parse(url).getAuthority();
-        page.setWebChromeClient(new WebChromeClient());
+        page.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(final ConsoleMessage said) {
+                Log.i("Rogue", "Page: " + said.message() + " (" + said.sourceId() + ":" + said.lineNumber() + ")");
+                return true;
+            }
+        });
         page.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(final WebView view, final WebResourceRequest request) {
@@ -167,7 +175,13 @@ public final class MainActivity extends Activity implements GameStart.Watcher {
 
             @Override
             public void onPageFinished(final WebView view, final String at) {
+                Log.i("Rogue", "Page shown");
                 loading.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onReceivedError(final WebView view, final WebResourceRequest request, final WebResourceError error) {
+                Log.w("Rogue", "Page error: " + error.getDescription() + " " + request.getUrl().getPath());
             }
 
             @Override

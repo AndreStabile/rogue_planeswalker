@@ -21,6 +21,7 @@ timeout 300 adb wait-for-device
 timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
 adb shell settings put global window_animation_scale 0
 adb logcat -G 16M
+adb shell settings put secure immersive_mode_confirmations confirmed
 
 open_game() { # abre o app e espera o jogo carregar
   adb logcat -c || true
@@ -38,9 +39,12 @@ open_game() { # abre o app e espera o jogo carregar
     echo "O jogo nao carregou ($1)"; exit 1
   fi
   echo "$1: carregou em $((SECONDS - begin)) s"
-  sleep 8
+  for i in $(seq 40); do adb logcat -d -s Rogue:* | grep -qE "Page shown|Browser too old" && break; sleep 2; done
+  sleep 5
   adb exec-out screencap -p > "telas/$1-aberto.png"
   adb logcat -d > "telas/$1-registro.txt"
+  adb logcat -d -s Rogue:* | grep -E "Page|Browser" | cut -c1-300 | head -20 || true
+  adb logcat -d -s Rogue:* | grep -qE "Page shown|Browser too old" || { echo "A pagina nao apareceu ($1)"; exit 1; }
   adb shell dumpsys meminfo $APP | grep -E "TOTAL|Dalvik Heap|Native Heap" | head -4
 }
 
@@ -60,7 +64,7 @@ fi
 adb install -r teste.apk
 open_game teste
 (cd "$(mktemp -d)" && npm init -y > /dev/null && npm install --silent playwright@1.56 && pwd > /tmp/pw)
-NODE_PATH="$(cat /tmp/pw)/node_modules" node tools/pacote-android/jogar.js telas android || { adb logcat -d > telas/teste-registro.txt; exit 1; }
+NODE_PATH="$(cat /tmp/pw)/node_modules" DEBUG=pw:android* timeout 300 node tools/pacote-android/jogar.js telas android 2> telas/playwright.txt || { tail -15 telas/playwright.txt | cut -c1-300; adb exec-out screencap -p > telas/teste-parou.png; adb logcat -d > telas/teste-registro.txt; exit 1; }
 adb logcat -d > telas/teste-registro.txt
 adb shell dumpsys meminfo $APP | grep -E "TOTAL|Dalvik Heap|Native Heap" | head -4
 # Deitar o celular nao pode mudar nada: a batalha so cabe com ele em pe
