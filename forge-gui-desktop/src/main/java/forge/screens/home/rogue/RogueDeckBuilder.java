@@ -103,6 +103,7 @@ final class RogueDeckBuilder {
   private final DeckList deckList = new DeckList();
   private final Curve curve = new Curve();
   private final Map<String, BufferedImage> art = new HashMap<>();
+  private CardZoom zoom;
 
   private RogueDeckBuilder(RogueRun run, Component parent) {
     this.run = run;
@@ -111,6 +112,7 @@ final class RogueDeckBuilder {
     dialog = new JDialog(owner, RogueStandard.message("lblWebRogueEditDeck"), java.awt.Dialog.ModalityType.APPLICATION_MODAL);
     dialog.setUndecorated(true);
     dialog.setContentPane(build());
+    zoom = CardZoom.over(dialog);
     Rectangle bounds = owner != null ? owner.getBounds()
         : new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
     dialog.setBounds(bounds);
@@ -361,7 +363,7 @@ final class RogueDeckBuilder {
     return foot;
   }
 
-  private static JScrollPane scroll(JComponent view) {
+  private JScrollPane scroll(JComponent view) {
     JScrollPane s = new JScrollPane(view);
     s.setBorder(null);
     s.setOpaque(false);
@@ -369,6 +371,10 @@ final class RogueDeckBuilder {
     s.getVerticalScrollBar().setUnitIncrement(36);
     s.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
     NeoLook.darkScrollBar(s);
+    // the wheel moves the cards away from under the pointer
+    s.getVerticalScrollBar().addAdjustmentListener(e -> {
+      if (zoom != null) zoom.close();
+    });
     return s;
   }
 
@@ -426,6 +432,7 @@ final class RogueDeckBuilder {
   }
 
   private void chooseArt(PaperCard card) {
+    zoom.close();
     List<PaperCard> printings = RogueDeckView.printingsOf(card);
     if (printings.size() < 2) {
       return;
@@ -463,6 +470,13 @@ final class RogueDeckBuilder {
     undo.setEnabled(edits.canUndo());
     deckList.rebuild(cards);
     catalogue.rebuild();
+  }
+
+  /** The cards moved, so another one may be under the pointer; the next mouse move finds it. */
+  private void forgetHover() {
+    zoom.close();
+    catalogue.hover = -1;
+    deckList.hover = -1;
   }
 
   // ------------------------------------------------------------------ images
@@ -517,7 +531,12 @@ final class RogueDeckBuilder {
           int i = indexAt(e.getX(), e.getY());
           if (i != hover) {
             hover = i;
-            setToolTipText(i < 0 ? null : entries.get(i).card().getName());
+            if (i < 0) {
+              zoom.close();
+            } else {
+              PaperCard card = entries.get(i).card();
+              zoom.show(Catalogue.this, tile(i), () -> cardImage(card, zoom));
+            }
             repaint();
           }
         }
@@ -525,6 +544,7 @@ final class RogueDeckBuilder {
         @Override
         public void mouseExited(MouseEvent e) {
           hover = -1;
+          zoom.close();
           repaint();
         }
 
@@ -596,6 +616,7 @@ final class RogueDeckBuilder {
         }
       }
       entries = list;
+      forgetHover();
       int distinctOwned = 0;
       for (Entry e : list) {
         if (e.total() != Integer.MAX_VALUE) distinctOwned += e.total();
@@ -624,6 +645,11 @@ final class RogueDeckBuilder {
 
     private int columns() {
       return Math.max(1, (getWidth() + TILE_GAP) / (TILE_W + TILE_GAP));
+    }
+
+    private Rectangle tile(int i) {
+      int cols = columns();
+      return new Rectangle((i % cols) * (TILE_W + TILE_GAP), (i / cols) * (TILE_H + TILE_GAP), TILE_W, TILE_H);
     }
 
     private int indexAt(int x, int y) {
@@ -717,11 +743,16 @@ final class RogueDeckBuilder {
           int i = lineAt(e.getY());
           int part = i < 0 ? 0 : partAt(e.getX());
           if (i != hover || part != hoverPart) {
+            boolean moved = i != hover;
             hover = i;
             hoverPart = part;
             Line l = i < 0 ? null : lines.get(i);
             setCursor(l != null && l.card() != null ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor());
-            setToolTipText(l == null || l.card() == null ? null : l.card().getName() + " \u00b7 " + l.card().getRules().getType());
+            if (l == null || l.card() == null) {
+              zoom.close();
+            } else if (moved) {
+              zoom.show(DeckList.this, new Rectangle(0, topOf(i), getWidth(), ROW_H), () -> cardImage(l.card(), zoom));
+            }
             repaint();
           }
         }
@@ -729,6 +760,7 @@ final class RogueDeckBuilder {
         @Override
         public void mouseExited(MouseEvent e) {
           hover = -1;
+          zoom.close();
           repaint();
         }
 
@@ -759,12 +791,17 @@ final class RogueDeckBuilder {
         g.getValue().forEach((c, count) -> list.add(new Line(null, c, count)));
       }
       lines = list;
+      forgetHover();
       revalidate();
       repaint();
     }
 
     private int lineHeight(Line l) {
       return l.card() == null ? 30 : ROW_H + ROW_GAP;
+    }
+
+    private int topOf(int line) {
+      return lines.subList(0, line).stream().mapToInt(this::lineHeight).sum();
     }
 
     private int lineAt(int y) {
