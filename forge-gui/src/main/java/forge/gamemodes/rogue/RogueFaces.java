@@ -2,6 +2,7 @@ package forge.gamemodes.rogue;
 
 import java.util.List;
 
+import forge.card.CardDb;
 import forge.item.PaperCard;
 import forge.model.FModel;
 
@@ -10,16 +11,48 @@ import forge.model.FModel;
  * player's planeswalker and the opponent's legend, instead of a numbered portrait of the skin.
  */
 public final class RogueFaces {
-    /** "Make my own path" has no planeswalker card of its own, so it borrows the art its choice shows. */
-    static final String OWN_PATH_FACE = "The Eternal Wanderer";
+    /**
+     * "Make my own path" has no planeswalker card of its own: its character is Fblthp (André, 27/12/2026), in the
+     * printing whose art the choice shows (character-art.txt).
+     */
+    static final String OWN_PATH_FACE = "Fblthp, Knows the Way";
+    static final String OWN_PATH_FACE_SET = "FRA";
+    static final String OWN_PATH_FACE_NUMBER = "313";
 
     private RogueFaces() {
     }
 
     /** The image key of the card whose art is the player's face, or null to keep the skin's portrait. */
     public static String player(final RogueRun run) {
-        final String name = run.getCommanderDisplay().name();
-        return key(RogueOwnPath.PATH_CARD.equals(name) ? OWN_PATH_FACE : name);
+        return key(run.getCommanderDisplay().name());
+    }
+
+    /** The card whose art stands for a character, on the map, in the history and in battle, or null when there is none. */
+    public static PaperCard card(final String characterCard) {
+        if (characterCard == null) {
+            return null;
+        }
+        final CardDb cards = FModel.getMagicDb().getCommonCards();
+        if (!RogueOwnPath.PATH_CARD.equals(characterCard)) {
+            return cards.getCard(characterCard);
+        }
+        final PaperCard shown = cards.getCard(OWN_PATH_FACE, OWN_PATH_FACE_SET, OWN_PATH_FACE_NUMBER);
+        return shown == null ? cards.getCard(OWN_PATH_FACE) : shown;
+    }
+
+    /** The name on the battle table: the character's card, and Fblthp for the own path instead of its internal name. */
+    public static String battleName(final String characterCard) {
+        return RogueOwnPath.PATH_CARD.equals(characterCard) ? "Fblthp" : characterCard;
+    }
+
+    /** A character's name in one word, for big letters: the planeswalker's own type ("Jace"), or the card's name when it has none. */
+    public static String shortName(final String characterCard) {
+        final PaperCard card = card(characterCard);
+        if (card == null || RogueOwnPath.PATH_CARD.equals(characterCard)) {
+            return battleName(characterCard);
+        }
+        final java.util.Iterator<String> types = card.getRules().getType().getSubtypes().iterator();
+        return card.getRules().getType().isPlaneswalker() && types.hasNext() ? types.next() : characterCard;
     }
 
     /** The image key for the opponent: the card its deck is built around, in the printing the deck names. */
@@ -28,7 +61,7 @@ public final class RogueFaces {
     }
 
     private static String key(final String cardName) {
-        final PaperCard card = cardName == null ? null : FModel.getMagicDb().getCommonCards().getCard(cardName);
+        final PaperCard card = card(cardName);
         return card == null ? null : card.getImageKey(false);
     }
 }

@@ -114,7 +114,7 @@ class NodePlaneboundHelper {
                 humanLobbyPlayer.setAvatarCardImageKey(face);
             };
             CommanderDisplay commander = currentRun.getCommanderDisplay();
-            humanLobbyPlayer.setName(commander.name());
+            humanLobbyPlayer.setName(standard ? RogueFaces.battleName(commander.name()) : commander.name());
             humanLobbyPlayer.setAvatarIndex(availableAvatar(commander.avatarIndex()));
             humanLobbyPlayer.setSleeveIndex(currentRun.getSelectedRogueDeck().getSleeveIndex());
             if (standard) {

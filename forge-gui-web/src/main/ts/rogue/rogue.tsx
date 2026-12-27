@@ -9,9 +9,11 @@ import { COLOUR_NAMES, Pip, Pips, SymbolText, toggled } from '../symbols';
 import { changeUi, redrawUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
-import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueMeta, RogueNodeView, RogueOption, RoguePrintings, RogueRunView, RogueState, RogueThemes } from '../protocol';
+import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueLocked, RogueMeta, RogueNodeView, RogueOption, RoguePrintings, RogueRunView, RogueState, RogueThemes } from '../protocol';
 import type { RogueDeckCard } from '../protocol';
+import { stored, store } from '../storage';
 import { t } from '../text';
+import { Fighters, slotsOf, type Slot } from './fighters';
 
 type Tab = 'home' | 'codex' | 'aether' | 'history';
 
@@ -50,7 +52,7 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
         : run
           ? <RunPage run={run} actions={actions} printings={model.roguePrintings} clearPrintings={() => { model.roguePrintings = null; redrawUi(); }} />
           : choosing
-            ? <Characters characters={state.characters} start={i => actions.rogueStart(i)} actions={actions} themes={model.rogueThemes} />
+            ? <Characters characters={state.characters} locked={state.locked} start={i => actions.rogueStart(i)} actions={actions} themes={model.rogueThemes} />
             : <>
               <Tabs tab={tab} open={state.meta.open} pick={setTab} />
               {tab === 'home' && <Hub state={state} newRun={() => setChoosing(true)} />}
@@ -205,34 +207,60 @@ function Stat({ value, label }: { value: number | string; label: string }) {
   return <div class="rogue-stat"><span class="rogue-medal">{value}</span><span>{label}</span></div>;
 }
 
-/** The five planeswalkers, each with its card and what its deck does. */
-function Characters({ characters, start, actions, themes }: {
-  characters: RogueCharacter[]; start: (index: number) => void; actions: Actions; themes: RogueThemes | null;
+// Which of the two views of the character choice the player compares (27/12/2026): 'cards' or 'fight'
+const VIEW_KEY = 'forge.rogue.characterView';
+
+/** The choice of who climbs: the characters with a deck, and the places of the recurring planeswalkers that have none yet. */
+function Characters({ characters, locked, start, actions, themes }: {
+  characters: RogueCharacter[]; locked: RogueLocked[]; start: (index: number) => void; actions: Actions; themes: RogueThemes | null;
 }) {
   const [picked, setPicked] = useState(0);
   const [ownPath, setOwnPath] = useState(false);
-  const chosen = characters[picked];
+  const [fight, setFight] = useState(() => stored(VIEW_KEY) !== 'cards');
   if (ownPath) return <ThemePicker actions={actions} themes={themes} back={() => setOwnPath(false)} />;
+  const slots = slotsOf(characters, locked);
+  const chosen = slots[picked]?.character;
+  const confirm = () => { if (chosen) { if (chosen.ownPath) setOwnPath(true); else start(chosen.index); } };
+  const show = (on: boolean) => { store(VIEW_KEY, on ? 'fight' : 'cards'); setFight(on); };
+  return (
+    <div class="rogue-choice">
+      <div class="rogue-views" role="group" aria-label={t('lblWebRogueView')}>
+        <button class={fight ? '' : 'on'} aria-pressed={!fight} onClick={() => show(false)}>{t('lblWebRogueViewCards')}</button>
+        <button class={fight ? 'on' : ''} aria-pressed={fight} onClick={() => show(true)}>{t('lblWebRogueViewFight')}</button>
+      </div>
+      {fight
+        ? <Fighters slots={slots} picked={picked} pick={setPicked} confirm={confirm} />
+        : <WalkerCards slots={slots} picked={picked} pick={setPicked} confirm={confirm} />}
+    </div>
+  );
+}
+
+/** The choice as cards side by side, with what the picked one does under them, then the places without a deck. */
+function WalkerCards({ slots, picked, pick, confirm }: { slots: Slot[]; picked: number; pick: (index: number) => void; confirm: () => void }) {
+  const chosen = slots[picked];
+  const info = useRef<HTMLDivElement>(null);
+  // The places without a deck run far below what the page says of the picked one, so it comes back into sight
+  useEffect(() => { if (chosen && !chosen.character) info.current?.scrollIntoView({ block: 'nearest' }); }, [picked]);
+  const card = (s: Slot, i: number) => (
+    <button key={i} class={`rogue-walker${s.character ? '' : ' locked'}${i === picked ? ' picked' : ''}`} onClick={() => pick(i)}
+      aria-label={s.character ? s.name : `${s.name}. ${t('lblWebRogueSoon')}`} data-image={s.zoom}>
+      <img src={s.art} alt="" loading="lazy" style={s.focus === undefined ? undefined : { objectPosition: `${s.focus}% 50%` }} />
+      {!s.character && <span>{s.who}</span>}
+    </button>
+  );
   return (
     <div class="rogue-characters">
-      <div class="rogue-roster">
-        {characters.map(c => (
-          <button key={c.index} class={c.index === picked ? 'rogue-walker picked' : 'rogue-walker'} onClick={() => setPicked(c.index)}
-            aria-label={c.name} data-image={c.ownPath ? undefined : c.cardKey ?? undefined}>
-            {c.art
-              ? <img src={c.art} alt={c.name} loading="lazy" />
-              : c.cardKey && <img src={smallImage(imageUrl(c.cardKey))} alt={c.name} loading="lazy" />}
-          </button>
-        ))}
-      </div>
+      <div class="rogue-roster">{slots.map((s, i) => s.character && card(s, i))}</div>
       {chosen && (
-        <div class="rogue-walker-info">
+        <div class="rogue-walker-info" ref={info}>
           <h2>{chosen.name}</h2>
-          <p>{chosen.summary}</p>
-          <button class="primary rogue-cta" onClick={() => chosen.ownPath ? setOwnPath(true) : start(chosen.index)}>{t('lblWebRogueStart')}</button>
-          {chosen.artCredit && <p class="rogue-credit">{chosen.artCredit}</p>}
+          <p>{chosen.character ? chosen.character.summary : t('lblWebRogueSoonText', chosen.who)}</p>
+          <button class="primary rogue-cta" disabled={!chosen.character} onClick={confirm}>{chosen.character ? t('lblWebRogueStart') : t('lblWebRogueSoon')}</button>
+          {chosen.credit && <p class="rogue-credit">{chosen.credit}</p>}
         </div>
       )}
+      {slots.some(s => !s.character) && <h3 class="rogue-others-title">{t('lblWebRogueSoonTitle')} <span>{t('lblWebRogueSoon')}</span></h3>}
+      <div class="rogue-others">{slots.map((s, i) => !s.character && card(s, i))}</div>
     </div>
   );
 }

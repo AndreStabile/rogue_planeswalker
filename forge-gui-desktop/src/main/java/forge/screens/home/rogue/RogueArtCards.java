@@ -1,5 +1,6 @@
 package forge.screens.home.rogue;
 
+import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -250,8 +251,13 @@ public final class RogueArtCards {
     int cardW = Math.round(h * 2.5f / 3.5f);
     int x = (int) Math.round(focus * w - cardW / 2.0);
     x = Math.max(0, Math.min(w - cardW, x));
-    BufferedImage out = new BufferedImage(cardW, h, BufferedImage.TYPE_INT_RGB);
+    // round corners, as the Art Cards that already stand have
+    BufferedImage out = new BufferedImage(cardW, h, BufferedImage.TYPE_INT_ARGB);
     Graphics2D g = out.createGraphics();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    int arc = Math.round(cardW * 0.1f);
+    g.fillRoundRect(0, 0, cardW, h, arc, arc);
+    g.setComposite(AlphaComposite.SrcIn);
     g.drawImage(up, 0, 0, cardW, h, x, 0, x + cardW, h, null);
     g.dispose();
     return out;

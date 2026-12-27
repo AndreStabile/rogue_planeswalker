@@ -35,9 +35,16 @@ async function open() {
   await page.waitForTimeout(1500);
   await shot('1-inicio');
   await page.locator('.rogue-banner').click();
-  await page.waitForSelector('.rogue-walker');
+  // As duas telas de escolha: a de jogo de luta, que abre primeiro, e a de cartas
+  await page.waitForSelector('.fight');
   await page.waitForTimeout(2500);
-  await shot('2-personagens');
+  await shot('2-personagens-luta');
+  await page.locator('.rogue-views button').first().click();
+  await page.waitForSelector('.rogue-walker');
+  await page.waitForTimeout(1500);
+  await shot('2-personagens-cartas');
+  await page.locator('.rogue-views button').last().click();
+  await page.waitForSelector('.fight');
   await page.locator('.rogue-cta:visible').first().click();
   await page.waitForSelector('.rogue-ask, .rogue-tower-card.pickable');
   await page.waitForTimeout(1000);

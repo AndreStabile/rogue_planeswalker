@@ -191,7 +191,13 @@ public class RogueTowerStopsTest extends AITest {
             }
         }
         assertTrue(walkers >= 5, "planeswalkers: " + walkers);
-        assertNotNull(forge.model.FModel.getMagicDb().getCommonCards().getCard(RogueFaces.OWN_PATH_FACE));
+        // "make my own path" is Fblthp, in the printing the choice shows (André, 27/12/2026)
+        forge.item.PaperCard own = RogueFaces.card(RogueOwnPath.PATH_CARD);
+        assertNotNull(own);
+        assertEquals(own.getName(), "Fblthp, Knows the Way");
+        assertEquals(RogueFaces.battleName(RogueOwnPath.PATH_CARD), "Fblthp");
+        assertEquals(own.getEdition() + " " + own.getCollectorNumber(), "FRA 313");
+        assertTrue(faces.add(own.getImageKey(false)), "the own path shares a face");
         int opponents = 0;
         for (RoguePlanebound opponent : RogueConfig.loadPlanebounds()) {
             if (!opponent.deckPath().contains("std_")) {

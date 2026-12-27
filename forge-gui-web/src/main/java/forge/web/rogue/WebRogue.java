@@ -4,8 +4,10 @@ import forge.game.GameView;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.rogue.AetherUpgrade;
 import forge.gamemodes.rogue.CodexHelper;
+import forge.card.CardRules;
 import forge.deck.CardPool;
 import forge.gamemodes.rogue.RogueDeck;
+import forge.gamemodes.rogue.RogueFaces;
 import forge.gamemodes.rogue.RogueOwnPath;
 import forge.gamemodes.rogue.RogueCollection;
 import forge.gamemodes.rogue.RogueDeckEdits;
@@ -58,6 +60,7 @@ import forge.web.protocol.ToBrowser.RogueThemes;
 import forge.web.protocol.ToBrowser.RogueCodexEntry;
 import forge.web.protocol.ToBrowser.RogueDeckCard;
 import forge.web.protocol.ToBrowser.RogueDeckView;
+import forge.web.protocol.ToBrowser.RogueFighter;
 import forge.web.protocol.ToBrowser.RogueHistoryEntry;
 import forge.web.protocol.ToBrowser.RogueHub;
 import forge.web.protocol.ToBrowser.RogueLine;
@@ -664,11 +667,48 @@ public final class WebRogue implements IHasForgeLog {
                     ? deck.getDescription() + "\n" + RogueStandard.characterSummary(deck) : RogueStandard.characterSummary(deck);
             characters.add(new RogueCharacter(i, RogueStandard.displayName(deck.getCommanderCardName()),
                     summary, card == null ? "" : card.getImageKey(false),
-                    art == null ? null : art[0], art == null ? null : Localizer.getInstance().getMessage("lblRogueHubArtCredit", art[1], art[2]),
-                    RogueOwnPath.isPlaceholder(deck)));
+                    art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
+                    RogueOwnPath.isPlaceholder(deck), fighter(deck, progress)));
         }
         final RogueRun run = flow.run();
-        return new RogueState(hub, characters, run == null ? null : runView(run), busy, meta(progress), banner);
+        // The places of the planeswalkers without a deck are only on the choice, so a run's updates leave them out
+        return new RogueState(hub, characters, run == null ? ArtCards.locked() : List.of(), run == null ? null : runView(run), busy, meta(progress), banner);
+    }
+
+    /** The numbers beside a character on the fighting-game view, all read from its starting deck and the player's progress. */
+    private static RogueFighter fighter(final RogueDeck deck, final RogueMetaProgress progress) {
+        final String name = deck.getCommanderCardName();
+        final int runs = progress.getRunsStartedWithCommander(name);
+        final int wins = progress.getRunsWonWithCommander(name);
+        if (RogueOwnPath.isPlaceholder(deck)) {
+            return new RogueFighter(RogueFaces.battleName(name), deck.getDescription(), "", null, 0, 0, 0, 0, null, null, null, runs, wins);
+        }
+        int creatures = 0;
+        int spells = 0;
+        int lands = 0;
+        int cost = 0;
+        for (final Map.Entry<PaperCard, Integer> entry : deck.getStartDeck().getMain()) {
+            final CardRules rules = entry.getKey().getRules();
+            final int copies = entry.getValue();
+            if (rules.getType().isLand()) {
+                lands += copies;
+                continue;
+            }
+            if (rules.getType().isCreature()) {
+                creatures += copies;
+            } else {
+                spells += copies;
+            }
+            cost += copies * rules.getManaCost().getCMC();
+        }
+        final int cards = creatures + spells;
+        final String[] relic = RogueStandard.relicNameAndText(deck.getStartingRelic());
+        final ChestEffect relicEffect = deck.getStartingRelic() == null ? null : ChestEffect.fromId(deck.getStartingRelic());
+        final PaperCard relicCard = relicEffect == null ? null : RogueStandard.relicCard(relicEffect);
+        return new RogueFighter(RogueFaces.shortName(name), deck.getDescription(), ArtCards.colors(deck.getCommanderCard()), deck.getThemeDescription(),
+                creatures, spells, lands, cards == 0 ? 0 : Math.round(cost * 10f / cards),
+                relic == null ? null : relic[0], relic == null ? null : relic[1],
+                relicCard == null ? null : relicCard.getImageKey(false), runs, wins);
     }
 
     /** The Aether, the Codex and the history, from the same progress the desktop pages read. */
@@ -715,7 +755,7 @@ public final class WebRogue implements IHasForgeLog {
                 case "DEFEAT" -> text.getMessage("lblRogueHistoryDefeat");
                 default -> text.getMessage("lblRogueHistoryAbandoned");
             };
-            final PaperCard card = FModel.getMagicDb().getCommonCards().getCard(entry.getCommanderName());
+            final PaperCard card = RogueFaces.card(entry.getCommanderName());
             history.add(new RogueHistoryEntry(RogueStandard.displayName(entry.getCommanderName()), card == null ? null : card.getImageKey(false),
                     outcome, entry.getOutcomeDetail(), entry.getTimestamp(), entry.getFormattedRunTime(), entry.getPath().size()));
         }
@@ -741,7 +781,7 @@ public final class WebRogue implements IHasForgeLog {
             relics.add(relic.getDisplayName());
         }
         final String[] preview = flow.opponentPreview();
-        final PaperCard walker = FModel.getMagicDb().getCommonCards().getCard(run.getStartingCommanderName());
+        final PaperCard walker = RogueFaces.card(run.getStartingCommanderName());
         return new RogueRunView(RogueStandard.characterName(run), walker == null ? "" : walker.getImageKey(false),
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
