@@ -27,6 +27,9 @@ why() { # o que o servidor do jogo responde e o que cada parte do app esta fazen
   local pid; pid=$(adb shell pidof $APP)
   adb forward tcp:36743 tcp:36743
   curl -s -m 10 -o /dev/null -w "servidor: %{http_code} em %{time_total}s\n" http://127.0.0.1:36743/ || true
+  local link; link=$(adb logcat -d | grep -oE 'http://localhost:36743/\?token=[a-f0-9]+' | tail -1)
+  curl -sv -m 10 -o telas/pagina.html "$link" 2>&1 | grep -E "^[<>*]" | sed -E 's/(token|session)=[^; ]*/\1=…/gi' || true
+  head -c 600 telas/pagina.html || true; echo
   adb root > /dev/null; sleep 3; adb wait-for-device
   adb shell "cat /proc/net/tcp /proc/net/tcp6 | grep -i :8F87" || true
   adb shell debuggerd -j "$pid" > telas/tarefas.txt 2>&1 || true

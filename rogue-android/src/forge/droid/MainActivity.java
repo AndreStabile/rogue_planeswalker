@@ -158,6 +158,11 @@ public final class MainActivity extends Activity implements GameStart.Watcher {
         final String home = Uri.parse(url).getAuthority();
         page.setWebChromeClient(new WebChromeClient() {
             @Override
+            public void onProgressChanged(final WebView view, final int percent) {
+                Log.i("Rogue", "Page at " + percent + "%");
+            }
+
+            @Override
             public boolean onConsoleMessage(final ConsoleMessage said) {
                 Log.i("Rogue", "Page: " + said.message() + " (" + said.sourceId() + ":" + said.lineNumber() + ")");
                 return true;
