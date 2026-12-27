@@ -728,7 +728,7 @@ public final class WebSession implements IHasForgeLog {
                 // The menu's volume slider and music need the settings before any match sends them with its controls
                 Options.values(settings), number,
                 // The package that holds only Rogue Planeswalker, the same switch as the desktop's standalone version
-                Boolean.getBoolean("rogue.planeswalker"));
+                WebMain.rogueOnly());
     }
 
     private static Screen screen(final Stage stage) {

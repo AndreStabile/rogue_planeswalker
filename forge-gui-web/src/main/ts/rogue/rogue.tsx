@@ -24,7 +24,8 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
   useEffect(() => { if (run) setChoosing(false); }, [!!run]);
   const home = () => { changeUi(u => { u.menuChoice = null; }); actions.rogueLeave(); };
   const trail = [
-    { label: t('lblStart'), go: home },
+    // The package with only this mode opens on this page, so there is no page before it
+    ...(model.rogueOnly ? [] : [{ label: t('lblStart'), go: home }]),
     { label: t('lblRogueCommander'), go: choosing ? () => setChoosing(false) : undefined },
     ...(choosing ? [{ label: t('lblWebRogueChooseCharacter') }] : []),
   ];
@@ -41,7 +42,8 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
             </div>
           </PageHeader>
         )}
-      <SetupHead trail={trail} title={title} sub={run ? run.progress : undefined} />
+      {/* On the first page of the package with only this mode, the header already says its name */}
+      {(!model.rogueOnly || choosing || run) && <SetupHead trail={trail} title={title} sub={run ? run.progress : undefined} />}
       {model.error && <p class="rogue-error">{model.error}</p>}
       {!state
         ? <p class="rogue-wait">{t('lblWebRoguePreparing')}</p>

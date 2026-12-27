@@ -1,4 +1,4 @@
-# Abre o pacote como quem baixou: dois cliques no .exe, espera a tela inicial e usa o "Jogar no navegador".
+# Abre o pacote como quem baixou: dois cliques no .exe, espera a pagina, abre de novo, fecha e abre a versao de janela.
 # Uso: abrir-no-windows.ps1 <pasta do pacote> <pasta para as capturas>
 param([string]$Pacote, [string]$Telas)
 $ErrorActionPreference = 'Stop'
@@ -8,9 +8,6 @@ using System; using System.Runtime.InteropServices;
 public static class Tela {
   [StructLayout(LayoutKind.Sequential)] public struct Ret { public int Esq, Topo, Dir, Base; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr j, out Ret r);
-  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr j);
-  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
-  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
 }
 "@
 New-Item -ItemType Directory -Force $Telas | Out-Null
@@ -28,19 +25,14 @@ $exes = @(Get-ChildItem $Pacote -File | Where-Object { $_.Extension -in '.exe', 
 if ($exes.Count -ne 1) { throw "O pacote deve ter um unico executavel: $($exes.Name -join ', ')" }
 Start-Process $exes[0].FullName
 
-# A tela de abertura tambem e uma janela, menor: a do jogo tem pelo menos 800 de largura
-$janela = $null
-$tela = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+# O .exe abre a versao do navegador: uma janelinha que carrega o jogo, e a pagina no navegador do PC
+$no_ar = $false
 foreach ($i in 1..120) {
   Start-Sleep 1
-  $p = JogoAberto
-  if ($p) {
-    $r = New-Object Tela+Ret
-    [void][Tela]::GetWindowRect($p.MainWindowHandle, [ref]$r)
-    if (($r.Dir - $r.Esq) -ge 790) { $janela = $p; break }
-  }
+  if ($i -eq 6) { Capturar '1-carregando' }
+  if (Get-NetTCPConnection -State Listen -LocalPort 36743 -ErrorAction SilentlyContinue) { $no_ar = $true; break }
 }
-if (-not $janela) {
+if (-not $no_ar) {
   Capturar 'nao-abriu'
   # O motivo: processos do jogo, o registro dele e o que o Java do pacote responde sem o .exe
   Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'java|Rogue' } | Format-List Name, ProcessId, CommandLine | Out-String -Width 400 | Write-Host
@@ -58,30 +50,42 @@ if (-not $janela) {
   Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message | Out-String | Write-Host
   throw 'O jogo nao abriu em 2 minutos'
 }
-Write-Host "Aberto em $i s: $($janela.MainWindowTitle)"
+Write-Host "No ar em $i s"
+$fora = Get-NetTCPConnection -State Listen -LocalPort 36743 | Where-Object { $_.LocalAddress -notin '127.0.0.1', '::1' }
+if ($fora) { throw "O jogo atende a rede: $($fora.LocalAddress)" }
 Start-Sleep 15
-Capturar '1-abertura'
-# Na primeira vez o jogo oferece baixar o indice de imagens; Esc fecha a pergunta
-[void][Tela]::SetForegroundWindow($janela.MainWindowHandle)
-[Windows.Forms.SendKeys]::SendWait('{ESC}')
-Start-Sleep 5
-Capturar '2-tela-inicial'
+Capturar '2-pagina'
+$servidor = (Get-NetTCPConnection -State Listen -LocalPort 36743).OwningProcess
+if (-not (Get-NetTCPConnection -State Established -LocalPort 36743 -ErrorAction SilentlyContinue)) { throw 'O navegador nao abriu a pagina do jogo' }
 
-# "Jogar no navegador" fica no alto, a esquerda das moedas (RogueHubPanel.paintBrowserButton)
-[void][Tela]::GetWindowRect($janela.MainWindowHandle, [ref]$r)
-[void][Tela]::SetCursorPos([Math]::Min($r.Dir, $tela.Width) - 260, [Math]::Max($r.Topo, 0) + 59)
-Start-Sleep 1
-[Tela]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Tela]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
-Start-Sleep 3
-Capturar '3-pergunta'
-[Windows.Forms.SendKeys]::SendWait('{ENTER}')
-$no_ar = $false
+# Abrir de novo com o jogo aberto so mostra a pagina outra vez
+Start-Process $exes[0].FullName
+Start-Sleep 12
+Capturar '3-segunda-abertura'
+$jogos = @(Get-Process javaw -ErrorAction SilentlyContinue)
+if ($jogos.Count -ne 1 -or $jogos[0].Id -ne $servidor) { throw "Ha $($jogos.Count) jogos abertos depois da segunda abertura" }
+
+# Fechar a pagina fecha o jogo
+Get-Process msedge, chrome -ErrorAction SilentlyContinue | Stop-Process -Force
+foreach ($i in 1..40) { Start-Sleep 1; if (-not (Get-Process -Id $servidor -ErrorAction SilentlyContinue)) { break } }
+if (Get-Process -Id $servidor -ErrorAction SilentlyContinue) { throw 'O jogo continuou aberto depois de fechar a pagina' }
+Write-Host "Fechou $i s depois da pagina"
+
+# A versao de janela, com o comando do botao "Jogar em janela propria" (WindowVersion)
+$raiz = Resolve-Path $Pacote
+Start-Process (Join-Path $raiz 'jre\bin\javaw.exe') -WorkingDirectory (Join-Path $raiz 'jogo') -ArgumentList '-Xmx3g', '-Drogue.planeswalker=true', '-Dio.netty.tryReflectionSetAccessible=true', '-Dfile.encoding=UTF-8', '-jar', 'forge.jar'
+# A tela de abertura tambem e uma janela, menor: a do jogo tem pelo menos 800 de largura
+$janela = $null
 foreach ($i in 1..90) {
   Start-Sleep 1
-  if (Get-NetTCPConnection -State Listen -LocalPort 36743 -ErrorAction SilentlyContinue) { $no_ar = $true; break }
+  $p = JogoAberto
+  if ($p) {
+    $r = New-Object Tela+Ret
+    [void][Tela]::GetWindowRect($p.MainWindowHandle, [ref]$r)
+    if (($r.Dir - $r.Esq) -ge 790) { $janela = $p; break }
+  }
 }
-Start-Sleep 12
-Capturar '4-navegador'
-if (-not $no_ar) { throw 'A versao do navegador nao abriu em 90 s' }
-if (Get-Process -Id $janela.Id -ErrorAction SilentlyContinue) { throw 'O programa continuou aberto junto com a versao do navegador' }
-Write-Host "Versao do navegador no ar em $i s"
+Start-Sleep 10
+Capturar '4-janela'
+if (-not $janela) { throw 'A versao de janela nao abriu' }
+Write-Host "Versao de janela aberta em $i s"

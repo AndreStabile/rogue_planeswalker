@@ -141,7 +141,8 @@
                             <skip>${rogue.exe.skip}</skip>
                             <headerType>gui</headerType>
                             <outfile>${project.build.directory}/Rogue Planeswalker.exe</outfile>
-                            <jar>jogo/forge.jar</jar>
+                            <!-- The browser version is the way to play. It opens the windowed one from its console -->
+                            <jar>jogo/forge-web.jar</jar>
                             <dontWrapJar>true</dontWrapJar>
                             <chdir>jogo</chdir>
                             <errTitle>Rogue Planeswalker</errTitle>
@@ -150,10 +151,10 @@
                             </messages>
                             <icon>src/main/config/rogue-planeswalker.ico</icon>
                             <classPath>
-                                <mainClass>forge.view.Main</mainClass>
+                                <mainClass>forge.web.WebMain</mainClass>
                                 <addDependencies>false</addDependencies>
                                 <!-- The classpath is read after chdir, so the jar above, written from the exe's folder, isn't found there -->
-                                <preCp>forge.jar</preCp>
+                                <preCp>forge-web.jar</preCp>
                             </classPath>
                             <jre>
                                 <path>jre</path>

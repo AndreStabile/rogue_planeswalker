@@ -6,17 +6,18 @@ Nada para instalar: o Java ja vem na pasta "jre".
 1. Descompacte o zip inteiro numa pasta (por exemplo, D:\Jogos\RoguePlaneswalker).
    Nao abra direto de dentro do zip.
 2. Clique duas vezes em "Rogue Planeswalker.exe" (o icone com a centelha ambar).
-   O jogo abre direto na escolha de personagem do Rogue Planeswalker, ou no mapa
-   se houver uma run em andamento.
+   Uma janelinha mostra o jogo carregando e, em seguida, ele abre no navegador do
+   seu PC (Edge, Chrome, Brave ou Firefox), direto no Rogue Planeswalker.
+   A janelinha se minimiza sozinha: deixe-a aberta enquanto joga.
    Se o Windows mostrar "O Windows protegeu o computador", clique em
    "Mais informacoes" e depois em "Executar assim mesmo".
-3. Na primeira vez, o jogo pergunta se pode baixar o indice de imagens das
-   cartas. Escolha "Download Now" (precisa de internet).
-4. Para jogar no navegador, clique em "Jogar no navegador", no alto da tela
-   inicial do jogo. O programa fecha e a pagina abre sozinha (se nao abrir,
-   clique no link da janelinha). Os saves sao os mesmos. Feche a janelinha para
-   sair. Se o Windows perguntar sobre a rede, pode cancelar: isso so serve para
-   jogar com amigos de outros PCs.
+3. Para sair, feche a pagina: o jogo se fecha sozinho uns 15 segundos depois.
+   Se fechou a pagina sem querer, abra o "Rogue Planeswalker.exe" de novo.
+4. Se preferir jogar sem navegador, abra a janelinha e clique em "Jogar em janela
+   propria". Os saves sao os mesmos.
+
+As imagens das cartas sao baixadas enquanto voce joga (precisa de internet).
+O jogo roda so no seu PC: nada fica aberto na rede.
 
 Seus saves ficam em %APPDATA%\Forge. Para atualizar o jogo, troque esta pasta
 pela nova; os saves continuam.

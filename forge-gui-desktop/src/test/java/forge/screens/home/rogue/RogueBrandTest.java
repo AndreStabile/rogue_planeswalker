@@ -82,8 +82,9 @@ public class RogueBrandTest extends AITest {
         assertTrue(exec > 0, "the launch4j execution for Rogue Planeswalker.exe");
         String rogueExe = pom.substring(exec, pom.indexOf("</execution>", exec));
         assertTrue(rogueExe.contains("-Drogue.planeswalker=true"), "the exe turns the standalone version on");
-        assertTrue(rogueExe.contains("<jar>jogo/forge.jar</jar>"), "the jar sits in the package's jogo folder");
-        assertTrue(rogueExe.contains("<preCp>forge.jar</preCp>"), "the exe enters the jogo folder before reading the classpath");
+        assertTrue(rogueExe.contains("<jar>jogo/forge-web.jar</jar>"), "the jar sits in the package's jogo folder");
+        assertTrue(rogueExe.contains("<preCp>forge-web.jar</preCp>"), "the exe enters the jogo folder before reading the classpath");
+        assertTrue(rogueExe.contains("<mainClass>forge.web.WebMain</mainClass>"), "the exe opens the browser version");
         assertTrue(rogueExe.contains("<chdir>jogo</chdir>"), "Forge looks for res/ next to the jar");
         assertTrue(rogueExe.contains("<path>jre</path>"), "uses the Java bundled in the package");
         assertTrue(rogueExe.contains("rogue-planeswalker.ico"), "its own icon");

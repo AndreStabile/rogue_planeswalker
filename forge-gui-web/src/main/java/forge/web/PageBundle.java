@@ -77,7 +77,14 @@ final class PageBundle {
         if (head >= 0) {
             out.insert(head, preloads);
         }
-        return page = out.toString().getBytes(StandardCharsets.UTF_8);
+        return page = (WebMain.rogueOnly() ? rogue(out.toString()) : out.toString()).getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** The page of the package that holds only Rogue Planeswalker: its name and icon, and its look from the first moment. */
+    private static String rogue(final String html) {
+        return html.replace("<html lang=\"en\">", "<html lang=\"en\" class=\"rogue-only\">")
+                .replace("<title>Forge</title>", "<title>Rogue Planeswalker</title>")
+                .replace("href=\"icon-192.png\"", "href=\"rogueicon\"");
     }
 
     byte[] styles() throws IOException {

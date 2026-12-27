@@ -14,7 +14,10 @@ import forge.web.console.ServerConsole;
 import java.io.File;
 import java.io.IOException;
 import java.lang.ProcessBuilder.Redirect;
+import java.net.HttpURLConnection;
+import java.net.Proxy;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +31,11 @@ public final class WebMain implements IHasForgeLog {
 
     private WebMain() {}
 
+    /** Whether this is the package that holds only Rogue Planeswalker, the same switch as the desktop's standalone version. */
+    public static boolean rogueOnly() {
+        return Boolean.getBoolean("rogue.planeswalker");
+    }
+
     public static void main(final String[] args) throws Exception {
         final WebGuiBase ui = new WebGuiBase();
         GuiBase.setInterface(ui);
@@ -36,6 +44,10 @@ public final class WebMain implements IHasForgeLog {
         final CountDownLatch quit = new CountDownLatch(1);
         // The console uses the player's language, which is known before FModel loads the rest
         Localizer.getInstance().initialize(FModel.getPreferences().getPref(FPref.UI_LANGUAGE), ForgeConstants.LANG_DIR);
+        // The player opened the game again while it runs, so its page is all that is missing
+        if (rogueOnly() && openRunning(ui)) {
+            System.exit(0);
+        }
         // The console opens before the cards are read, because reading them takes long enough to look like a failure
         final ServerConsole console = ServerConsole.open(ui, quit::countDown);
         FModel.initialize(console, prefs -> null, false);
@@ -78,6 +90,33 @@ public final class WebMain implements IHasForgeLog {
         }
         // Some engine and netplay threads are not daemons
         System.exit(0);
+    }
+
+    /** Opens the page of the copy of the game that already runs on this computer. Returns false when there is none. */
+    private static boolean openRunning(final WebGuiBase ui) {
+        final String token = FModel.getNetPreferences().getPref(FNetPref.WEB_JOIN_TOKEN);
+        final String url = WebServer.localUrl(WebServer.configuredPort(), token);
+        if (token.isEmpty() || !answers(url)) {
+            return false;
+        }
+        openBrowser(url, ui);
+        return true;
+    }
+
+    /** Whether a server at this link lets its token in. Another program on the port, or Forge with another token, does not. */
+    static boolean answers(final String url) {
+        try {
+            final HttpURLConnection asked = (HttpURLConnection) new URL(url).openConnection(Proxy.NO_PROXY);
+            asked.setConnectTimeout(1000);
+            asked.setReadTimeout(3000);
+            try {
+                return asked.getResponseCode() == HttpURLConnection.HTTP_OK && asked.getHeaderField("Set-Cookie") != null;
+            } finally {
+                asked.disconnect();
+            }
+        } catch (final IOException e) {
+            return false;
+        }
     }
 
     /** A browser found on this computer. program is a path, or an app name on macOS. */

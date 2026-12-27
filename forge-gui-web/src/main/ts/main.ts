@@ -285,6 +285,8 @@ function apply(msg: ServerMessage): void {
       model.nameSent = false;
       if (model.playerName) {
         rememberName(model.playerName);
+      } else if (msg.rogueOnly && !msg.hostPassword) {
+        takeRogueSeat(msg.host);
       } else if (!model.canClaimHost) {
         // While the host seat is free, the name prompt is shown instead, because that prompt offers the seat
         offerRememberedName();
@@ -309,6 +311,7 @@ function apply(msg: ServerMessage): void {
         send({ t: 'decks' });
       }
       followRoute(model.host, msg.screen, send);
+      enterRogue(msg.screen);
       if (!model.host && !sentDeviceDecks) {
         sentDeviceDecks = true;
         void listDeviceDecks().then(decks => actions.deviceDecks(decks));
@@ -459,6 +462,29 @@ function offerRememberedName(): void {
   if (name) {
     model.nameSent = true;
     send({ t: 'setName', name, avatar: rememberedAvatar(), sleeve: rememberedSleeve() });
+  }
+}
+
+// The package with only Rogue Planeswalker has one player, who is known by the character they play. Nothing is asked before the game
+function takeRogueSeat(host: boolean): void {
+  if (!host && !model.canClaimHost) {
+    offerRememberedName();
+    return;
+  }
+  // The name goes once the seat is taken. A name sent before it would join as a guest
+  model.nameSent = true;
+  if (host) send({ t: 'setName', name: rememberedName() ?? 'Planeswalker', avatar: rememberedAvatar(), sleeve: rememberedSleeve() });
+  else actions.claimHost('');
+}
+
+// That package opens on the mode's own page. The menu stays behind it, and is only seen if the mode could not open
+let rogueAsked = false;
+function enterRogue(screen: string): void {
+  if (screen === 'rogue') {
+    rogueAsked = false;
+  } else if (screen === 'menu' && model.rogueOnly && model.host && model.playerName && !rogueAsked) {
+    rogueAsked = true;
+    actions.rogueOpen();
   }
 }
 

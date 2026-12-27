@@ -64,7 +64,8 @@ export function renderScreens(model: Model, actions: Actions): void {
   render(under === 'rogue' ? <Rogue key={edits} model={model} actions={actions} /> : null, byId('rogue'));
   // The dock is at the bottom edge before a match and in the side column under the log during one
   render(page === 'match' && model.networked ? <Dock model={model} actions={actions} /> : null, byId('match-chat'));
-  render(page !== 'match' ? <Dock model={model} actions={actions}
+  // The package with only Rogue Planeswalker has one player, who has nobody to chat with
+  render(page !== 'match' && !model.rogueOnly ? <Dock model={model} actions={actions}
     rename={page === 'menu' ? () => changeUi(u => { u.renaming = true; }) : undefined} /> : null, byId('dock'));
   render(<>
     {page === 'match' && <Requests model={model} actions={actions} />}

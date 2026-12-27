@@ -10,6 +10,14 @@ import { ICONS, Icon } from './icons';
 
 /** The Forge wordmark: Forge's anvil, the name over a bar in Magic's five colours, and the beta tag. This is the only place the colours are pure decoration, with no card art nearby and no meaning in the hue. */
 export function Wordmark() {
+  // The server marks the page of the package with only Rogue Planeswalker before any script runs (PageBundle)
+  if (document.documentElement.classList.contains('rogue-only')) {
+    return (
+      <div class="wordmark-block">
+        <span class="wordmark rogue-mark"><img src="rogueicon" alt="" /><span class="word">Rogue Planeswalker</span></span>
+      </div>
+    );
+  }
   return (
     <div class="wordmark-block">
       <span class="wordmark" aria-label="Forge">
