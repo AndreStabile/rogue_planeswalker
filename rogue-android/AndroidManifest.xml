@@ -18,6 +18,8 @@
         android:fullBackupContent="@xml/backup_old"
         android:dataExtractionRules="@xml/backup"
         android:theme="@style/Game">
+        <!-- The only page is the game's own, so there is no web site for Google to check -->
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
         <activity
             android:name="forge.droid.MainActivity"
             android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"

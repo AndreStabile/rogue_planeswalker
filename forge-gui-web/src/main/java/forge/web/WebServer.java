@@ -45,7 +45,6 @@ import io.netty.util.concurrent.GlobalEventExecutor;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import forge.localinstance.properties.ForgeConstants;
 import java.nio.charset.StandardCharsets;
@@ -84,6 +83,8 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
             ".jpg", "image/jpeg",
             ".woff2", "font/woff2",
             ".webmanifest", "application/manifest+json");
+    /** Written out, because Android answers getLoopbackAddress with IPv6. */
+    private static final String LOOPBACK = "127.0.0.1";
     private final EventLoopGroup group = new NioEventLoopGroup(2, new DefaultThreadFactory("WebServer", true));
     private final Endpoint endpoint;
     private volatile String token;
@@ -121,7 +122,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                     }
                 });
         // Rogue Planeswalker has one player, so its server is only for this computer. Windows then has no reason to ask about the network
-        channel = (WebMain.rogueOnly() ? b.bind(InetAddress.getLoopbackAddress(), port) : b.bind(port)).sync().channel();
+        channel = (WebMain.rogueOnly() ? b.bind(LOOPBACK, port) : b.bind(port)).sync().channel();
     }
 
     public int port() {

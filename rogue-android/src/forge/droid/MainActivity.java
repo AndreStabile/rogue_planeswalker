@@ -174,7 +174,8 @@ public final class MainActivity extends Activity implements GameStart.Watcher {
             }
 
             @Override
-            public void onPageFinished(final WebView view, final String at) {
+            public void onPageCommitVisible(final WebView view, final String at) {
+                // Not when the page has finished: that waits for the card pictures, which come from the internet
                 Log.i("Rogue", "Page shown");
                 loading.setVisibility(View.GONE);
             }

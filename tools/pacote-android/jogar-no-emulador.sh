@@ -23,6 +23,16 @@ adb shell settings put global window_animation_scale 0
 adb logcat -G 16M
 adb shell settings put secure immersive_mode_confirmations confirmed
 
+why() { # o que o servidor do jogo responde e o que cada parte do app esta fazendo
+  local pid; pid=$(adb shell pidof $APP)
+  adb forward tcp:36743 tcp:36743
+  curl -s -m 10 -o /dev/null -w "servidor: %{http_code} em %{time_total}s\n" http://127.0.0.1:36743/ || true
+  adb root > /dev/null; sleep 3; adb wait-for-device
+  adb shell "cat /proc/net/tcp /proc/net/tcp6 | grep -i :8F87" || true
+  adb shell debuggerd -j "$pid" > telas/tarefas.txt 2>&1 || true
+  grep -A12 -E '^"(main|WebServer)' telas/tarefas.txt | head -60 || true
+}
+
 open_game() { # abre o app e espera o jogo carregar
   adb logcat -c || true
   adb shell am start -W -n "$APP/forge.droid.MainActivity"
@@ -44,7 +54,7 @@ open_game() { # abre o app e espera o jogo carregar
   adb exec-out screencap -p > "telas/$1-aberto.png"
   adb logcat -d > "telas/$1-registro.txt"
   adb logcat -d -s Rogue:* | grep -E "Page|Browser" | cut -c1-300 | head -20 || true
-  adb logcat -d -s Rogue:* | grep -qE "Page shown|Browser too old" || { echo "A pagina nao apareceu ($1)"; exit 1; }
+  adb logcat -d -s Rogue:* | grep -qE "Page shown|Browser too old" || { why; echo "A pagina nao apareceu ($1)"; exit 1; }
   adb shell dumpsys meminfo $APP | grep -E "TOTAL|Dalvik Heap|Native Heap" | head -4
 }
 

@@ -20,6 +20,8 @@ public final class RogueApp extends Application {
         // Netty reaches into the JVM's memory unless told not to, and has no native library for phones
         System.setProperty("io.netty.noUnsafe", "true");
         System.setProperty("io.netty.transport.noNative", "true");
+        // Nor may it swap the lists inside Android's own network classes
+        System.setProperty("io.netty.noKeySetOptimization", "true");
     }
 
     /** Opens a web link in the phone's browser. */
