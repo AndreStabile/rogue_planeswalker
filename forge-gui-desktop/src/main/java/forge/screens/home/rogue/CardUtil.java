@@ -185,7 +185,8 @@ public class CardUtil {
     return image;
   }
 
-  private static BufferedImage getZoomImage(PaperCard card, boolean showAltFace) {
+  /** The card's own picture, or the card Forge draws when it has none, as for a relic. */
+  static BufferedImage getZoomImage(PaperCard card, boolean showAltFace) {
     boolean useAlternate = showAltFace && card.hasBackFace();
     BufferedImage cachedImage = ImageCache.getImage(card, -1, -1, useAlternate);
     if (cachedImage != null && !ImageCache.isDefaultImage(cachedImage)) {

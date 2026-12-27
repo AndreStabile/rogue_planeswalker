@@ -114,6 +114,7 @@ public abstract class SelectableCardPanelBase extends SkinnedPanel implements
       @Override
       public void mouseEntered(MouseEvent e) {
         hovered = true;
+        CardZoom.enter(SelectableCardPanelBase.this, () -> faceDown ? null : zoomImage());
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         repaint();
       }
@@ -121,6 +122,7 @@ public abstract class SelectableCardPanelBase extends SkinnedPanel implements
       @Override
       public void mouseExited(MouseEvent e) {
         hovered = false;
+        CardZoom.exit(SelectableCardPanelBase.this);
         setCursor(Cursor.getDefaultCursor());
         repaint();
       }
@@ -160,7 +162,20 @@ public abstract class SelectableCardPanelBase extends SkinnedPanel implements
     }
     CardUtil zoomUtil = zoomUtilSupplier.get();
     if (zoomUtil != null) {
+      CardZoom.exit(this);
       zoomUtil.showZoom(card, showingAltFace);
+    }
+  }
+
+  /** The large picture shown while the pointer rests on the card. */
+  protected BufferedImage zoomImage() {
+    return CardUtil.getZoomImage(card, showingAltFace);
+  }
+
+  /** The card turned or its picture arrived while the pointer was on it. */
+  private void refreshZoom() {
+    if (hovered) {
+      CardZoom.enter(this, () -> faceDown ? null : zoomImage());
     }
   }
 
@@ -204,6 +219,7 @@ public abstract class SelectableCardPanelBase extends SkinnedPanel implements
   public void onImageFetched() {
     // Refresh display with newly downloaded image
     updateCardDisplay();
+    refreshZoom();
     repaint();
   }
 
@@ -217,6 +233,7 @@ public abstract class SelectableCardPanelBase extends SkinnedPanel implements
     flipAnimation.start(() -> {
       faceDown = false;
       updateCardDisplay();
+      refreshZoom();
     });
   }
 
@@ -230,6 +247,7 @@ public abstract class SelectableCardPanelBase extends SkinnedPanel implements
     flipAnimation.start(() -> {
       showingAltFace = !showingAltFace;
       updateCardDisplay();
+      refreshZoom();
     });
   }
 

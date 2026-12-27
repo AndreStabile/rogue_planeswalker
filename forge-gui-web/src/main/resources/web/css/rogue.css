@@ -121,9 +121,9 @@
   background: #0d0b0acc; border: 1px solid #3a2c18;
 }
 .rogue-option img { width: 100%; border-radius: 8px; }
-.rogue-option:hover:not(:disabled):not(.plain) { border-color: #8aa4ff; }
+.rogue-option:hover:not(.off):not(.plain) { border-color: #8aa4ff; }
 .rogue-option.picked { border-color: var(--cobalt, #3d6bff); box-shadow: 0 0 0 2px #3d6bff, 0 0 18px #3d6bff88; }
-.rogue-option.off { opacity: .5; }
+.rogue-option.off { opacity: .5; cursor: default; }
 .rogue-option.plain { cursor: default; }
 .rogue-option-label { font-weight: 700; color: #f6d98f; }
 .rogue-option-text { font-size: 13px; white-space: pre-line; color: #d8cbb0; }

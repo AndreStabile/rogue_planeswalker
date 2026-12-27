@@ -65,6 +65,9 @@ public class CommanderCardPanel extends SkinnedPanel {
       @Override
       public void mouseEntered(MouseEvent e) {
         hovered = true;
+        if (!locked && !forge.gamemodes.rogue.RogueOwnPath.isPlaceholder(commander)) {
+          CardZoom.enter(CommanderCardPanel.this, () -> CardUtil.getZoomImage(commanderCard, false));
+        }
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         repaint();
       }
@@ -72,6 +75,7 @@ public class CommanderCardPanel extends SkinnedPanel {
       @Override
       public void mouseExited(MouseEvent e) {
         hovered = false;
+        CardZoom.exit(CommanderCardPanel.this);
         setCursor(Cursor.getDefaultCursor());
         repaint();
       }
@@ -80,6 +84,7 @@ public class CommanderCardPanel extends SkinnedPanel {
     // Add mouse wheel listener for card zoom (only for unlocked commanders)
     addMouseWheelListener(e -> {
       if (!locked && e.getWheelRotation() < 0 && view.getZoomUtil() != null) { // Scroll up to zoom
+        CardZoom.exit(CommanderCardPanel.this);
         view.getZoomUtil().showZoom(commanderCard);
       }
     });
