@@ -1,0 +1,78 @@
+# Monta o Rogue Planeswalker para Android (a versao web dentro de um app) e o joga num Android virtual ate a primeira batalha.
+# O APK daqui leva uma chave de teste. O que vai para o itch.io e assinado com a chave do jogo, que nao fica no repositorio.
+
+name: Pacote Android (Rogue Planeswalker)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pacote-android]
+  pull_request:
+    paths:
+      - 'rogue-android/**'
+      - 'tools/pacote-android/**'
+      - '.github/workflows/pacote-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+      - name: Compilar a versao web
+        run: mvn -B -q -Pweb -pl forge-gui-desktop,forge-gui-web -am package -DskipTests -Dcheckstyle.skip -Dlaunch4j.skip=true
+      - name: Montar o APK
+        run: |
+          mkdir jogo
+          cp forge-gui-desktop/target/forge-gui-desktop-*-jar-with-dependencies.jar jogo/forge.jar
+          cp forge-gui-web/target/forge-gui-web-*-jar-with-dependencies.jar jogo/forge-web.jar
+          cp -r forge-gui/res jogo/res
+          rm -r jogo/res/adventure
+          python3 tools/pacote-windows/enxugar.py --so-rogue jogo
+          pip install --quiet pillow
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          web=$(ls forge-gui-web/target/forge-gui-web-*-jar-with-dependencies.jar)
+          python3 tools/pacote-android/montar.py --web "$web" --res jogo/res --saida RoguePlaneswalker.apk --versao "$GITHUB_RUN_NUMBER"
+          python3 tools/pacote-android/montar.py --web "$web" --res jogo/res --saida teste.apk --versao "$GITHUB_RUN_NUMBER" --teste
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RoguePlaneswalker-Android
+          path: |
+            RoguePlaneswalker.apk
+            teste.apk
+          retention-days: 14
+
+  jogar:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 35, imagem: default, jogar: sim }
+          # O Android mais antigo que o app aceita. O navegador dessa imagem nunca foi atualizado, como e num celular, entao so se confere que o jogo carrega
+          - { api: 26, imagem: google_apis, jogar: nao }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/pacote-android
+      - uses: actions/download-artifact@v7
+        with:
+          name: RoguePlaneswalker-Android
+      - name: Jogar no Android virtual
+        run: bash tools/pacote-android/jogar-no-emulador.sh ${{ matrix.api }} ${{ matrix.imagem }} ${{ matrix.jogar }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: telas-do-android-${{ matrix.api }}
+          path: telas
+          retention-days: 14

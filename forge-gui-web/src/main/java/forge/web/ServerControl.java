@@ -6,10 +6,10 @@ import forge.localinstance.properties.ForgeNetPreferences.FNetPref;
 import forge.model.FModel;
 import forge.util.IHasForgeLog;
 
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.util.HexFormat;
 import java.util.function.Consumer;
 
 /** The web server, in a form the console can stop and start again. The join token is kept between launches, so links and bookmarks keep working until the host resets it. */
@@ -56,7 +56,7 @@ public final class ServerControl implements IHasForgeLog {
     private static String newToken() {
         final byte[] bytes = new byte[16];
         new SecureRandom().nextBytes(bytes);
-        return HexFormat.of().formatHex(bytes);
+        return String.format("%032x", new BigInteger(1, bytes));
     }
 
     public synchronized boolean running() {

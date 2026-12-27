@@ -18,8 +18,8 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -36,7 +36,7 @@ public final class MessageJson {
     private static final Gson GSON = new Gson();
     /** Writes every message to the browser. Nulls are kept, because a property sent as null has gone back to its default. */
     public static final Gson WRITER = new GsonBuilder().serializeNulls().create();
-    private static final Map<Class<?>, RecordComponent[]> COMPONENTS = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Field[]> COMPONENTS = new ConcurrentHashMap<>();
 
     private MessageJson() {
     }
@@ -74,7 +74,7 @@ public final class MessageJson {
 
     /** A component that may be null, and is then left out. */
     @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.RECORD_COMPONENT)
+    @Target({ElementType.RECORD_COMPONENT, ElementType.FIELD})
     @interface Nullable {
     }
 
@@ -116,7 +116,7 @@ public final class MessageJson {
     }
 
     private static void fill(final JsonObject out, final Record record) {
-        for (final RecordComponent c : components(record.getClass())) {
+        for (final Field c : components(record.getClass())) {
             final Object value = read(c, record);
             if (value == null) {
                 assert mayBeNull(c)
@@ -128,8 +128,8 @@ public final class MessageJson {
     }
 
     /** Whether a component may be null. An engine record such as GameLogEntry cannot carry the mark, so the card or player it names may be null. */
-    static boolean mayBeNull(final RecordComponent c) {
-        final Class<?> holder = c.getDeclaringRecord().getEnclosingClass();
+    static boolean mayBeNull(final Field c) {
+        final Class<?> holder = c.getDeclaringClass().getEnclosingClass();
         return c.isAnnotationPresent(Nullable.class)
                 || (holder == null || !HOLDERS.contains(holder)) && GameEntityView.class.isAssignableFrom(c.getType());
     }
@@ -194,7 +194,7 @@ public final class MessageJson {
         if (!c.value().isEmpty()) {
             return c.value();
         }
-        return ((Enum<?>) read(components(command.getClass())[0], command)).name();
+        return ((Enum<?>) read(component(command.getClass(), "t"), command)).name();
     }
 
     /** Every {@code t} a command record handles: its own, or each constant of its {@code t} component. */
@@ -210,32 +210,37 @@ public final class MessageJson {
     }
 
     private static List<String> constantsOf(final Class<?> type, final String component) {
-        for (final RecordComponent rc : components(type)) {
-            if (rc.getName().equals(component) && rc.getType().isEnum()) {
-                final List<String> names = new ArrayList<>();
-                for (final Object constant : rc.getType().getEnumConstants()) {
-                    names.add(((Enum<?>) constant).name());
-                }
-                return names;
+        final Field named = component(type, component);
+        if (named != null && named.getType().isEnum()) {
+            final List<String> names = new ArrayList<>();
+            for (final Object constant : named.getType().getEnumConstants()) {
+                names.add(((Enum<?>) constant).name());
             }
+            return names;
         }
         throw new IllegalStateException(type.getSimpleName() + " names no " + component + " and has no enum " + component + " component");
     }
 
-    static RecordComponent[] components(final Class<?> type) {
-        return COMPONENTS.computeIfAbsent(type, Class::getRecordComponents);
+    /** The fields behind a record's components. Android before version 14 has records only as plain classes, without their components. */
+    static Field[] components(final Class<?> type) {
+        return COMPONENTS.computeIfAbsent(type, t -> Stream.of(t.getDeclaredFields())
+                .filter(f -> !Modifier.isStatic(f.getModifiers()) && !f.isSynthetic()).toArray(Field[]::new));
     }
 
-    static String nameOf(final RecordComponent c) {
+    private static Field component(final Class<?> type, final String name) {
+        return Stream.of(components(type)).filter(f -> f.getName().equals(name)).findFirst().orElse(null);
+    }
+
+    static String nameOf(final Field c) {
         // SerializedName cannot target a record component, so Java copies it onto the component's field and accessor
-        final SerializedName n = c.getAccessor().getAnnotation(SerializedName.class);
+        final SerializedName n = c.getAnnotation(SerializedName.class);
         return n == null ? c.getName() : n.value();
     }
 
-    private static Object read(final RecordComponent c, final Record record) {
+    private static Object read(final Field c, final Record record) {
         try {
-            return c.getAccessor().invoke(record);
-        } catch (final IllegalAccessException | InvocationTargetException e) {
+            return c.getDeclaringClass().getMethod(c.getName()).invoke(record);
+        } catch (final ReflectiveOperationException e) {
             throw new IllegalStateException("Cannot read " + c.getName(), e);
         }
     }

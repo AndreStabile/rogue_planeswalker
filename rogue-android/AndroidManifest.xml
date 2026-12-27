@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.rogueplaneswalker.game">
+    <!-- INTERNET serves the page inside the phone and downloads the cards' pictures. The app asks for nothing else. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name="forge.droid.RogueApp"
+        android:allowBackup="true"
+        android:appCategory="game"
+        android:extractNativeLibs="false"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Rogue Planeswalker"
+        android:largeHeap="true"
+        android:networkSecurityConfig="@xml/network"
+        android:fullBackupContent="@xml/backup_old"
+        android:dataExtractionRules="@xml/backup"
+        android:theme="@style/Game">
+        <!-- The only page is the game's own, so there is no web site for Google to check -->
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+        <activity
+            android:name="forge.droid.MainActivity"
+            android:configChanges="density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the saves and settings: the rest is unpacked or downloaded again. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="game/data" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="game/data" />
+    </device-transfer>
+</data-extraction-rules>

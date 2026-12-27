@@ -66,7 +66,9 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
         uiThread = t;
         return t;
     });
-    private final String assetsDir = resolveAssetsDir();
+    private final String assetsDir;
+    /** True inside the Android app, which keeps its data beside the assets instead of in a home folder. */
+    private final boolean embedded;
     private final ImageFetcher imageFetcher = new WebImageFetcher();
     private volatile Consumer<JsonObject> noticeSink = notice -> { };
     private final HostQuestions hostQuestions = new HostQuestions();
@@ -84,6 +86,17 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
 
     public void playSolo(final SoloTable table) {
         soloTable = table;
+    }
+
+    public WebGuiBase() {
+        assetsDir = resolveAssetsDir();
+        embedded = false;
+    }
+
+    /** For a host app that unpacked Forge's res folder into this one. */
+    WebGuiBase(final File assets) {
+        assetsDir = assets.getPath() + File.separator;
+        embedded = true;
     }
 
     /** The working folder or the nearest parent that holds Forge's res folder, directly or in forge-gui. A git checkout runs from the repository or a module folder. */
@@ -121,7 +134,7 @@ public final class WebGuiBase implements IGuiBase, IHasForgeLog {
         };
     }
 
-    @Override public boolean isRunningOnDesktop() { return true; }
+    @Override public boolean isRunningOnDesktop() { return !embedded; }
     @Override public boolean isLibgdxPort() { return false; }
     @Override public String getCurrentVersion() { return BuildInfo.getVersionString(); }
     @Override public String getUserAgent() { return "Forge/" + getCurrentVersion() + " (gui-web)"; }

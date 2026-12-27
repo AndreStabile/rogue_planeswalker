@@ -1,7 +1,7 @@
 // Rogue Planeswalker: the mode's home, its character choice and the map of the run. The run's rules live on the server; this page
 // shows what the server sends and sends back the player's picks. The run's questions are drawn by RogueAskDialog, over any page
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
 import { isPortrait } from '../form';
 import { artUrl, imageUrl, skinIconUrl, smallImage } from '../images';
@@ -603,6 +603,8 @@ const TOWER_ROW = 140;
 const TOWER_LANDING = 84;
 const TOWER_SIDE = 60;
 const TOWER_TOP = 40;
+/** Below this scale a stop's name is too small to read, so its icon takes the room. */
+const TOWER_ICONS_ONLY = 0.6;
 
 /**
  * The Rogue Planeswalker tower (decided 26/12/2026): climbed from the bottom of the page to the top, one floor per row and
@@ -617,16 +619,25 @@ function TowerMap({ run, select }: { run: RogueRunView; select: (index: number) 
   const width = TOWER_COLUMNS * TOWER_COLUMN + 2 * TOWER_SIDE;
   const height = centerY(0) + TOWER_ROW / 2 + TOWER_LANDING;
   const at = (node: RogueNodeView) => ({ x: TOWER_SIDE + node.column * TOWER_COLUMN + TOWER_COLUMN / 2, y: centerY(node.row) });
-  const current = run.nodes[run.current];
+  const tower = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  // A window narrower than the tower, such as a phone's, shows it smaller so that every path is in sight
+  useLayoutEffect(() => {
+    const fit = () => setScale(Math.min(1, (tower.current?.parentElement?.clientWidth ?? width) / width));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [width]);
   const rowSize = new Map<number, number>();
   for (const node of run.nodes) rowSize.set(node.row, (rowSize.get(node.row) ?? 0) + 1);
   // The climb opens on the stop ahead
   useEffect(() => {
-    document.querySelector('.rogue-tower-card.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [run.current]);
+    document.querySelector('.rogue-tower-card.current')?.scrollIntoView({ block: 'center', behavior: scale < 1 ? 'auto' : 'smooth' });
+  }, [run.current, scale]);
   const acts = Array.from({ length: lastAct + 1 }, (_, act) => act);
   return (
-    <div class="rogue-tower" style={{ width: `${width}px`, height: `${height}px` }}>
+    <div ref={tower} class={scale < TOWER_ICONS_ONLY ? 'rogue-tower icons-only' : 'rogue-tower'}
+      style={{ width: `${width}px`, height: `${height}px`, zoom: scale }}>
       {acts.map(act => {
         const top = centerY(Math.min(lastRow, act * floors + floors - 1)) - TOWER_ROW / 2 - 10;
         const bottom = centerY(act * floors) + TOWER_ROW / 2 + TOWER_LANDING - 6;

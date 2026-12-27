@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unpacking">Preparando o jogo (só na primeira vez)…</string>
+    <string name="loading">Carregando as cartas…</string>
+    <string name="failed">Não foi possível iniciar o jogo.</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="old_browser">O navegador interno do Android está desatualizado (versão %1$s) e não consegue mostrar o jogo. Atualize-o na Play Store e abra o jogo de novo.</string>
+    <string name="update">Atualizar</string>
+</resources>

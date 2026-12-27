@@ -16,6 +16,7 @@ import forge.trackable.TrackableTypes.TrackableType;
 import forge.util.Localizer;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
@@ -91,15 +92,24 @@ public final class ProtocolTypes {
     private void record(final Class<?> type, final String head) {
         declared.put(type, type.getSimpleName());
         out.append("export interface ").append(type.getSimpleName()).append(" {\n").append(head);
-        for (final RecordComponent c : MessageJson.components(type)) {
-            final boolean optional = MessageJson.mayBeNull(c);
+        for (final RecordComponent c : type.getRecordComponents()) {
+            final Field field = fieldOf(type, c);
+            final boolean optional = MessageJson.mayBeNull(field);
             final MessageJson.Ts override = c.getAnnotation(MessageJson.Ts.class);
             final boolean discriminant = c.getName().equals("t") || c.getName().equals("kind");
             final String ts = override != null ? override.value()
                     : discriminant && c.getType().isEnum() ? literals(c.getType()) : tsOf(c.getGenericType());
-            out.append("  ").append(MessageJson.nameOf(c)).append(optional ? "?: " : ": ").append(ts).append(";\n");
+            out.append("  ").append(MessageJson.nameOf(field)).append(optional ? "?: " : ": ").append(ts).append(";\n");
         }
         out.append("}\n\n");
+    }
+
+    private static Field fieldOf(final Class<?> type, final RecordComponent component) {
+        try {
+            return type.getDeclaredField(component.getName());
+        } catch (final NoSuchFieldException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Writes the records and enums reached through components, once each. */
