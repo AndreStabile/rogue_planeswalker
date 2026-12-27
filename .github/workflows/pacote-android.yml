@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 35, imagem: google_apis, jogar: sim }
+          - { api: 35, imagem: default, jogar: sim }
           # O Android mais antigo que o app aceita. O navegador dessa imagem nunca foi atualizado, como e num celular, entao so se confere que o jogo carrega
           - { api: 26, imagem: google_apis, jogar: nao }
     steps:

@@ -6,18 +6,20 @@ API=$1; IMAGE="system-images;android-$API;$2;x86_64"; PLAY=$3
 APP=com.rogueplaneswalker.game
 TOOLS=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+adb() { timeout 120 "$ANDROID_HOME/platform-tools/adb" "$@"; } # um Android virtual que travou nao segura o teste
 mkdir -p telas
 export ANDROID_AVD_HOME="$PWD/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 sudo chmod 666 /dev/kvm
 (yes || true) | "$TOOLS/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
 echo no | "$TOOLS/avdmanager" create avd -n rogue -k "$IMAGE" -d pixel_6 --force > /dev/null
-# Um celular comum: 4 GB de memoria e 512 MB para um jogo grande
-printf 'hw.ramSize=4096\nvm.heapSize=512\ndisk.dataPartition.size=4G\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/rogue.avd/config.ini"
-emulator -avd rogue -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > telas/emulador.txt 2>&1 &
+# Um celular comum: 4 GB de memoria e 512 MB para um jogo grande. A tela tem o tamanho de sempre com menos pontos, porque aqui nao ha placa de video
+sed -i '/^hw.lcd/d' "$ANDROID_AVD_HOME/rogue.avd/config.ini"
+printf 'hw.ramSize=4096\nvm.heapSize=512\ndisk.dataPartition.size=4G\nhw.keyboard=yes\nhw.lcd.width=540\nhw.lcd.height=1200\nhw.lcd.density=210\n' >> "$ANDROID_AVD_HOME/rogue.avd/config.ini"
+emulator -avd rogue -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -cores 4 -gpu swiftshader_indirect -memory 4096 > telas/emulador.txt 2>&1 &
 sleep 5
 kill -0 $! 2>/dev/null || { cat telas/emulador.txt; echo "O Android virtual nao ligou"; exit 1; }
-timeout 300 adb wait-for-device
+timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device
 timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
 adb shell settings put global window_animation_scale 0
 adb logcat -G 16M
@@ -53,7 +55,7 @@ open_game() { # abre o app e espera o jogo carregar
   fi
   echo "$1: carregou em $((SECONDS - begin)) s"
   for i in $(seq 40); do adb logcat -d -s Rogue:* | grep -qE "Page shown|Browser too old" && break; sleep 2; done
-  sleep 5
+  sleep 15
   adb exec-out screencap -p > "telas/$1-aberto.png"
   adb logcat -d > "telas/$1-registro.txt"
   adb logcat -d -s Rogue:* | grep -E "Page|Browser" | cut -c1-300 | head -20 || true
