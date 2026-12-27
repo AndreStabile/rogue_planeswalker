@@ -53,7 +53,8 @@ async function open() {
   console.log('imagens quebradas no editor:', pips);
   await page.getByRole('button', { name: /^(Pronto|Done)$/ }).click();
   await page.waitForTimeout(800);
-  await page.locator('.rogue-tower-card.pickable').first().click();
+  // O mapa e reduzido com o zoom do CSS, e o Playwright erra a posicao dele nos navegadores de antes do Chrome 128
+  await page.locator('.rogue-tower-card.pickable').first().evaluate(card => card.click());
   await page.waitForTimeout(600);
   await page.locator('.rogue-actions button').first().click();
   for (let i = 0; i < 60 && !await page.locator('#match .avatar').first().isVisible().catch(() => false); i++) {
