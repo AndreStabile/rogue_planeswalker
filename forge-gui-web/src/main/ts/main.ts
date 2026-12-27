@@ -261,6 +261,8 @@ function apply(msg: ServerMessage): void {
         restoreStops(actions.setStops);
       }
       model.canClaimHost = msg.canClaimHost;
+      model.rogueOnly = msg.rogueOnly;
+      document.documentElement.classList.toggle('rogue-only', msg.rogueOnly);
       model.hostPassword = msg.hostPassword;
       onServerSettings(msg.settings);
       applyAudioSettings();

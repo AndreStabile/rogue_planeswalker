@@ -3,6 +3,7 @@ package forge.gamemodes.rogue;
 import forge.ai.AITest;
 import forge.deck.CardPool;
 import forge.deck.DeckSection;
+import forge.gamemodes.rogue.flow.NodeBazaarHelper;
 import forge.gamemodes.rogue.path.RoguePathGenerator;
 import forge.item.PaperCard;
 import org.testng.annotations.AfterMethod;
@@ -109,5 +110,37 @@ public class RogueCollectionTest extends AITest {
         }
         assertEquals(RogueStandard.countMain(run.getCurrentDeck()), minimum);
         assertTrue(RogueDeckView.basicsToComplete(run).isEmpty(), "a full deck got more lands");
+    }
+
+    // Fails if a card of an opened booster is lost: the ones not chosen for the deck belong to the collection (André, 26/12/2026)
+    @Test
+    public void everyCardOfABoosterStaysInTheRun() {
+        RogueRun run = newRun();
+        List<PaperCard> opened = RogueStandard.openBooster("FDN");
+        assertTrue(opened.size() > 5, "the booster came with " + opened.size() + " cards");
+        List<PaperCard> chosen = List.copyOf(opened.subList(0, 2));
+        int before = RogueStandard.countMain(run.getCurrentDeck());
+
+        NodeBazaarHelper.addOrKeep(run, opened, chosen);
+        assertEquals(RogueStandard.countMain(run.getCurrentDeck()), before + 2);
+        assertEquals(RogueCollection.size(run), opened.size() - 2, "cards left out of the deck were lost");
+        for (PaperCard card : opened) {
+            assertTrue(run.getCurrentDeck().getMain().count(card) + RogueCollection.cards(run).count(card) > 0, card.getName());
+        }
+
+        // none chosen: all of them are kept
+        RogueRun other = newRun();
+        NodeBazaarHelper.addOrKeep(other, opened, List.of());
+        assertEquals(RogueCollection.size(other), opened.size());
+    }
+
+    // Fails if boosters bring foils, which the editors would list apart from the same card
+    @Test
+    public void boostersBringNoFoils() {
+        for (int i = 0; i < 40; i++) {
+            for (PaperCard card : RogueStandard.openBooster("FDN")) {
+                assertFalse(card.isFoil(), card.getName());
+            }
+        }
     }
 }

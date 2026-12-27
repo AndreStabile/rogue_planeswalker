@@ -274,7 +274,7 @@ public final class WebRogue implements IHasForgeLog {
 
     /** The key a card goes by in the editor: its name, edition and art, which tell two prints apart. */
     private static String deckKey(final PaperCard card) {
-        return card.getName() + "|" + card.getEdition() + "|" + card.getArtIndex();
+        return card.getName() + "|" + card.getEdition() + "|" + card.getArtIndex() + (card.isFoil() ? "|foil" : "");
     }
 
     private static PaperCard findCard(final Iterable<Map.Entry<PaperCard, Integer>> cards, final String key) {

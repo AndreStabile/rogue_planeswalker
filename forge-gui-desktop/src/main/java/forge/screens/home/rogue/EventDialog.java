@@ -56,9 +56,9 @@ public class EventDialog {
     this.rerollCtx = rerollCtx;
     panel = new MainPanel();
 
-    FLabel lblTitle = new FLabel.Builder()
+    FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
         .text(event.getDisplayName())
-        .fontSize(20).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build();
+        .fontSize(20).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build());
 
     FTextArea txtDescription = new FTextArea(event.getDescription());
     txtDescription.setFont(txtDescription.getFont().deriveFont(15f));

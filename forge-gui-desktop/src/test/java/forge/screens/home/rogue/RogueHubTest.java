@@ -140,10 +140,34 @@ public class RogueHubTest extends AITest {
     }
 
     @Test
+    public void browserVersionOpensFromTheTopBar() throws Exception {
+        RogueHubPanel.State state = newPlayerState();
+        assertNull(paintedPanel(state).boundsOf(RogueHubPanel.Target.BROWSER), "no button without the browser version");
+        state.browser = true;
+        RogueHubPanel panel = paintedPanel(state);
+        List<String> opened = new ArrayList<>();
+        panel.setActions((target, card) -> opened.add(target.name()));
+        Rectangle button = panel.boundsOf(RogueHubPanel.Target.BROWSER);
+        assertTrue(button.x > panel.boundsOf(RogueHubPanel.Target.HISTORY).getMaxX(), "clear of the tabs: " + button);
+        panel.click(panel.targetAt(button.x + button.width / 2, button.y + button.height / 2));
+        assertEquals(opened, List.of("BROWSER"));
+
+        List<String> command = BrowserVersion.command(new File(System.getProperty("java.home")));
+        assertTrue(new File(command.get(0)).isFile() || new File(command.get(0) + ".exe").isFile(), command.get(0));
+        assertTrue(command.contains("-Drogue.planeswalker=true"), "only the Rogue Planeswalker in the page's menu");
+        assertEquals(command.subList(command.size() - 2, command.size()), List.of("-jar", "forge-web.jar"));
+        String workflow = new String(Files.readAllBytes(new File("../.github/workflows/pacote-windows.yml").toPath()),
+                StandardCharsets.UTF_8);
+        assertTrue(workflow.contains("$D/jogo/" + BrowserVersion.JAR), "the package puts it next to forge.jar");
+    }
+
+    @Test
     public void everyTextHasPortugueseAndEnglish() throws Exception {
         String code = new String(Files.readAllBytes(new File("src/main/java/forge/screens/home/rogue/RogueHubPanel.java")
                 .toPath()), StandardCharsets.UTF_8)
                 + new String(Files.readAllBytes(new File("src/main/java/forge/screens/home/rogue/VSubmenuRogueHub.java")
+                .toPath()), StandardCharsets.UTF_8)
+                + new String(Files.readAllBytes(new File("src/main/java/forge/screens/home/rogue/BrowserVersion.java")
                 .toPath()), StandardCharsets.UTF_8);
         String pt = new String(Files.readAllBytes(new File("../forge-gui/res/languages/pt-BR.properties").toPath()),
                 StandardCharsets.UTF_8);

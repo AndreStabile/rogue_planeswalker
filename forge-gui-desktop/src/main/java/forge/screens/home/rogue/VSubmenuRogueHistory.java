@@ -50,12 +50,12 @@ public enum VSubmenuRogueHistory implements IVSubmenu<CSubmenuRogueHistory> {
   private final Localizer localizer = Localizer.getInstance();
   private final DragTab tab = new DragTab(localizer.getMessage("lblRogueRunHistory"));
 
-  private final FLabel lblTitle = new FLabel.Builder()
+  private final FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
       .text(Localizer.getInstance().getMessage("lblRogueRogueCommanderRunHistory"))
       .fontAlign(SwingConstants.CENTER)
       .opaque(true)
       .fontSize(16)
-      .build();
+      .build());
 
   private final ScrollablePanel pnlContent = new ScrollablePanel(new MigLayout("insets 10, gap 0, wrap, fillx"));
   private final FScrollPane scrollContent;
@@ -191,12 +191,12 @@ public enum VSubmenuRogueHistory implements IVSubmenu<CSubmenuRogueHistory> {
       lblAvatar.setIcon(FSkin.getAvatars().get(RogueUIHelper.getAvailableAvatarIndex(entry.getAvatarIndex())));
       add(lblAvatar);
 
-      lblName = new FLabel.Builder()
+      lblName = RogueFonts.asTitle(new FLabel.Builder()
           .text(entry.getCommanderName())
           .fontSize(15)
           .fontStyle(Font.BOLD)
           .fontAlign(SwingConstants.LEFT)
-          .build();
+          .build());
       add(lblName);
 
       lblOutcome = createOutcomeLabel(entry);

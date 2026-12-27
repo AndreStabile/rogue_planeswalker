@@ -137,6 +137,74 @@ public class RogueTowerStopsTest extends AITest {
         assertFalse(offer.accepts(new RogueDecisions.SanctumAnswer(RogueDecisions.SanctumAction.REFLECT, null)));
     }
 
+    private static List<String> restChoices(RogueRun run) {
+        SanctumContext rest = new SanctumContext();
+        RogueStandard.addFullVigorRestChoices(rest, run);
+        boolean canHeal = run.getCurrentLife() < run.getMaxLife();
+        RogueDecisions.SanctumOffer offer = new RogueDecisions.SanctumOffer("", canHeal, null, rest, run);
+        assertTrue(offer.options().stream().allMatch(RogueDecisions.SanctumOption::enabled));
+        assertTrue(offer.options().stream().allMatch(o -> offer.accepts(o.answer())));
+        return offer.options().stream().map(RogueDecisions.SanctumOption::label).toList();
+    }
+
+    /** Decided 26/12/2026: a rest reached with full Vigor gives a higher maximum or coins. */
+    @Test
+    public void restWithFullVigorOffersMaxVigorOrCoins() {
+        RogueRun run = newRun();
+        run.setCurrentLife(run.getMaxLife());
+        assertEquals(restChoices(run), List.of(RogueStandard.message("lblRogueStdRestMaxVigor"),
+            RogueStandard.message("lblRogueStdRestCoins")));
+
+        SanctumContext rest = new SanctumContext();
+        RogueStandard.addFullVigorRestChoices(rest, run);
+        int max = run.getMaxLife();
+        int coins = run.getCurrentGold();
+        assertTrue(RogueStandard.takeFullVigorRest(rest.extraChoices.get(0), run));
+        assertEquals(run.getMaxLife(), max + RogueStandard.REST_MAX_VIGOR);
+        assertEquals(run.getCurrentLife(), run.getMaxLife(), "Vigor stays full");
+        assertEquals(run.getCurrentGold(), coins);
+        assertTrue(RogueStandard.takeFullVigorRest(rest.extraChoices.get(1), run));
+        assertEquals(run.getCurrentGold(), coins + RogueStandard.REST_COINS);
+        assertEquals(run.getMaxLife(), max + RogueStandard.REST_MAX_VIGOR);
+
+        run.loseLife(1);
+        assertEquals(restChoices(run), List.of(RogueStandard.message("lblRogueRest")), "with Vigor to restore, only the rest");
+        for (String lang : List.of("pt-BR", "en-US")) {
+            for (String key : List.of("MaxVigor", "MaxVigorText", "Coins", "CoinsText")) {
+                assertTrue(readLanguage(lang).contains("\nlblRogueStdRest" + key + "="), lang + ": " + key);
+            }
+        }
+    }
+
+    /** André, 26/12/2026: the characters in battle always had the same face. */
+    @Test
+    public void everyoneInBattleHasTheFaceOfTheirOwnCard() {
+        RogueStandard.setActive(true);
+        java.util.Set<String> faces = new java.util.HashSet<>();
+        int walkers = 0;
+        for (RogueDeck deck : RogueConfig.loadRogueDecks()) {
+            if (deck.isStandard()) {
+                walkers++;
+                String face = RogueFaces.player(new RogueRun(deck));
+                assertNotNull(face, deck.getName());
+                assertTrue(faces.add(face), deck.getName() + ": " + face);
+            }
+        }
+        assertTrue(walkers >= 5, "planeswalkers: " + walkers);
+        assertNotNull(forge.model.FModel.getMagicDb().getCommonCards().getCard(RogueFaces.OWN_PATH_FACE));
+        int opponents = 0;
+        for (RoguePlanebound opponent : RogueConfig.loadPlanebounds()) {
+            if (!opponent.deckPath().contains("std_")) {
+                continue;
+            }
+            opponents++;
+            String face = RogueFaces.opponent(opponent.planeboundName(), RogueConfig.loadPlaneboundDeck(opponent).getCommanders());
+            assertNotNull(face, opponent.planeboundName());
+            assertTrue(faces.add(face), opponent.planeboundName() + ": " + face);
+        }
+        assertTrue(opponents >= 20, "opponents: " + opponents);
+    }
+
     @Test
     public void chestsOfferOnlyTheModesOwnRelics() {
         RogueRun run = newRun();

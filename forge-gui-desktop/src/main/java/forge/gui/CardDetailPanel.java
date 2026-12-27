@@ -42,6 +42,8 @@ import forge.gui.card.CardDetailUtil.DetailColors;
 import forge.item.IPaperCard;
 import forge.item.InventoryItemFromSet;
 import forge.model.FModel;
+import forge.screens.home.rogue.RogueBrand;
+import forge.screens.home.rogue.RogueFonts;
 import forge.toolbox.FHtmlViewer;
 import forge.toolbox.FLabel;
 import forge.toolbox.FScrollPane;
@@ -86,14 +88,14 @@ public class CardDetailPanel extends SkinnedPanel {
 
         final Integer fontSizeR12 = FSkin.getRelativeFontSize(12);
         final Integer fontSizeR14 = FSkin.getRelativeFontSize(14);
-        final Font font = new Font("Dialog", 0, fontSizeR14);
+        final Font font = RogueBrand.isDirect() ? RogueFonts.text(fontSizeR14) : new Font("Dialog", 0, fontSizeR14);
         nameCostLabel.setFont(font);
         typeLabel.setFont(font);
         idLabel.setFont(font);
         powerToughnessLabel.setFont(font);
 
         cdArea = new FHtmlViewer();
-        cdArea.setFont(new Font("Dialog", 0, fontSizeR12));
+        cdArea.setFont(RogueBrand.isDirect() ? RogueFonts.text(fontSizeR12) : new Font("Dialog", 0, fontSizeR12));
         cdArea.setBorder(new EmptyBorder(2, 6, 2, 6));
         cdArea.setOpaque(false);
         cdArea.setFocusable(true);

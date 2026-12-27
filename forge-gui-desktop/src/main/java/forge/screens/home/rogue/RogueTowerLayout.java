@@ -3,7 +3,6 @@ package forge.screens.home.rogue;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathNode;
-import forge.toolbox.FSkin;
 import forge.util.Localizer;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -142,8 +141,8 @@ final class RogueTowerLayout {
     int last = lastRow(path);
     int acts = path.actOfRow(last) + 1;
     int floors = path.getFloorsPerAct();
-    Font font = FSkin.getRelativeBoldFont(18).getBaseFont();
-    Font small = font.deriveFont(Font.PLAIN, 12f);
+    Font font = RogueFonts.title(22);
+    Font small = RogueFonts.text(13);
     Localizer loc = Localizer.getInstance();
     for (int act = 0; act < acts; act++) {
       int bottomRow = act * floors;

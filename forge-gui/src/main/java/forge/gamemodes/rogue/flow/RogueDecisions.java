@@ -46,8 +46,11 @@ public interface RogueDecisions extends CardRewardHelper.RewardDialog {
         public List<SanctumOption> options() {
             Localizer localizer = Localizer.getInstance();
             List<SanctumOption> options = new ArrayList<>();
-            options.add(new SanctumOption(SanctumAction.HEAL, localizer.getMessage("lblRogueRest"), restDescription,
-                restEnabled, restDisabledReason, null));
+            if (restEnabled || run == null || !run.isStandard() || context.extraChoices.isEmpty()) {
+                // Rogue Planeswalker: with nothing to restore, the rest's bonuses take its place
+                options.add(new SanctumOption(SanctumAction.HEAL, localizer.getMessage("lblRogueRest"), restDescription,
+                    restEnabled, restDisabledReason, null));
+            }
             if (run == null || !run.isStandard()) {
                 // Rogue Planeswalker has no food items, so its rests do not cook
                 options.add(new SanctumOption(SanctumAction.COOK, localizer.getMessage("lblRogueCook"),

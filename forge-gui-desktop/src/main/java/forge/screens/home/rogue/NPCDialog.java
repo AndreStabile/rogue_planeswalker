@@ -60,9 +60,9 @@ public class NPCDialog {
         flavorTextChunks = ctx.flavorTextChunks();
         String firstFlavorText = flavorTextChunks.get(0);
 
-        FLabel lblTitle = new FLabel.Builder()
+        FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
                 .text(ctx.displayName())
-                .fontSize(20).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build();
+                .fontSize(20).fontStyle(Font.BOLD).fontAlign(SwingConstants.CENTER).build());
 
         FLabel lblAvatar = new FLabel.Builder().build();
         lblAvatar.setIcon(FSkin.getAvatars().get(RogueUIHelper.getAvailableAvatarIndex(ctx.avatarIndex())));

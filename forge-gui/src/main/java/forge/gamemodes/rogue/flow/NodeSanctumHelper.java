@@ -4,6 +4,7 @@ import forge.card.CardRulesPredicates;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.RogueRun.CarryCardType;
+import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.RogueTutorial;
 import forge.gamemodes.rogue.effect.ChoiceRerollContext;
 import forge.gamemodes.rogue.effect.RogueEffectComposite;
@@ -53,6 +54,7 @@ class NodeSanctumHelper {
             // Rogue Planeswalker (decided 26/12/2026, after the Ascent mode of NeoForge): resting
             // restores all Vigor, at no cost
             sanctumCtx.restFullHeal = true;
+            RogueStandard.addFullVigorRestChoices(sanctumCtx, currentRun);
         }
         int baseHealAmount = 0;
         if (!sanctumCtx.restLifeGainDisabled) {
@@ -92,7 +94,7 @@ class NodeSanctumHelper {
 
             case CUSTOM:
                 SanctumContext.SanctumChoice customChoice = answer.custom();
-                if (customChoice != null) {
+                if (customChoice != null && !RogueStandard.takeFullVigorRest(customChoice, currentRun)) {
                     RogueEffectComposite.INSTANCE.onSanctumChoice(customChoice, currentRun);
                     showNpcDialogs(NPCEncounterComposite.INSTANCE.onSanctumChoice(
                         customChoice, currentRun, progress));

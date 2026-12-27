@@ -71,12 +71,12 @@ public class CardSelectionDialog {
     this.cardsPerRow = many ? CARDS_PER_ROW_MANY : CARDS_PER_ROW_FEW;
     this.baseCardWidth = many ? BASE_CARD_WIDTH_MANY : BASE_CARD_WIDTH;
 
-    lblTitle = new FLabel.Builder()
+    lblTitle = RogueFonts.asTitle(new FLabel.Builder()
         .text(title)
         .fontSize(16)
         .fontStyle(Font.BOLD)
         .fontAlign(SwingConstants.CENTER)
-        .build();
+        .build());
 
     lblInfo = new FLabel.Builder()
         .text(getInfoText())

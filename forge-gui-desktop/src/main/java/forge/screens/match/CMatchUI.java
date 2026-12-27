@@ -411,6 +411,23 @@ public final class CMatchUI
             return ImageCache.getIcon(avatarImages.get(p.getLobbyPlayerName()));
         }
 
+        final String artKey = p.getAvatarCardImageKey();
+        if (artKey != null && !artKey.isEmpty()) {
+            final BufferedImage art = ImageCache.getSleeveArtFull(artKey);
+            if (art != null) {
+                // the middle of the card's art, square like the skin's portraits
+                final int side = Math.min(art.getWidth(), art.getHeight());
+                return new FSkin.UnskinnedIcon(art.getSubimage((art.getWidth() - side) / 2, 0, side, side));
+            }
+            // the skin's portrait stands in until the art is downloaded
+            ImageCache.fetchSleeveArt(artKey, () -> {
+                final VField field = getFieldViewFor(p);
+                if (field != null && ImageCache.getSleeveArtFull(artKey) != null) {
+                    field.setAvatar(getPlayerAvatar(p, defaultIndex));
+                }
+            });
+        }
+
         final int avatarIdx = p.getAvatarIndex();
         return FSkin.getAvatars().get(avatarIdx >= 0 ? avatarIdx : defaultIndex);
     }

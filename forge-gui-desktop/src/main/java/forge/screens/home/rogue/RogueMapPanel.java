@@ -27,12 +27,12 @@ final class RogueMapPanel extends SkinnedPanel {
     super(new MigLayout("insets 0, gap 0, wrap", "[grow]", ""));
     setOpaque(false);
 
-    FLabel lblTitle = new FLabel.Builder()
+    FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
         .text(Localizer.getInstance().getMessage("lblRogueRogueCommanderMap"))
         .fontAlign(SwingConstants.CENTER)
         .opaque(true)
         .fontSize(16)
-        .build();
+        .build());
     lblTitle.setBackground(FSkin.getColor(FSkin.Colors.CLR_THEME2));
     add(lblTitle, "w 98%!, h 30px!, gap 1% 0 15px 15px");
 

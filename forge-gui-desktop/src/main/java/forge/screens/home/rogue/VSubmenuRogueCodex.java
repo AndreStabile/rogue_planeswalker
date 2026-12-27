@@ -126,12 +126,12 @@ public enum VSubmenuRogueCodex implements IVSubmenu<CSubmenuRogueCodex> {
   private Consumer<CodexTab> tabSelectionCallback;
   private boolean updatingSelectedTab;
 
-  private final FLabel lblTitle = new FLabel.Builder()
+  private final FLabel lblTitle = RogueFonts.asTitle(new FLabel.Builder()
       .text(Localizer.getInstance().getMessage("lblRogueRogueCommanderCodex"))
       .fontAlign(SwingConstants.CENTER)
       .opaque(true)
       .fontSize(16)
-      .build();
+      .build());
 
   private final FLabel lblRunsStarted = new FLabel.Builder().text(localizer.getMessage("lblRogueRunsStarted", 0)).fontSize(14).build();
   private final FLabel lblRunsCompleted = new FLabel.Builder().text(localizer.getMessage("lblRogueRunsCompleted", 0)).fontSize(14).build();
@@ -253,7 +253,7 @@ public enum VSubmenuRogueCodex implements IVSubmenu<CSubmenuRogueCodex> {
 
     JPanel details = new SkinnedPanel(new MigLayout("insets 8, gap 8, fill, wrap 1", GROW_AXIS, "[][grow]"));
     details.setOpaque(false);
-    FLabel title = new FLabel.Builder().fontSize(16).fontStyle(Font.BOLD).build();
+    FLabel title = RogueFonts.asTitle(new FLabel.Builder().fontSize(16).fontStyle(Font.BOLD).build());
     FTextArea text = new FTextArea();
     text.setFont(FSkin.getFont(14));
     text.setFocusable(true);
@@ -632,7 +632,7 @@ public enum VSubmenuRogueCodex implements IVSubmenu<CSubmenuRogueCodex> {
                                        List<CodexCardGrid.Entry> mythicEntries) {
     JPanel panel = new SkinnedPanel(new MigLayout(STATS_HEADER_LAYOUT, "", "[baseline]"));
     panel.setOpaque(false);
-    panel.add(new FLabel.Builder().text(selectedCommander.getName()).fontSize(16).fontStyle(Font.BOLD).build());
+    panel.add(RogueFonts.asTitle(new FLabel.Builder().text(selectedCommander.getName()).fontSize(16).fontStyle(Font.BOLD).build()));
     if (selectedCommander.isExperimental()) {
       if (selectedCommander.getContributor() != null) {
         panel.add(new FLabel.Builder().text(localizer.getMessage("lblRogueContributedBy", selectedCommander.getContributor()))
@@ -690,11 +690,11 @@ public enum VSubmenuRogueCodex implements IVSubmenu<CSubmenuRogueCodex> {
                                              List<CodexCardGrid.Entry> deckEntries) {
     JPanel panel = new SkinnedPanel(new MigLayout(STATS_HEADER_LAYOUT, "[][][][]", ""));
     panel.setOpaque(false);
-    panel.add(new FLabel.Builder()
+    panel.add(RogueFonts.asTitle(new FLabel.Builder()
         .text(selectedPlanebound.planeboundName() + " - " + selectedPlanebound.planeName())
         .fontSize(16)
         .fontStyle(Font.BOLD)
-        .build());
+        .build()));
     panel.add(new FLabel.Builder().text(localizer.getMessage("lblRoguePlaneboundSlain", progress.getPlaneboundWins(selectedPlanebound))
         + " times").fontSize(13).build());
     panel.add(new FLabel.Builder().text(localizer.getMessage("lblRoguePlaneboundDefeats", progress.getPlaneboundLosses(selectedPlanebound))
@@ -821,11 +821,11 @@ public enum VSubmenuRogueCodex implements IVSubmenu<CSubmenuRogueCodex> {
   }
 
   private void addSectionLabel(JPanel panel, String text) {
-    panel.add(new FLabel.Builder()
+    panel.add(RogueFonts.asTitle(new FLabel.Builder()
         .text(text)
         .fontSize(16)
         .fontStyle(Font.BOLD)
-        .build(), "gapbottom 8");
+        .build()), "gapbottom 8");
   }
 
   private void setActiveTab(CodexTab activeTab) {

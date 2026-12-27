@@ -1,0 +1,34 @@
+ROGUE PLANESWALKER - CREDITOS E LICENCAS
+========================================
+
+Este jogo e gratuito e de codigo aberto, sob a GNU General Public License,
+versao 3 (texto completo em LICENSE.txt, nesta pasta). Voce pode usar, estudar, copiar,
+modificar e redistribuir, nos termos dessa licenca. Vem SEM NENHUMA GARANTIA.
+
+CODIGO-FONTE DESTA VERSAO
+  https://github.com/AndreStabile/rogue_planeswalker
+  Commit: @COMMIT@
+
+FEITO A PARTIR DE
+  Forge, motor de regras de Magic, dos colaboradores do Forge (GPLv3)
+    https://github.com/Card-Forge/forge
+  NeoForge, de AdrianLopez98 (GPLv3): 95 reliquias, regras do mapa em torre,
+  escolha de deck por tema e o visual dos editores de deck, adaptados
+    https://github.com/AdrianLopez98/NeoForge
+  O Rogue Planeswalker e uma versao modificada do Forge, alterada em dezembro
+  de 2026. Nao e um produto oficial do Forge nem do NeoForge.
+
+TAMBEM NO PACOTE
+  (os caminhos abaixo partem da pasta do jogo)
+  Eclipse Temurin (Java 17): avisos em jre/NOTICE e jre/legal
+  Fonte Source Sans 3 (Adobe): SIL Open Font License 1.1, em
+    licencas/SourceSans3-OFL.txt
+  Fonte Rogue Title, usada nos titulos: Grenze (Omnibus-Type) com os numeros
+    da Source Sans 3. SIL Open Font License 1.1, em licencas/Grenze-OFL.txt
+  Outras bibliotecas: jogo/res/licenses
+  Musicas, sons, icones e imagens do Forge: licencas/Forge-creditos.md
+
+MAGIC: THE GATHERING
+  Magic: The Gathering, seus nomes, cartas e artes sao propriedade da Wizards
+  of the Coast LLC. (c) Wizards of the Coast LLC. As artes das cartas nao vem
+  no pacote: o jogo as baixa do Scryfall quando sao necessarias.

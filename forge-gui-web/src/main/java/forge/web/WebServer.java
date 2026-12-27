@@ -46,6 +46,7 @@ import io.netty.util.concurrent.GlobalEventExecutor;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import forge.localinstance.properties.ForgeConstants;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,6 +81,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
             ".svg", "image/svg+xml",
             ".png", "image/png",
             ".jpg", "image/jpeg",
+            ".woff2", "font/woff2",
             ".webmanifest", "application/manifest+json");
     private final EventLoopGroup group = new NioEventLoopGroup(2, new DefaultThreadFactory("WebServer", true));
     private final Endpoint endpoint;
@@ -392,7 +394,10 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 if (key == null) {
                     notFound(ctx);
                 } else {
-                    ImageReplies.serveSleeveArt(ctx, key, "1".equals(param(q, "auto")), () -> toEveryBrowser(new PictureReady(key, true)));
+                    // A player's face names the skin portrait to show until its card's art is here
+                    final String face = param(q, "face");
+                    final Integer portrait = face == null ? null : Ints.tryParse(face);
+                    ImageReplies.serveSleeveArt(ctx, key, "1".equals(param(q, "auto")), portrait == null ? null : SkinSprites.png(true, portrait), () -> toEveryBrowser(new PictureReady(key, true)));
                 }
                 return;
             }
@@ -409,6 +414,12 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
             if ("/skinicon".equals(path)) {
                 final String icon = param(q, "k");
                 respondOrNotFound(ctx, icon == null ? null : SkinSprites.iconPng(icon), "image/png", ifNoneMatch);
+                return;
+            }
+            if ("/roguemap".equals(path)) {
+                // The picture behind Rogue Planeswalker's map, the same file the desktop version paints
+                final Path picture = Path.of(ForgeConstants.RES_DIR, "rogue", "ui", "brand", "bg_home.jpg");
+                respondOrNotFound(ctx, Files.isRegularFile(picture) ? Files.readAllBytes(picture) : null, "image/jpeg", ifNoneMatch);
                 return;
             }
             if ("/coin".equals(path)) {

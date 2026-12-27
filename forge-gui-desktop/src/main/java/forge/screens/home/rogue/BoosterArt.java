@@ -49,6 +49,7 @@ public final class BoosterArt {
     Graphics2D g = img.createGraphics();
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
 
     Color base = setColor(setCode);
     Color dark = base.darker().darker();
@@ -91,11 +92,11 @@ public final class BoosterArt {
     g.setColor(new Color(255, 255, 255, 200));
     g.draw(new Ellipse2D.Float(cx - r, cy - r, 2 * r, 2 * r));
     String code = setCode == null ? "?" : setCode.toUpperCase(Locale.ROOT);
-    Font codeFont = new Font(Font.SANS_SERIF, Font.BOLD, code.length() > 3 ? 70 : 88);
+    Font codeFont = RogueFonts.title(code.length() > 3 ? 78 : 98);
     drawCentered(g, code, codeFont, cy + 30, Color.WHITE, true);
 
     // set name, up to 3 lines
-    Font nameFont = new Font(Font.SANS_SERIF, Font.BOLD, 38);
+    Font nameFont = RogueFonts.title(42);
     int y = 440;
     for (String line : wrap(g, setName == null ? "" : setName, nameFont, WIDTH - 70, 3)) {
       drawCentered(g, line, nameFont, y, Color.WHITE, true);
@@ -110,7 +111,7 @@ public final class BoosterArt {
     g.fillRect(8, bandY, WIDTH - 16, 3);
     g.fillRect(8, bandY + 53, WIDTH - 16, 3);
     drawCentered(g, label == null ? "BOOSTER" : label.toUpperCase(Locale.ROOT),
-        new Font(Font.SANS_SERIF, Font.BOLD, 34), bandY + 41, Color.WHITE, false);
+        RogueFonts.bold(34), bandY + 41, Color.WHITE, false);
 
     g.dispose();
     return img;

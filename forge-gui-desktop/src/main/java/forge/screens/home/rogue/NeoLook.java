@@ -1,6 +1,5 @@
 package forge.screens.home.rogue;
 
-import forge.localinstance.properties.ForgeConstants;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -10,12 +9,9 @@ import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.File;
-import java.util.Arrays;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -24,7 +20,7 @@ import javax.swing.JTextField;
 /**
  * The look of NeoForge's deck editor (André, 26/12/2026: "refaça todos os editores com a cara mais próxima possível
  * do NeoForge"), taken from its stylesheet (neo.css, .deck-builder, GPLv3, AdrianLopez98/NeoForge): dark slate
- * panels, a bronze accent, Segoe UI or else Inter (SIL Open Font License, bundled in res/rogue/ui/fonts).
+ * panels, a bronze accent, with the mode's own fonts (RogueFonts).
  */
 final class NeoLook {
 
@@ -102,48 +98,27 @@ final class NeoLook {
     }
   }
 
-  private static Font regular;
-  private static Font bold;
-
-  private static synchronized void loadFonts() {
-    if (regular != null) {
-      return;
-    }
-    String[] families = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
-    if (Arrays.asList(families).contains("Segoe UI")) {
-      regular = new Font("Segoe UI", Font.PLAIN, 13);
-      bold = new Font("Segoe UI", Font.BOLD, 13);
-      return;
-    }
-    try {
-      File dir = new File(ForgeConstants.RES_DIR, "rogue/ui/fonts");
-      regular = Font.createFont(Font.TRUETYPE_FONT, new File(dir, "Inter-Regular.ttf"));
-      bold = Font.createFont(Font.TRUETYPE_FONT, new File(dir, "Inter-Bold.ttf"));
-    } catch (Exception e) {
-      regular = new Font(Font.SANS_SERIF, Font.PLAIN, 13);
-      bold = new Font(Font.SANS_SERIF, Font.BOLD, 13);
-    }
-  }
+  /** Source Sans 3 is drawn smaller than the Segoe UI the sizes of this look were chosen for. */
+  private static final float TEXT_SCALE = 1.08f;
 
   static Font font(float size) {
-    loadFonts();
-    return regular.deriveFont(Font.PLAIN, size);
+    return RogueFonts.text(size * TEXT_SCALE);
   }
 
   static Font bold(float size) {
-    loadFonts();
-    return bold.deriveFont(Font.BOLD, size);
+    return RogueFonts.bold(size * TEXT_SCALE);
   }
 
   static void smooth(Graphics2D g) {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
     g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
   }
 
   static JLabel label(String text, Font font, Color color) {
-    JLabel l = new JLabel(text);
+    JLabel l = new RogueFonts.Label(text);
     l.setFont(font);
     l.setForeground(color);
     return l;
@@ -226,6 +201,11 @@ final class NeoLook {
 
     boolean isOn() {
       return on;
+    }
+
+    @Override
+    public FontMetrics getFontMetrics(Font font) {
+      return RogueFonts.metrics(font);
     }
 
     @Override

@@ -9,6 +9,7 @@ import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.rogue.CodexHelper;
 import forge.gamemodes.rogue.RogueConfig;
+import forge.gamemodes.rogue.RogueFaces;
 import forge.gamemodes.rogue.RogueIO;
 import forge.gamemodes.rogue.RoguePlanebound;
 import forge.gamemodes.rogue.RogueRun;
@@ -105,15 +106,20 @@ class NodePlaneboundHelper {
             String name = humanLobbyPlayer.getName();
             int avatar = humanLobbyPlayer.getAvatarIndex();
             int sleeve = humanLobbyPlayer.getSleeveIndex();
+            String face = humanLobbyPlayer.getAvatarCardImageKey();
             restoreHuman = () -> {
                 humanLobbyPlayer.setName(name);
                 humanLobbyPlayer.setAvatarIndex(avatar);
                 humanLobbyPlayer.setSleeveIndex(sleeve);
+                humanLobbyPlayer.setAvatarCardImageKey(face);
             };
             CommanderDisplay commander = currentRun.getCommanderDisplay();
             humanLobbyPlayer.setName(commander.name());
             humanLobbyPlayer.setAvatarIndex(availableAvatar(commander.avatarIndex()));
             humanLobbyPlayer.setSleeveIndex(currentRun.getSelectedRogueDeck().getSleeveIndex());
+            if (standard) {
+                humanLobbyPlayer.setAvatarCardImageKey(RogueFaces.player(currentRun));
+            }
             human.setPlayer(humanLobbyPlayer);
 
             if (!currentRun.getCarryCards().isEmpty()) {
@@ -129,6 +135,7 @@ class NodePlaneboundHelper {
             }
             CodexHelper.recordPlaneboundEncounter(planebound);
             CodexHelper.recordPlaneboundCommanderCards(planebound, planeboundDeck.getCommanders());
+            String opponentFace = RogueFaces.opponent(planebound.planeboundName(), planeboundDeck.getCommanders());
 
             if (standard) {
                 planeboundDeck = RogueStandard.toMatchDeck(planeboundDeck);
@@ -141,6 +148,9 @@ class NodePlaneboundHelper {
                 planebound.planeboundName(),
                 availableAvatar(planebound.avatarIndex()),
                 0);
+            if (standard) {
+                aiLobbyPlayer.setAvatarCardImageKey(opponentFace);
+            }
             ai.setPlayer(aiLobbyPlayer);
             if (standard) {
                 // Opponents carry relics too (normal 2, elite 2, boss 3), read from the deck's [metadata] relics=

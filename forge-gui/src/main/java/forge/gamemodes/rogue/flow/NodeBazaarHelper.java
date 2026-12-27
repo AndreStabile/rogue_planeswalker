@@ -3,6 +3,7 @@ package forge.gamemodes.rogue.flow;
 import forge.gamemodes.rogue.BazaarPricing;
 import forge.gamemodes.rogue.CardRewardHelper;
 import forge.gamemodes.rogue.CodexHelper;
+import forge.gamemodes.rogue.RogueCollection;
 import forge.gamemodes.rogue.RogueConfig;
 import forge.gamemodes.rogue.RogueDeck;
 import forge.gamemodes.rogue.RogueMetaProgress;
@@ -167,28 +168,37 @@ public class NodeBazaarHelper {
             }
         }
         if (!added.isEmpty()) {
-            run.addCardsToDeck(run.filterAddableCardsToDeck(added), true);
+            addOrKeep(run, added, run.filterAddableCardsToDeck(added));
         }
-        // Boosters: open each one and keep any of its cards
+        // Boosters: every card opened belongs to the run. The chosen ones go into the deck, the others into the collection
         for (BazaarItem item : selected) {
             String set = item.type() == BazaarItem.Type.CURIO ? RogueStandard.boosterSet(item.card()) : null;
             if (set == null) continue;
             if (run.hasRunEffect(RogueStandard.REBATE_TICKET)) {
                 run.addGold(15);
             }
-            List<PaperCard> opened = run.filterAddableCardsToDeck(RogueStandard.openBooster(set));
-            if (opened.isEmpty()) continue;
-            List<PaperCard> kept = flow.decisions().chooseCards(new RogueDecisions.CardChoice(
-                RogueDecisions.CardChoiceKind.ADD,
-                item.card().getName().substring(RogueStandard.BOOSTER_CARD_PREFIX.length()),
-                RogueStandard.message("lblRogueStdBoosterKeep"),
-                opened, run, 0, opened.size(), null));
-            if (!kept.isEmpty()) {
-                run.addCardsToDeck(kept, true);
-                added.addAll(kept);
-            }
+            List<PaperCard> opened = RogueStandard.openBooster(set);
+            List<PaperCard> addable = run.filterAddableCardsToDeck(opened);
+            List<PaperCard> chosen = addable.isEmpty() ? List.of()
+                : flow.decisions().chooseCards(new RogueDecisions.CardChoice(
+                    RogueDecisions.CardChoiceKind.ADD,
+                    item.card().getName().substring(RogueStandard.BOOSTER_CARD_PREFIX.length()),
+                    RogueStandard.message("lblRogueStdBoosterKeep"),
+                    addable, run, 0, addable.size(), null));
+            addOrKeep(run, opened, chosen);
+            added.addAll(chosen);
         }
         return added;
+    }
+
+    /** Bought cards: the ones for the deck go into it, and every other one into the run's collection. */
+    public static void addOrKeep(RogueRun run, List<PaperCard> bought, List<PaperCard> forDeck) {
+        run.addCardsToDeck(forDeck, true);
+        List<PaperCard> left = new ArrayList<>(bought);
+        forDeck.forEach(left::remove);
+        for (PaperCard card : left) {
+            RogueCollection.kept(run, card, 1);
+        }
     }
 
     private List<PaperCard> runCustomBazaarShopping(RogueRun currentRun, RogueDeck rogueDeck,

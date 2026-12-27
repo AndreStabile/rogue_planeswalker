@@ -75,12 +75,12 @@ public class CardRewardDialog {
     this.cardPanels = new ArrayList<>();
 
     // Create rewards label
-    lblRewards = new FLabel.Builder()
+    lblRewards = RogueFonts.asTitle(new FLabel.Builder()
         .text(getRewardsText())
         .fontSize(16)
         .fontStyle(Font.BOLD)
         .fontAlign(SwingConstants.CENTER)
-        .build();
+        .build());
 
     // Create info label
     lblInfo = new FLabel.Builder()

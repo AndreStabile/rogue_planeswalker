@@ -112,6 +112,8 @@ import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.localinstance.skin.FSkinProp;
 import forge.localinstance.skin.ISkinImage;
 import forge.model.FModel;
+import forge.screens.home.rogue.RogueBrand;
+import forge.screens.home.rogue.RogueFonts;
 import forge.util.Localizer;
 import forge.util.OperatingSystem;
 import forge.util.WordUtil;
@@ -1079,7 +1081,7 @@ public class FSkin {
 
         private void updateFont() {
             try {
-                this.font = baseFont.deriveFont(this.style, this.size);
+                this.font = RogueFonts.skinFont(baseFont, this.style, this.size);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -1339,7 +1341,9 @@ public class FSkin {
             defaultFontSize = FModel.getPreferences().getPrefInt(FPref.UI_DEFAULT_FONT_SIZE);
         }
         final Font systemFont = GuiUtils.getPreferredFont(FPref.UI_FONT_FAMILY);
-        SkinFont.setBaseFont(systemFont != null ? systemFont : GuiUtils.newFont(preferredDir + ForgeConstants.FONT_FILE));
+        SkinFont.setBaseFont(systemFont != null ? systemFont : GuiUtils.newFont(
+                // Rogue Planeswalker: the standalone version has its own text font, unless the player picked one
+                RogueBrand.isDirect() ? RogueFonts.textFile() : preferredDir + ForgeConstants.FONT_FILE));
 
         // Put various images into map (except sprite and splash).
         // Exceptions handled inside method.
@@ -2185,8 +2189,16 @@ public class FSkin {
         @Override public void setIcon(final Icon icon) { getSkin().resetIcon(); super.setIcon(icon); }
 
         @Override
+        public FontMetrics getFontMetrics(final Font font) {
+            return RogueFonts.isOwn(font) ? RogueFonts.metrics(font) : super.getFontMetrics(font);
+        }
+
+        @Override
         protected void paintComponent(final Graphics g) {
             getSkin().update(this);
+            if (RogueFonts.isOwn(getFont())) {
+                RogueFonts.smoothText((Graphics2D) g);
+            }
             super.paintComponent(g);
         }
     }
@@ -2881,8 +2893,16 @@ public class FSkin {
         @Override public void setCaretColor(final Color color) { getSkin().resetCaretColor(); super.setCaretColor(color); }
 
         @Override
+        public FontMetrics getFontMetrics(final Font font) {
+            return RogueFonts.isOwn(font) ? RogueFonts.metrics(font) : super.getFontMetrics(font);
+        }
+
+        @Override
         protected void paintComponent(final Graphics g) {
             getSkin().update(this);
+            if (RogueFonts.isOwn(getFont())) {
+                RogueFonts.smoothText((Graphics2D) g);
+            }
             super.paintComponent(g);
         }
     }

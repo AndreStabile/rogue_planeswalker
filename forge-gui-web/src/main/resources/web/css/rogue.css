@@ -11,6 +11,8 @@
   display: grid; grid-template-rows: auto auto auto 1fr; align-content: start;
   background: radial-gradient(ellipse at 50% 0%, #2a2118 0%, var(--char) 55%, #08070a 100%);
 }
+/* The run has the desktop map's picture behind it, dark stone and smoke with embers, which stays still while the climb scrolls */
+.rogue-page.climbing { background: linear-gradient(#06050559, #06050559) fixed, url(../roguemap) center / cover fixed no-repeat, #110f0e; }
 .rogue-page > .setup-head { justify-self: center; width: min(100% - 40px, 1100px); margin-top: 28px; }
 .rogue-error { justify-self: center; color: var(--error); }
 .rogue-wait { justify-self: center; color: var(--muted); margin-top: 40px; }
@@ -31,7 +33,7 @@
 }
 .rogue-banner-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #0a0806ee 92%); }
 .rogue-banner-text { position: absolute; left: 28px; right: 28px; bottom: 22px; display: grid; gap: 6px; color: #f3e6c8; }
-.rogue-banner-text strong { font: 700 34px/1.1 Georgia, 'Times New Roman', serif; color: #f6d98f; text-shadow: 0 2px 8px #000; }
+.rogue-banner-text strong { font: 700 34px/1.1 var(--rogue-title); color: #f6d98f; text-shadow: 0 2px 8px #000; }
 .rogue-stats {
   display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 14px 18px; border-radius: 12px;
   background: #0d0b0acc; border: 1px solid #3a2c18;
@@ -54,16 +56,19 @@
 .rogue-walker:hover { transform: translateY(-4px); }
 .rogue-walker.picked { border-color: var(--cobalt); box-shadow: 0 0 22px #3d6bffaa; transform: translateY(-6px) scale(1.04); }
 .rogue-walker-info { justify-self: center; max-width: 720px; text-align: center; display: grid; gap: 10px; color: #d8cbb0; }
-.rogue-walker-info h2 { font: 700 26px Georgia, serif; color: #f6d98f; margin: 0; }
+.rogue-walker-info h2 { font: 700 26px var(--rogue-title); color: #f6d98f; margin: 0; }
 .rogue-walker-info p { white-space: pre-line; margin: 0; }
 .rogue-walker-info .rogue-cta { justify-self: center; margin-top: 6px; }
 
 /* The run */
 .rogue-run { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 12px; margin: 14px 0 40px; }
-.rogue-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* The status line stays on screen while the map scrolls, so the Vigor is always in sight */
+.rogue-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: sticky; top: 8px; z-index: 5; padding: 8px 12px;
+  background: #0d0b0af2; border: 1px solid #3a2c18; border-radius: 12px; }
 .rogue-hud-face { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-old); }
 .rogue-chip { padding: 6px 12px; border-radius: 999px; background: #0d0b0acc; border: 1px solid #3a2c18; color: #e3d3b0; font-size: 13px; }
-.rogue-chip.vigor { border-color: #8f2f2f; color: #ffb4a8; }
+.rogue-chip.vigor { min-width: 150px; text-align: center; border-color: #c2453d; color: #fff; font-size: 15px; font-weight: 700; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(90deg, #a32c27 var(--vigor, 100%), #2a1110 var(--vigor, 100%)); }
 .rogue-node-colors { display: flex; justify-content: center; gap: 3px; }
 .rogue-node-colors .pip { width: 16px; height: 16px; }
 .rogue-chip.coins { border-color: var(--gold-old); color: #f6d98f; }
@@ -74,7 +79,7 @@
 
 .rogue-map {
   position: relative; border-radius: 14px; border: 1px solid #3a2c18; overflow: hidden;
-  background: repeating-linear-gradient(180deg, #ffffff05 0 150px, transparent 150px 300px), #0b0908;
+  background: repeating-linear-gradient(180deg, #ffffff12 0 150px, transparent 150px 300px);
 }
 .rogue-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rogue-lines line { stroke: #5a4628; stroke-width: 2; }
@@ -106,7 +111,7 @@
   border-radius: 14px; background: linear-gradient(180deg, #221a12, #120e0a); border: 1px solid #b8913f;
   box-shadow: 0 30px 80px #000c; color: #e3d3b0;
 }
-.rogue-ask h2 { margin: 0; font: 700 24px Georgia, serif; color: #f6d98f; }
+.rogue-ask h2 { margin: 0; font: 700 24px var(--rogue-title); color: #f6d98f; }
 .rogue-ask-text { margin: 0; white-space: pre-line; color: #d8cbb0; }
 .rogue-ask-coins { margin: 0; color: #f6d98f; }
 .rogue-options { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -142,7 +147,7 @@
 .rogue-tabs button.on { color: #f6d98f; border-bottom-color: var(--ember); }
 .rogue-tabs button:disabled { opacity: .4; }
 .rogue-meta { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 14px; margin: 18px 0 40px; color: #e3d3b0; }
-.rogue-meta h3 { margin: 0; font: 700 20px Georgia, serif; color: #f6d98f; }
+.rogue-meta h3 { margin: 0; font: 700 20px var(--rogue-title); color: #f6d98f; }
 .rogue-meta h4 { margin: 0 0 6px; color: #f6d98f; }
 .rogue-upgrade { display: flex; gap: 18px; align-items: center; justify-content: space-between; padding: 16px 18px; border-radius: 12px;
   background: linear-gradient(180deg, #221a12, #120e0a); border: 1px solid var(--gold-old); }
@@ -179,7 +184,7 @@
 
 /* The run's deck editor (24/12/2026) */
 .rogue-deck { width: min(1100px, 96vw); max-height: 92vh; overflow-y: auto; }
-.rogue-deck h3 { margin: 6px 0 0; font: 700 16px Georgia, serif; color: #f6d98f; }
+.rogue-deck h3 { margin: 6px 0 0; font: 700 16px var(--rogue-title); color: #f6d98f; }
 .rogue-deck-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .rogue-deck-problem { margin: 0; color: #ffb4a8; }
 .rogue-basics { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
@@ -195,11 +200,10 @@
 .rogue-deck-count { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 999px; background: #000c; color: #f6d98f; font-weight: 700; }
 .rogue-deck-card button { font-size: 12px; }
 
-/* The Rogue Planeswalker tower (26/12/2026): climbed from the bottom up, over the mode's own tower wall */
-.rogue-tower {
-  position: relative; margin: 0 auto; border-radius: 14px; border: 1px solid #3a2c18; overflow: hidden;
-  background: repeating-linear-gradient(180deg, #ffffff05 0 150px, transparent 150px 300px), #0b0908;
-}
+/* The Rogue Planeswalker tower (26/12/2026): climbed from the bottom up, over the run's picture with a faint band behind each act */
+.rogue-tower { position: relative; margin: 0 auto; }
+.rogue-tower-act { position: absolute; left: 20px; right: 20px; border-radius: 12px; border: 1.5px solid #ffffff3c; background: #ffffff1e; }
+.rogue-tower-act:nth-child(even) { background: #ffffff12; }
 .rogue-tower .rogue-lines { width: 100%; height: 100%; }
 .rogue-tower .rogue-lines line { stroke: #96806899; stroke-width: 2; stroke-dasharray: 6 6; }
 .rogue-tower .rogue-lines line.lit { stroke: #d6a05a; stroke-width: 3; stroke-dasharray: none; }
@@ -209,7 +213,7 @@
   background: linear-gradient(180deg, #463424e6, #1c1612e6);
 }
 .rogue-tower-landing span {
-  position: absolute; top: 20px; left: 0; right: 0; text-align: center; font-weight: 700; font-size: 17px; color: #e8c478;
+  position: absolute; top: 20px; left: 0; right: 0; text-align: center; font: 700 20px var(--rogue-title); color: #e8c478;
   text-shadow: 0 1px 2px #000;
 }
 /* the tower's stops keep the map's earlier cards, bigger (André, 26/12/2026) */
@@ -252,7 +256,7 @@
 .rogue-quest-pick { position: relative; }
 .rogue-quest-pick img { width: 100%; border-radius: 7px; }
 .rogue-quest-basics { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-.rogue-quest-group h4 { margin: 8px 0 4px; color: #e8c478; font: 700 14px Georgia, serif; }
+.rogue-quest-group h4 { margin: 8px 0 4px; color: #e8c478; font: 700 14px var(--rogue-title); }
 .rogue-quest-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 24px 30px 30px; align-items: center; gap: 6px; margin: 3px 0; padding: 4px 6px;
   border-radius: 7px; background-size: cover; background-position: center 30%; box-shadow: inset 0 0 0 999px #0b0a10d0; }
 .rogue-quest-n { color: #f6d98f; text-align: center; }
@@ -266,11 +270,11 @@
 .rogue-neo-back { padding: 0; background: #000a; }
 .rogue-neo { display: flex; flex-direction: column; width: 100vw; height: 100vh; box-sizing: border-box; padding: 18px 24px 0; overflow: hidden;
   background: radial-gradient(ellipse at 50% 0%, #242b35 0%, #10151c 60%, #090e14 100%); color: #b7c2cf;
-  font-family: "Segoe UI", Inter, system-ui, sans-serif; }
+  font-family: var(--rogue-text); }
 .rogue-neo button { font-family: inherit; }
 .rogue-neo-head { display: flex; align-items: flex-end; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid #2a313b; }
 .rogue-neo-kicker { color: #d4a466; font-weight: 700; font-size: 12px; letter-spacing: .04em; }
-.rogue-neo-head h2 { margin: 2px 0; color: #f2eadb; font: 700 28px "Segoe UI", Inter, system-ui, sans-serif; }
+.rogue-neo-head h2 { margin: 2px 0; color: #f2eadb; font: 700 32px var(--rogue-title); }
 .rogue-neo-summary { color: #b7c2cf; font-size: 13px; }
 .rogue-neo-summary.warn { color: #e2b775; }
 .rogue-neo-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 20px; padding: 16px 0; }
@@ -314,7 +318,7 @@
 .rogue-neo-name:disabled { cursor: default; color: #f5f0e6; opacity: 1; }
 .rogue-neo-name:not(:disabled):hover { color: #f3d5a4; }
 .rogue-neo-pips { display: inline-flex; gap: 2px; }
-.rogue-neo-pips i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #c0c6cd; color: #10151c; font: 700 10px/1 sans-serif; font-style: normal; }
+.rogue-neo-pips i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #c0c6cd; color: #10151c; font: 700 10px/1 var(--rogue-text); font-style: normal; }
 .rogue-neo-step { width: 26px; height: 26px; padding: 0; border: 1px solid #6b6355; border-radius: 3px; background: rgba(8, 12, 18, .82); color: #f4e6cc; font-weight: 700; cursor: pointer; }
 .rogue-neo-step:not(:disabled):hover { background: #9c773f; }
 .rogue-neo-step:disabled { opacity: .35; cursor: default; }
@@ -333,17 +337,17 @@
 /* "Make my own path" (26/12/2026): the theme choice, in NeoForge's Ascent colors */
 .rogue-path { justify-self: center; width: min(100% - 40px, 1040px); display: grid; gap: 12px; margin: 20px 0 40px; padding: 20px 24px;
   background: linear-gradient(#242b35, #090e14); border: 1px solid #343943; border-radius: 12px; color: #b7c2cf; }
-.rogue-path h2 { margin: 0; font: 700 26px Inter, system-ui, sans-serif; color: #f2eadb; }
-.rogue-path-kicker { margin: 0; font: 700 11px Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #d4a466; }
+.rogue-path h2 { margin: 0; font: 700 31px var(--rogue-title); color: #f2eadb; }
+.rogue-path-kicker { margin: 0; font: 700 11px var(--rogue-text); letter-spacing: .08em; text-transform: uppercase; color: #d4a466; }
 .rogue-path-pitch { margin: 0; font-size: 13px; }
-.rogue-path button { font: 12px Inter, system-ui, sans-serif; color: #c3cbd6; background: #202832; border: 1px solid #404a56; border-radius: 6px;
+.rogue-path button { font: 12px var(--rogue-text); color: #c3cbd6; background: #202832; border: 1px solid #404a56; border-radius: 6px;
   padding: 6px 12px; cursor: pointer; }
 .rogue-path button.on { background: #705532; color: #fff2da; border-color: #9c773f; }
 .rogue-path button.primary { background: linear-gradient(#edc68a, #be8a45); color: #16140f; border-color: #f5d69f; font-weight: 700; padding: 9px 22px; }
 .rogue-path button:disabled { opacity: .45; cursor: default; }
 .rogue-path-tabs { display: flex; gap: 6px; }
 .rogue-path-search { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-.rogue-path-search input { background: #090f17; color: #f2eadb; border: 1px solid #55606e; padding: 8px 12px; font: 13px Inter, system-ui, sans-serif; }
+.rogue-path-search input { background: #090f17; color: #f2eadb; border: 1px solid #55606e; padding: 8px 12px; font: 13px var(--rogue-text); }
 .rogue-path-colors { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #cbb992; }
 .rogue-path .rogue-path-color { width: 34px; height: 34px; border-radius: 50%; padding: 0; font-weight: 700; background: #10151c; }
 .rogue-path .rogue-path-color.pip-w { color: #f0e6c8; } .rogue-path .rogue-path-color.pip-u { color: #6fa8dc; }
