@@ -164,6 +164,9 @@ public class RogueArtCardsTest extends AITest {
             checked++;
         }
         assertEquals(checked, 5, "Ajani, Jace, Liliana, Chandra and Garruk");
+        RogueArtCards.CharacterArt own = arts.get(forge.gamemodes.rogue.RogueOwnPath.PATH_CARD);
+        assertNotNull(own, "art for the own path");
+        assertEquals(own.entry.name, "Fblthp, Knows the Way", "the own path is Fblthp");
     }
 
     @Test

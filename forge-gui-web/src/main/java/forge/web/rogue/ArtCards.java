@@ -38,6 +38,11 @@ final class ArtCards {
         return characters.get(cardName);
     }
 
+    /** The line under the character: an Art Card says so, a card's own art names only the card. */
+    static String credit(final String[] art) {
+        return Localizer.getInstance().getMessage(art[0].contains("/art_crop/") ? "lblRogueCardArtCredit" : "lblRogueHubArtCredit", art[1], art[2]);
+    }
+
     /** A random banner Art Card, or null when the list cannot be read. */
     static synchronized RogueBanner banner(final Random random) {
         if (banners == null) {

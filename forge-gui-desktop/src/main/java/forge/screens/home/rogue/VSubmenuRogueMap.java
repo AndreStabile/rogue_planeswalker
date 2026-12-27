@@ -269,7 +269,7 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
    * (phase 2 of the new look, 14/12/2026). It refreshes when the card image arrives.
    */
   private void showPlaneswalkerPortrait(String cardName, boolean fetch) {
-    forge.item.PaperCard card = forge.model.FModel.getMagicDb().getCommonCards().getCard(cardName);
+    forge.item.PaperCard card = forge.gamemodes.rogue.RogueFaces.card(cardName);
     if (card == null) {
       return;
     }

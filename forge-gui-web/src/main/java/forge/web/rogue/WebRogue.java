@@ -6,6 +6,7 @@ import forge.gamemodes.rogue.AetherUpgrade;
 import forge.gamemodes.rogue.CodexHelper;
 import forge.deck.CardPool;
 import forge.gamemodes.rogue.RogueDeck;
+import forge.gamemodes.rogue.RogueFaces;
 import forge.gamemodes.rogue.RogueOwnPath;
 import forge.gamemodes.rogue.RogueCollection;
 import forge.gamemodes.rogue.RogueDeckEdits;
@@ -664,7 +665,7 @@ public final class WebRogue implements IHasForgeLog {
                     ? deck.getDescription() + "\n" + RogueStandard.characterSummary(deck) : RogueStandard.characterSummary(deck);
             characters.add(new RogueCharacter(i, RogueStandard.displayName(deck.getCommanderCardName()),
                     summary, card == null ? "" : card.getImageKey(false),
-                    art == null ? null : art[0], art == null ? null : Localizer.getInstance().getMessage("lblRogueHubArtCredit", art[1], art[2]),
+                    art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
                     RogueOwnPath.isPlaceholder(deck)));
         }
         final RogueRun run = flow.run();
@@ -715,7 +716,7 @@ public final class WebRogue implements IHasForgeLog {
                 case "DEFEAT" -> text.getMessage("lblRogueHistoryDefeat");
                 default -> text.getMessage("lblRogueHistoryAbandoned");
             };
-            final PaperCard card = FModel.getMagicDb().getCommonCards().getCard(entry.getCommanderName());
+            final PaperCard card = RogueFaces.card(entry.getCommanderName());
             history.add(new RogueHistoryEntry(RogueStandard.displayName(entry.getCommanderName()), card == null ? null : card.getImageKey(false),
                     outcome, entry.getOutcomeDetail(), entry.getTimestamp(), entry.getFormattedRunTime(), entry.getPath().size()));
         }
@@ -741,7 +742,7 @@ public final class WebRogue implements IHasForgeLog {
             relics.add(relic.getDisplayName());
         }
         final String[] preview = flow.opponentPreview();
-        final PaperCard walker = FModel.getMagicDb().getCommonCards().getCard(run.getStartingCommanderName());
+        final PaperCard walker = RogueFaces.card(run.getStartingCommanderName());
         return new RogueRunView(RogueStandard.characterName(run), walker == null ? "" : walker.getImageKey(false),
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
