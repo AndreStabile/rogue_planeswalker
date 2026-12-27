@@ -8,11 +8,11 @@ TOOLS=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 mkdir -p telas
 sudo chmod 666 /dev/kvm
-yes | "$TOOLS/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
+(yes || true) | "$TOOLS/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
 echo no | "$TOOLS/avdmanager" create avd -n rogue -k "$IMAGE" -d pixel_6 --force > /dev/null
 # Um celular comum: 4 GB de memoria e 512 MB para um jogo grande
-printf 'hw.ramSize=4096\nvm.heapSize=512\ndisk.dataPartition.size=4G\nhw.keyboard=yes\n' >> "$HOME/.android/avd/rogue.avd/config.ini" 2>/dev/null \
-  || printf 'hw.ramSize=4096\nvm.heapSize=512\ndisk.dataPartition.size=4G\n' >> "$HOME/.config/.android/avd/rogue.avd/config.ini"
+CONFIG=$(find "$HOME" -maxdepth 6 -path '*rogue.avd/config.ini' 2>/dev/null | head -1 || true)
+printf 'hw.ramSize=4096\nvm.heapSize=512\ndisk.dataPartition.size=4G\nhw.keyboard=yes\n' >> "$CONFIG"
 emulator -avd rogue -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > telas/emulador.txt 2>&1 &
 timeout 300 adb wait-for-device
 timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
@@ -30,7 +30,7 @@ open_game() { # abre o app e espera o jogo carregar
   done
   adb logcat -d > "telas/$1-registro.txt"
   if ! grep -q "Game ready" "telas/$1-registro.txt"; then
-    adb exec-out screencap -p > "telas/$1-parou.png"
+    adb exec-out screencap -p > "telas/$1-parou.png" || true
     grep -E "Rogue|AndroidRuntime|FATAL" "telas/$1-registro.txt" | tail -80
     echo "O jogo nao carregou ($1)"; exit 1
   fi

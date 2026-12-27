@@ -120,8 +120,18 @@ def main() -> None:
         assets.mkdir()
         (assets / "res.count").write_text(str(pack_res(args.res, assets / "res.zip")))
         shutil.copy(ROOT / "forge-gui/res/rogue/ui/fonts/RogueTitle-Bold.ttf", assets / "title.ttf")
-        shutil.copy(ROOT / "windows/CREDITOS-E-LICENCAS.txt", assets)
-        shutil.copytree(ROOT / "windows/licencas", assets / "licencas")
+        # Licencas, creditos e o endereco do codigo-fonte (GPLv3), como no pacote do Windows
+        notices = shutil.copytree(ROOT / "windows/licencas", assets / "licencas")
+        commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
+        credits = (ROOT / "windows/CREDITOS-E-LICENCAS.txt").read_text(encoding="utf-8").replace("@COMMIT@", commit)
+        java = "  Eclipse Temurin (Java 17): avisos em jre/NOTICE e jre/legal\n"
+        if java not in credits:
+            sys.exit("CREDITOS-E-LICENCAS.txt mudou: confira o trecho sobre o Java")
+        credits = credits.replace(java, "  desugar_jdk_libs, partes do OpenJDK para Android (GPLv2 com Classpath Exception)\n"
+                                        "    https://github.com/google/desugar_jdk_libs\n")
+        (notices / "CREDITOS-E-LICENCAS.txt").write_text(credits, encoding="utf-8")
+        shutil.copy(ROOT / "LICENSE", notices / "LICENSE.txt")
+        shutil.copy(ROOT / "docs/Credit-and-Thanks.md", notices / "Forge-creditos.md")
         now = datetime.date.today()
         run(tools / "aapt2", "link", "-o", work / "app.apk", "-I", android, "--manifest", APP / "AndroidManifest.xml",
             "-A", assets, "--java", work / "gen", "--auto-add-overlay", "--min-sdk-version", MIN_API, "--target-sdk-version", "35",
