@@ -619,17 +619,28 @@ public class BazaarDialog {
       flip();
     }
 
-    /** Rogue Planeswalker boosters show a drawn pack, not the generic card frame. */
+    /** Rogue Planeswalker boosters show a drawn pack, not the generic card frame. Null for any other card. */
+    private java.awt.image.BufferedImage boosterPicture() {
+      String set = run != null && run.isStandard() ? forge.gamemodes.rogue.RogueStandard.boosterSet(card) : null;
+      return set == null ? null : BoosterArt.render(set,
+          forge.gamemodes.rogue.RogueStandard.displayName(card.getName()),
+          Localizer.getInstance().getMessage("lblRogueStdPlayBooster"));
+    }
+
     @Override
     protected void updateCardDisplay() {
-      String set = run != null && run.isStandard() ? forge.gamemodes.rogue.RogueStandard.boosterSet(card) : null;
-      if (!faceDown && set != null) {
-        cardPicture.setItem(BoosterArt.render(set,
-            forge.gamemodes.rogue.RogueStandard.displayName(card.getName()),
-            Localizer.getInstance().getMessage("lblRogueStdPlayBooster")));
+      java.awt.image.BufferedImage booster = faceDown ? null : boosterPicture();
+      if (booster != null) {
+        cardPicture.setItem(booster);
         return;
       }
       super.updateCardDisplay();
+    }
+
+    @Override
+    protected java.awt.image.BufferedImage zoomImage() {
+      java.awt.image.BufferedImage booster = boosterPicture();
+      return booster != null ? booster : super.zoomImage();
     }
 
     @Override

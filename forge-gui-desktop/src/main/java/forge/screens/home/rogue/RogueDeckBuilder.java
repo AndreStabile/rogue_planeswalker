@@ -112,7 +112,7 @@ final class RogueDeckBuilder {
     dialog = new JDialog(owner, RogueStandard.message("lblWebRogueEditDeck"), java.awt.Dialog.ModalityType.APPLICATION_MODAL);
     dialog.setUndecorated(true);
     dialog.setContentPane(build());
-    zoom = CardZoom.over(dialog);
+    zoom = CardZoom.of(dialog.getRootPane());
     Rectangle bounds = owner != null ? owner.getBounds()
         : new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
     dialog.setBounds(bounds);

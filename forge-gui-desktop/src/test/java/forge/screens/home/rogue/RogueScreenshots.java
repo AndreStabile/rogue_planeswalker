@@ -22,6 +22,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -70,6 +71,13 @@ public final class RogueScreenshots {
             for (CommanderCardPanel p : VSubmenuRogueStart.SINGLETON_INSTANCE.getCommanderPanels()) {
                 if (forge.gamemodes.rogue.RogueOwnPath.isPlaceholder(p.getCommander())) ajani = p;
             }
+        }
+        if (Arrays.asList(args).contains("--escolhas")) {
+            java.awt.Point at = ajani.getLocationOnScreen();
+            Robot mouse = new Robot();
+            mouse.mouseMove(at.x + ajani.getWidth() / 2, at.y + ajani.getHeight() / 2);
+            shot("03b-personagem-zoom");
+            mouse.mouseMove(2, 2);
         }
         CommanderCardPanel chosen = ajani;
         edt(() -> invoke(CSubmenuRogueStart.SINGLETON_INSTANCE, "onCommanderSelected",
@@ -186,6 +194,10 @@ public final class RogueScreenshots {
         modal("11-bau-de-reliquias-sombrias", () -> new ChestDialog(dark.subList(0, Math.min(3, dark.size())), run,
             new ChoiceRerollContext()).show());
 
+        if (Arrays.asList(args).contains("--escolhas")) {
+            System.exit(0);
+        }
+
         // last: enter the first battle, which opens the match screen
         RoguePathNode target = null;
         for (RoguePathNode n : run.getPath().getNodesInRow(run.getCurrentNode().getRowIndex() + 1)) {
@@ -245,8 +257,46 @@ public final class RogueScreenshots {
         });
         sleep(5000);
         shot(name);
+        hover(name);
         closeDialogs();
         sleep(1000);
+    }
+
+    /** Rests the pointer on the first and on the last choice of the open dialog and captures the zoom of each. */
+    private static void hover(String name) throws Exception {
+        List<Rectangle> choices = new ArrayList<>();
+        edt(() -> {
+            for (Window w : Window.getWindows()) {
+                if (w instanceof Dialog && w.isShowing()) {
+                    collectChoices(w, choices);
+                }
+            }
+        });
+        if (choices.isEmpty()) {
+            return;
+        }
+        Robot mouse = new Robot();
+        for (int i : choices.size() == 1 ? new int[] {0} : new int[] {0, choices.size() - 1}) {
+            Rectangle r = choices.get(i);
+            mouse.mouseMove(r.x + r.width / 2, r.y + r.height / 2);
+            sleep(200);
+            mouse.mouseMove(r.x + r.width / 2 + 2, r.y + r.height / 2 + 2);
+            shot(name + "-zoom-" + (i == 0 ? "primeira" : "ultima"));
+        }
+        mouse.mouseMove(2, 2);
+        sleep(400);
+    }
+
+    private static void collectChoices(java.awt.Container c, List<Rectangle> found) {
+        for (java.awt.Component child : c.getComponents()) {
+            boolean choice = child instanceof SelectableCardPanelBase
+                || child.getClass().getSimpleName().equals("RogueChoiceButton");
+            if (choice && child.isShowing()) {
+                found.add(new Rectangle(child.getLocationOnScreen(), child.getSize()));
+            } else if (child instanceof java.awt.Container) {
+                collectChoices((java.awt.Container) child, found);
+            }
+        }
     }
 
     private static void invoke(Object target, String method, Class<?>[] types, Object... args) {

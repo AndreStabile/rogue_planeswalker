@@ -47,7 +47,8 @@ import javax.swing.Timer;
 public class RoguePreviewPopup {
     private static final Color KEYWORD_TITLE_COLOR = new Color(0xEE, 0x8C, 0xDD);
     private static final int CARD_PREVIEW_WIDTH = 220;
-    private static final int CARD_PREVIEW_HEIGHT = Math.round(CARD_PREVIEW_WIDTH * CardPanel.ASPECT_RATIO);
+    /** One card alone is large enough to read its text. */
+    private static final int SINGLE_CARD_WIDTH = 340;
     private static final int KEYWORD_PREVIEW_WIDTH = 220;
     private static final int KEYWORD_PREVIEW_MIN_HEIGHT = 120;
     private static final int KEYWORD_TITLE_TOP = 10;
@@ -150,7 +151,8 @@ public class RoguePreviewPopup {
         int leftEdge = anchor.x - PREVIEW_GAP;
         int rightSpace = Math.max(0, screenRight - rightX);
         int leftSpace = Math.max(0, leftEdge - screenLeft);
-        List<JComponent> panels = createPreviewPanels(previewItems);
+        List<JComponent> panels = createPreviewPanels(previewItems, previewItems.size() > 1 ? CARD_PREVIEW_WIDTH
+                : Math.max(CARD_PREVIEW_WIDTH, Math.min(SINGLE_CARD_WIDTH, Math.max(leftSpace, rightSpace))));
         boolean showOnLeft = rightSpace < calculateWidth(panels) && leftSpace > rightSpace;
         buildPreviewPanels(panels, showOnLeft ? leftSpace : rightSpace);
         if (previewPanel.getComponentCount() == 0) {
@@ -344,11 +346,11 @@ public class RoguePreviewPopup {
         return component.contains(localPoint);
     }
 
-    private List<JComponent> createPreviewPanels(List<ResolvedPreviewItem> previewItems) {
+    private List<JComponent> createPreviewPanels(List<ResolvedPreviewItem> previewItems, int cardWidth) {
         List<JComponent> panels = new ArrayList<>(previewItems.size());
         for (ResolvedPreviewItem item : previewItems) {
             if (item.isCard()) {
-                panels.add(new CardPreviewPanel(item.card()));
+                panels.add(new CardPreviewPanel(item.card(), cardWidth));
             } else if (item.isKeyword()) {
                 panels.add(new KeywordPreviewPanel(item.keywordHint()));
             }
@@ -483,18 +485,18 @@ public class RoguePreviewPopup {
         private final PaperCard card;
       private boolean hovered;
 
-        private CardPreviewPanel(PaperCard card) {
+        private CardPreviewPanel(PaperCard card, int width) {
             super(new BorderLayout());
             this.card = card;
 
             setOpaque(true);
             setBackground(FSkin.getColor(FSkin.Colors.CLR_THEME2));
             setBorder(new FSkin.LineSkinBorder(FSkin.getColor(FSkin.Colors.CLR_BORDERS)));
-            setPreferredSize(new Dimension(CARD_PREVIEW_WIDTH, CARD_PREVIEW_HEIGHT));
+            setPreferredSize(new Dimension(width, Math.round(width * CardPanel.ASPECT_RATIO)));
 
           CardPicturePanel picturePanel = new CardPicturePanel();
           picturePanel.setOpaque(false);
-            picturePanel.setPreferredSize(new Dimension(CARD_PREVIEW_WIDTH, CARD_PREVIEW_HEIGHT));
+            picturePanel.setPreferredSize(new Dimension(width, Math.round(width * CardPanel.ASPECT_RATIO)));
             picturePanel.setItem(card);
             add(picturePanel, BorderLayout.CENTER);
 

@@ -34,7 +34,7 @@ export function initDetail(actionsFor: Actions): void {
     if (hoverGone()) hoverCard(null);
     const item = menuItem(e.target);
     // Skip a card that is still animating in, such as a new draft pack card. It moved under the pointer, the pointer did not move onto it
-    if (item && hovers(e) && !within(item, e.relatedTarget) && !item.getAnimations().length) hoverCard(item);
+    if (item && hovers(e) && !within(item, e.relatedTarget) && !arriving(item)) hoverCard(item);
   });
   document.addEventListener('pointerout', e => {
     const item = menuItem(e.target);
@@ -52,6 +52,9 @@ export function initDetail(actionsFor: Actions): void {
     tiltFoil(at.x, at.y);
   });
 }
+
+/** An item's own hover effect is a transition, and it may start before the pointer event. Only other animations move it in. */
+const arriving = (item: HTMLElement): boolean => item.getAnimations().some(a => !(a instanceof CSSTransition));
 
 /** A card line or tile in a menu. It holds its image key in data-image and previews like a card on the board. */
 const menuItem = (target: EventTarget | null): HTMLElement | null => (target instanceof Element ? target.closest<HTMLElement>('[data-image]') : null);

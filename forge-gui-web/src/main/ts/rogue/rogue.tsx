@@ -218,7 +218,7 @@ function Characters({ characters, start, actions, themes }: {
       <div class="rogue-roster">
         {characters.map(c => (
           <button key={c.index} class={c.index === picked ? 'rogue-walker picked' : 'rogue-walker'} onClick={() => setPicked(c.index)}
-            title={c.name}>
+            aria-label={c.name} data-image={c.ownPath ? undefined : c.cardKey ?? undefined}>
             {c.art
               ? <img src={c.art} alt={c.name} loading="lazy" />
               : c.cardKey && <img src={smallImage(imageUrl(c.cardKey))} alt={c.name} loading="lazy" />}
@@ -730,7 +730,7 @@ export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actio
         {shop && <p class="rogue-ask-coins">{t('lblWebRogueCoins', ask.coins - spent)}</p>}
         <div class={ask.options.some(o => o.cardKey) ? 'rogue-options cards' : 'rogue-options'}>
           {ask.options.map((option, i) => (
-            <Option key={i} option={option} picked={picked.includes(i)} plain={info} onClick={() => toggle(i)} />
+            <Option key={`${ask.id}-${i}`} option={option} picked={picked.includes(i)} plain={info} onClick={() => toggle(i)} />
           ))}
         </div>
         <div class="rogue-ask-buttons">
@@ -750,7 +750,7 @@ export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actio
 function Option({ option, picked, plain, onClick }: { option: RogueOption; picked: boolean; plain: boolean; onClick: () => void }) {
   const cls = ['rogue-option', picked ? 'picked' : '', option.enabled ? '' : 'off', plain ? 'plain' : ''].join(' ');
   return (
-    <button class={cls} onClick={onClick} disabled={!option.enabled && !plain} title={option.reason ?? undefined}>
+    <button class={cls} onClick={onClick} aria-disabled={!option.enabled && !plain} data-image={option.cardKey ?? undefined}>
       {option.cardKey && <img src={smallImage(imageUrl(option.cardKey))} alt={option.label} loading="lazy" />}
       <span class="rogue-option-label">{option.label}</span>
       {option.lines ? (
