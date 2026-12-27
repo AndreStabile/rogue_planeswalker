@@ -183,6 +183,7 @@ public class RogueArtCardsTest extends AITest {
         assertEquals(cut.getHeight(), 672);
         assertEquals(cut.getWidth(), Math.round(672 * 2.5f / 3.5f), "a card's shape");
         assertEquals(cut.getRGB(10, 300) & 0xFFFFFF, 0xFF0000, "focus 0 keeps the left edge");
+        assertEquals(cut.getRGB(0, 0) >>> 24, 0, "round corners, like the other Art Cards");
         BufferedImage right = RogueArtCards.portrait(card, 270, 1.0);
         assertNotEquals(right.getRGB(right.getWidth() - 10, 300) & 0xFFFFFF, 0xFF0000, "focus 1 keeps the right edge");
         assertSame(RogueArtCards.portrait(card, 0, 0.5), card, "an upright Art Card stays whole");
