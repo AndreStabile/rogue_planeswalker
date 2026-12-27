@@ -125,7 +125,7 @@ def main() -> None:
         notices = shutil.copytree(ROOT / "windows/licencas", assets / "licencas")
         commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
         credits = (ROOT / "windows/CREDITOS-E-LICENCAS.txt").read_text(encoding="utf-8").replace("@COMMIT@", commit)
-        java = "  Eclipse Temurin (Java 17): avisos em jre/NOTICE e jre/legal\n"
+        java = "  Eclipse Temurin (Java 17): avisos em licencas/java.zip\n"
         if java not in credits:
             sys.exit("CREDITOS-E-LICENCAS.txt mudou: confira o trecho sobre o Java")
         credits = credits.replace(java, "  desugar_jdk_libs, partes do OpenJDK para Android (GPLv2 com Classpath Exception)\n"

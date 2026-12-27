@@ -31,7 +31,7 @@ final class BrowserVersion {
     static List<String> command(final File javaHome) {
         final File windowless = new File(javaHome, "bin" + File.separator + "javaw.exe");
         final File java = windowless.isFile() ? windowless : new File(javaHome, "bin" + File.separator + "java");
-        return List.of(java.getPath(), "-Xmx3g", "-D" + RogueBrand.PROPERTY + "=true",
+        return List.of(java.getPath(), "-Xmx3g", "-XX:+ExplicitGCInvokesConcurrent", "-D" + RogueBrand.PROPERTY + "=true",
                 "-Dio.netty.tryReflectionSetAccessible=true", "-Dfile.encoding=UTF-8", "-jar", JAR);
     }
 

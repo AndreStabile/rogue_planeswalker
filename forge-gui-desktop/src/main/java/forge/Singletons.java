@@ -21,6 +21,7 @@ import forge.control.FControl;
 import forge.gui.FThreads;
 import forge.gui.GuiBase;
 import forge.model.FModel;
+import forge.screens.home.rogue.RogueBrand;
 import forge.view.FView;
 
 /**
@@ -53,7 +54,9 @@ public final class Singletons {
         }
 
         ImageKeys.setIsLibGDXPort(GuiBase.getInterface().isLibgdxPort());
-        FModel.initialize(view == null ? null : view.getSplash().getProgressBar(), null);
+        FModel.initialize(view == null ? null : view.getSplash().getProgressBar(), null,
+                // The standalone Rogue Planeswalker has none of the modes that generate decks from that data
+                !RogueBrand.isDirect());
 
         if (withUi) {
             control = FControl.instance;

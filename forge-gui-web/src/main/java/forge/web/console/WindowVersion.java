@@ -22,11 +22,12 @@ final class WindowVersion {
         return new File(JAR).isFile();
     }
 
-    /** The command that starts the program, with the Java that runs the server. The jar's manifest opens the packages it needs. */
+    /** The command that starts the program, with the Java that runs the server. The jar's manifest opens the packages it needs.
+     * Forge asks for a full garbage collection after each game, which must not stop the screen. */
     static List<String> command(final File javaHome) {
         final File windowless = new File(javaHome, "bin" + File.separator + "javaw.exe");
         final File java = windowless.isFile() ? windowless : new File(javaHome, "bin" + File.separator + "java");
-        return List.of(java.getPath(), "-Xmx3g", "-Drogue.planeswalker=true", "-Dio.netty.tryReflectionSetAccessible=true",
+        return List.of(java.getPath(), "-Xmx3g", "-XX:+ExplicitGCInvokesConcurrent", "-Drogue.planeswalker=true", "-Dio.netty.tryReflectionSetAccessible=true",
                 "-Dfile.encoding=UTF-8", "-jar", JAR);
     }
 

@@ -26,12 +26,11 @@ import forge.model.FModel;
 import forge.util.Aggregates;
 import forge.util.FileSection;
 import forge.util.FileUtil;
+import forge.util.ItemPool;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.lang.ref.WeakReference;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -57,6 +56,10 @@ public class RogueConfig {
 
     /** The card database the Rogue cards were last added to; a test that builds its own database replaces it. */
     private static WeakReference<StaticData> rogueCardsAddedTo = new WeakReference<>(null);
+
+    private static List<RogueDeck> rogueDecks = null;
+    private static WeakReference<StaticData> rogueDecksReadFrom = new WeakReference<>(null);
+    private static String rogueDecksPrints = null;
 
     // Cache all plane cards to avoid reloading them repeatedly
     private static CardPool cachedPlanarPool = null;
@@ -86,7 +89,7 @@ public class RogueConfig {
 
     private static List<CommanderUnlock> loadCommanderUnlocks() {
         List<CommanderUnlock> unlocks = new ArrayList<>();
-        for (RogueDeck deck : loadRogueDecks()) {
+        for (RogueDeck deck : rogueDecks()) {
             unlocks.add(new CommanderUnlock(deck.getCommanderCardName(), deck.isExperimental(), deck.getUnlockCondition()));
         }
         return ImmutableList.copyOf(unlocks);
@@ -118,35 +121,60 @@ public class RogueConfig {
     private static Map<String, PaperCard> loadRogueCards() {
         Map<String, PaperCard> cards = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         File cardsDir = new File(ForgeConstants.RES_DIR, "rogue/cards");
+        // The Windows package ships these files in one zip
+        Map<String, List<String>> scripts = FileUtil.readTextZip(new File(cardsDir, "cards.zip"), ".txt");
         File[] cardFiles = cardsDir.listFiles((dir, name) -> name.endsWith(".txt"));
-        if (cardFiles == null) {
-            return cards;
+        if (cardFiles != null) {
+            for (File cardFile : cardFiles) {
+                scripts.put(cardFile.getName(), FileUtil.readFile(cardFile));
+            }
         }
 
         CardRules.Reader rulesReader = new CardRules.Reader();
-        for (File cardFile : cardFiles) {
-            try (FileInputStream fis = new FileInputStream(cardFile);
-                 InputStreamReader isr = new InputStreamReader(fis, StandardCharsets.UTF_8)) {
+        for (Map.Entry<String, List<String>> script : scripts.entrySet()) {
+            try {
                 rulesReader.reset();
-                List<String> lines = FileUtil.readAllLines(isr, true);
-                String name = cardFile.getName();
+                List<String> lines = script.getValue().stream().map(String::trim).collect(Collectors.toList());
+                String name = script.getKey();
                 String baseName = name.substring(0, name.length() - 4);
                 CardRules rules = rulesReader.readCard(lines, baseName);
                 rules.setCustom();
                 PaperCard card = new PaperCard(rules, CardEdition.UNKNOWN_CODE, CardRarity.Special);
                 cards.put(card.getName(), card);
             } catch (Exception e) {
-                Logger.error(e, "Error loading Rogue card {}", cardFile.getName());
+                Logger.error(e, "Error loading Rogue card {}", script.getKey());
             }
         }
         return cards;
     }
 
     /**
-     * Load all available Rogue Decks from the commanders directory.
-     * Scans for .dck files and their corresponding _rewards.dck and .meta files.
+     * All available Rogue Decks. Each call returns new copies, as a run changes its deck, but the files are read only
+     * once: parsing them takes longer than drawing the screen that asks for them.
      */
     public static List<RogueDeck> loadRogueDecks() {
+        return rogueDecks().stream().map(RogueDeck::copy).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /** The decks as they were read. Not to be changed or handed out. */
+    private static synchronized List<RogueDeck> rogueDecks() {
+        StaticData data = db();
+        // What decides which printing a card listed by name gets
+        String prints = data.getCardArtPreferenceName() + data.isEnabledCardArtSmartSelection()
+            + data.getCommonCards().getPrintExclusionVersion();
+        if (rogueDecks == null || rogueDecksReadFrom.get() != data || !prints.equals(rogueDecksPrints)) {
+            rogueDecks = readRogueDecks();
+            rogueDecksReadFrom = new WeakReference<>(data);
+            rogueDecksPrints = prints;
+        }
+        return rogueDecks;
+    }
+
+    /**
+     * Read the Rogue Decks from the commanders directory.
+     * Scans for .dck files and their corresponding _rewards.dck and .meta files.
+     */
+    private static List<RogueDeck> readRogueDecks() {
         List<RogueDeck> decks = new ArrayList<>();
         File commanderDir = new File(ForgeConstants.RES_DIR, "rogue/commanders");
 
@@ -653,13 +681,30 @@ public class RogueConfig {
                 ? commander.getEdition() : FALLBACK_LAND_SET;
     }
 
+    /** The basic lands of the last edition asked for, as the map screen asks at every step and finding them reads every card. */
+    private record EditionBasics(ItemPool<PaperCard> allCards, String edition, List<PaperCard> basics) {
+    }
+
+    private static volatile EditionBasics editionBasics = null;
+
     /** All basic-land arts in an edition for the Rogue Deck Editor. */
     public static List<PaperCard> getBasicLandsFromEdition(String edition) {
         if (StringUtils.isBlank(edition)) {
             return ImmutableList.of();
         }
+        // A new pool is built when the hidden cards change
+        ItemPool<PaperCard> allCards = FModel.getAllCards();
+        EditionBasics last = editionBasics;
+        if (last == null || last.allCards() != allCards || !last.edition().equals(edition)) {
+            last = new EditionBasics(allCards, edition, ImmutableList.copyOf(findBasicLands(allCards, edition)));
+            editionBasics = last;
+        }
+        return new ArrayList<>(last.basics());
+    }
+
+    private static List<PaperCard> findBasicLands(ItemPool<PaperCard> allCards, String edition) {
         List<PaperCard> basics = new ArrayList<>();
-        for (Map.Entry<PaperCard, Integer> entry : FModel.getAllCards()) {
+        for (Map.Entry<PaperCard, Integer> entry : allCards) {
             PaperCard card = entry.getKey();
             if (card.getRules().getType().isBasicLand() && edition.equals(card.getEdition())) {
                 basics.add(card);

@@ -175,6 +175,8 @@
                                 <maxHeapSize>3072</maxHeapSize>
                                 <opts>
                                     <opt>-Drogue.planeswalker=true</opt>
+                                    <!-- Forge asks for a full garbage collection after each game, which would stop everything for 0.4 s -->
+                                    <opt>-XX:+ExplicitGCInvokesConcurrent</opt>
                                     <opt>-Dio.netty.tryReflectionSetAccessible=true</opt>
                                     <opt>-Dfile.encoding=UTF-8</opt>
                                     <opt>${addopen.java.args}</opt>

@@ -10,6 +10,7 @@ import forge.util.IHasForgeLog;
 import forge.util.Localizer;
 import forge.util.OperatingSystem;
 import forge.web.console.ServerConsole;
+import forge.web.rogue.WebRogue;
 
 import java.io.File;
 import java.io.IOException;
@@ -52,7 +53,10 @@ public final class WebMain implements IHasForgeLog {
         final ServerConsole console = ServerConsole.open(ui, quit::countDown);
         FModel.initialize(console, prefs -> null, false);
         // The server starts without the data for card-based deck generation, which takes seconds to load and is not loaded at all with lazy card loading
-        if (!FModel.getPreferences().getPrefBoolean(FPref.LOAD_CARD_SCRIPTS_LAZILY)) {
+        if (rogueOnly()) {
+            // No screen of this mode uses that data. What its first screen needs is read while the browser opens
+            WebRogue.readAhead();
+        } else if (!FModel.getPreferences().getPrefBoolean(FPref.LOAD_CARD_SCRIPTS_LAZILY)) {
             final Thread deckGen = new Thread(FModel::loadDeckGenMatrix, "DeckGenData");
             deckGen.setDaemon(true);
             deckGen.start();

@@ -184,6 +184,16 @@ public final class WebRogue implements IHasForgeLog {
         }
     }
 
+    /** Reads what the first screen needs in the background, while the browser still opens. */
+    public static void readAhead() {
+        final Thread reading = new Thread(() -> {
+            characters();
+            FModel.getAllCards();
+        }, "RogueData");
+        reading.setDaemon(true);
+        reading.start();
+    }
+
     /** The characters on the page: the planeswalkers, then "make my own path" (André, 26/12/2026). */
     private static List<RogueDeck> characters() {
         final List<RogueDeck> roster = new ArrayList<>(RogueStart.roster(false));
@@ -641,11 +651,10 @@ public final class WebRogue implements IHasForgeLog {
 
     private RogueState state() {
         final RogueMetaProgress progress = RogueMetaProgress.getInstance();
-        final List<RogueDeck> roster = RogueStart.roster(false);
-        final RogueHub hub = new RogueHub(progress.getTotalRunsStarted(), progress.getTotalRunsWon(), progress.getTotalMatchesWon(),
-                progress.getDistinctCommandersWon(), roster.size());
-        final List<RogueCharacter> characters = new ArrayList<>();
         final List<RogueDeck> shown = characters();
+        final RogueHub hub = new RogueHub(progress.getTotalRunsStarted(), progress.getTotalRunsWon(), progress.getTotalMatchesWon(),
+                progress.getDistinctCommandersWon(), (int) shown.stream().filter(d -> !RogueOwnPath.isPlaceholder(d)).count());
+        final List<RogueCharacter> characters = new ArrayList<>();
         for (int i = 0; i < shown.size(); i++) {
             final RogueDeck deck = shown.get(i);
             final PaperCard card = deck.getCommanderCard();

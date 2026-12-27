@@ -7,6 +7,7 @@ import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences;
 import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
+import forge.web.rogue.WebRogue;
 import forge.util.Localizer;
 
 import java.io.File;
@@ -41,6 +42,7 @@ public final class EmbeddedGame {
             }
             Localizer.getInstance().initialize(preferences.getPref(FPref.UI_LANGUAGE), ForgeConstants.LANG_DIR);
             FModel.initialize(progress, prefs -> null, false);
+            WebRogue.readAhead();
             service = new ServerControl(ui, 0, () -> { }, true);
             service.quitWhenEmpty(false);
         }

@@ -12,14 +12,39 @@ on:
         description: "So o Rogue Planeswalker (desmarque para levar todos os modos do Forge)"
         type: boolean
         default: true
+      comparar_com:
+        description: "Numero de uma execucao anterior, para comparar o tempo de descompactar (opcional)"
+        type: string
+        default: ""
   push:
     branches: [pacote-windows]
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  # O Java que vai junto, so com o que o jogo usa: menos da metade do tamanho. O arquivo de classes, que faz o Java
+  # abrir mais rapido, so pode ser gerado no proprio Windows
+  java:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/pacote-windows
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: tools/pacote-windows/java-do-pacote.ps1 jre
+      - uses: actions/upload-artifact@v7
+        with:
+          name: java-do-pacote
+          path: jre
+          retention-days: 1
+
   pacote:
+    needs: java
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,9 +58,13 @@ jobs:
       - name: Compilar o jogo
         run: mvn -B -q -Pweb -pl forge-gui-desktop,forge-gui-web -am package -DskipTests -Dcheckstyle.skip -Dlaunch4j.skip=true -Drogue.exe.skip=false
 
+      - uses: actions/download-artifact@v7
+        with:
+          name: java-do-pacote
+          path: jre-tmp
+
       - name: Montar a pasta
         env:
-          GH_TOKEN: ${{ github.token }}
           # Vazio quando roda pelo envio da branch: vale o padrao, so o Rogue
           SO_ROGUE: ${{ inputs.so_rogue }}
         run: |
@@ -50,20 +79,14 @@ jobs:
           rm -r "$D/jogo/res/adventure"
           # Menos arquivos para descompactar: cartas num zip so e classes repetidas uma vez so
           python3 tools/pacote-windows/enxugar.py $([ "$SO_ROGUE" = false ] || echo --so-rogue) "$D/jogo"
-          # A API da Adoptium passou a recusar (403) o download em 24/12/2026; o mesmo JRE sai das releases dela no GitHub
-          if ! curl -fsSL -o jre.zip "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk"; then
-            url=$(gh api repos/adoptium/temurin17-binaries/releases/latest \
-              --jq '[.assets[] | select(.name | test("jre_x64_windows_hotspot_.*\\.zip$"))][0].browser_download_url')
-            echo "Baixando o JRE de $url"
-            curl -fsSL -o jre.zip "$url"
-          fi
-          unzip -q jre.zip -d jre-tmp
-          mv jre-tmp/* "$D/jre"
+          mv jre-tmp "$D/jre"
           test -f "$D/jre/bin/javaw.exe"
           cp windows/LEIA-ME.txt windows/.itch.toml "$D/"
           # Licencas, creditos e o endereco do codigo-fonte (GPLv3), juntos numa pasta para a raiz ficar limpa
           cp -r windows/licencas "$D/licencas"
           cp windows/CREDITOS-E-LICENCAS.txt "$D/licencas/"
+          # As licencas do Java sao mais de cem arquivos: vao todas, num zip so
+          (cd "$D/jre" && zip -qr ../licencas/java.zip legal $(ls NOTICE 2>/dev/null) && rm -rf legal NOTICE)
           sed -i "s/@COMMIT@/$GITHUB_SHA/" "$D/licencas/CREDITOS-E-LICENCAS.txt"
           cp LICENSE "$D/licencas/LICENSE.txt"
           cp docs/Credit-and-Thanks.md "$D/licencas/Forge-creditos.md"
@@ -77,6 +100,7 @@ jobs:
           sed -i 's/\r\?$/\r/' "$D"/*.txt "$D/licencas/CREDITOS-E-LICENCAS.txt"
           if [ -f "$D/Forge completo.bat" ]; then sed -i 's/\r\?$/\r/' "$D/Forge completo.bat"; fi
           du -sh "$D"
+          echo "$(find "$D" -type f | wc -l) arquivos"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -100,6 +124,18 @@ jobs:
           path: pacote
       - name: Abrir o jogo
         run: tools/pacote-windows/abrir-no-windows.ps1 pacote/RoguePlaneswalker telas
+      - name: Medir a descompactacao
+        run: tools/pacote-windows/medir-descompactar.ps1 pacote/RoguePlaneswalker
+      - if: inputs.comparar_com != ''
+        uses: actions/download-artifact@v7
+        with:
+          name: RoguePlaneswalker-Windows
+          path: anterior
+          run-id: ${{ inputs.comparar_com }}
+          github-token: ${{ github.token }}
+      - if: inputs.comparar_com != ''
+        name: Medir a descompactacao do pacote anterior
+        run: tools/pacote-windows/medir-descompactar.ps1 anterior/RoguePlaneswalker
       - if: always()
         uses: actions/upload-artifact@v7
         with:

@@ -26,9 +26,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Enumeration;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * <p>
@@ -266,6 +271,29 @@ public final class FileUtil {
             throw new RuntimeException("FileUtil : readAllLines() error, " + ex);
         }
         return list;
+    }
+
+    /**
+     * Reads the text files packed in a zip, by file name in alphabetical order. A release may ship a folder of many small
+     * files as one zip inside that folder, which unpacks much faster. Empty when there is no such zip.
+     */
+    public static Map<String, List<String>> readTextZip(final File zipFile, final String extension) {
+        final Map<String, List<String>> files = new TreeMap<>();
+        if (!zipFile.isFile()) {
+            return files;
+        }
+        try (ZipFile zip = new ZipFile(zipFile)) {
+            final Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                final ZipEntry entry = entries.nextElement();
+                if (!entry.isDirectory() && entry.getName().endsWith(extension)) {
+                    files.put(entry.getName(), readAllLines(new InputStreamReader(zip.getInputStream(entry), StandardCharsets.UTF_8)));
+                }
+            }
+        } catch (final IOException ex) {
+            throw new RuntimeException("FileUtil : readTextZip() error, " + zipFile + ", " + ex);
+        }
+        return files;
     }
 
     // returns a list of <name, url> pairs.  if the name is not in the file, it is synthesized from the url

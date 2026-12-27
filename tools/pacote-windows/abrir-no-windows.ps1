@@ -73,7 +73,7 @@ Write-Host "Fechou $i s depois da pagina"
 
 # A versao de janela, com o comando do botao "Jogar em janela propria" (WindowVersion)
 $raiz = Resolve-Path $Pacote
-Start-Process (Join-Path $raiz 'jre\bin\javaw.exe') -WorkingDirectory (Join-Path $raiz 'jogo') -ArgumentList '-Xmx3g', '-Drogue.planeswalker=true', '-Dio.netty.tryReflectionSetAccessible=true', '-Dfile.encoding=UTF-8', '-jar', 'forge.jar'
+Start-Process (Join-Path $raiz 'jre\bin\javaw.exe') -WorkingDirectory (Join-Path $raiz 'jogo') -ArgumentList '-Xmx3g', '-XX:+ExplicitGCInvokesConcurrent', '-Drogue.planeswalker=true', '-Dio.netty.tryReflectionSetAccessible=true', '-Dfile.encoding=UTF-8', '-jar', 'forge.jar'
 # A tela de abertura tambem e uma janela, menor: a do jogo tem pelo menos 800 de largura
 $janela = $null
 foreach ($i in 1..90) {
