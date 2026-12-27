@@ -165,8 +165,8 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
         : forge.gamemodes.rogue.effect.StandardCurse.fromId(node.getBossCurse());
     if (bossCurse != null) {
       JLabel curseMark = new JLabel(PENTAGRAM_ICON);
-      curseMark.setToolTipText("<html><b>" + Localizer.getInstance().getMessage("lblRogueStdBossCurse",
-          bossCurse.getTranslatedName()) + "</b><br>" + bossCurse.getDescription() + "</html>");
+      curseMark.setToolTipText(RogueUIHelper.withSymbols("<html><b>" + Localizer.getInstance().getMessage("lblRogueStdBossCurse",
+          bossCurse.getTranslatedName()) + "</b><br>" + bossCurse.getDescription() + "</html>"));
       pnlLifeRow.add(curseMark);
     }
 
@@ -217,7 +217,7 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
       Logger.warn(e, "Could not load the preview of {}", node.getRoguePlanebound().planeboundName());
       return;
     }
-    String tooltip = forge.gamemodes.rogue.RogueStandard.opponentPreview(colors, relics);
+    String tooltip = RogueUIHelper.withSymbols(forge.gamemodes.rogue.RogueStandard.opponentPreview(colors, relics));
     for (String color : colors) {
       FSkinProp mana = switch (color) {
         case "W" -> FSkinProp.IMG_MANA_W;

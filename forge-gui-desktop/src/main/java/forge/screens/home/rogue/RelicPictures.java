@@ -2,6 +2,7 @@ package forge.screens.home.rogue;
 
 import forge.ImageCache;
 import forge.gamemodes.rogue.RogueRelicArt;
+import forge.gamemodes.rogue.awt.RelicCardPainter;
 import forge.item.IPaperCard;
 
 import javax.imageio.ImageIO;
@@ -15,8 +16,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The art the desktop draws in a relic's card. A relic is a custom card with no picture, so Forge draws its card,
- * and this gives that card the art of the relic's Art Card. A relic drawn before its art arrived is drawn again
+ * The art the desktop draws in a relic's card. A relic is a custom card with no picture, so its card is
+ * drawn here, around the art of the relic's Art Card. A relic drawn before its art arrived is drawn again
  * once it arrives: Forge keeps the drawn card, so the cache is emptied then.
  */
 public final class RelicPictures {
@@ -53,10 +54,10 @@ public final class RelicPictures {
     return art;
   }
 
-  /** The line under the relic's card that names the painter, or null when it is no relic. */
-  public static String credit(IPaperCard card) {
-    RogueRelicArt.Entry entry = card == null ? null : RogueRelicArt.entry(RogueRelicArt.relicIdOfCard(card.getName()));
-    return entry == null ? null : "Illus. " + entry.artist();
+  /** The relic's card, drawn as an artifact, with the art box dark until its art arrives, or null when it is no relic. */
+  public static BufferedImage card(IPaperCard card, float scale) {
+    String relicId = card == null ? null : RogueRelicArt.relicIdOfCard(card.getName());
+    return relicId == null ? null : RelicCardPainter.draw(relicId, art(card), scale);
   }
 
   /** Starts downloading every relic's art that is missing, so the relics have art from the first match. */

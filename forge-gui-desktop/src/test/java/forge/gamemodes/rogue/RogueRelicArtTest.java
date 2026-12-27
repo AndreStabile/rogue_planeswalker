@@ -65,9 +65,13 @@ public class RogueRelicArtTest extends AITest {
     @Test
     public void theListSkipsCommentsAndBrokenLines() {
         java.util.Map<String, RogueRelicArt.Entry> parsed = RogueRelicArt.parse(List.of(
-            "# a comment", "", "a|https://x/a.jpg|Painter|Card (SET 1)", "b|not an address|P|C", "c|https://x/c.jpg|P"));
-        assertEquals(parsed.keySet(), java.util.Set.of("a"));
+            "# a comment", "", "a|https://x/a.jpg|Painter|Card (SET 1)", "b|not an address|P|C", "c|https://x/c.jpg|P",
+            "d|https://x/d.jpg|P|C|17,3"));
+        assertEquals(parsed.keySet(), java.util.Set.of("a", "d"));
         assertEquals(parsed.get("a").artist(), "Painter");
+        assertEquals(parsed.get("a").trimTop(), 0);
+        assertEquals(parsed.get("d").trimTop(), 17);
+        assertEquals(parsed.get("d").trimBottom(), 3);
     }
 
     // Fails if the desktop does not give a relic's card the downloaded art, or gives art to a card that is no relic
@@ -93,7 +97,14 @@ public class RogueRelicArtTest extends AITest {
             if (!existed) {
                 assertEquals(art.getWidth(), 40);
             }
-            assertTrue(RelicPictures.credit(card).startsWith("Illus. "), RelicPictures.credit(card));
+            BufferedImage drawn = RelicPictures.card(card, 1);
+            assertEquals(drawn.getWidth(), 488);
+            assertEquals(new Color(drawn.getRGB(0, 0), true).getAlpha(), 0, "the card's corner is not round");
+            if (!existed) {
+                Color middle = new Color(drawn.getRGB(244, 230));
+                assertTrue(middle.getRed() > 200 && middle.getGreen() < 60, "the art box does not show the art: " + middle);
+            }
+            assertNull(RelicPictures.card(RogueStandard.boosterCard("FDN"), 1), "a booster was drawn as a relic");
             assertNull(RelicPictures.art(RogueStandard.boosterCard("FDN")), "a booster was given a relic's art");
         } finally {
             if (!existed) {

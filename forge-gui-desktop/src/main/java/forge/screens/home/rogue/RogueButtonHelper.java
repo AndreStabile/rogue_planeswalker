@@ -1,5 +1,6 @@
 package forge.screens.home.rogue;
 
+import forge.gamemodes.rogue.awt.ManaText;
 import forge.gamemodes.rogue.PreviewReference;
 import forge.gamemodes.rogue.PreviewReferenceType;
 import forge.gamemodes.rogue.TextHelper;
@@ -282,8 +283,8 @@ public final class RogueButtonHelper {
           int x = Math.max(HORIZONTAL_TEXT_PADDING, (getWidth() - line.width()) / 2);
           for (TextRun run : line.runs()) {
             g2.setColor(getRunColor(run.style()));
-            g2.drawString(run.text(), x, baseline);
-            x += descriptionMetrics.stringWidth(run.text());
+            ManaText.draw(g2, run.text(), x, baseline);
+            x += textWidth(run.text(), descriptionMetrics);
           }
           baseline += descriptionMetrics.getHeight();
         }
@@ -325,7 +326,7 @@ public final class RogueButtonHelper {
         if (token.newline()) {
           currentWidth = commitLine(lines, currentLine, currentWidth);
         } else if (!token.whitespace() || !currentLine.isEmpty()) {
-          int tokenWidth = metrics.stringWidth(token.text());
+          int tokenWidth = textWidth(token.text(), metrics);
           if (!token.whitespace() && !currentLine.isEmpty() && currentWidth + tokenWidth > maxWidth) {
             currentWidth = commitLine(lines, currentLine, currentWidth);
           }
@@ -390,6 +391,11 @@ public final class RogueButtonHelper {
         currentLine.clear();
       }
       return 0;
+    }
+
+    /** The text's width, with mana symbols such as {1} as pictures. */
+    private static int textWidth(String text, FontMetrics metrics) {
+      return text.indexOf('{') < 0 ? metrics.stringWidth(text) : (int) Math.ceil(ManaText.width(text, metrics));
     }
 
     private List<TextRun> mergeAdjacentRuns(List<TextRun> runs) {

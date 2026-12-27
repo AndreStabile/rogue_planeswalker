@@ -1,5 +1,7 @@
 package forge.screens.home.rogue;
 
+import forge.gamemodes.rogue.awt.ManaText;
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -70,21 +72,6 @@ final class NeoLook {
   static final Color CURVE_HIGH = new Color(0xe3, 0xbb, 0x77);
   static final Color STATS_TITLE = new Color(0x20, 0x2c, 0x39);
   static final Color STATS_TEXT = new Color(0xd6, 0xc7, 0xad);
-
-  /** The mana pips: the symbol's color, and gray for generic and colorless. */
-  static Color pip(String symbol) {
-    if (symbol.length() == 1) {
-      switch (symbol.charAt(0)) {
-        case 'W': return new Color(0xf0, 0xe9, 0xc6);
-        case 'U': return new Color(0x88, 0xc4, 0xe7);
-        case 'B': return new Color(0xb4, 0xa6, 0xbc);
-        case 'R': return new Color(0xe6, 0x98, 0x7e);
-        case 'G': return new Color(0x98, 0xc7, 0xa1);
-        default: break;
-      }
-    }
-    return new Color(0xc0, 0xc6, 0xcd);
-  }
 
   /** The color filter's ring, by its letter. */
   static Color filter(char c) {
@@ -245,14 +232,20 @@ final class NeoLook {
           text = on ? SEGMENT_ON_TEXT : SEGMENT_TEXT;
           break;
         case FILTER: {
-          Color ring = filter(getText().charAt(0));
-          g2.setColor(on ? new Color(ring.getRed(), ring.getGreen(), ring.getBlue(), 60) : new Color(0x20, 0x28, 0x32));
-          g2.fillOval(1, 1, w - 3, h - 3);
-          g2.setStroke(new BasicStroke(on ? 2.2f : 1.2f));
-          g2.setColor(ring);
-          g2.drawOval(1, 1, w - 3, h - 3);
-          text = ring;
-          break;
+          // the color's mana symbol, dim until chosen, with a ring once it is
+          String symbol = getText();
+          float inset = on ? 4 : 3;
+          Graphics2D dim = (Graphics2D) g2.create();
+          dim.setComposite(java.awt.AlphaComposite.SrcOver.derive(!enabled ? 0.3f : on ? 1f : hover ? 0.8f : 0.55f));
+          ManaText.drawSymbol(dim, symbol, inset, inset, Math.min(w, h) - 2 * inset);
+          dim.dispose();
+          if (on) {
+            g2.setStroke(new BasicStroke(2f));
+            g2.setColor(filter(symbol.charAt(0)));
+            g2.drawOval(1, 1, w - 3, h - 3);
+          }
+          g2.dispose();
+          return;
         }
         case STEPPER:
           g2.setColor(hover && enabled ? STEPPER_HOVER : STEPPER_BG);
@@ -275,6 +268,26 @@ final class NeoLook {
       FontMetrics fm = g2.getFontMetrics();
       String label = getText();
       g2.drawString(label, (w - fm.stringWidth(label)) / 2, (h + fm.getAscent() - fm.getDescent()) / 2);
+      g2.dispose();
+    }
+  }
+
+  /** One line of text with mana symbols such as {W} as pictures. */
+  static final class SymbolLabel extends JLabel {
+    SymbolLabel(Font font, Color color) {
+      super(" ");
+      setFont(font);
+      setForeground(color);
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+      Graphics2D g2 = (Graphics2D) g.create();
+      smooth(g2);
+      g2.setFont(getFont());
+      g2.setColor(getForeground());
+      FontMetrics fm = g2.getFontMetrics();
+      ManaText.draw(g2, getText(), 0, (getHeight() + fm.getAscent() - fm.getDescent()) / 2f);
       g2.dispose();
     }
   }

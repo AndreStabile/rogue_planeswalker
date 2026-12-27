@@ -60,7 +60,7 @@ public final class SkinSprites implements IHasForgeLog {
         if (prop == null) {
             return null;
         }
-        return encoded.computeIfAbsent("m" + symbol, k -> cell(manaSheet(), prop, k));
+        return encoded.computeIfAbsent("m" + symbol, k -> cell(symbolSheet(prop), prop, k));
     }
 
     /** PNG bytes of one keyword's icon, named by its FSkinProp, or null for a keyword the skin has no picture for. */
@@ -101,6 +101,11 @@ public final class SkinSprites implements IHasForgeLog {
 
     private static synchronized BufferedImage iconSheet(final String file) {
         return iconSheets.computeIfAbsent(file, f -> read(skinFile(f)));
+    }
+
+    /** The sheet a symbol is on: hybrids with colorless mana and with Phyrexian mana have their own. */
+    private static BufferedImage symbolSheet(final FSkinProp prop) {
+        return prop.getType() == FSkinProp.PropType.MANAICONS ? manaSheet() : iconSheet(prop.getType().getFilename());
     }
 
     private static synchronized BufferedImage manaSheet() {

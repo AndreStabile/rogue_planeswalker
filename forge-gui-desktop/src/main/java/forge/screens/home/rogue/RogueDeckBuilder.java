@@ -2,6 +2,7 @@ package forge.screens.home.rogue;
 
 import forge.ImageCache;
 import forge.deck.CardPool;
+import forge.gamemodes.rogue.awt.ManaText;
 import forge.gamemodes.rogue.RogueCollection;
 import forge.gamemodes.rogue.RogueDeckEdits;
 import forge.gamemodes.rogue.RogueDeckView;
@@ -873,20 +874,8 @@ final class RogueDeckBuilder {
         // the pips, right before the steppers
         List<String> pips = RogueDeckView.pips(l.card());
         int px = w - 72 - pips.size() * 17;
-        g2.setFont(NeoLook.bold(9));
-        FontMetrics pfm = g2.getFontMetrics();
         for (String p : pips) {
-          // hybrid mana is a disc split in its two colors, with no letter
-          String[] halves = p.split("/");
-          g2.setColor(NeoLook.pip(halves[0]));
-          g2.fillOval(px, y + 12, 16, 16);
-          if (halves.length > 1) {
-            g2.setColor(NeoLook.pip(halves[1]));
-            g2.fillArc(px, y + 12, 16, 16, -45, 180);
-          } else {
-            g2.setColor(new Color(0x18, 0x20, 0x2a));
-            g2.drawString(p, px + (16 - pfm.stringWidth(p)) / 2, y + 12 + (16 + pfm.getAscent() - pfm.getDescent()) / 2);
-          }
+          ManaText.drawSymbol(g2, p, px, y + 12, 16);
           px += 17;
         }
         g2.setFont(NeoLook.bold(12));

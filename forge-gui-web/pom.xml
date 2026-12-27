@@ -44,6 +44,19 @@
                 <version>3.6.0</version>
                 <executions>
                     <execution>
+                        <!-- Drawing shared by desktop and web only: phones have no java.awt -->
+                        <id>shared-awt-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/../forge-gui/src/main/java-awt</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>timestamp-property</id>
                         <phase>initialize</phase>
                         <goals>
