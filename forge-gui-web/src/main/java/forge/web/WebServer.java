@@ -297,6 +297,12 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
         final boolean keepAlive = Boolean.TRUE.equals(ctx.channel().attr(KEEP_ALIVE).get());
         resp.headers().set(HttpHeaderNames.CONNECTION, keepAlive ? HttpHeaderValues.KEEP_ALIVE : HttpHeaderValues.CLOSE);
         final ChannelFuture sent = ctx.writeAndFlush(resp);
+        sent.addListener(done -> {
+            // A browser that left is no news. Anything else would leave the page waiting without a word
+            if (done.cause() != null && !(done.cause() instanceof IOException)) {
+                netLog.warn(done.cause(), "Could not send an answer");
+            }
+        });
         if (!keepAlive) {
             sent.addListener(ChannelFutureListener.CLOSE);
         }
@@ -352,10 +358,12 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 FServerManager.getInstance().adopt(ctx.channel());
                 return;
             }
+            // State and deck lists are JSON that repeats its field names, so compression matters to a guest over the internet.
+            // Rogue Planeswalker has no guests: the page and the server are on the same machine
+            if (!WebMain.rogueOnly()) {
+                ctx.pipeline().addLast(new WebSocketServerCompressionHandler(), new TextCompressor());
+            }
             ctx.pipeline().addLast(
-                    // State and deck lists are JSON that repeats its field names, so compression matters to a guest over the internet
-                    new WebSocketServerCompressionHandler(),
-                    new TextCompressor(),
                     new WebSocketServerProtocolHandler(WebSocketServerProtocolConfig.newBuilder()
                             .websocketPath("/ws").checkStartsWith(true).maxFramePayloadLength(1 << 22)
                             .allowExtensions(true).build()),
