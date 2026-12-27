@@ -4,4 +4,6 @@
     <string name="loading">Loading the cards…</string>
     <string name="failed">The game could not start.</string>
     <string name="retry">Try again</string>
+    <string name="old_browser">This Android\'s built-in browser is too old (version %1$s) to show the game. Update it in the Play Store and open the game again.</string>
+    <string name="update">Update</string>
 </resources>

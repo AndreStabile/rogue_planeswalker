@@ -40,6 +40,7 @@ open_game() { # abre o app e espera o jogo carregar
   echo "$1: carregou em $((SECONDS - begin)) s"
   sleep 8
   adb exec-out screencap -p > "telas/$1-aberto.png"
+  adb logcat -d > "telas/$1-registro.txt"
   adb shell dumpsys meminfo $APP | grep -E "TOTAL|Dalvik Heap|Native Heap" | head -4
 }
 
@@ -49,7 +50,11 @@ open_game publicado
 adb shell am force-stop $APP
 open_game segunda-vez
 adb uninstall $APP
-[ "$PLAY" = sim ] || exit 0
+if [ "$PLAY" != sim ]; then
+  # O Android 8 virtual traz um navegador de 2018: o app tem de avisar, e nao mostrar uma pagina preta
+  grep -q "Browser too old" telas/publicado-registro.txt || { echo "Faltou o aviso de navegador antigo"; exit 1; }
+  exit 0
+fi
 
 # A versao de teste e igual, mas deixa o Playwright mexer na pagina
 adb install -r teste.apk

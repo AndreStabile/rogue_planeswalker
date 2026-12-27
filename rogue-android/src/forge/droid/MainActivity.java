@@ -3,10 +3,12 @@ package forge.droid;
 import android.app.Activity;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -25,9 +27,15 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import com.rogueplaneswalker.game.R;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** The app's one screen: the loading picture, then the game's page. */
 public final class MainActivity extends Activity implements GameStart.Watcher {
+    /** The page's colors come from CSS color-mix, which Chrome has had since this version, of March 2023. */
+    private static final int OLDEST_BROWSER = 111;
+    private static final Pattern BROWSER = Pattern.compile("Chrome/(\\d+)");
+
     private FrameLayout root;
     private LinearLayout loading;
     private TextView label;
@@ -131,6 +139,13 @@ public final class MainActivity extends Activity implements GameStart.Watcher {
         page = new WebView(this);
         page.setBackgroundColor(getColor(R.color.ground));
         final WebSettings settings = page.getSettings();
+        final Matcher browser = BROWSER.matcher(settings.getUserAgentString());
+        if (browser.find() && Integer.parseInt(browser.group(1)) < OLDEST_BROWSER) {
+            page.destroy();
+            page = null;
+            askForNewerBrowser(browser.group(1));
+            return;
+        }
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
@@ -167,6 +182,18 @@ public final class MainActivity extends Activity implements GameStart.Watcher {
         });
         root.addView(page, 0, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         page.loadUrl(url);
+    }
+
+    /** An old browser would only show a black page. The store updates it, and Android then closes the app by itself. */
+    private void askForNewerBrowser(final String version) {
+        Log.w("Rogue", "Browser too old: " + version);
+        final PackageInfo browser = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WebView.getCurrentWebViewPackage() : null;
+        final String id = browser == null ? "com.google.android.webview" : browser.packageName;
+        bar.setVisibility(View.GONE);
+        label.setText(getString(R.string.old_browser, version));
+        retry.setText(R.string.update);
+        retry.setVisibility(View.VISIBLE);
+        retry.setOnClickListener(v -> RogueApp.openLink("https://play.google.com/store/apps/details?id=" + id));
     }
 
     @Override
