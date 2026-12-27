@@ -61,7 +61,7 @@
 .rogue-walker-info .rogue-cta { justify-self: center; margin-top: 6px; }
 
 /* The run */
-.rogue-run { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 12px; margin: 14px 0 40px; }
+.rogue-run { justify-self: center; width: min(100% - 40px, 1100px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 14px 0 40px; }
 /* The status line stays on screen while the map scrolls, so the Vigor is always in sight */
 .rogue-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: sticky; top: 8px; z-index: 5; padding: 8px 12px;
   background: #0d0b0af2; border: 1px solid #3a2c18; border-radius: 12px; }
@@ -237,6 +237,23 @@
   position: absolute; right: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; background: #3caa5a; color: #fff;
   font-size: 13px; line-height: 20px; text-align: center;
 }
+/* on a phone held upright the whole tower is some 0.35 of its size: only its icons can still be read */
+.rogue-tower.icons-only .rogue-node-name { display: none; }
+.rogue-tower.icons-only .rogue-node.rogue-tower-card { padding: 5px; }
+.rogue-tower.icons-only .rogue-node-icon { width: 100%; height: 88px; font-size: 62px; }
+.rogue-tower.icons-only .rogue-node-life { font-size: 26px; line-height: 1; }
+.rogue-tower.icons-only .rogue-tower-check { width: 44px; height: 44px; font-size: 28px; line-height: 44px; }
+.rogue-tower.icons-only .rogue-tower-landing span { top: 16px; font-size: 40px; }
+@media (max-width: 760px), (max-height: 520px) {
+  .rogue-run { width: calc(100% - 16px); margin: 8px 0 10px; gap: 8px; }
+  .rogue-hud { gap: 6px; padding: 5px 8px; top: 4px; }
+  .rogue-hud-face { width: 34px; height: 34px; }
+  .rogue-chip { padding: 4px 9px; }
+  .rogue-chip.vigor { min-width: 110px; }
+  .rogue-actions { gap: 8px; padding: 6px; bottom: 4px; }
+}
+/* the phone's own title bar stays at the top, so the status line stops below it */
+html[data-form="portrait"] .rogue-hud { top: 56px; }
 .rogue-deck-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .rogue-deck-stats { color: #f3e6c8; font-weight: 700; }
 .rogue-deck-types { color: #c8bca4; }
@@ -358,3 +375,16 @@
 .rogue-path-foot { display: flex; align-items: center; gap: 8px; }
 .rogue-path-foot > span { flex: 1; color: #8d9aab; font-size: 14px; }
 .rogue-path-foot > span.chosen { color: #f2eadb; }
+
+/* On a phone the editor scrolls as one page, since its lists would have no height of their own. Its buttons stay at the foot */
+@media (max-width: 860px), (max-height: 520px) {
+  .rogue-neo { display: block; overflow: auto; height: 100dvh; padding: 8px 12px 0; }
+  .rogue-neo-kicker { display: none; }
+  .rogue-neo-head { padding-bottom: 6px; }
+  .rogue-neo-head h2 { font-size: 22px; }
+  .rogue-neo-cols { gap: 10px; padding: 10px 0; align-items: start; }
+  .rogue-neo-catalog, .rogue-neo-deck { padding: 10px; }
+  .rogue-neo-grid, .rogue-neo-list { overflow: visible; }
+  .rogue-neo-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .rogue-neo-footer { position: sticky; bottom: 0; z-index: 3; margin: 0 -12px; padding: 8px 12px; }
+}

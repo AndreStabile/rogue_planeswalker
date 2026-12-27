@@ -1,5 +1,6 @@
 package forge.web.protocol;
 
+import com.google.common.io.ByteStreams;
 import com.google.gson.JsonObject;
 import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgePreferences.FPref;
@@ -15,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.stream.Stream;
 
 /** The page's text in Forge's language. It is sent as patterns that the page formats itself (text.ts), by the rules of {@link forge.util.Localizer}. */
 public final class PageText implements IHasForgeLog {
@@ -51,7 +53,7 @@ public final class PageText implements IHasForgeLog {
     private static List<String> keys(final Properties english) {
         try (InputStream in = PageText.class.getResourceAsStream(KEYS_RESOURCE)) {
             if (in != null) {
-                return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(k -> !k.isBlank()).toList();
+                return Stream.of(new String(ByteStreams.toByteArray(in), StandardCharsets.UTF_8).split("\r?\n")).filter(k -> !k.isBlank()).toList();
             }
         } catch (final IOException e) {
             netLog.warn(e, "Could not read the page's keys");

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unpacking">Preparando o jogo (só na primeira vez)…</string>
+    <string name="loading">Carregando as cartas…</string>
+    <string name="failed">Não foi possível iniciar o jogo.</string>
+    <string name="retry">Tentar de novo</string>
+</resources>

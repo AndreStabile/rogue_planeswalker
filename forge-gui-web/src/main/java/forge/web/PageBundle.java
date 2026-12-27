@@ -1,5 +1,7 @@
 package forge.web;
 
+import com.google.common.io.ByteStreams;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -98,7 +100,7 @@ final class PageBundle {
             return file.startsWith(root) && Files.isRegularFile(file) ? Files.readAllBytes(file) : null;
         }
         try (InputStream in = PageBundle.class.getResourceAsStream("/web/" + resource)) {
-            return in == null ? null : in.readAllBytes();
+            return in == null ? null : ByteStreams.toByteArray(in);
         }
     }
 }
