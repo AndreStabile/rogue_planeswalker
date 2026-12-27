@@ -1,5 +1,5 @@
 # Monta o Rogue Planeswalker para Windows: o jogo, os recursos e um Java 17 portatil,
-# com um unico executavel, o Rogue Planeswalker.exe (o modo no navegador abre por dentro do jogo). Nada para instalar no PC de quem joga.
+# com um unico executavel, o Rogue Planeswalker.exe (abre a versao do navegador; a de janela abre por dentro dela). Nada para instalar no PC de quem joga.
 # Roda ao enviar a branch pacote-windows ou pelo botao "Run workflow".
 # O zip sai em Artifacts, na pagina da execucao.
 
@@ -42,7 +42,7 @@ jobs:
           D=pacote/RoguePlaneswalker
           mkdir -p "$D/jogo"
           cp forge-gui-desktop/target/forge-gui-desktop-*-jar-with-dependencies.jar "$D/jogo/forge.jar"
-          # O Forge Web (jogar no navegador), do Forge oficial
+          # A versao do navegador, que o executavel abre
           cp forge-gui-web/target/forge-gui-web-*-jar-with-dependencies.jar "$D/jogo/forge-web.jar"
           # O Forge procura os recursos em res/, ao lado do jar
           cp -r forge-gui/res "$D/jogo/res"
@@ -85,7 +85,7 @@ jobs:
           include-hidden-files: true
           retention-days: 14
 
-  # Abre o pacote num Windows de verdade: o .exe, com o Java que vai junto, e o "Jogar no navegador" do jogo
+  # Abre o pacote num Windows de verdade: o .exe, com o Java que vai junto, a pagina no navegador e a versao de janela
   abrir:
     needs: pacote
     runs-on: windows-latest

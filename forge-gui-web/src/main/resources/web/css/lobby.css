@@ -19,6 +19,10 @@
 .menu-page .wordmark { flex-direction: column; gap: 16px; font-size: 44px; }
 .menu-page .wordmark .anvil { width: 96px; height: 83px; }
 .menu-page .wordmark .beta { font-size: 11px; }
+.wordmark.rogue-mark { font-family: var(--rogue-title); }
+.wordmark.rogue-mark img { flex: none; width: 1.8em; height: 1.8em; }
+.wordmark.rogue-mark .word { margin: 0; letter-spacing: .04em; text-transform: none; color: #d6ac62; }
+.menu-page .wordmark.rogue-mark img { width: 128px; height: 128px; }
 
 .start-card {
   display: grid;

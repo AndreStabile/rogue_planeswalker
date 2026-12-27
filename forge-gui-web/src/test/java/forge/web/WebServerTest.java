@@ -233,6 +233,37 @@ public class WebServerTest {
         Assert.assertEquals(picture.headers().firstValue("content-type").orElse(null), "image/jpeg");
     }
 
+    // Fails if the package with only Rogue Planeswalker opens under Forge's name, or reaches beyond this computer
+    @Test
+    public void theRoguePackageHasItsOwnPageOnThisComputerOnly() throws Exception {
+        Assert.assertTrue(get("/?token=secret", null).body().contains("<title>Forge</title>"));
+        final HttpResponse<String> icon = get("/rogueicon?token=secret", null);
+        Assert.assertEquals(icon.headers().firstValue("content-type").orElse(null), "image/png");
+        System.setProperty("rogue.planeswalker", "true");
+        WebServer rogue = null;
+        try {
+            rogue = new WebServer(new WebServer.Endpoint() {
+                @Override public void connected(final BrowserChannel channel, final String clientId, final boolean local) { }
+                @Override public void disconnected(final BrowserChannel channel) { }
+                @Override public void onMessage(final BrowserChannel channel, final JsonObject message) { }
+            }, "secret", 0);
+            Assert.assertTrue(rogue.localOnly(), "another machine could reach the game");
+            final String url = rogue.url();
+            Assert.assertTrue(WebMain.answers(url), "opening the game again would not find the one that runs");
+            Assert.assertFalse(WebMain.answers(url.replace("secret", "other")), "a server with another token was taken for this game");
+            final String page = new String(new java.net.URL(url).openStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            Assert.assertTrue(page.contains("<title>Rogue Planeswalker</title>"), "the page has Forge's name");
+            Assert.assertTrue(page.contains("class=\"rogue-only\""), "the page starts with Forge's look");
+            Assert.assertTrue(page.contains("href=\"rogueicon\""), "the page has Forge's icon");
+        } finally {
+            System.clearProperty("rogue.planeswalker");
+            if (rogue != null) {
+                rogue.close();
+            }
+        }
+        Assert.assertFalse(WebMain.answers(WebServer.localUrl(1, "secret")), "nothing runs there");
+    }
+
     // Fails if a player whose card art is not downloaded yet has no face, or if the browser keeps the stand-in after the art arrives
     @Test
     public void aFaceShowsItsPortraitUntilTheArtIsHere() throws Exception {

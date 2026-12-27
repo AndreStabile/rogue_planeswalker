@@ -4,6 +4,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import forge.gamemodes.net.server.FServerManager;
 import forge.gui.FThreads;
 import forge.gui.interfaces.IProgressBar;
+import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgeNetPreferences.FNetPref;
 import forge.model.FModel;
 import forge.util.IHasForgeLog;
@@ -19,6 +20,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
@@ -42,6 +44,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -113,7 +116,7 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     private Map.Entry<String, String> home;
     private String internet;
     private final Light light = new Light();
-    private final JLabel state = new JLabel(TEXT.getMessage("lblWebConsoleStartingForge"));
+    private final JLabel state = new JLabel(TEXT.getMessage(WebMain.rogueOnly() ? "lblRogueConsoleStarting" : "lblWebConsoleStartingForge"));
     private final JLabel keepOpen = muted(TEXT.getMessage("lblWebConsoleKeepOpen"));
     private final JProgressBar progress = new JProgressBar();
     private final JTextArea startFailure = wrapped("", WARN_TEXT, HELP_WIDTH);
@@ -122,7 +125,8 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     private final JButton copyHome = copyButton(TEXT.getMessage("lblWebConsoleCopyLink"), () -> service.inviteUrl(home.getValue()));
     private final JButton moreHome = new BasicArrowButton(SwingConstants.SOUTH);
     private final JButton copyNet = copyButton(TEXT.getMessage("lblWebConsoleCopyLink"), () -> service.inviteUrl(internet));
-    private final JCheckBox quitWhenEmpty = new JCheckBox(TEXT.getMessage("lblWebConsoleQuitWhenEmpty"), ServerControl.quitsWhenEmpty());
+    private final JCheckBox quitWhenEmpty = new JCheckBox(TEXT.getMessage(WebMain.rogueOnly() ? "lblRogueConsoleQuitWhenEmpty" : "lblWebConsoleQuitWhenEmpty"),
+            ServerControl.quitsWhenEmpty());
     private final JCheckBox openOnStart = new JCheckBox(TEXT.getMessage("lblWebConsoleOpenOnStart"),
             FModel.getNetPreferences().getPrefBoolean(FNetPref.WEB_OPEN_BROWSER));
     private final JCheckBox ownWindow = new JCheckBox(TEXT.getMessage("lblWebConsoleOwnWindow"),
@@ -139,8 +143,13 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     /** One thread, so two quick clicks on the port option reach the router in the order they were made. */
     private final ExecutorService router = Executors.newSingleThreadExecutor(
             new ThreadFactoryBuilder().setNameFormat("ForgePortForward").setDaemon(true).build());
+    /** The package with only Rogue Planeswalker has one player on this computer, so nothing about inviting others is shown. */
+    private final boolean rogue = WebMain.rogueOnly();
+    /** Set once the player's page is open, when the console has moved out of its way. */
+    private boolean aside;
     private JFrame frame;
     private JButton browse;
+    private JButton windowed;
     private JButton startStop;
     private JButton retryNet;
     private JPanel startHelp;
@@ -185,6 +194,7 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         service = driven;
         SwingUtilities.invokeLater(() -> {
             quitWhenEmpty.setEnabled(true);
+            windowed.setEnabled(true);
             reset.setEnabled(true);
             fillBrowsers(WebMain.chosenBrowser());
             browserBox.setEnabled(true);
@@ -218,7 +228,7 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         SwingUtilities.invokeLater(() -> {
             up = true;
             light.lit(true);
-            state.setText(TEXT.getMessage("lblWebConsoleRunning"));
+            state.setText(TEXT.getMessage(rogue ? "lblRogueConsoleRunning" : "lblWebConsoleRunning"));
             keepOpen.setVisible(true);
             startStop.setText(TEXT.getMessage("lblWebConsoleStopServer"));
             stopStyle(true);
@@ -229,6 +239,9 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             showInternet(null, TEXT.getMessage("lblWebMatchBarWorkingOutAddress"), false);
             refit();
         });
+        if (rogue) {
+            return;
+        }
         FThreads.invokeInBackgroundThread(() -> {
             final Map<String, String> local = FServerManager.getAllLocalAddresses();
             local.values().removeIf("localhost"::equals);
@@ -515,6 +528,8 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
 
         browse = button(TEXT.getMessage("lblWebConsoleOpenBrowser"), () -> WebMain.openBrowser(service.url(), ui));
         browse.setEnabled(false);
+        windowed = button(TEXT.getMessage("lblRogueWindowed"), this::openWindowed);
+        windowed.setEnabled(false);
 
         copyHome.setEnabled(false);
         copyNet.setEnabled(false);
@@ -573,7 +588,8 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             @Override
             public Dimension getPreferredSize() {
                 final Dimension size = super.getPreferredSize();
-                size.width = Math.max(size.width, widest);
+                // Without the invite box, only this keeps the window as wide as its text needs
+                size.width = Math.max(size.width, Math.max(widest, TEXT_WIDTH));
                 return size;
             }
         };
@@ -581,7 +597,7 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         main.setBorder(BorderFactory.createEmptyBorder(14, 26, 12, 26));
         final Color quiet = UIManager.getColor("Label.disabledForeground");
         section(main, row(light, Box.createHorizontalStrut(10), stack(state, stack(players, keepOpen)),
-                        Box.createHorizontalGlue(), browse, Box.createHorizontalStrut(8), startStop),
+                        Box.createHorizontalGlue(), Box.createHorizontalStrut(16), browse, Box.createHorizontalStrut(8), startStop),
                 progress, startHelp);
         netField = linkRow("lblWebConsoleOnInternet", netAddress, Box.createHorizontalGlue(), retryNet, Box.createHorizontalStrut(8), copyNet);
         final JPanel connection = new JPanel();
@@ -604,26 +620,35 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             part.setAlignmentX(0f);
             links.add(part);
         }
-        section(main, stack(row(title(TEXT.getMessage("lblWebMatchBarInvite")), Box.createHorizontalGlue(), reset),
-                        wrapped(TEXT.getMessage("lblWebConsoleInviteAbout"), quiet, TEXT_WIDTH)),
-                links, forwardHelp);
-        section(main, title(TEXT.getMessage("lblSettings")),
-                stack(row(new JLabel(TEXT.getMessage("lblWebConsoleHostPassword")), Box.createHorizontalStrut(12), passwordBox(), Box.createHorizontalGlue()),
-                        wrapped(TEXT.getMessage("lblWebConsoleHostPasswordAbout"), quiet, TEXT_WIDTH)),
-                row(new JLabel(TEXT.getMessage("lblWebConsoleBrowser")), Box.createHorizontalStrut(12), browserBox, Box.createHorizontalStrut(12),
-                        ownWindow, Box.createHorizontalGlue()),
-                openOnStart, quitWhenEmpty);
-        final JPanel foot = row(Box.createHorizontalGlue(), link(TEXT.getMessage("lblExportLogs"), this::exportLogs));
+        final JPanel browserRow = row(new JLabel(TEXT.getMessage("lblWebConsoleBrowser")), Box.createHorizontalStrut(12), browserBox,
+                Box.createHorizontalStrut(12), ownWindow, Box.createHorizontalGlue());
+        if (rogue) {
+            section(main, title(TEXT.getMessage("lblSettings")), browserRow, openOnStart, quitWhenEmpty);
+        } else {
+            section(main, stack(row(title(TEXT.getMessage("lblWebMatchBarInvite")), Box.createHorizontalGlue(), reset),
+                            wrapped(TEXT.getMessage("lblWebConsoleInviteAbout"), quiet, TEXT_WIDTH)),
+                    links, forwardHelp);
+            section(main, title(TEXT.getMessage("lblSettings")),
+                    stack(row(new JLabel(TEXT.getMessage("lblWebConsoleHostPassword")), Box.createHorizontalStrut(12), passwordBox(), Box.createHorizontalGlue()),
+                            wrapped(TEXT.getMessage("lblWebConsoleHostPasswordAbout"), quiet, TEXT_WIDTH)),
+                    browserRow, openOnStart, quitWhenEmpty);
+        }
+        final JPanel foot = row(rogue && WindowVersion.isAvailable() ? windowed : Box.createHorizontalGlue(),
+                Box.createHorizontalGlue(), link(TEXT.getMessage("lblExportLogs"), this::exportLogs));
         // A row left centred would push every left-aligned row in by half its width
         foot.setAlignmentX(0f);
         main.add(foot);
 
-        frame = new JFrame(TEXT.getMessage("lblWebConsoleTitle"));
+        frame = new JFrame(rogue ? WindowVersion.TITLE : TEXT.getMessage("lblWebConsoleTitle"));
+        if (rogue) {
+            frame.setIconImage(new ImageIcon(ForgeConstants.RES_DIR + "rogue/ui/brand/emblem.png").getImage());
+        }
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(final WindowEvent e) {
-                if (up && service.playersHere() > 0 && !confirmed("lblWebConsoleCloseAsk", "lblWebConsoleCloseForge")) {
+                if (up && service.playersHere() > 0 && !confirmed(rogue ? "lblRogueConsoleCloseAsk" : "lblWebConsoleCloseAsk",
+                        rogue ? "lblRogueConsoleClose" : "lblWebConsoleCloseForge")) {
                     return;
                 }
                 quit();
@@ -641,6 +666,10 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
 
         new Timer(1000, e -> {
             final int here = service == null ? 0 : service.playersHere();
+            if (rogue) {
+                stepAside(here);
+                return;
+            }
             players.setText(up ? TEXT.getMessage("lblWebConsolePlayersConnected", here) : " ");
         }).start();
     }
@@ -698,6 +727,29 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         } catch (final IOException | URISyntaxException e) {
             netLog.warn(e, "Open {} in a browser", address);
         }
+    }
+
+    /** The first page to connect is the player's, and the console minimises itself once, so the game is all they see. */
+    private void stepAside(final int here) {
+        if (!aside && here > 0) {
+            aside = true;
+            frame.setExtendedState(Frame.ICONIFIED);
+        }
+    }
+
+    /** Closes the browser version and opens the game in its own window. The two share the saves, so they never run together. */
+    private void openWindowed() {
+        if (up && service.playersHere() > 0 && !confirmed("lblRogueConsoleCloseAsk", "lblRogueWindowed")) {
+            return;
+        }
+        try {
+            WindowVersion.start();
+        } catch (final IOException e) {
+            netLog.error(e, "Could not open the windowed version");
+            JOptionPane.showMessageDialog(frame, TEXT.getMessage("lblRogueWindowedFailed", e.getMessage()), frame.getTitle(), JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        quit();
     }
 
     private void quit() {

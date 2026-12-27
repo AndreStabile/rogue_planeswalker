@@ -45,6 +45,7 @@ import io.netty.util.concurrent.GlobalEventExecutor;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import forge.localinstance.properties.ForgeConstants;
 import java.nio.charset.StandardCharsets;
@@ -119,21 +120,35 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                         ch.pipeline().addLast(new HttpServerCodec(), new HttpObjectAggregator(1 << 20), new AccessGate());
                     }
                 });
-        channel = b.bind(port).sync().channel();
+        // Rogue Planeswalker has one player, so its server is only for this computer. Windows then has no reason to ask about the network
+        channel = (WebMain.rogueOnly() ? b.bind(InetAddress.getLoopbackAddress(), port) : b.bind(port)).sync().channel();
     }
 
     public int port() {
         return ((InetSocketAddress) channel.localAddress()).getPort();
     }
 
+    /** Whether only this computer can reach the server. */
+    boolean localOnly() {
+        return ((InetSocketAddress) channel.localAddress()).getAddress().isLoopbackAddress();
+    }
+
     /** The link for this machine's own browser. A browser keeps cookies by host name, so this is always the same name. */
     public String url() {
-        return inviteUrl("localhost");
+        return localUrl(port(), token);
+    }
+
+    static String localUrl(final int port, final String token) {
+        return link("localhost", port, token);
+    }
+
+    private static String link(final String address, final int port, final String token) {
+        return "http://" + address + ":" + port + "/?token=" + token;
     }
 
     /** The link at whichever address a player can reach this machine by. */
     public String inviteUrl(final String address) {
-        return "http://" + address + ":" + port() + "/?token=" + token;
+        return link(address, port(), token);
     }
 
     /** Replaces the join token. Open pages are sent the new one, so the players already here stay connected. */
@@ -420,6 +435,12 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
                 // The picture behind Rogue Planeswalker's map, the same file the desktop version paints
                 final Path picture = Path.of(ForgeConstants.RES_DIR, "rogue", "ui", "brand", "bg_home.jpg");
                 respondOrNotFound(ctx, Files.isRegularFile(picture) ? Files.readAllBytes(picture) : null, "image/jpeg", ifNoneMatch);
+                return;
+            }
+            if ("/rogueicon".equals(path)) {
+                // Rogue Planeswalker's emblem, for the browser's tab and the page's heading
+                final Path picture = Path.of(ForgeConstants.RES_DIR, "rogue", "ui", "brand", "emblem.png");
+                respondOrNotFound(ctx, Files.isRegularFile(picture) ? Files.readAllBytes(picture) : null, "image/png", ifNoneMatch);
                 return;
             }
             if ("/coin".equals(path)) {
