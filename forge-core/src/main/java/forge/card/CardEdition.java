@@ -722,6 +722,9 @@ public final class CardEdition implements Comparable<CardEdition> {
                 "\"([^\"]+)\"\\s*:\\s*\"([^\"]+)\",?"
         );
 
+        /** A release may ship the edition files in this zip, inside their folder. */
+        public static final String PACK = "editions.zip";
+
         private final boolean isCustomEditions;
 
         public Reader(File path) {
@@ -738,12 +741,28 @@ public final class CardEdition implements Comparable<CardEdition> {
         }
 
         @Override
+        public Map<String, CardEdition> readAll() {
+            final Map<String, CardEdition> result = super.readAll();
+            for (final Entry<String, List<String>> packed : FileUtil.readTextZip(new File(getDirectory(), PACK), ".txt").entrySet()) {
+                // A loose file replaces its packed copy, also when a release was unpacked over an older one
+                if (!new File(getDirectory(), packed.getKey()).isFile()) {
+                    add(result, read(packed.getValue()), packed.getKey());
+                }
+            }
+            return result;
+        }
+
+        @Override
         protected CardEdition read(File file) {
+            return read(FileUtil.readFile(file));
+        }
+
+        private CardEdition read(List<String> lines) {
             ListMultimap<String, EditionEntry> cardMap = ArrayListMultimap.create();
             Map<String, List<String>> customPrintSheetsToParse = new HashMap<>();
             List<String> editionSectionsWithCollectorNumbers = EditionSectionWithCollectorNumbers.getNames();
 
-            final Map<String, List<String>> contents = FileSection.parseSections(FileUtil.readFile(file));
+            final Map<String, List<String>> contents = FileSection.parseSections(lines);
             FileSection metadata = FileSection.parse(contents.get("metadata"), FileSection.EQUALS_KV_SEPARATOR);
 
             List<String> boosterSlotsToParse = Lists.newArrayList();

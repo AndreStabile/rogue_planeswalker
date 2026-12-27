@@ -92,20 +92,24 @@ public abstract class StorageReaderFolder<T> extends StorageReaderBase<T> {
                     throw new RuntimeException(msg);
                 }
 
-                String newKey = keySelector.apply(newDeck);
-                if (result.containsKey(newKey)) {
-                    newKey += "-" + file.getName();
-                }
-                if (result.containsKey(newKey)) {
-                    System.err.println("StorageReaderFolder: Overwriting an object with key " + newKey);
-                }
-                result.put(newKey, newDeck);
+                add(result, newDeck, file.getName());
             } catch (final NoSuchElementException ex) {
                 final String message = TextUtil.concatWithSpace( file.getName(),"failed to load because ----", ex.getMessage());
                 objectsThatFailedToLoad.add(message);
             }
         }
         return result;
+    }
+
+    protected final void add(final Map<String, T> result, final T item, final String fileName) {
+        String newKey = keySelector.apply(item);
+        if (result.containsKey(newKey)) {
+            newKey += "-" + fileName;
+        }
+        if (result.containsKey(newKey)) {
+            System.err.println("StorageReaderFolder: Overwriting an object with key " + newKey);
+        }
+        result.put(newKey, item);
     }
 
     /**
