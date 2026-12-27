@@ -198,7 +198,11 @@ final class GameClientHandler extends GameProtocolHandler<IGuiGame> implements I
                 Integer.parseInt(FModel.getPreferences().getPref(FPref.UI_SLEEVES).split(",")[0]),
                 BuildInfo.getVersionString(),
                 GuiBase.getInterface().isLibgdxPort()
-        ));
+        )).addListener(done -> {
+            if (done.cause() != null) {
+                netLog.error(done.cause(), "Could not send the login");
+            }
+        });
     }
 
 }

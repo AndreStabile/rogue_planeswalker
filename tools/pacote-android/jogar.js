@@ -71,8 +71,9 @@ async function open() {
     }
   });
   console.log('reliquia:', relics.join(' '));
-  console.log('batalha aberta:', await page.locator('#match .avatar').first().isVisible());
+  const battle = await page.locator('#match .avatar').first().isVisible();
+  console.log('batalha aberta:', battle);
   console.log('erros da pagina:', errors.length, errors.join(' | '));
   await close();
-  process.exit(errors.length ? 1 : 0);
+  process.exit(errors.length || !battle ? 1 : 0);
 })().catch(e => { console.log('FALHOU', e.message.split('\n').slice(0, 14).join('\n')); process.exit(1); });

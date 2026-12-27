@@ -32,7 +32,8 @@ TOOLS = {"r8": "r8/8.9.35/r8-8.9.35.jar",
 MIN_API = "26"
 # Bibliotecas de outros modos do Forge, ou so de computador, que a versao web em um celular nunca chama
 LEFT_OUT = ("forge/web/console/", "META-INF/native", "META-INF/maven/", "META-INF/versions/", "META-INF/proguard/", "META-INF/com.android",
-            "META-INF/INDEX.LIST", "META-INF/MANIFEST.MF", "OSGI-INF/", "module-info.class", "net/jpountz/util/", "about", "javax/annotation/")
+            "META-INF/INDEX.LIST", "META-INF/MANIFEST.MF", "OSGI-INF/", "module-info.class", "net/jpountz/util/darwin/", "net/jpountz/util/linux/",
+            "net/jpountz/util/windows/", "about", "javax/annotation/")
 
 
 def run(*command) -> None:
