@@ -45,6 +45,16 @@ public final class RogueFaces {
         return RogueOwnPath.PATH_CARD.equals(characterCard) ? "Fblthp" : characterCard;
     }
 
+    /** A character's name in one word, for big letters: the planeswalker's own type ("Jace"), or the card's name when it has none. */
+    public static String shortName(final String characterCard) {
+        final PaperCard card = card(characterCard);
+        if (card == null || RogueOwnPath.PATH_CARD.equals(characterCard)) {
+            return battleName(characterCard);
+        }
+        final java.util.Iterator<String> types = card.getRules().getType().getSubtypes().iterator();
+        return card.getRules().getType().isPlaneswalker() && types.hasNext() ? types.next() : characterCard;
+    }
+
     /** The image key for the opponent: the card its deck is built around, in the printing the deck names. */
     public static String opponent(final String name, final List<PaperCard> commanders) {
         return commanders.isEmpty() ? key(name) : commanders.get(0).getImageKey(false);

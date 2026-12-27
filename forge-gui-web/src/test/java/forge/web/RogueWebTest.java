@@ -10,6 +10,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.io.File;
+import java.util.HashSet;
+import java.util.Set;
 
 /** Tests Rogue Planeswalker driven from a browser: the page opens, a run starts with a map, a step of the map is chosen,
  *  the run is abandoned through its question, and the Aether is raised between runs. The battles are left to the match tests. */
@@ -51,6 +53,15 @@ public class RogueWebTest extends WebHubTest {
         Assert.assertTrue(home.getAsJsonArray("characters").get(5).getAsJsonObject().get("ownPath").getAsBoolean(),
                 "the sixth choice is not the own path");
         Assert.assertTrue(home.has("meta"), "the page has no Aether, Codex or history");
+        // Every planeswalker with more than one card has a place on the choice (André, 27/12/2026): 52, five of them with a deck
+        final Set<String> places = new HashSet<>();
+        for (int i = 0; i < 5; i++) {
+            places.add(home.getAsJsonArray("characters").get(i).getAsJsonObject().getAsJsonObject("fighter").get("who").getAsString());
+        }
+        Assert.assertEquals(home.getAsJsonArray("locked").size(), 47, "a recurring planeswalker without a deck lost its place");
+        for (final JsonElement e : home.getAsJsonArray("locked")) {
+            Assert.assertTrue(places.add(e.getAsJsonObject().get("who").getAsString()), "two places for one planeswalker: " + e);
+        }
 
         host.got.clear();
         sessions.onMessage(host, message("rogueStart", "character", 4));
@@ -64,7 +75,7 @@ public class RogueWebTest extends WebHubTest {
         Assert.assertTrue(run.get("floors").getAsInt() > 0, "the map is not the tower");
         for (final JsonElement e : run.getAsJsonArray("nodes")) {
             final JsonObject node = e.getAsJsonObject();
-            if (java.util.Set.of("battle", "elite", "boss").contains(node.get("kind").getAsString())) {
+            if (Set.of("battle", "elite", "boss").contains(node.get("kind").getAsString())) {
                 Assert.assertEquals(node.get("name").getAsString(), "", "a battle on the tower names its opponent");
                 Assert.assertTrue(node.get("cardKey") == null || node.get("cardKey").isJsonNull(), "a battle on the tower shows art");
                 Assert.assertTrue(node.getAsJsonArray("colors").isEmpty(), "a battle on the tower shows colors");
@@ -103,7 +114,7 @@ public class RogueWebTest extends WebHubTest {
             elf |= "Elf".equals(theme.get("id").getAsString());
         }
         Assert.assertTrue(elf, "green has no Elf theme");
-        Assert.assertEquals(kinds, java.util.Set.of("tribe", "mechanic", "style"));
+        Assert.assertEquals(kinds, Set.of("tribe", "mechanic", "style"));
 
         host.got.clear();
         sessions.onMessage(host, message("rogueStartPath", "theme", "Elf", "colors", "G"));
