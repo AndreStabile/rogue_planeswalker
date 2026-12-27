@@ -363,7 +363,7 @@ function ArtPicker({ printings, actions, close }: { printings: RoguePrintings; a
       <div class="rogue-ask rogue-deck" role="dialog" aria-label={t('lblRogueStdDeckArtHint')}>
         <div class="rogue-deck-cards">
           {printings.printings.map(p => (
-            <button key={p.key} class={`rogue-deck-art ${p.count > 0 ? 'chosen' : ''}`}
+            <button key={p.key} class={`rogue-deck-art ${p.count > 0 ? 'chosen' : ''}`} data-image={p.cardKey}
               onClick={() => { actions.rogueDeckArt(printings.card, p.key); close(); }}>
               <img src={smallImage(imageUrl(p.cardKey))} alt={p.name} loading="lazy" />
               <span>{p.name}</span>
@@ -478,7 +478,7 @@ function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Ac
                 ? t('lblWebRogueCollectionEmpty') : t('lblRogueStdBuilderEmpty')}</p>}
               {shown.map(o => (
                 <button key={o.card.key} class={`rogue-neo-tile ${o.total <= o.inDeck ? 'spent' : ''}`}
-                  title={t('lblWebRoguePutIn', o.card.name)}
+                  data-image={o.card.cardKey} aria-label={t('lblWebRoguePutIn', o.card.name)}
                   onClick={() => canPutIn(o.card) && actions.rogueDeckEdit(o.card.key, 1)}
                   onContextMenu={e => { e.preventDefault(); if (o.inDeck > 0 && canTakeOut(o.card)) actions.rogueDeckEdit(o.card.key, -1); }}>
                   <img src={smallImage(imageUrl(o.card.cardKey))} alt={o.card.name} loading="lazy" />
@@ -505,11 +505,11 @@ function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Ac
                 <div key={title}>
                   <h4>{title} ({cards.reduce((n, c) => n + c.count, 0)})</h4>
                   {cards.map(card => (
-                    <div key={card.key} class="rogue-neo-row">
+                    <div key={card.key} class="rogue-neo-row" data-image={card.cardKey}>
                       <span class="rogue-neo-art" style={{ backgroundImage: `url("${artUrl(card.cardKey)}")` }} />
                       <b class="rogue-neo-n">{card.count}</b>
                       <button class="rogue-neo-name" disabled={card.printings < 2}
-                        title={card.printings < 2 ? card.type : t('lblRogueStdDeckArtHint')}
+                        aria-label={card.printings < 2 ? card.name : `${card.name}. ${t('lblRogueStdDeckArtHint')}`}
                         onClick={() => actions.rogueDeckPrintings(card.key)}>{card.name}</button>
                       <span class="rogue-neo-pips">{card.pips.map((p, i) => <ManaPip key={i} symbol={p} />)}</span>
                       <button class="rogue-neo-step" aria-label={t('lblWebRogueTakeOut', card.name)} disabled={!canTakeOut(card)}

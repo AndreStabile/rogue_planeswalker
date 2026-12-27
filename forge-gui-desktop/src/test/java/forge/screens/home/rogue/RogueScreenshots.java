@@ -150,6 +150,16 @@ public final class RogueScreenshots {
                 later(() -> CSubmenuRogueMap.SINGLETON_INSTANCE.editDeck());
                 sleep(6000);
                 shot("07g-editor-com-colecao");
+                // the zoom of a card in the collection and of one in the deck's list
+                Robot mouse = new Robot();
+                mouse.mouseMove(110, 330);
+                sleep(300);
+                mouse.mouseMove(112, 332);
+                shot("07h-editor-zoom-colecao");
+                mouse.mouseMove(1200, 298);
+                sleep(300);
+                mouse.mouseMove(1202, 300);
+                shot("07i-editor-zoom-deck");
             }
             if (Arrays.asList(args).contains("--so-mapa")) {
                 System.exit(0);

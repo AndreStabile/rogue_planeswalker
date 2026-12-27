@@ -37,6 +37,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 /**
  * The run's deck, to look at (André, 26/12/2026, after the deck view of NeoForge's Ascent mode): the cards,
@@ -62,6 +63,7 @@ final class RogueDeckViewer {
         RogueStandard.message("lblRogueStdDeckTitle"), true);
     body.setBackground(BACK);
     dialog.setContentPane(body);
+    CardZoom.over(dialog);
     build();
     dialog.setSize(Math.min(1400, COLUMNS * (CARD_W + 10) + 80), 860);
     dialog.setLocationRelativeTo(dialog.getOwner());
@@ -196,6 +198,7 @@ final class RogueDeckViewer {
     scroll.getVerticalScrollBar().setUnitIncrement(32);
     NeoLook.darkScrollBar(scroll);
     picker.setContentPane(scroll);
+    CardZoom.over(picker);
     int cols = Math.min(6, printings.size());
     picker.setSize(Math.max(3, cols) * (CARD_W + 10) + 60, Math.min(760, ((printings.size() + 5) / 6) * (CARD_H + 30) + 70));
     picker.setLocationRelativeTo(owner);
@@ -234,7 +237,6 @@ final class RogueDeckViewer {
       setMinimumSize(size);
       setMaximumSize(size);
       setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-      setToolTipText(card.getName() + " · " + card.getEdition());
       load();
       addMouseListener(new MouseAdapter() {
         @Override
@@ -247,12 +249,18 @@ final class RogueDeckViewer {
         @Override
         public void mouseEntered(MouseEvent e) {
           hovered = true;
+          if (SwingUtilities.getRootPane(CardTile.this).getGlassPane() instanceof CardZoom zoom) {
+            zoom.show(CardTile.this, new java.awt.Rectangle(getSize()), () -> image);
+          }
           repaint();
         }
 
         @Override
         public void mouseExited(MouseEvent e) {
           hovered = false;
+          if (SwingUtilities.getRootPane(CardTile.this).getGlassPane() instanceof CardZoom zoom) {
+            zoom.close();
+          }
           repaint();
         }
       });
