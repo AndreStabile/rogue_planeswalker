@@ -516,17 +516,17 @@ public class ImageCache {
         if (original == null || useArtCrop) {
             if ((ipc != null || cardView != null) && !originalKey.equals(ImageKeys.getTokenKey(ImageKeys.HIDDEN_CARD))) {
                 float screenScale = GuiBase.getInterface().getScreenScale();
+                // A Rogue Planeswalker relic has no picture of its own, and gets its own artifact card
+                BufferedImage relic = original == null ? RelicPictures.card(ipc, screenScale) : null;
+                if (relic != null) {
+                    return Pair.of(relic, isPlaceholder);
+                }
                 int width = Math.round(488 * screenScale), height = Math.round(680 * screenScale);
                 BufferedImage art = original;
                 CardView card = ipc != null ? Card.getCardForUi(ipc).getView() : cardView;
                 String legalString = null;
                 original = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-                // A Rogue Planeswalker relic has no picture of its own, and is drawn with the art of its Art Card
-                BufferedImage relicArt = art == null ? RelicPictures.art(ipc) : null;
-                if (relicArt != null) {
-                    art = relicArt;
-                    legalString = RelicPictures.credit(ipc);
-                } else if (art != null) {
+                if (art != null) {
                     Calendar cal = Calendar.getInstance();
                     cal.setTime(StaticData.instance().getCardEdition(ipc.getEdition()).getDate());
                     int year = cal.get(Calendar.YEAR);

@@ -74,6 +74,15 @@ public final class RogueUIHelper {
     return centered ? "<html><center>" + body + "</center></html>" : "<html>" + body + "</html>";
   }
 
+  /** Rules text inside a tooltip's or label's HTML, with mana symbols such as {1} as pictures. */
+  static String withSymbols(String html) {
+    if (html == null || html.indexOf('{') < 0) {
+      return html;
+    }
+    String body = html.startsWith("<html>") ? html.substring("<html>".length()).replace("</html>", "") : html;
+    return FSkin.encodeSymbols(body, false);
+  }
+
   private static final int TYPEWRITER_DELAY_MS = 15;
   private static final int TYPEWRITER_CHARS_PER_TICK = 2;
 

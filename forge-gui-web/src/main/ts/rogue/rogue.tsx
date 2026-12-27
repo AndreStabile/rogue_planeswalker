@@ -5,7 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { BackButton, backStep, HeadControls, PageHeader, PhoneHead, SetupHead } from '../header';
 import { isPortrait } from '../form';
 import { artUrl, imageUrl, skinIconUrl, smallImage } from '../images';
-import { Pip, toggled } from '../symbols';
+import { COLOUR_NAMES, Pip, Pips, SymbolText, toggled } from '../symbols';
 import { changeUi, redrawUi } from '../ui';
 import type { Actions } from '../actions';
 import type { Model } from '../model';
@@ -120,7 +120,7 @@ function Aether({ meta, actions }: { meta: RogueMeta; actions: Actions }) {
           ? <>
             <div>
               <h3>{t('lblWebRogueNextUpgrade', meta.level + 1, meta.maxLevel)}: {meta.next.name}</h3>
-              <p>{meta.next.text}</p>
+              <p><SymbolText text={meta.next.text} /></p>
             </div>
             <button class="primary rogue-cta" disabled={!meta.next.affordable} onClick={() => actions.rogueAetherLevel()}>
               {t('lblWebRogueBuyUpgrade', meta.next.sparks, meta.next.echoes)}
@@ -135,7 +135,7 @@ function Aether({ meta, actions }: { meta: RogueMeta; actions: Actions }) {
               <strong>{w.name}</strong>
               <span class="rogue-work-rank">{t('lblWebRogueRank', w.rank, w.maxRank)}</span>
             </div>
-            <p>{w.text}</p>
+            <p><SymbolText text={w.text} /></p>
             <div class="rogue-work-buttons">
               {w.nextCost >= 0 && (
                 <button type="button" disabled={!w.affordable} onClick={() => actions.rogueAetherwork(w.id, false)}>
@@ -176,7 +176,7 @@ function Codex({ meta }: { meta: RogueMeta }) {
       {groups.size ? [...groups].map(([group, traits]) => (
         <section key={group} class="rogue-traits">
           <h4>{group}</h4>
-          {traits.map(trait => <p key={trait.name}><strong>{trait.name}</strong> {trait.text}</p>)}
+          {traits.map(trait => <p key={trait.name}><strong>{trait.name}</strong> <SymbolText text={trait.text} /></p>)}
         </section>
       )) : <p class="rogue-preview">{t('lblWebRogueNothingYet')}</p>}
     </div>
@@ -192,7 +192,7 @@ function History({ meta }: { meta: RogueMeta }) {
           {h.cardKey && <img src={artUrl(h.cardKey)} alt="" />}
           <div>
             <strong>{h.character}</strong> <span class="rogue-history-outcome">{h.outcome}</span>
-            {h.detail && <p>{h.detail}</p>}
+            {h.detail && <p><SymbolText text={h.detail} /></p>}
             <p class="rogue-preview">{h.when} · {h.time} · {t('lblWebRogueStops', h.battles)}</p>
           </div>
         </div>
@@ -282,7 +282,8 @@ function ThemePicker({ actions, themes, back }: { actions: Actions; themes: Rogu
       <div class="rogue-path-colors">
         <span>{t('lblRogueStdPathColors')}</span>
         {'WUBRG'.split('').map(c => (
-          <button key={c} class={'rogue-path-color pip-' + c.toLowerCase() + (colors.includes(c) ? ' on' : '')} onClick={() => toggle(c)}>{c}</button>
+          <button key={c} class={'rogue-path-color' + (colors.includes(c) ? ' on' : '')} aria-pressed={colors.includes(c)}
+            aria-label={t(COLOUR_NAMES[c])} title={t(COLOUR_NAMES[c])} onClick={() => toggle(c)}><Pip letter={c} /></button>
         ))}
       </div>
       <div class="rogue-path-chips">
@@ -293,7 +294,7 @@ function ThemePicker({ actions, themes, back }: { actions: Actions; themes: Rogu
       </div>
       <div class="rogue-path-foot">
         <span class={chosen ? 'chosen' : ''}>{chosen
-          ? `${chosen.label} · ${t('lblRogueStdPathCards', chosen.cards)} · ${chosen.deckColors}`
+          ? <>{chosen.label} · {t('lblRogueStdPathCards', chosen.cards)} · <Pips colors={chosen.deckColors} /></>
           : t('lblRogueStdPathNoTheme')}</span>
         <button onClick={back}>{t('lblRogueStdPathBack')}</button>
         <button class="primary" disabled={!chosen} onClick={() => chosen && actions.rogueStartPath(chosen.id, colors)}>{t('lblRogueStdPathStart')}</button>
@@ -399,17 +400,6 @@ function catalogue(deck: RogueDeckView): Owned[] {
 
 const CURVE_LABELS = ['0', '1', '2', '3', '4', '5', '6', '7+'];
 
-const PIP_COLOURS: Record<string, string> = { W: '#f0e9c6', U: '#88c4e7', B: '#b4a6bc', R: '#e6987e', G: '#98c7a1' };
-
-/** One mana symbol of a cost, as NeoForge's deck list draws it: a coloured disc, split in two for hybrid mana, a number for generic. */
-function ManaPip({ symbol }: { symbol: string }) {
-  const [a, b] = symbol.split('/');
-  const one = PIP_COLOURS[a] ?? '#c0c6cd';
-  const two = b ? PIP_COLOURS[b] ?? '#c0c6cd' : one;
-  const generic = !PIP_COLOURS[a] && !b;
-  return <i title={symbol} style={{ background: `linear-gradient(135deg, ${one} 50%, ${two} 50%)` }}>{generic ? symbol : b ? '' : a}</i>;
-}
-
 /** The Quest deck editor of NeoForge (André, 26/12/2026): the run's collection in a grid on the left, the deck as a list on the right,
  *  with the mana curve and the deck in numbers under it. Cards move freely between the two. */
 function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Actions; close: () => void }) {
@@ -469,7 +459,7 @@ function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Ac
               <span class="rogue-neo-filters">
                 {['W', 'U', 'B', 'R', 'G', 'C'].map(c => (
                   <button key={c} class={`rogue-neo-filter f-${c} ${colours.has(c) ? 'on' : ''}`} aria-pressed={colours.has(c)}
-                    onClick={() => setColours(toggled(colours, c))}>{c}</button>
+                    onClick={() => setColours(toggled(colours, c))} aria-label={t(COLOUR_NAMES[c])} title={t(COLOUR_NAMES[c])}><Pip letter={c} /></button>
                 ))}
               </span>
             </div>
@@ -511,7 +501,7 @@ function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Ac
                       <button class="rogue-neo-name" disabled={card.printings < 2}
                         aria-label={card.printings < 2 ? card.name : `${card.name}. ${t('lblRogueStdDeckArtHint')}`}
                         onClick={() => actions.rogueDeckPrintings(card.key)}>{card.name}</button>
-                      <span class="rogue-neo-pips">{card.pips.map((p, i) => <ManaPip key={i} symbol={p} />)}</span>
+                      <span class="rogue-neo-pips">{card.pips.map((p, i) => <Pip key={i} letter={p} />)}</span>
                       <button class="rogue-neo-step" aria-label={t('lblWebRogueTakeOut', card.name)} disabled={!canTakeOut(card)}
                         title={canTakeOut(card) ? undefined : t('lblWebRogueRemovalHint')}
                         onClick={() => actions.rogueDeckEdit(card.key, -1)}>−</button>
@@ -726,7 +716,7 @@ export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actio
     <div class="rogue-ask-back">
       <div class={`rogue-ask ${ask.kind}`} role="dialog" aria-label={ask.title}>
         <h2>{ask.title}</h2>
-        {ask.text && <p class="rogue-ask-text">{ask.text}</p>}
+        {ask.text && <p class="rogue-ask-text"><SymbolText text={ask.text} /></p>}
         {shop && <p class="rogue-ask-coins">{t('lblWebRogueCoins', ask.coins - spent)}</p>}
         <div class={ask.options.some(o => o.cardKey) ? 'rogue-options cards' : 'rogue-options'}>
           {ask.options.map((option, i) => (
@@ -759,15 +749,15 @@ function Option({ option, picked, plain, onClick }: { option: RogueOption; picke
             <li key={i}>
               {line.icon ? <img src={skinIconUrl(line.icon)} alt="" aria-hidden="true" /> : <span class="rogue-summary-dot" />}
               <span>
-                <span class="rogue-summary-text">{line.text}</span>
-                {line.detail && <span class="rogue-summary-detail">{line.detail}</span>}
+                <span class="rogue-summary-text"><SymbolText text={line.text} /></span>
+                {line.detail && <span class="rogue-summary-detail"><SymbolText text={line.detail} /></span>}
               </span>
             </li>
           ))}
         </ul>
-      ) : option.text && <span class="rogue-option-text">{option.text}</span>}
+      ) : option.text && <span class="rogue-option-text"><SymbolText text={option.text} /></span>}
       {option.price > 0 && <span class="rogue-option-price">{t('lblWebRogueCoins', option.price)}</span>}
-      {!option.enabled && option.reason && <span class="rogue-option-reason">{option.reason}</span>}
+      {!option.enabled && option.reason && <span class="rogue-option-reason"><SymbolText text={option.reason} /></span>}
     </button>
   );
 }

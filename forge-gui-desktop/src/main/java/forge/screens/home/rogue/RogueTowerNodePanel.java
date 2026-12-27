@@ -65,7 +65,7 @@ final class RogueTowerNodePanel extends NodePanel {
       this.detail = null;
       tip.append(escape(loc.getMessage("lblRogueStdTowerTip" + camel(kind))));
     }
-    setToolTipText(tip.append("</html>").toString());
+    setToolTipText(RogueUIHelper.withSymbols(tip.append("</html>").toString()));
   }
 
   static Kind kindOf(RoguePathNode node) {

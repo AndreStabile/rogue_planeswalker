@@ -28,8 +28,11 @@ import java.util.function.Consumer;
  * draws it in the art box of the generated card, and the browser gets a card drawn by the web server.
  */
 public final class RogueRelicArt {
-    /** One relic's art: where it is downloaded from, who painted it and the Art Card it comes from. */
-    public record Entry(String relicId, String url, String artist, String artCard) { }
+    /**
+     * One relic's art: where it is downloaded from, who painted it, the Art Card it comes from, and the percentage of
+     * its height to leave out at the top and at the foot, where a few pictures show a piece of their card's frame.
+     */
+    public record Entry(String relicId, String url, String artist, String artCard, int trimTop, int trimBottom) { }
 
     private static final String LIST = "rogue/ui/relic-art.txt";
     private static final String RELIC_CARD_PREFIX = "Rogue Relic - ";
@@ -51,7 +54,7 @@ public final class RogueRelicArt {
         return loaded;
     }
 
-    /** Reads the list's lines: "relic id|art address|artist|Art Card". Comments and broken lines are skipped. */
+    /** Reads the list's lines: "relic id|art address|artist|Art Card", and optionally "|top,bottom" to trim. Comments and broken lines are skipped. */
     static Map<String, Entry> parse(List<String> lines) {
         Map<String, Entry> map = new LinkedHashMap<>();
         for (String line : lines) {
@@ -63,7 +66,8 @@ public final class RogueRelicArt {
             if (parts.length < 4 || !parts[1].startsWith("https://")) {
                 continue;
             }
-            map.put(parts[0], new Entry(parts[0], parts[1], parts[2], parts[3]));
+            String[] trim = parts.length > 4 && parts[4].matches("\\d{1,2},\\d{1,2}") ? parts[4].split(",") : new String[] {"0", "0"};
+            map.put(parts[0], new Entry(parts[0], parts[1], parts[2], parts[3], Integer.parseInt(trim[0]), Integer.parseInt(trim[1])));
         }
         return Collections.unmodifiableMap(map);
     }

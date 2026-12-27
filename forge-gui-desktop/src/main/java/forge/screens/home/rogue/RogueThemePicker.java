@@ -44,7 +44,7 @@ final class RogueThemePicker {
   private final Map<Character, NeoLook.Button> colors = new LinkedHashMap<>();
   private final JTextField search = NeoLook.input(RogueStandard.message("lblRogueStdPathSearch"));
   private final JPanel chips = new JPanel(new GridLayout(0, COLUMNS, 8, 8));
-  private final JLabel chosen = NeoLook.label(" ", NeoLook.font(14), NeoLook.SUMMARY);
+  private final JLabel chosen = new NeoLook.SymbolLabel(NeoLook.font(14), NeoLook.SUMMARY);
   private final NeoLook.Button start = new NeoLook.Button(RogueStandard.message("lblRogueStdPathStart"),
       NeoLook.Button.Kind.PRIMARY);
   private RogueOwnPath.Kind kind = RogueOwnPath.Kind.TRIBE;
@@ -240,7 +240,7 @@ final class RogueThemePicker {
     } else {
       String deckColors = RogueOwnPath.deckColors(theme, set);
       chosen.setText(RogueOwnPath.label(theme) + "  \u00b7  " + RogueStandard.message("lblRogueStdPathCards",
-          RogueOwnPath.cardsIn(theme, set)) + "  \u00b7  " + deckColors);
+          RogueOwnPath.cardsIn(theme, set)) + "  \u00b7  " + deckColors.replaceAll("(.)", "{$1}"));
       chosen.setForeground(NeoLook.TITLE);
     }
     start.setEnabled(theme != null);

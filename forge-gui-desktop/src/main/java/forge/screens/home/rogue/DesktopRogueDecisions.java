@@ -202,7 +202,7 @@ class DesktopRogueDecisions implements RogueDecisions {
 
     private void createEffectLabel(ImageIcon pentagramIcon, SkinnedPanel effectsPanel,
         String displayName, String description) {
-        JLabel lbl = new JLabel(displayName + " - " + description, pentagramIcon, SwingConstants.LEFT);
+        JLabel lbl = new JLabel(RogueUIHelper.withSymbols(displayName + " - " + description), pentagramIcon, SwingConstants.LEFT);
         lbl.setFont(FSkin.getRelativeFont(12).getBaseFont());
         lbl.setForeground(FSkin.getColor(FSkin.Colors.CLR_TEXT).getColor());
         lbl.setIconTextGap(5);
