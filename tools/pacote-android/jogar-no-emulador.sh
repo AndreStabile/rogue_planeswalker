@@ -7,13 +7,16 @@ APP=com.rogueplaneswalker.game
 TOOLS=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 mkdir -p telas
+export ANDROID_AVD_HOME="$PWD/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 sudo chmod 666 /dev/kvm
 (yes || true) | "$TOOLS/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
 echo no | "$TOOLS/avdmanager" create avd -n rogue -k "$IMAGE" -d pixel_6 --force > /dev/null
 # Um celular comum: 4 GB de memoria e 512 MB para um jogo grande
-CONFIG=$(find "$HOME" -maxdepth 6 -path '*rogue.avd/config.ini' 2>/dev/null | head -1 || true)
-printf 'hw.ramSize=4096\nvm.heapSize=512\ndisk.dataPartition.size=4G\nhw.keyboard=yes\n' >> "$CONFIG"
+printf 'hw.ramSize=4096\nvm.heapSize=512\ndisk.dataPartition.size=4G\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/rogue.avd/config.ini"
 emulator -avd rogue -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > telas/emulador.txt 2>&1 &
+sleep 5
+kill -0 $! 2>/dev/null || { cat telas/emulador.txt; echo "O Android virtual nao ligou"; exit 1; }
 timeout 300 adb wait-for-device
 timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
 adb shell settings put global window_animation_scale 0
