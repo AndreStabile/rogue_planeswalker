@@ -1,5 +1,6 @@
 // The controller. It is the only place that talks to the server, and it draws the model once per frame
 
+import { enterRun } from './rogue/rogue';
 import { connect } from './net';
 import { createModel, applyState, cardMenu, concedingEndsGame, isLocal, oldestRequest, players, stackPick } from './model';
 import { asked, createActions, type Actions } from './actions';
@@ -480,6 +481,7 @@ function takeRogueSeat(host: boolean): void {
 // That package opens on the mode's own page. The menu stays behind it, and is only seen if the mode could not open
 let rogueAsked = false;
 function enterRogue(screen: string): void {
+  if (screen === 'playing') enterRun();
   if (screen === 'rogue') {
     rogueAsked = false;
   } else if (screen === 'menu' && model.rogueOnly && model.host && model.playerName && !rogueAsked) {

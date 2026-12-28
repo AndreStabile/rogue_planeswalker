@@ -673,8 +673,8 @@ public final class WebRogue implements IHasForgeLog {
         }
         final RogueRun run = flow.run();
         final List<RogueLocked> locked = new ArrayList<>();
-        // The planeswalkers still locked are only on the choice, so a run's updates leave them out
-        for (final RogueDeck deck : run == null ? roster : List.<RogueDeck>of()) {
+        // The menu, with its choice of characters, is a click away from a run in progress, so they go with every update
+        for (final RogueDeck deck : roster) {
             if (!deck.isUnlocked()) {
                 locked.add(locked(deck));
             }
@@ -800,7 +800,7 @@ public final class WebRogue implements IHasForgeLog {
         }
         final String[] preview = flow.opponentPreview();
         final PaperCard walker = RogueFaces.card(run.getStartingCommanderName());
-        return new RogueRunView(RogueStandard.characterName(run), walker == null ? "" : walker.getImageKey(false),
+        return new RogueRunView(String.valueOf(run.getName()), RogueStandard.characterName(run), walker == null ? "" : walker.getImageKey(false),
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
                 RogueStandard.countMain(run.getCurrentDeck()), relics, nodes, run.getCurrentNodeIndex(), selectable,

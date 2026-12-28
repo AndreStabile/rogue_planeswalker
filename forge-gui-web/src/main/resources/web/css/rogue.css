@@ -2,6 +2,10 @@
    ember orange for the main call, cobalt for what is picked */
 
 #rogue { min-height: 100%; display: grid; }
+/* The package with only this mode opens on its dark from the first moment, before any script runs. A battle keeps the table's floor */
+:root.rogue-only:not(:has(> body > #match:not([hidden]))) { background: radial-gradient(ellipse at 50% 0%, #2a2118 0%, #14110f 55%, #08070a 100%) fixed, #14110f; }
+.rogue-opening p { margin: 0; color: #cbbd9e; font-size: 17px; animation: rogue-breathe 1.8s ease-in-out infinite alternate; }
+@keyframes rogue-breathe { from { opacity: .45; } to { opacity: 1; } }
 .rogue-page {
   --ember: #e8742a;
   --ember-hot: #ffb15a;
@@ -38,35 +42,13 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 14px 18px; border-radius: 12px;
   background: #0d0b0acc; border: 1px solid #3a2c18;
 }
-.rogue-stats .rogue-cta { margin-left: auto; }
+.rogue-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
 .rogue-stat { display: flex; align-items: center; gap: 10px; color: #cbbd9e; font-size: 13px; }
 .rogue-medal {
   display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-weight: 700; color: #f6d98f;
   border: 2px solid var(--gold-old); background: radial-gradient(circle at 35% 30%, #3b2d17, #120d07);
 }
 
-/* The character choice as cards: every character has one of the same size (André, 28/12/2026). A locked one is only darker */
-.rogue-characters { justify-self: center; width: min(100% - 40px, 1240px); display: grid; gap: 14px; margin: 0 0 40px; }
-.rogue-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
-.rogue-walker {
-  position: relative; aspect-ratio: 5 / 7; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid #3a2c18;
-  background: #1a140e; transition: transform .15s ease, border-color .15s ease;
-}
-.rogue-walker img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rogue-walker.locked img { filter: grayscale(.85) brightness(.55); }
-.rogue-walker.locked:hover img, .rogue-walker.locked.picked img { filter: none; }
-.rogue-walker span { position: absolute; inset: auto 0 0; padding: 14px 4px 5px; background: linear-gradient(transparent, #0a080af2 60%); color: #eadfc6; font-size: 13px; font-weight: 700; line-height: 1.1; }
-.rogue-walker.random { display: grid; place-items: center; }
-.rogue-walker.random b { font: 700 64px var(--rogue-title); color: #f6d98f; }
-.rogue-walker:hover { transform: translateY(-4px); }
-.rogue-walker.picked { border-color: var(--cobalt); box-shadow: 0 0 22px #3d6bffaa; transform: translateY(-4px) scale(1.04); }
-/* Over the cards in one column, and in sight while they scroll. Its height does not follow the text, so the cards stay in place */
-.rogue-walker-info { position: sticky; top: 8px; z-index: 5; scroll-margin: 110px 0 20px; min-height: 216px; align-content: center; justify-items: center; text-align: center; display: grid; gap: 8px; padding: 14px 20px; color: #d8cbb0; border: 1px solid #5a4a30; border-radius: 12px; background: #120e0c; }
-html[data-form="portrait"] .rogue-walker-info { position: static; min-height: 256px; }
-html[data-form="portrait"] .rogue-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.rogue-walker-info h2 { font: 700 26px var(--rogue-title); color: #f6d98f; margin: 0; }
-.rogue-walker-info p { white-space: pre-line; margin: 0; }
-.rogue-walker-info .rogue-cta { justify-self: center; margin-top: 6px; }
 
 /* The run */
 .rogue-run { justify-self: center; width: min(100% - 40px, 1100px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 14px 0 40px; }
@@ -189,18 +171,9 @@ html[data-form="portrait"] .rogue-roster { grid-template-columns: repeat(4, minm
 .rogue-credit { margin: 0; font-size: 11.5px; color: #a89878; }
 .rogue-credit.on-banner { position: absolute; right: 14px; bottom: 10px; color: #d8cbb0cc; text-shadow: 0 1px 3px #000; }
 
-/* The two views of the character choice that André compares (27/12/2026), and the button that swaps them */
 .rogue-choice { display: grid; align-content: start; min-width: 0; }
-.rogue-views { display: inline-flex; border: 1px solid #5a4a30; border-radius: 999px; overflow: hidden; background: #0d0b0acc; z-index: 2; }
-.rogue-views button { padding: 7px 18px; border: 0; border-radius: 0; background: none; color: #cbbd9e; font-size: 13px; font-weight: 700; }
-.rogue-views button.on { background: #705532; color: #fff2da; }
 
-/* It stands in the middle of the top bar (André, 28/12/2026). On a phone it is the bar's second row */
-html:not([data-form="portrait"]) .rogue-views { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-html[data-form="portrait"] .rogue-views { display: flex; margin: 0 12px 8px; }
-html[data-form="portrait"] .rogue-views button { flex: 1; }
-
-/* The fighting-game view: the picked character on one slanted side, its sheet on the other, the roster along the bottom */
+/* The character choice, like a fighting game's select screen (André's pick, 28/12/2026): the picked character on one slanted side, its sheet on the other, the roster along the bottom */
 .fight {
   --aura: #2fb7a8; --slant: 9%;
   position: relative; isolation: isolate; overflow: hidden; margin-top: 14px; min-height: 560px; height: calc(100dvh - 190px);
