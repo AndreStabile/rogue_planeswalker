@@ -66,7 +66,8 @@ export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; pick
     const last = pool[Math.floor(Math.random() * pool.length)];
     if (calm()) { pick(last); focus(last); return; }
     setDrawing(true);
-    let left = pool.length * 2 + pool.indexOf(last);
+    // As long with 52 planeswalkers as with the first five: about a second and a half
+    let left = Math.min(pool.length * 2, 14) + pool.indexOf(last) % 5;
     const step = () => {
       pick(pool[(pool.indexOf(last) + pool.length * 3 - left) % pool.length]);
       if (left-- > 0) timer.current = window.setTimeout(step, left < 4 ? 170 : 70);
