@@ -13,17 +13,20 @@ import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueLoc
 import type { RogueDeckCard } from '../protocol';
 import { stored, store } from '../storage';
 import { t } from '../text';
-import { Fighters, slotsOf, type Slot } from './fighters';
+import { Fighters, slotsOf, useDraw, type Slot } from './fighters';
 
 type Tab = 'home' | 'codex' | 'aether' | 'history';
 
 export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
   const [choosing, setChoosing] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
+  const [ownPath, setOwnPath] = useState(false);
+  const [fight, setFight] = useState(() => stored(VIEW_KEY) !== 'cards');
   const state = model.rogue;
   const run = state?.run ?? null;
   // A new run closes the character choice
   useEffect(() => { if (run) setChoosing(false); }, [!!run]);
+  useEffect(() => { if (!choosing) setOwnPath(false); }, [choosing]);
   const home = () => { changeUi(u => { u.menuChoice = null; }); actions.rogueLeave(); };
   const trail = [
     // The package with only this mode opens on this page, so there is no page before it
@@ -32,12 +35,15 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
     ...(choosing ? [{ label: t('lblWebRogueChooseCharacter') }] : []),
   ];
   const title = choosing ? t('lblWebRogueChooseCharacter') : run ? run.character : t('lblRogueCommander');
+  // The swap of the choice's two views stands in the top bar, and a phone gives it a row of its own there
+  const views = choosing && !run && !ownPath && state ? <Views fight={fight} show={on => { store(VIEW_KEY, on ? 'fight' : 'cards'); setFight(on); }} /> : null;
   return (
     <div class={run ? 'rogue-page climbing' : 'rogue-page'}>
       {isPortrait()
-        ? <PhoneHead back={backStep(trail)} title={title} />
+        ? <PhoneHead back={backStep(trail)} title={title} tabs={views} />
         : (
           <PageHeader class="rogue-head">
+            {views}
             <div class="head-right">
               <HeadControls />
               <BackButton trail={trail} />
@@ -52,7 +58,8 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
         : run
           ? <RunPage run={run} actions={actions} printings={model.roguePrintings} clearPrintings={() => { model.roguePrintings = null; redrawUi(); }} />
           : choosing
-            ? <Characters characters={state.characters} locked={state.locked} start={i => actions.rogueStart(i)} actions={actions} themes={model.rogueThemes} />
+            ? <Characters characters={state.characters} locked={state.locked} start={i => actions.rogueStart(i)} actions={actions} themes={model.rogueThemes}
+              fight={fight} ownPath={ownPath} setOwnPath={setOwnPath} />
             : <>
               <Tabs tab={tab} open={state.meta.open} pick={setTab} />
               {tab === 'home' && <Hub state={state} newRun={() => setChoosing(true)} />}
@@ -210,24 +217,27 @@ function Stat({ value, label }: { value: number | string; label: string }) {
 // Which of the two views of the character choice the player compares (27/12/2026): 'cards' or 'fight'
 const VIEW_KEY = 'forge.rogue.characterView';
 
+function Views({ fight, show }: { fight: boolean; show: (fight: boolean) => void }) {
+  return (
+    <div class="rogue-views" role="group" aria-label={t('lblWebRogueView')}>
+      <button class={fight ? '' : 'on'} aria-pressed={!fight} onClick={() => show(false)}>{t('lblWebRogueViewCards')}</button>
+      <button class={fight ? 'on' : ''} aria-pressed={fight} onClick={() => show(true)}>{t('lblWebRogueViewFight')}</button>
+    </div>
+  );
+}
+
 /** The choice of who climbs: the characters with a deck, and the planeswalkers still to be freed. */
-function Characters({ characters, locked, start, actions, themes }: {
+function Characters({ characters, locked, start, actions, themes, fight, ownPath, setOwnPath }: {
   characters: RogueCharacter[]; locked: RogueLocked[]; start: (index: number) => void; actions: Actions; themes: RogueThemes | null;
+  fight: boolean; ownPath: boolean; setOwnPath: (on: boolean) => void;
 }) {
   const [picked, setPicked] = useState(0);
-  const [ownPath, setOwnPath] = useState(false);
-  const [fight, setFight] = useState(() => stored(VIEW_KEY) !== 'cards');
   if (ownPath) return <ThemePicker actions={actions} themes={themes} back={() => setOwnPath(false)} />;
   const slots = slotsOf(characters, locked);
   const chosen = slots[picked]?.character;
   const confirm = () => { if (chosen) { if (chosen.ownPath) setOwnPath(true); else start(chosen.index); } };
-  const show = (on: boolean) => { store(VIEW_KEY, on ? 'fight' : 'cards'); setFight(on); };
   return (
     <div class="rogue-choice">
-      <div class="rogue-views" role="group" aria-label={t('lblWebRogueView')}>
-        <button class={fight ? '' : 'on'} aria-pressed={!fight} onClick={() => show(false)}>{t('lblWebRogueViewCards')}</button>
-        <button class={fight ? 'on' : ''} aria-pressed={fight} onClick={() => show(true)}>{t('lblWebRogueViewFight')}</button>
-      </div>
       {fight
         ? <Fighters slots={slots} picked={picked} pick={setPicked} confirm={confirm} />
         : <WalkerCards slots={slots} picked={picked} pick={setPicked} confirm={confirm} />}
@@ -235,10 +245,11 @@ function Characters({ characters, locked, start, actions, themes }: {
   );
 }
 
-/** The choice as cards of one size, with what the picked one does beside them. A locked planeswalker only looks darker. */
+/** The choice as cards of one size, under what the picked one does, which stays in sight. A locked planeswalker only looks darker. */
 function WalkerCards({ slots, picked, pick, confirm }: { slots: Slot[]; picked: number; pick: (index: number) => void; confirm: () => void }) {
   const chosen = slots[picked];
   const info = useRef<HTMLDivElement>(null);
+  const { drawing, random } = useDraw(slots, pick);
   // On a phone the cards run far below what the page says of the picked one, so it comes back into sight
   const opened = useRef(false);
   useEffect(() => { if (opened.current) info.current?.scrollIntoView({ block: 'nearest' }); opened.current = true; }, [picked]);
@@ -248,7 +259,7 @@ function WalkerCards({ slots, picked, pick, confirm }: { slots: Slot[]; picked: 
         <div class="rogue-walker-info" ref={info}>
           <h2>{chosen.name}</h2>
           <p>{chosen.character ? chosen.character.summary : chosen.unlock}</p>
-          <button class="primary rogue-cta" disabled={!chosen.character} onClick={confirm}>{chosen.character ? t('lblWebRogueStart') : t('lblWebRogueLocked')}</button>
+          <button class="primary rogue-cta" disabled={!chosen.character || drawing} onClick={confirm}>{chosen.character ? t('lblWebRogueStart') : t('lblWebRogueLocked')}</button>
           {chosen.credit && <p class="rogue-credit">{chosen.credit}</p>}
         </div>
       )}
@@ -260,6 +271,10 @@ function WalkerCards({ slots, picked, pick, confirm }: { slots: Slot[]; picked: 
             <span>{s.who}</span>
           </button>
         ))}
+        <button class="rogue-walker random" disabled={drawing} onClick={random}>
+          <b aria-hidden="true">?</b>
+          <span>{t('lblWebRogueFightRandom')}</span>
+        </button>
       </div>
     </div>
   );

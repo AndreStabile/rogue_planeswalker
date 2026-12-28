@@ -46,8 +46,8 @@
 }
 
 /* The character choice as cards: every character has one of the same size (André, 28/12/2026). A locked one is only darker */
-.rogue-characters { justify-self: center; width: min(100% - 40px, 1240px); display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 28px; margin: 24px 0 40px; }
-.rogue-roster { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+.rogue-characters { justify-self: center; width: min(100% - 40px, 1240px); display: grid; gap: 14px; margin: 0 0 40px; }
+.rogue-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
 .rogue-walker {
   position: relative; aspect-ratio: 5 / 7; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid #3a2c18;
   background: #1a140e; transition: transform .15s ease, border-color .15s ease;
@@ -56,12 +56,14 @@
 .rogue-walker.locked img { filter: grayscale(.85) brightness(.55); }
 .rogue-walker.locked:hover img, .rogue-walker.locked.picked img { filter: none; }
 .rogue-walker span { position: absolute; inset: auto 0 0; padding: 14px 4px 5px; background: linear-gradient(transparent, #0a080af2 60%); color: #eadfc6; font-size: 13px; font-weight: 700; line-height: 1.1; }
+.rogue-walker.random { display: grid; place-items: center; }
+.rogue-walker.random b { font: 700 64px var(--rogue-title); color: #f6d98f; }
 .rogue-walker:hover { transform: translateY(-4px); }
 .rogue-walker.picked { border-color: var(--cobalt); box-shadow: 0 0 22px #3d6bffaa; transform: translateY(-4px) scale(1.04); }
-.rogue-walker-info { grid-area: 1 / 2; position: sticky; top: 90px; scroll-margin: 90px 0 20px; text-align: center; display: grid; gap: 10px; color: #d8cbb0; }
-html[data-form="portrait"] .rogue-characters { grid-template-columns: minmax(0, 1fr); }
-html[data-form="portrait"] .rogue-walker-info { grid-area: auto; position: static; }
-html[data-form="portrait"] .rogue-roster { grid-area: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* Over the cards in one column, and in sight while they scroll. Its height does not follow the text, so the cards stay in place */
+.rogue-walker-info { position: sticky; top: 8px; z-index: 5; scroll-margin: 110px 0 20px; min-height: 216px; align-content: center; justify-items: center; text-align: center; display: grid; gap: 8px; padding: 14px 20px; color: #d8cbb0; border: 1px solid #5a4a30; border-radius: 12px; background: #120e0c; }
+html[data-form="portrait"] .rogue-walker-info { position: static; min-height: 256px; }
+html[data-form="portrait"] .rogue-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rogue-walker-info h2 { font: 700 26px var(--rogue-title); color: #f6d98f; margin: 0; }
 .rogue-walker-info p { white-space: pre-line; margin: 0; }
 .rogue-walker-info .rogue-cta { justify-self: center; margin-top: 6px; }
@@ -189,12 +191,14 @@ html[data-form="portrait"] .rogue-roster { grid-area: auto; grid-template-column
 
 /* The two views of the character choice that André compares (27/12/2026), and the button that swaps them */
 .rogue-choice { display: grid; align-content: start; min-width: 0; }
-.rogue-views { justify-self: center; display: inline-flex; margin-top: 14px; border: 1px solid #5a4a30; border-radius: 999px; overflow: hidden; background: #0d0b0acc; z-index: 2; }
+.rogue-views { display: inline-flex; border: 1px solid #5a4a30; border-radius: 999px; overflow: hidden; background: #0d0b0acc; z-index: 2; }
 .rogue-views button { padding: 7px 18px; border: 0; border-radius: 0; background: none; color: #cbbd9e; font-size: 13px; font-weight: 700; }
 .rogue-views button.on { background: #705532; color: #fff2da; }
 
-/* On a wide page the swap sits beside the title, so the select screen gets the height */
-html:not([data-form="portrait"]) .rogue-views { margin-top: -46px; }
+/* It stands in the middle of the top bar (André, 28/12/2026). On a phone it is the bar's second row */
+html:not([data-form="portrait"]) .rogue-views { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+html[data-form="portrait"] .rogue-views { display: flex; margin: 0 12px 8px; }
+html[data-form="portrait"] .rogue-views button { flex: 1; }
 
 /* The fighting-game view: the picked character on one slanted side, its sheet on the other, the roster along the bottom */
 .fight {
@@ -301,6 +305,9 @@ html:not([data-form="portrait"]) .rogue-views { margin-top: -46px; }
   html:not([data-form="portrait"]) .fight-foot { padding-block: 2px 4px; }
 }
 
+/* The sheet stands 10% of the page further to the right (André, 28/12/2026) */
+html:not([data-form="portrait"]) .fight-sheet { margin-left: 10vw; }
+
 /* A phone held upright: the character on top, the sheet under it, and the roster always at hand at the bottom */
 html[data-form="portrait"] .fight { height: auto; min-height: calc(100dvh - 118px); overflow: clip; grid-template: "hero" 36dvh "sheet" 1fr "foot" auto "roster" auto / minmax(0, 1fr); border-bottom: 0; }
 html[data-form="portrait"] .fight::before { background: linear-gradient(transparent 20%, #0a080ae0 48%); }
@@ -314,6 +321,8 @@ html[data-form="portrait"] .fight-go { position: sticky; bottom: 148px; z-index:
 /* Two rows that scroll sideways */
 html[data-form="portrait"] .fight-roster { position: sticky; bottom: 0; z-index: 3; grid-template: repeat(2, 62px) / none; grid-auto-flow: column; grid-auto-columns: 62px; justify-content: start; gap: 6px 4px; overflow-x: auto; padding: 12px 16px 10px; background: #080608; scrollbar-width: none; }
 html[data-form="portrait"] .fight-tile { height: 62px; }
+/* The draw is the last place, and stays at the right end while the others scroll under it */
+html[data-form="portrait"] .fight-tile.random { grid-row: 1 / -1; height: auto; position: sticky; right: 0; z-index: 2; background: #080608; box-shadow: 8px 0 0 8px #080608; }
 html[data-form="portrait"] .fight-tile.picked::before { display: none; }
 html[data-form="portrait"] .fight-name.long strong { font-size: 46px; }
 html[data-form="portrait"] .fight-keys { display: none; }

@@ -42,39 +42,43 @@ export function slotsOf(characters: RogueCharacter[], locked: RogueLocked[]): Sl
 const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const focusOf = (s: Slot) => (s.focus === undefined ? undefined : { '--face': `${s.focus}% 18%` });
 
-export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; picked: number; pick: (index: number) => void; confirm: () => void }) {
-  const stage = useRef<HTMLDivElement>(null);
+/** Draws a character by lot: the cursor runs over the planeswalkers and stops on one of them. The own path is not drawn, because it asks for a theme. */
+export function useDraw(slots: Slot[], pick: (index: number) => void): { drawing: boolean; random: () => void } {
   const timer = useRef(0);
   const [drawing, setDrawing] = useState(false);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const random = () => {
+    const pool = slots.flatMap((s, i) => (s.character && !s.character.ownPath ? [i] : []));
+    if (drawing || !pool.length) return;
+    const last = Math.floor(Math.random() * pool.length);
+    if (calm()) { pick(pool[last]); return; }
+    setDrawing(true);
+    // As long with 52 planeswalkers as with the first five: about a second and a half
+    let left = Math.min(pool.length * 2, 14) + last % 5;
+    const step = () => {
+      pick(pool[(last + pool.length * 3 - left) % pool.length]);
+      if (left-- > 0) timer.current = window.setTimeout(step, left < 4 ? 170 : 70);
+      else setDrawing(false);
+    };
+    step();
+  };
+  return { drawing, random };
+}
+
+export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; picked: number; pick: (index: number) => void; confirm: () => void }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const { drawing, random } = useDraw(slots, pick);
   const chosen = slots[picked];
   const tiles = () => [...(stage.current?.querySelectorAll<HTMLButtonElement>('[data-slot]') ?? [])];
   const focus = (index: number) => tiles().find(x => x.dataset.slot === String(index))?.focus({ preventScroll: true });
   // The keyboard works from the start, as on an arcade cabinet
   useEffect(() => { if (!drawing) focus(picked); }, [drawing]);
-  useEffect(() => () => clearTimeout(timer.current), []);
   // On a phone the roster scrolls sideways, and the picked one stays in sight
   useEffect(() => {
     const roster = stage.current?.querySelector<HTMLElement>('.fight-roster');
     const at = roster?.querySelector<HTMLElement>(`[data-slot="${picked}"]`);
     if (roster && at && roster.scrollWidth > roster.clientWidth) roster.scrollTo({ left: at.offsetLeft - (roster.clientWidth - at.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
   }, [picked]);
-
-  /** The cursor runs over the planeswalkers and stops on one of them. The own path is not drawn, because it asks for a theme. */
-  const random = () => {
-    const pool = slots.flatMap((s, i) => (s.character && !s.character.ownPath ? [i] : []));
-    if (drawing || !pool.length) return;
-    const last = pool[Math.floor(Math.random() * pool.length)];
-    if (calm()) { pick(last); focus(last); return; }
-    setDrawing(true);
-    // As long with 52 planeswalkers as with the first five: about a second and a half
-    let left = Math.min(pool.length * 2, 14) + pool.indexOf(last) % 5;
-    const step = () => {
-      pick(pool[(pool.indexOf(last) + pool.length * 3 - left) % pool.length]);
-      if (left-- > 0) timer.current = window.setTimeout(step, left < 4 ? 170 : 70);
-      else setDrawing(false);
-    };
-    step();
-  };
 
   const onKey = (e: KeyboardEvent) => {
     if (drawing || !e.key.startsWith('Arrow')) return;
@@ -114,11 +118,10 @@ export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; pick
       </div>
       {chosen.character ? <Sheet character={chosen.character} confirm={confirm} busy={drawing} /> : <Locked slot={chosen} />}
       <div class="fight-roster">
-        {slots.map((s, i) => s.character && tile(s, i))}
+        {slots.map(tile)}
         <button class="fight-tile random" disabled={drawing} onClick={random} aria-label={t('lblWebRogueFightRandom')} title={t('lblWebRogueFightRandom')}>
           <span class="fight-face" aria-hidden="true">?</span>
         </button>
-        {slots.map((s, i) => !s.character && tile(s, i))}
       </div>
       <div class="fight-foot">
         <span class="fight-keys">{t('lblWebRogueFightKeys')}</span>
