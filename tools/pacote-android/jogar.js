@@ -35,16 +35,9 @@ async function open() {
   await page.waitForTimeout(1500);
   await shot('1-inicio');
   await page.locator('.rogue-banner').click();
-  // As duas telas de escolha: a de jogo de luta, que abre primeiro, e a de cartas
   await page.waitForSelector('.fight');
   await page.waitForTimeout(2500);
-  await shot('2-personagens-luta');
-  await page.locator('.rogue-views button').first().click();
-  await page.waitForSelector('.rogue-walker');
-  await page.waitForTimeout(1500);
-  await shot('2-personagens-cartas');
-  await page.locator('.rogue-views button').last().click();
-  await page.waitForSelector('.fight');
+  await shot('2-personagens');
   await page.locator('.rogue-cta:visible').first().click();
   await page.waitForSelector('.rogue-ask, .rogue-tower-card.pickable');
   await page.waitForTimeout(1000);
@@ -52,6 +45,15 @@ async function open() {
   await page.waitForSelector('.rogue-tower-card.pickable');
   await page.waitForTimeout(2500);
   await shot('3-mapa');
+  // Abrir de novo mostra o menu, e nao o mapa da run em andamento, que continua dali
+  await page.reload();
+  await page.waitForSelector('.rogue-banner');
+  await page.waitForTimeout(1500);
+  if (await page.locator('.rogue-tower-card').count()) throw new Error('o jogo abriu no mapa, e nao no menu');
+  await shot('3-menu-com-run');
+  await page.locator('.rogue-go .rogue-cta').click();
+  await page.waitForSelector('.rogue-tower-card.pickable');
+  await page.waitForTimeout(1500);
   const edit = page.getByRole('button', { name: /Editar deck|Edit deck/i }).first();
   await edit.click();
   await page.waitForTimeout(4000);

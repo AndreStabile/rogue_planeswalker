@@ -145,6 +145,11 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             new ThreadFactoryBuilder().setNameFormat("ForgePortForward").setDaemon(true).build());
     /** The package with only Rogue Planeswalker has one player on this computer, so nothing about inviting others is shown. */
     private final boolean rogue = WebMain.rogueOnly();
+    /** The page has this long to connect before the player gets the console, where the page can be opened again. */
+    private static final int PAGE_SECONDS = 25;
+    /** The picture shown while Rogue Planeswalker opens, in place of this window. Null once it has closed, and for Forge. */
+    private RogueSplash splash;
+    private int waited;
     /** Set once the player's page is open, when the console has moved out of its way. */
     private boolean aside;
     private JFrame frame;
@@ -177,7 +182,12 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         }
         final ServerConsole console = new ServerConsole(ui, onQuit);
         try {
-            SwingUtilities.invokeAndWait(console::build);
+            SwingUtilities.invokeAndWait(() -> {
+                if (console.rogue) {
+                    console.splash = new RogueSplash(console::quitWhileOpening);
+                }
+                console.build();
+            });
         } catch (final Exception e) {
             netLog.warn(e, "Could not open the console");
             return null;
@@ -210,6 +220,9 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
 
     private void busy(final String what) {
         up = false;
+        if (splash != null) {
+            splash.server();
+        }
         // Forge's keys end with three dots and the console's own with an ellipsis
         state.setText(what.endsWith("...") ? what.substring(0, what.length() - 3) + "\u2026" : what);
         keepOpen.setVisible(false);
@@ -238,6 +251,12 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             frame.getRootPane().setDefaultButton(null);
             showInternet(null, TEXT.getMessage("lblWebMatchBarWorkingOutAddress"), false);
             refit();
+            if (splash != null) {
+                splash.ready();
+                if (!openOnStart.isSelected() || Boolean.getBoolean("forge.web.noBrowser")) {
+                    reveal(false);
+                }
+            }
         });
         if (rogue) {
             return;
@@ -302,6 +321,7 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
             }
             frame.getRootPane().setDefaultButton(startStop);
             refit();
+            reveal(false);
         });
     }
 
@@ -662,7 +682,7 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
         frame.getContentPane().add(scroll, BorderLayout.CENTER);
         frame.setLocationByPlatform(true);
         refit();
-        frame.setVisible(true);
+        frame.setVisible(splash == null);
 
         new Timer(1000, e -> {
             final int here = service == null ? 0 : service.playersHere();
@@ -733,8 +753,36 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     private void stepAside(final int here) {
         if (!aside && here > 0) {
             aside = true;
+            if (splash == null) {
+                frame.setExtendedState(Frame.ICONIFIED);
+            }
+            reveal(true);
+        } else if (splash != null && up && ++waited > PAGE_SECONDS) {
+            reveal(false);
+        }
+    }
+
+    /** Closes the opening picture and puts this window in its place: minimised while the page is open, or in sight when the player needs it. */
+    private void reveal(final boolean minimised) {
+        if (splash == null) {
+            return;
+        }
+        if (minimised) {
+            // It must not take the keyboard from the page that has just opened
+            frame.setAutoRequestFocus(false);
             frame.setExtendedState(Frame.ICONIFIED);
         }
+        frame.setVisible(true);
+        splash.close();
+        splash = null;
+    }
+
+    /** The player closed the opening picture. Until the server exists nothing waits for the console, and nothing is there to save. */
+    private void quitWhileOpening() {
+        if (service == null) {
+            System.exit(0);
+        }
+        quit();
     }
 
     /** Closes the browser version and opens the game in its own window. The two share the saves, so they never run together. */
@@ -767,7 +815,12 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
 
     @Override
     public void setValue(final int value) {
-        SwingUtilities.invokeLater(() -> progress.setValue(value));
+        SwingUtilities.invokeLater(() -> {
+            progress.setValue(value);
+            if (splash != null) {
+                splash.cards((double) value / progress.getMaximum());
+            }
+        });
     }
 
     @Override
@@ -803,6 +856,9 @@ public final class ServerConsole implements IProgressBar, IHasForgeLog {
     public void close() {
         quitting = true;
         SwingUtilities.invokeLater(() -> {
+            if (splash != null) {
+                splash.close();
+            }
             if (frame != null) {
                 frame.dispose();
             }

@@ -25,11 +25,12 @@ $exes = @(Get-ChildItem $Pacote -File | Where-Object { $_.Extension -in '.exe', 
 if ($exes.Count -ne 1) { throw "O pacote deve ter um unico executavel: $($exes.Name -join ', ')" }
 Start-Process $exes[0].FullName
 
-# O .exe abre a versao do navegador: uma janelinha que carrega o jogo, e a pagina no navegador do PC
+# O .exe abre a versao do navegador: a tela de abertura, que carrega o jogo, e a pagina no navegador do PC
+# Num PC rapido ela dura uns 2 segundos, entao as primeiras capturas sao seguidas
+foreach ($i in 1..10) { Start-Sleep -Milliseconds 250; Capturar "1-carregando-$i" }
 $no_ar = $false
 foreach ($i in 1..120) {
   Start-Sleep 1
-  if ($i -eq 6) { Capturar '1-carregando' }
   if (Get-NetTCPConnection -State Listen -LocalPort 36743 -ErrorAction SilentlyContinue) { $no_ar = $true; break }
 }
 if (-not $no_ar) {

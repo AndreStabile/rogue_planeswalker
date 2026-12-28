@@ -89,6 +89,10 @@ public class RogueWebTest extends WebHubTest {
         Assert.assertTrue(!run.has("opponent") || run.get("opponent").isJsonNull(), "the tower previews the opponent");
         Assert.assertTrue(run.get("enter").getAsString().contains(":"), "the button names the opponent: " + run.get("enter"));
 
+        // The game opens on its menu with a run in progress too (André, 28/12/2026), and a new run can be chosen from there
+        Assert.assertFalse(run.get("id").getAsString().isEmpty(), "the page cannot tell this run from the next one");
+        Assert.assertEquals(started.getAsJsonArray("locked").size(), 47, "the choice has no locked places while a run is in progress");
+
         // Choosing another battle of the first row makes it the current stop
         final int other = selectable.get(selectable.size() - 1).getAsInt();
         host.got.clear();

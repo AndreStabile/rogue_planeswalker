@@ -17,17 +17,34 @@ import { rememberAvatar, rememberedAvatar, rememberedSleeve } from './identity';
 /** Matches the server's limit (WebSession.MAX_NAME_LENGTH), so the field stops before the server would refuse the name. */
 const MAX_NAME_LENGTH = 24;
 
+/** How long the mode may take to open before the page offers its menu, from where it can be opened by hand. */
+const OPENING_MS = 10_000;
+
+/** What the package with only Rogue Planeswalker shows between its loading screen and the mode's own menu: the same name, on the same dark. */
+function Opening() {
+  return <div class="menu-page start rogue-opening"><Wordmark /><p role="status">{t('lblWebRoguePreparing')}</p></div>;
+}
+
 export function Menu({ model, actions }: { model: Model; actions: Actions }) {
   const choosing = ui.menuChoice;
   // A step forward slides in from the right, and a step back from the left (dialogs.css)
   const setChoosing = (way: 'play' | 'friends' | null) => {
     eased(u => { u.menuChoice = way; }, () => ({ way: way ? 'on' : 'back' }));
   };
+  // That package has nothing to choose here, and its mode opens by itself (main.ts). The menu is only for a mode that did not open
+  const [waited, setWaited] = useState(false);
+  const opening = model.rogueOnly && model.host && !waited && !model.error;
+  useEffect(() => {
+    if (!opening) return;
+    const timer = setTimeout(() => setWaited(true), OPENING_MS);
+    return () => clearTimeout(timer);
+  }, [opening]);
   // A new name from the server means the rename succeeded, so the rename prompt closes
   useEffect(() => changeUi(u => { u.renaming = false; }), [model.playerName]);
   if (ui.renaming) {
     return <NamePrompt model={model} actions={actions} initial={model.playerName} cancel={() => changeUi(u => { u.renaming = false; })} />;
   }
+  if (opening) return <Opening />;
   // A browser that is not the host has no menu. It waits for somebody to open a table
   if (!model.host) {
     return <Waiting model={model} actions={actions} />;
@@ -191,7 +208,7 @@ export function NamePrompt({ model, actions, initial = '', cancel }: {
     input.current?.focus();
   }, [asking]);
   if (!asking) {
-    return <div class="menu-page start"><Wordmark /></div>;
+    return document.documentElement.classList.contains('rogue-only') ? <Opening /> : <div class="menu-page start"><Wordmark /></div>;
   }
   // A rename does not offer the host seat, because the player may already hold it
   const offerHost = !cancel && model.canClaimHost;

@@ -43,7 +43,7 @@ const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').match
 const focusOf = (s: Slot) => (s.focus === undefined ? undefined : { '--face': `${s.focus}% 18%` });
 
 /** Draws a character by lot: the cursor runs over the planeswalkers and stops on one of them. The own path is not drawn, because it asks for a theme. */
-export function useDraw(slots: Slot[], pick: (index: number) => void): { drawing: boolean; random: () => void } {
+function useDraw(slots: Slot[], pick: (index: number) => void): { drawing: boolean; random: () => void } {
   const timer = useRef(0);
   const [drawing, setDrawing] = useState(false);
   useEffect(() => () => clearTimeout(timer.current), []);

@@ -86,7 +86,9 @@ final class PageBundle {
     private static String rogue(final String html) {
         return html.replace("<html lang=\"en\">", "<html lang=\"en\" class=\"rogue-only\">")
                 .replace("<title>Forge</title>", "<title>Rogue Planeswalker</title>")
-                .replace("href=\"icon-192.png\"", "href=\"rogueicon\"");
+                .replace("href=\"icon-192.png\"", "href=\"rogueicon\"")
+                // The name is the first thing on the page, so its letters are asked for before the style sheet names them
+                .replace("</head>", "<link rel=\"preload\" href=\"fonts/RogueTitle-Bold.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n</head>");
     }
 
     byte[] styles() throws IOException {
