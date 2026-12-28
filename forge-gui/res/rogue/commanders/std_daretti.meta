@@ -1,0 +1,8 @@
+format=standard
+description=Daretti sacrifices artifacts for value and brings them back.
+theme=Artifacts, Sacrifice, Recursion
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_rummagers_torch
+unlock=CharactersWon$ 12

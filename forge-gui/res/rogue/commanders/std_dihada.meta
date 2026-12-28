@@ -1,0 +1,8 @@
+format=standard
+description=Dihada commands legendary creatures, each with a trick of its own.
+theme=Legends, Aggro, Sacrifice
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_midnight_offering
+unlock=CharactersWon$ 30

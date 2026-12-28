@@ -1,0 +1,8 @@
+format=standard
+description=Ral casts several cheap spells a turn and grows his creatures with each one.
+theme=Spells, Prowess, Burn
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_biblioplex_quill
+unlock=CharactersWon$ 3

@@ -136,6 +136,11 @@ public class RogueStandardTest extends AITest {
         run.setStandardMatchStartLife(20);
         run.persistMatchLife(14);                                  // 6 -> 5
         assertEquals(run.getCurrentLife(), 15);
+        // and always (André, 28/12/2026): an event's loss too, down to nothing
+        run.loseLife(3);
+        assertEquals(run.getCurrentLife(), 13);
+        run.loseLife(1);
+        assertEquals(run.getCurrentLife(), 13);
         // Quandrix Reduction Primer: minimum -5
         assertEquals(RogueStandard.minimumDeckSize(run, 7), 40);
         run.addChestEffect(ChestEffect.STD_RELIC_QUANDRIX_REDUCTION_PRIMER);
@@ -224,16 +229,22 @@ public class RogueStandardTest extends AITest {
     public void standardDataLoadsAndIsLegal() {
         RogueStandard.setActive(true);
         List<RogueDeck> decks = RogueConfig.loadRogueDecks().stream().filter(RogueDeck::isStandard).toList();
-        assertEquals(decks.size(), 5, "five Rogue Standard characters");
+        assertEquals(decks.size(), 52, "the first five characters and the 47 to be freed");
         for (RogueDeck d : decks) {
             Deck deck = d.getStartDeck();
             assertNotNull(d.getCommanderCardName());
             assertNull(RogueStandard.validateDeck(deck, 1), d.getName());
-            assertTrue(RogueStandard.isLegal(deck.getCommanders().get(0)), d.getCommanderCardName());
+            // Twenty of the 47 have no card in Standard and play an older one (André, 28/12/2026); every other card is legal
+            if (d.getUnlockOrder() == 0) {
+                assertTrue(RogueStandard.isLegal(deck.getCommanders().get(0)), d.getCommanderCardName());
+            }
+            assertNotNull(RogueStandard.relicNameAndText(d.getStartingRelic()), d.getName() + " starts with " + d.getStartingRelic());
             for (PaperCard pc : deck.getMain().toFlatList()) {
                 assertTrue(pc.getRules().getType().isBasicLand() || RogueStandard.isLegal(pc), pc.getName());
             }
-            assertTrue(d.getRewardPoolCards().size() > 500, "reward pool of " + d.getName());
+            // A colorless deck is offered only colorless cards
+            int offered = d.getRewardPoolCards().size();
+            assertTrue(offered > (d.getColors().isColorless() ? 200 : 500), "reward pool of " + d.getName() + ": " + offered);
             for (PaperCard pc : d.getRewardPoolCards()) {
                 assertTrue(RogueStandard.isLegal(pc), "reward " + pc.getName());
             }

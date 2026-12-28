@@ -159,11 +159,13 @@ public class RogueArtCardsTest extends AITest {
             String card = deck.getStartDeck().getCommanders().get(0).getName();
             RogueArtCards.CharacterArt art = arts.get(card);
             assertNotNull(art, "an Art Card for " + card);
-            assertTrue(art.entry.set.startsWith("a"), "an Art Series card: " + art.entry);
-            assertTrue(art.entry.url.startsWith("https://cards.scryfall.io/large/front/"), art.entry.toString());
+            // The first five show an Art Series card, the 47 to be freed a card's illustration without its frame
+            boolean first = deck.getUnlockOrder() == 0;
+            assertEquals(art.entry.set.startsWith("a"), first, "an Art Series card: " + art.entry);
+            assertTrue(art.entry.url.startsWith("https://cards.scryfall.io/" + (first ? "large" : "art_crop") + "/front/"), art.entry.toString());
             checked++;
         }
-        assertEquals(checked, 5, "Ajani, Jace, Liliana, Chandra and Garruk");
+        assertEquals(checked, 52, "a planeswalker lost its deck");
         RogueArtCards.CharacterArt own = arts.get(forge.gamemodes.rogue.RogueOwnPath.PATH_CARD);
         assertNotNull(own, "art for the own path");
         assertEquals(own.entry.name, "Fblthp, Knows the Way", "the own path is Fblthp");

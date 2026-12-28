@@ -1,0 +1,8 @@
+format=standard
+description=Domri puts strong creatures on the board and makes them fight.
+theme=Fight, Strong creatures, Aggro
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_sharpened_fang
+unlock=CharactersWon$ 31

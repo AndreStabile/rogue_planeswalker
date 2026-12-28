@@ -1,0 +1,8 @@
+format=standard
+description=Tyvar gathers Elves that make each other stronger.
+theme=Elves, Tribal, Go wide
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_mossgrown_sigil
+unlock=CharactersWon$ 25

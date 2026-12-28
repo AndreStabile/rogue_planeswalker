@@ -1,0 +1,8 @@
+format=standard
+description=Sorin drains the opponent's life with Vampires.
+theme=Vampires, Lifelink, Aggro
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_sunlit_aegis
+unlock=CharactersWon$ 42

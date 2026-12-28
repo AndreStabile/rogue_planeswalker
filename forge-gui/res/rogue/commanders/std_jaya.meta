@@ -1,0 +1,8 @@
+format=standard
+description=Jaya burns everything: creatures first, then the opponent.
+theme=Burn, Spells, Rummage
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_kindlers_flint
+unlock=CharactersWon$ 35

@@ -1,0 +1,8 @@
+format=standard
+description=Kaito slips past blockers with evasive creatures and ninjas that punish every hit.
+theme=Ninjas, Evasion, Tempo
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_mindwell_charm
+unlock=CharactersWon$ 2

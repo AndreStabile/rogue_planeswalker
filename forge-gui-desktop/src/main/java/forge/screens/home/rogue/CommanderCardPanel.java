@@ -10,15 +10,24 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
  * Panel for displaying a commander card in the start view. Shows the commander card and allows
- * single selection. For locked commanders, shows a card back with a lock indicator.
+ * single selection. For locked commanders, shows a card back with a lock indicator; a locked
+ * Rogue Planeswalker character shows its own picture, darkened (28/12/2026).
  */
 public class CommanderCardPanel extends SkinnedPanel {
+  private static final ExecutorService ART = Executors.newSingleThreadExecutor(task -> {
+    Thread thread = new Thread(task, "rogue-character-art");
+    thread.setDaemon(true);
+    return thread;
+  });
+
   private final transient RogueDeck commander;
   private final PaperCard commanderCard;
   private final CardPicturePanel cardPicture;
@@ -27,6 +36,7 @@ public class CommanderCardPanel extends SkinnedPanel {
   private boolean hovered;      // For hover effect
   private boolean dimmed;
   private final boolean locked;
+  private boolean artShown;
   private transient Consumer<CommanderCardPanel> selectionCallback;
 
   public CommanderCardPanel(RogueDeck commander, VSubmenuRogueStart view) {
@@ -46,9 +56,9 @@ public class CommanderCardPanel extends SkinnedPanel {
       cardPicture.setCard(CardView.getCardForUi(commanderCard).getCurrentState(), false);
     } else {
       cardPicture.setItem(commanderCard);
-      if (commander.isStandard()) { // a Rogue Planeswalker character
-        showArtCard();
-      }
+    }
+    if (commander.isStandard()) { // a Rogue Planeswalker character
+      showArtCard();
     }
     cardPicture.setOpaque(false);
     add(cardPicture);
@@ -99,29 +109,46 @@ public class CommanderCardPanel extends SkinnedPanel {
     if (art == null) {
       return;
     }
-    if (RogueArtCards.isCached(art.entry)) {
-      setArtCard(art);
-      return;
-    }
-    Thread fetcher = new Thread(() -> {
-      if (RogueArtCards.fetch(art.entry)) {
-        SwingUtilities.invokeLater(() -> setArtCard(art));
+    // One at a time and off the screen's thread: there are 53 pictures, and those free to play come first
+    ART.execute(() -> {
+      if (!RogueArtCards.isCached(art.entry) && !RogueArtCards.fetch(art.entry)) {
+        return;
       }
-    }, "rogue-character-art");
-    fetcher.setDaemon(true);
-    fetcher.start();
+      try {
+        BufferedImage image = ImageIO.read(RogueArtCards.fileOf(art.entry));
+        if (image != null) {
+          BufferedImage portrait = RogueArtCards.portrait(image, art.entry.turn, art.focus);
+          BufferedImage shown = locked ? darkened(portrait) : portrait;
+          SwingUtilities.invokeLater(() -> {
+            artShown = true;
+            cardPicture.setItem(shown);
+            repaint();
+          });
+        }
+      } catch (IOException e) {
+        // a damaged file: the card itself stays
+      }
+    });
   }
 
-  private void setArtCard(RogueArtCards.CharacterArt art) {
-    try {
-      BufferedImage image = ImageIO.read(RogueArtCards.fileOf(art.entry));
-      if (image != null) {
-        cardPicture.setItem(RogueArtCards.portrait(image, art.entry.turn, art.focus));
-        repaint();
+  /** The picture of a character still locked: almost gray, and half as bright. */
+  static BufferedImage darkened(BufferedImage image) {
+    BufferedImage out = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+    for (int y = 0; y < image.getHeight(); y++) {
+      for (int x = 0; x < image.getWidth(); x++) {
+        int p = image.getRGB(x, y);
+        int r = p >> 16 & 255;
+        int g = p >> 8 & 255;
+        int b = p & 255;
+        int gray = (r * 54 + g * 183 + b * 19) / 256;
+        out.setRGB(x, y, p & 0xff000000 | dark(r, gray) << 16 | dark(g, gray) << 8 | dark(b, gray));
       }
-    } catch (IOException e) {
-      // a damaged file: the card itself stays
     }
+    return out;
+  }
+
+  private static int dark(int channel, int gray) {
+    return (gray * 85 + channel * 15) * 55 / 10000;
   }
 
   public void setSelectionCallback(Consumer<CommanderCardPanel> callback) {
@@ -162,7 +189,7 @@ public class CommanderCardPanel extends SkinnedPanel {
   }
 
   public void refreshHiddenCardImage() {
-    if (locked) {
+    if (locked && !artShown) {
       cardPicture.onImageFetched();
     }
   }

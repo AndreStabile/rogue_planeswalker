@@ -1,0 +1,8 @@
+format=standard
+description=Kaya keeps coming with Spirits that fly and return from the graveyard.
+theme=Spirits, Recursion, Flying
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_gravecallers_tithe
+unlock=CharactersWon$ 5

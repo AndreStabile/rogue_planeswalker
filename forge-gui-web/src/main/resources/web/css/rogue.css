@@ -45,17 +45,25 @@
   border: 2px solid var(--gold-old); background: radial-gradient(circle at 35% 30%, #3b2d17, #120d07);
 }
 
-/* The character choice */
-.rogue-characters { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 22px; margin: 20px 0 40px; }
-.rogue-roster { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; }
+/* The character choice as cards: every character has one of the same size (André, 28/12/2026). A locked one is only darker */
+.rogue-characters { justify-self: center; width: min(100% - 40px, 1240px); display: grid; gap: 14px; margin: 0 0 40px; }
+.rogue-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
 .rogue-walker {
-  width: 170px; aspect-ratio: 63 / 88; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid #3a2c18;
+  position: relative; aspect-ratio: 5 / 7; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid #3a2c18;
   background: #1a140e; transition: transform .15s ease, border-color .15s ease;
 }
 .rogue-walker img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rogue-walker.locked img { filter: grayscale(.85) brightness(.55); }
+.rogue-walker.locked:hover img, .rogue-walker.locked.picked img { filter: none; }
+.rogue-walker span { position: absolute; inset: auto 0 0; padding: 14px 4px 5px; background: linear-gradient(transparent, #0a080af2 60%); color: #eadfc6; font-size: 13px; font-weight: 700; line-height: 1.1; }
+.rogue-walker.random { display: grid; place-items: center; }
+.rogue-walker.random b { font: 700 64px var(--rogue-title); color: #f6d98f; }
 .rogue-walker:hover { transform: translateY(-4px); }
-.rogue-walker.picked { border-color: var(--cobalt); box-shadow: 0 0 22px #3d6bffaa; transform: translateY(-6px) scale(1.04); }
-.rogue-walker-info { scroll-margin: 90px 0 20px; justify-self: center; max-width: 720px; text-align: center; display: grid; gap: 10px; color: #d8cbb0; }
+.rogue-walker.picked { border-color: var(--cobalt); box-shadow: 0 0 22px #3d6bffaa; transform: translateY(-4px) scale(1.04); }
+/* Over the cards in one column, and in sight while they scroll. Its height does not follow the text, so the cards stay in place */
+.rogue-walker-info { position: sticky; top: 8px; z-index: 5; scroll-margin: 110px 0 20px; min-height: 216px; align-content: center; justify-items: center; text-align: center; display: grid; gap: 8px; padding: 14px 20px; color: #d8cbb0; border: 1px solid #5a4a30; border-radius: 12px; background: #120e0c; }
+html[data-form="portrait"] .rogue-walker-info { position: static; min-height: 256px; }
+html[data-form="portrait"] .rogue-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rogue-walker-info h2 { font: 700 26px var(--rogue-title); color: #f6d98f; margin: 0; }
 .rogue-walker-info p { white-space: pre-line; margin: 0; }
 .rogue-walker-info .rogue-cta { justify-self: center; margin-top: 6px; }
@@ -180,31 +188,23 @@
 }
 .rogue-credit { margin: 0; font-size: 11.5px; color: #a89878; }
 .rogue-credit.on-banner { position: absolute; right: 14px; bottom: 10px; color: #d8cbb0cc; text-shadow: 0 1px 3px #000; }
-.rogue-walker img { object-fit: cover; }
 
 /* The two views of the character choice that André compares (27/12/2026), and the button that swaps them */
 .rogue-choice { display: grid; align-content: start; min-width: 0; }
-.rogue-views { justify-self: center; display: inline-flex; margin-top: 14px; border: 1px solid #5a4a30; border-radius: 999px; overflow: hidden; background: #0d0b0acc; z-index: 2; }
+.rogue-views { display: inline-flex; border: 1px solid #5a4a30; border-radius: 999px; overflow: hidden; background: #0d0b0acc; z-index: 2; }
 .rogue-views button { padding: 7px 18px; border: 0; border-radius: 0; background: none; color: #cbbd9e; font-size: 13px; font-weight: 700; }
 .rogue-views button.on { background: #705532; color: #fff2da; }
 
-/* The card view's places without a deck */
-.rogue-others-title { justify-self: center; display: flex; align-items: center; gap: 12px; margin: 10px 0 -8px; font: 700 21px var(--rogue-title); color: #f6d98f; }
-.rogue-others-title span { padding: 2px 10px; border: 1px solid #6b5836; border-radius: 999px; color: #cbbd9e; font-size: 14px; }
-.rogue-others { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
-.rogue-others .rogue-walker { width: auto; height: auto; aspect-ratio: 5 / 7; position: relative; }
-.rogue-others .rogue-walker img { filter: grayscale(.85) brightness(.55); }
-.rogue-others .rogue-walker:hover img, .rogue-others .rogue-walker.picked img { filter: none; }
-.rogue-others .rogue-walker span { position: absolute; inset: auto 0 0; padding: 14px 4px 5px; background: linear-gradient(transparent, #0a080af2 60%); color: #eadfc6; font-size: 13px; font-weight: 700; line-height: 1.1; }
-
-/* On a wide page the swap sits beside the title, so the select screen gets the height */
-html:not([data-form="portrait"]) .rogue-views { margin-top: -46px; }
+/* It stands in the middle of the top bar (André, 28/12/2026). On a phone it is the bar's second row */
+html:not([data-form="portrait"]) .rogue-views { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+html[data-form="portrait"] .rogue-views { display: flex; margin: 0 12px 8px; }
+html[data-form="portrait"] .rogue-views button { flex: 1; }
 
 /* The fighting-game view: the picked character on one slanted side, its sheet on the other, the roster along the bottom */
 .fight {
   --aura: #2fb7a8; --slant: 9%;
   position: relative; isolation: isolate; overflow: hidden; margin-top: 14px; min-height: 560px; height: calc(100dvh - 190px);
-  display: grid; grid-template: "hero sheet" minmax(0, 1fr) "roster roster" auto "others others" auto "foot foot" auto / minmax(0, 47fr) minmax(0, 53fr);
+  display: grid; grid-template: "hero sheet" minmax(0, 1fr) "roster roster" auto "foot foot" auto / minmax(0, 47fr) minmax(0, 53fr);
   border-block: 2px solid var(--gold-old); background: #0b090b;
 }
 [data-aura="W"] { --aura: #e9c565; }
@@ -250,30 +250,24 @@ html:not([data-form="portrait"]) .rogue-views { margin-top: -46px; }
 .fight-relic div span { font-size: 14px; }
 .fight-go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .fight-go .rogue-cta { font-size: 18px; padding: 12px 34px; }
-.fight-roster { grid-area: roster; z-index: 1; display: flex; justify-content: center; gap: 4px; padding: 26px 40px 12px; background: linear-gradient(transparent, #080608 40%); }
-.fight-tile { position: relative; flex: 0 1 136px; min-width: 0; height: 104px; padding: 0; border: 0; border-radius: 0; background: none; color: #eadfc6; overflow: visible; }
+/* Every character has a place of the same size (André, 28/12/2026). A locked one is only darker */
+.fight-roster { grid-area: roster; z-index: 1; display: grid; grid-template-columns: repeat(18, minmax(0, 84px)); justify-content: center; gap: 5px 4px; padding: 26px 40px 12px; background: linear-gradient(transparent, #080608 30%); }
+.fight-tile { position: relative; min-width: 0; height: 58px; padding: 0; border: 0; border-radius: 0; background: none; color: #eadfc6; overflow: visible; }
 .fight-face { position: absolute; inset: 0; overflow: hidden; transform: skewX(-12deg); border: 2px solid #6b5836; background: #17110c; transition: transform .12s ease-out, border-color .12s; }
 .fight-face img { position: absolute; left: -14%; top: 0; width: 128%; height: 100%; object-fit: cover; object-position: var(--face, 50% 20%); transform: skewX(12deg) scale(var(--near, 1.25)); transform-origin: var(--face, 50% 20%); filter: saturate(.7) brightness(.62); }
-.fight-tile.random .fight-face { display: grid; place-items: center; font: 700 52px var(--rogue-title); color: #f6d98f; }
-.fight-tag { position: absolute; left: 0; right: 10px; bottom: 6px; text-align: center; font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.fight-tile.random .fight-face { display: grid; place-items: center; font: 700 36px var(--rogue-title); color: #f6d98f; }
+.fight-tile.locked .fight-face { border-color: #453a27; }
+.fight-tile.locked .fight-face img { filter: grayscale(.85) brightness(.5); }
 .fight-tile:hover:not(:disabled) .fight-face { border-color: #f6d98f; }
-.fight-tile:hover:not(:disabled) img, .fight-tile.picked img { filter: none; }
+.fight-tile:hover:not(:disabled) .fight-face img, .fight-tile.picked .fight-face img { filter: none; }
 .fight-tile.picked { z-index: 1; }
-.fight-tile.picked .fight-face { border: 3px solid #fff4da; box-shadow: 0 0 0 3px var(--aura), 0 0 26px var(--aura); transform: skewX(-12deg) translateY(-8px) scale(1.06); }
-.fight-tile.picked::before { content: ""; position: absolute; left: 50%; top: -26px; border: 9px solid transparent; border-top-color: #fff4da; animation: fight-cursor .7s ease-in-out infinite alternate; }
+.fight-tile.picked .fight-face { border: 3px solid #fff4da; box-shadow: 0 0 0 3px var(--aura), 0 0 26px var(--aura); transform: skewX(-12deg) scale(1.12); }
+.fight-tile.picked::before { content: ""; position: absolute; left: calc(50% - 9px); top: -22px; border: 9px solid transparent; border-top-color: #fff4da; animation: fight-cursor .7s ease-in-out infinite alternate; }
 .fight-tile:focus-visible { outline: none; }
 .fight-tile:focus-visible .fight-face { outline: 2px solid #fff; outline-offset: 5px; }
 .fight-foot { grid-area: foot; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding: 6px 26px 8px; background: #080608; color: #cbbd9e; font-size: 12.5px; }
 .fight-foot .rogue-credit { margin: 0; }
 
-/* The recurring planeswalkers without a deck: small dark places under the roster. A picked one fills the stage, but cannot start */
-.fight-others { grid-area: others; z-index: 1; display: grid; grid-template-columns: repeat(24, minmax(0, 54px)); justify-content: center; gap: 3px; padding: 8px 40px 4px; background: #080608; }
-.fight-others .fight-tile { height: 44px; --near: 1.6; }
-.fight-others .fight-face { border-width: 1px; border-color: #453a27; }
-.fight-others .fight-face img { filter: grayscale(.8) brightness(.64); }
-.fight-others .fight-tile.picked img { filter: none; }
-.fight-others .fight-tile.picked .fight-face { border-width: 2px; box-shadow: 0 0 0 2px var(--aura), 0 0 16px var(--aura); transform: skewX(-12deg) scale(1.14); }
-.fight-others .fight-tile.picked::before { display: none; }
 .no-deck .fight-hero img { scale: 1.08; filter: grayscale(.6) brightness(.72); }
 .fight-name.long strong { font-size: clamp(42px, 5.4vw, 84px); }
 .fight-soon { justify-self: start; padding: 4px 18px; background: var(--aura); color: #0d0a0c; font: 700 34px/1.2 var(--rogue-title); transform: skewX(-12deg); }
@@ -305,18 +299,17 @@ html:not([data-form="portrait"]) .rogue-views { margin-top: -46px; }
   html:not([data-form="portrait"]) .fight-go .rogue-cta { font-size: 16px; padding: 7px 26px; }
   html:not([data-form="portrait"]) .fight-name { padding-bottom: 6px; }
   html:not([data-form="portrait"]) .fight-name strong { font-size: clamp(44px, 6vw, 84px); }
-  html:not([data-form="portrait"]) .fight-roster { padding: 18px 40px 8px; }
-  html:not([data-form="portrait"]) .fight-roster .fight-tile { flex-basis: 108px; height: 66px; }
-  html:not([data-form="portrait"]) .fight-roster .fight-tag { bottom: 2px; font-size: 12.5px; }
-  html:not([data-form="portrait"]) .fight-tile.random .fight-tag { display: none; }
-  html:not([data-form="portrait"]) .fight-tile.random .fight-face { font-size: 38px; }
-  html:not([data-form="portrait"]) .fight-others { gap: 2px; padding-top: 6px; }
-  html:not([data-form="portrait"]) .fight-others .fight-tile { height: 32px; }
+  html:not([data-form="portrait"]) .fight-roster { padding: 20px 40px 6px; gap: 4px 3px; }
+  html:not([data-form="portrait"]) .fight-tile { height: 40px; }
+  html:not([data-form="portrait"]) .fight-tile.random .fight-face { font-size: 28px; }
   html:not([data-form="portrait"]) .fight-foot { padding-block: 2px 4px; }
 }
 
+/* The sheet stands 10% of the page further to the right (André, 28/12/2026) */
+html:not([data-form="portrait"]) .fight-sheet { margin-left: 10vw; }
+
 /* A phone held upright: the character on top, the sheet under it, and the roster always at hand at the bottom */
-html[data-form="portrait"] .fight { height: auto; min-height: calc(100dvh - 118px); overflow: clip; grid-template: "hero" 36dvh "sheet" 1fr "foot" auto "roster" auto "others" auto / minmax(0, 1fr); border-bottom: 0; }
+html[data-form="portrait"] .fight { height: auto; min-height: calc(100dvh - 118px); overflow: clip; grid-template: "hero" 36dvh "sheet" 1fr "foot" auto "roster" auto / minmax(0, 1fr); border-bottom: 0; }
 html[data-form="portrait"] .fight::before { background: linear-gradient(transparent 20%, #0a080ae0 48%); }
 html[data-form="portrait"] .fight-hero { clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
 html[data-form="portrait"] .fight-name { padding: 0 0 30px 18px; }
@@ -324,14 +317,15 @@ html[data-form="portrait"] .fight-name strong { font-size: 68px; }
 html[data-form="portrait"] .fight-name span { font-size: 15px; }
 html[data-form="portrait"] .fight-sheet { align-self: start; max-width: none; padding: 8px 18px 14px; gap: 12px; }
 html[data-form="portrait"] .fight-pitch { font-size: 17px; }
-html[data-form="portrait"] .fight-go { position: sticky; bottom: 146px; z-index: 2; justify-content: center; margin: 0 -18px; padding: 14px 18px 20px; background: linear-gradient(transparent, #080608 34%); }
-html[data-form="portrait"] .fight-roster { position: sticky; bottom: 60px; z-index: 3; gap: 2px; padding: 16px 14px 6px; background: #080608; }
-/* The places without a deck are one row that scrolls sideways, so the picked one stays in sight */
-html[data-form="portrait"] .fight-others { position: sticky; bottom: 0; z-index: 3; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 52px; justify-content: start; overflow-x: auto; padding: 6px 14px 8px; scrollbar-width: none; }
-html[data-form="portrait"] .fight-roster .fight-tile { height: 74px; }
-html[data-form="portrait"] .fight-others .fight-tile { height: 46px; }
+html[data-form="portrait"] .fight-go { position: sticky; bottom: 148px; z-index: 2; justify-content: center; margin: 0 -18px; padding: 14px 18px 20px; background: linear-gradient(transparent, #080608 34%); }
+/* Two rows that scroll sideways */
+html[data-form="portrait"] .fight-roster { position: sticky; bottom: 0; z-index: 3; grid-template: repeat(2, 62px) / none; grid-auto-flow: column; grid-auto-columns: 62px; justify-content: start; gap: 6px 4px; overflow-x: auto; padding: 12px 16px 10px; background: #080608; scrollbar-width: none; }
+html[data-form="portrait"] .fight-tile { height: 62px; }
+/* The draw is the last place, and stays at the right end while the others scroll under it */
+html[data-form="portrait"] .fight-tile.random { grid-row: 1 / -1; height: auto; position: sticky; right: 0; z-index: 2; background: #080608; box-shadow: 8px 0 0 8px #080608; }
+html[data-form="portrait"] .fight-tile.picked::before { display: none; }
 html[data-form="portrait"] .fight-name.long strong { font-size: 46px; }
-html[data-form="portrait"] .fight-tag, html[data-form="portrait"] .fight-keys { display: none; }
+html[data-form="portrait"] .fight-keys { display: none; }
 html[data-form="portrait"] .fight-foot { justify-content: center; text-align: center; }
 
 /* The run's deck editor (24/12/2026) */

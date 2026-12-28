@@ -1,0 +1,8 @@
+format=standard
+description=Karn gathers artifact creatures that bring cards and lands.
+theme=Artifacts, Value, Colorless
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_tinkers_gear
+unlock=CharactersWon$ 15

@@ -221,14 +221,7 @@ public enum CSubmenuRogueStart implements ICDoc {
     // Clear existing commander panels
     view.getCommanderCarouselPanel().clear();
 
-    List<RogueDeck> roster = new java.util.ArrayList<>(RogueStart.roster(experimental));
-    // Rogue Planeswalker (André, 26/12/2026): a sixth choice, "make my own path", after the five planeswalkers
-    if (!roster.isEmpty() && roster.stream().allMatch(RogueDeck::isStandard)) {
-      RogueDeck ownPath = forge.gamemodes.rogue.RogueOwnPath.placeholder();
-      if (ownPath != null) {
-        roster.add(ownPath);
-      }
-    }
+    List<RogueDeck> roster = RogueStart.withOwnPath(new java.util.ArrayList<>(RogueStart.roster(experimental)));
     for (RogueDeck deck : roster) {
       CommanderCardPanel cardPanel = new CommanderCardPanel(deck, view);
       cardPanel.setSelectionCallback(this::onCommanderSelected);
@@ -430,7 +423,8 @@ public enum CSubmenuRogueStart implements ICDoc {
 
     if (panel.isLocked()) {
       // Show unlock condition for locked commanders
-      view.setCommanderHeading("???", null);
+      view.setCommanderHeading(deck.isStandard()
+          ? forge.gamemodes.rogue.RogueStandard.displayName(deck.getCommanderCardName()) : "???", null);
       view.getLblDescriptionLabel().setText(Localizer.getInstance().getMessage("lblRogueUnlockLabel"));
       view.getLblDescriptionLock().setVisible(true);
       String unlockDesc = deck.getUnlockDescription();

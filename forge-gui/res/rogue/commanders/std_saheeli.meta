@@ -1,0 +1,8 @@
+format=standard
+description=Saheeli builds robots and artifact tokens with every spell she casts.
+theme=Artifacts, Tokens, Flying
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_ghirapur_merchant_urn
+unlock=CharactersWon$ 21

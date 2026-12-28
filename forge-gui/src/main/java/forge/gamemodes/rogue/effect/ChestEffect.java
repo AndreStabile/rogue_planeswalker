@@ -826,7 +826,7 @@ public enum ChestEffect implements RogueEffect {
         }
     },
     STD_RELIC_UGINS_SCALE("std_relic_ugins_scale", "Ugin's Scale",
-        "Vigor you lose after each victory is reduced by 1.", EffectType.PERMANENT, null),
+        "Vigor you lose is always reduced by 1.", EffectType.PERMANENT, null),
     STD_RELIC_GHIRAPUR_MERCHANT_URN("std_relic_ghirapur_merchant_urn", "Ghirapur Merchant Urn",
         "Earn 10 additional coins after each victory.", EffectType.PERMANENT, null) {
         @Override

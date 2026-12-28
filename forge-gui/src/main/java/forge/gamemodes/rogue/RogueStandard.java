@@ -367,7 +367,7 @@ public final class RogueStandard {
         Map.entry("std_relic_banner_of_kytheons_irregulars", 90), Map.entry("std_relic_echo_of_nyx", 100),
         Map.entry("std_relic_mardu_war_drum", 70), Map.entry("std_relic_boros_battle_standard", 95),
         Map.entry("std_relic_teachings_of_keral_keep", 135), Map.entry("std_relic_garruks_hunting_horn", 60),
-        Map.entry("std_relic_akroan_medal_of_valor", 65), Map.entry("std_relic_benalish_war_banner", 70),
+        Map.entry("std_relic_akroan_medal_of_valor", 95), Map.entry("std_relic_benalish_war_banner", 70),
         Map.entry("std_relic_shattered_hedron", 90), Map.entry("std_relic_serras_aegis", 70),
         Map.entry("std_relic_kor_hedge_charm", 110), Map.entry("std_relic_watch_of_the_thraben_gate", 60),
         Map.entry("std_relic_dragonlords_ward", 90), Map.entry("std_relic_ikorian_behemoth_hide", 90),
@@ -377,13 +377,20 @@ public final class RogueStandard {
         Map.entry("std_relic_biblioplex_quill", 105), Map.entry("std_relic_orzhov_debt_ledger", 70),
         Map.entry("std_relic_ankh_of_amonkhet", 90), Map.entry("std_relic_arclight_feather", 95),
         Map.entry("std_relic_sultai_jade_pendant", 90), Map.entry("std_relic_gaeas_lifeseed", 70),
-        Map.entry("std_relic_rakdos_escape_clause", 60), Map.entry("std_relic_ugins_scale", 130),
+        Map.entry("std_relic_rakdos_escape_clause", 60), Map.entry("std_relic_ugins_scale", 200),
         Map.entry("std_relic_ghirapur_merchant_urn", 60), Map.entry("std_relic_obscura_rebate_ticket", 60),
         Map.entry("std_relic_ravnican_curio_stamp", 90), Map.entry("std_relic_azorius_efficiency_writ", 60),
         Map.entry("std_relic_capenna_family_coin", 90), Map.entry("std_relic_thunder_junction_bounty_map", 65),
         Map.entry("std_relic_quandrix_reduction_primer", 95), Map.entry("std_relic_omenpath_travelers_pass", 60));
 
+    /** NeoForge relics whose price is not the one of their rarity (André, 28/12/2026). */
+    private static final Map<String, Integer> NEO_PRICES = Map.of("std_relic_neo_pathfinders_map", 150);
+
     public static int relicPrice(String relicId) {
+        Integer own = NEO_PRICES.get(relicId);
+        if (own != null) {
+            return own;
+        }
         RogueNeoRelics.Entry neo = RogueNeoRelics.entry(relicId);
         if (neo != null) {
             return RogueNeoRelics.price(neo.rarity());
@@ -728,6 +735,11 @@ public final class RogueStandard {
                 }
             }
         }
+        RogueDeck freed = won ? justFreed(run) : null;
+        if (freed != null) {
+            lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_STAKES, message("lblRogueStdRunEndFreed", RogueFaces.shortName(freed.getCommanderCardName())),
+                freed.getThemeDescription()));
+        }
         boolean tower = run.getPath() != null && run.getPath().isTower();
         lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SHIELD,
             tower ? message("lblRogueStdRunEndBattlesTower", battles) : message("lblRogueStdRunEndBattles", battles, BATTLES),
@@ -760,6 +772,18 @@ public final class RogueStandard {
             ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
             : String.format("%d:%02d", seconds / 60, seconds % 60))));
         return lines;
+    }
+
+    /** The planeswalker this won run has just freed: only the first win of each character frees one. */
+    static RogueDeck justFreed(RogueRun run) {
+        RogueMetaProgress progress = RogueMetaProgress.getInstance();
+        if (run.isCustomRun() || progress.isDevUnlockAllCommanders()
+                || progress.getRunsWonWithCommander(run.getStartingCommanderName()) != 1) {
+            return null;
+        }
+        int won = progress.getDistinctCharactersWon();
+        return RogueConfig.loadRogueDecks().stream().filter(deck -> deck.isStandard() && won > 0 && deck.getUnlockOrder() == won)
+            .findFirst().orElse(null);
     }
 
     /** The run's character as the map header names it: the planeswalker card's translated name. */

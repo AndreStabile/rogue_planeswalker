@@ -8,7 +8,7 @@ import { Pips, SymbolText } from '../symbols';
 import type { RogueCharacter, RogueLocked } from '../protocol';
 import { t } from '../text';
 
-/** One place on the roster: a character a run can start with, or a planeswalker that has no deck yet, which has no character. */
+/** One place on the roster: a character a run can start with, or a planeswalker still to be freed, which has no character. */
 export interface Slot {
   who: string;
   name: string;
@@ -17,22 +17,24 @@ export interface Slot {
   /** The light behind it takes its first color. The own path has none, and gets the lantern's teal. */
   aura: string;
   colors: string;
-  /** Where the picture's subject stands, in percent from its left edge. Only the places without a deck give it. */
+  /** Where the picture's subject stands, in percent from its left edge. The five first characters have theirs in the style sheet. */
   focus?: number;
   /** The card shown while the mouse rests on it. */
   zoom?: string;
   character?: RogueCharacter;
+  /** What frees a planeswalker that is still locked. */
+  unlock?: string;
 }
 
-/** The characters first, then the places without a deck. A pick is an index into this list. */
+/** The characters first, then the planeswalkers still locked. A pick is an index into this list. */
 export function slotsOf(characters: RogueCharacter[], locked: RogueLocked[]): Slot[] {
   return [
     ...characters.map((c): Slot => ({
       who: c.fighter.who, name: c.name, art: c.art ?? (c.cardKey ? imageUrl(c.cardKey) : ''), credit: c.artCredit, aura: c.fighter.colors[0] ?? 'own',
-      colors: c.fighter.colors, zoom: c.ownPath ? undefined : c.cardKey || undefined, character: c,
+      colors: c.fighter.colors, focus: c.focus, zoom: c.ownPath ? undefined : c.cardKey || undefined, character: c,
     })),
     ...locked.map((l): Slot => ({
-      who: l.who, name: l.name, art: l.art, credit: l.artCredit, aura: l.colors[0] ?? 'own', colors: l.colors, focus: l.focus, zoom: l.cardKey,
+      who: l.who, name: l.name, art: l.art ?? imageUrl(l.cardKey), credit: l.artCredit, aura: l.colors[0] ?? 'own', colors: l.colors, focus: l.focus, zoom: l.cardKey, unlock: l.unlock,
     })),
   ];
 }
@@ -40,32 +42,43 @@ export function slotsOf(characters: RogueCharacter[], locked: RogueLocked[]): Sl
 const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const focusOf = (s: Slot) => (s.focus === undefined ? undefined : { '--face': `${s.focus}% 18%` });
 
-export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; picked: number; pick: (index: number) => void; confirm: () => void }) {
-  const stage = useRef<HTMLDivElement>(null);
+/** Draws a character by lot: the cursor runs over the planeswalkers and stops on one of them. The own path is not drawn, because it asks for a theme. */
+export function useDraw(slots: Slot[], pick: (index: number) => void): { drawing: boolean; random: () => void } {
   const timer = useRef(0);
   const [drawing, setDrawing] = useState(false);
-  const chosen = slots[picked];
-  const tiles = () => [...(stage.current?.querySelectorAll<HTMLButtonElement>('[data-slot]') ?? [])];
-  const focus = (index: number) => tiles().find(x => x.dataset.slot === String(index))?.focus({ preventScroll: true });
-  // The keyboard works from the start, as on an arcade cabinet
-  useEffect(() => { if (!drawing) focus(picked); }, [drawing]);
   useEffect(() => () => clearTimeout(timer.current), []);
-
-  /** The cursor runs over the planeswalkers and stops on one of them. The own path is not drawn, because it asks for a theme. */
   const random = () => {
     const pool = slots.flatMap((s, i) => (s.character && !s.character.ownPath ? [i] : []));
     if (drawing || !pool.length) return;
-    const last = pool[Math.floor(Math.random() * pool.length)];
-    if (calm()) { pick(last); focus(last); return; }
+    const last = Math.floor(Math.random() * pool.length);
+    if (calm()) { pick(pool[last]); return; }
     setDrawing(true);
-    let left = pool.length * 2 + pool.indexOf(last);
+    // As long with 52 planeswalkers as with the first five: about a second and a half
+    let left = Math.min(pool.length * 2, 14) + last % 5;
     const step = () => {
-      pick(pool[(pool.indexOf(last) + pool.length * 3 - left) % pool.length]);
+      pick(pool[(last + pool.length * 3 - left) % pool.length]);
       if (left-- > 0) timer.current = window.setTimeout(step, left < 4 ? 170 : 70);
       else setDrawing(false);
     };
     step();
   };
+  return { drawing, random };
+}
+
+export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; picked: number; pick: (index: number) => void; confirm: () => void }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const { drawing, random } = useDraw(slots, pick);
+  const chosen = slots[picked];
+  const tiles = () => [...(stage.current?.querySelectorAll<HTMLButtonElement>('[data-slot]') ?? [])];
+  const focus = (index: number) => tiles().find(x => x.dataset.slot === String(index))?.focus({ preventScroll: true });
+  // The keyboard works from the start, as on an arcade cabinet
+  useEffect(() => { if (!drawing) focus(picked); }, [drawing]);
+  // On a phone the roster scrolls sideways, and the picked one stays in sight
+  useEffect(() => {
+    const roster = stage.current?.querySelector<HTMLElement>('.fight-roster');
+    const at = roster?.querySelector<HTMLElement>(`[data-slot="${picked}"]`);
+    if (roster && at && roster.scrollWidth > roster.clientWidth) roster.scrollTo({ left: at.offsetLeft - (roster.clientWidth - at.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
+  }, [picked]);
 
   const onKey = (e: KeyboardEvent) => {
     if (drawing || !e.key.startsWith('Arrow')) return;
@@ -86,10 +99,9 @@ export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; pick
   };
   const tile = (s: Slot, i: number) => (
     <button key={i} data-slot={i} class={`fight-tile${s.character ? '' : ' locked'}${i === picked ? ' picked' : ''}`} data-who={s.who} data-aura={s.aura}
-      style={focusOf(s)} disabled={drawing} aria-pressed={i === picked} aria-label={s.character ? s.name : `${s.name}. ${t('lblWebRogueSoon')}`}
+      style={focusOf(s)} disabled={drawing} aria-pressed={i === picked} aria-label={s.character ? s.name : `${s.name}. ${t('lblWebRogueLocked')}`}
       onClick={() => pick(i)} onKeyDown={e => onTileKey(e, i)} data-image={s.zoom}>
       <span class="fight-face"><img src={s.art} alt="" loading="lazy" /></span>
-      {s.character && <span class="fight-tag">{s.who}</span>}
     </button>
   );
 
@@ -104,16 +116,12 @@ export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; pick
         <strong>{chosen.who}</strong>
         <span>{chosen.name}</span>
       </div>
-      {chosen.character ? <Sheet character={chosen.character} confirm={confirm} busy={drawing} /> : <NoDeck slot={chosen} />}
+      {chosen.character ? <Sheet character={chosen.character} confirm={confirm} busy={drawing} /> : <Locked slot={chosen} />}
       <div class="fight-roster">
-        {slots.map((s, i) => s.character && tile(s, i))}
-        <button class="fight-tile random" disabled={drawing} onClick={random} aria-label={t('lblWebRogueFightRandom')}>
+        {slots.map(tile)}
+        <button class="fight-tile random" disabled={drawing} onClick={random} aria-label={t('lblWebRogueFightRandom')} title={t('lblWebRogueFightRandom')}>
           <span class="fight-face" aria-hidden="true">?</span>
-          <span class="fight-tag">{t('lblWebRogueFightRandom')}</span>
         </button>
-      </div>
-      <div class="fight-others" role="group" aria-label={t('lblWebRogueSoonTitle')}>
-        {slots.map((s, i) => !s.character && tile(s, i))}
       </div>
       <div class="fight-foot">
         <span class="fight-keys">{t('lblWebRogueFightKeys')}</span>
@@ -142,13 +150,13 @@ function rowAway(tiles: HTMLElement[], from: number, down: 1 | -1): number {
   return best;
 }
 
-/** What the sheet says of a planeswalker that has no deck in the mode yet. */
-function NoDeck({ slot }: { slot: Slot }) {
+/** What the sheet says of a planeswalker still to be freed. */
+function Locked({ slot }: { slot: Slot }) {
   return (
     <div class="fight-sheet">
       {slot.colors && <div class="fight-tags"><span class="fight-pips"><Pips colors={slot.colors} /></span></div>}
-      <strong class="fight-soon">{t('lblWebRogueSoon')}</strong>
-      <p class="fight-pitch">{t('lblWebRogueSoonText', slot.who)}</p>
+      <strong class="fight-soon">{t('lblWebRogueLocked')}</strong>
+      <p class="fight-pitch">{slot.unlock}</p>
     </div>
   );
 }

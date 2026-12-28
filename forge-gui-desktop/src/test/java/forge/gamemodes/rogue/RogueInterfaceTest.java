@@ -49,9 +49,10 @@ public class RogueInterfaceTest extends AITest {
     }
 
     @Test
-    public void characterScreenOffersOnlyTheFivePlaneswalkers() {
+    public void characterScreenOffersOnlyThePlaneswalkersWithTheFirstFiveFree() {
         List<RogueDeck> roster = RogueStart.roster(false);
-        assertEquals(roster.size(), 5, roster.toString());
+        assertEquals(roster.size(), 52, roster.toString());
+        assertEquals(roster.stream().filter(RogueDeck::isUnlocked).count(), 5, roster.toString());
         for (RogueDeck deck : roster) {
             assertTrue(deck.isStandard(), deck.getName());
         }

@@ -76,7 +76,7 @@ public class RogueConfig {
             Suppliers.memoize(RogueConfig::loadCommanderUnlocks);
 
     /** What an unlock check needs from a commander deck. Unlike the deck, it never changes while the game runs. */
-    public record CommanderUnlock(String commanderName, boolean experimental, RogueUnlockCondition condition) {
+    public record CommanderUnlock(String commanderName, boolean experimental, boolean standard, RogueUnlockCondition condition) {
         public boolean isUnlocked() {
             return RogueUnlockCondition.isUnlocked(condition);
         }
@@ -90,7 +90,7 @@ public class RogueConfig {
     private static List<CommanderUnlock> loadCommanderUnlocks() {
         List<CommanderUnlock> unlocks = new ArrayList<>();
         for (RogueDeck deck : rogueDecks()) {
-            unlocks.add(new CommanderUnlock(deck.getCommanderCardName(), deck.isExperimental(), deck.getUnlockCondition()));
+            unlocks.add(new CommanderUnlock(deck.getCommanderCardName(), deck.isExperimental(), deck.isStandard(), deck.getUnlockCondition()));
         }
         return ImmutableList.copyOf(unlocks);
     }
@@ -269,6 +269,10 @@ public class RogueConfig {
         rogueDeck.setExperimental(Boolean.parseBoolean(meta.getProperty("experimental", "false")));
         rogueDeck.setStandard(RogueStandard.isFormat(meta.getProperty("format")));
         rogueDeck.setStartingRelic(meta.getProperty("startingRelic"));
+
+        if (rewardsDeck == null && rogueDeck.isStandard()) {
+            rogueDeck.useStandardRewards();
+        }
 
         // Set unlock condition
         String unlockString = meta.getProperty("unlock", null);

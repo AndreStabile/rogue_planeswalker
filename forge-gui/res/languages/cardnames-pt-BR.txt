@@ -25950,7 +25950,7 @@ Zurzoth, Chaos Rider|Zurzoth, Ginete do Caos|Criatura Lendária — Diabo|Toda v
 Éowyn, Fearless Knight|Éowyn, Cavaleira Destemida|Criatura Lendária — Humano Cavaleiro|Ímpeto\nQuando Éowyn, Cavaleira Destemida, entrar no campo de batalha, exile a criatura alvo entre as que um oponente controla com maior poder. As criaturas lendárias que você controla ganham proteção contra cada uma das cores daquela criatura até o final do turno.
 Éowyn, Lady of Rohan|Éowyn, Senhora de Rohan|Criatura Lendária — Humano Nobre|No início do combate no seu turno, a criatura alvo ganha iniciativa ou vigilância, à sua escolha, até o final do turno. Se aquela criatura estiver equipada, em vez disso, ela ganha iniciativa e vigilância até o final do turno.\nAs habilidades equipar que você ativa custam {1} a menos para serem ativadas.
 Éowyn, Shieldmaiden|Éowyn, Donzela do Escudo|Criatura Lendária — Humano Cavaleiro|Iniciativa\nNo início do combate no seu turno, se outro Humano tiver entrado no campo de batalha sob seu controle neste turno, crie duas fichas de criatura Humano Cavaleiro vermelha 2/2 com atropelar e ímpeto. Depois, se você controlar seis ou mais Humanos, compre um card.
-Rogue Relic - Akroan Medal of Valor|Relíquia - Medalha de Valor de Akros|Relíquia|No início do combate no seu terceiro turno, coloque dois marcadores +1/+1 em uma criatura alvo que você controla.
+Rogue Relic - Akroan Medal of Valor|Relíquia - Medalha de Valor de Akros|Relíquia|No início do combate a cada três turnos seus, coloque dois marcadores +1/+1 em uma criatura alvo que você controla.
 Rogue Relic - Ankh of Amonkhet|Relíquia - Ankh de Amonkhet|Relíquia|Ganhe 5 de Vigor agora. Seu Vigor máximo passa a ser 25.
 Rogue Relic - Archive of Lost Tolaria|Relíquia - Arquivo da Tolária Perdida|Relíquia|No início da sua manutenção, vidência 2.\nSeu tamanho máximo de mão é quatro.
 Rogue Relic - Arclight Feather|Relíquia - Pena do Arco-de-Luz|Relíquia|Depois de cada vitória, ganhe 2 de Vigor a mais.
@@ -25993,7 +25993,7 @@ Rogue Relic - Sultai Jade Pendant|Relíquia - Pingente de Jade Sultai|Relíquia|
 Rogue Relic - Teachings of Keral Keep|Relíquia - Ensinamentos de Keral Keep|Relíquia|Sempre que você conjurar uma mágica instantânea ou um feitiço, este Traço causa 1 ponto de dano a cada oponente.
 Rogue Relic - Thunder Junction Bounty Map|Relíquia - Mapa de Recompensas de Thunder Junction|Relíquia|O roubo de carta depois das vitórias mostra uma opção a mais.
 Rogue Relic - Treasury of the Obzedat|Relíquia - Tesouro do Obzedat|Relíquia|Você ganha 50% a mais de moedas.\nSeu Vigor máximo diminui em 5.
-Rogue Relic - Ugin's Scale|Relíquia - Escama de Ugin|Relíquia|O Vigor que você perde depois de cada vitória diminui em 1.
+Rogue Relic - Ugin's Scale|Relíquia - Escama de Ugin|Relíquia|O Vigor que você perde é sempre diminuído em 1.
 Rogue Relic - Vial of Shadowmoor Mist|Relíquia - Frasco de Névoa de Shadowmoor|Relíquia|Uma vez por partida, no início do combate no turno de um oponente, você pode prevenir todo o dano de combate que seria causado neste turno.
 Rogue Relic - Vow of the One Spark|Relíquia - Voto da Centelha Única|Relíquia|Seu deck não pode ter mais de uma cópia de cada carta que não seja terreno básico.\nO tamanho mínimo do seu deck diminui em 10.
 Rogue Relic - Watch of the Thraben Gate|Relíquia - Vigia do Portão de Thraben|Relíquia|No início da sua primeira manutenção, crie uma ficha de criatura Muralha branca 0/4 com defensor.
@@ -26037,11 +26037,11 @@ Rogue Relic - Aegis Eternal|Relíquia - Égide Eterna|Relíquia|As criaturas que
 Rogue Relic - Ascendant Geode|Relíquia - Geodo Ascendente|Relíquia|No início da sua fase principal pré-combate, adicione {C}{C}.
 Rogue Relic - Banner of Legions|Relíquia - Estandarte das Legiões|Relíquia|Toda vez que uma criatura que você controla entrar, coloque um marcador +1/+1 nela.
 Rogue Relic - Behemoth Bestiary|Relíquia - Bestiário do Colosso|Relíquia|Toda vez que uma criatura que você controla entrar, se ela tiver poder maior que o de cada outra criatura no campo de batalha, compre um card.
-Rogue Relic - Berserker's Mask|Relíquia - Máscara do Berserker|Relíquia|As criaturas que você controla recebem +2/+0 e têm ameaçar.
+Rogue Relic - Berserker's Mask|Relíquia - Máscara do Berserker|Relíquia|As criaturas que você controla têm ameaçar.
 Rogue Relic - Bloodsworn Blade|Relíquia - Lâmina do Pacto de Sangue|Relíquia|As criaturas que você controla recebem +3/+3. No início da sua manutenção, você perde 1 ponto de vida.
 Rogue Relic - Bone Rattle|Relíquia - Chocalho de Ossos|Relíquia|Toda vez que uma criatura que você controla morrer, cada oponente perde 1 ponto de vida. Esta habilidade só é desencadeada uma vez por turno.
 Rogue Relic - Bulwark Pauldron|Relíquia - Ombreira do Baluarte|Relíquia|Cada criatura que você controla pode bloquear uma criatura adicional.
-Rogue Relic - Canopy Mantle|Relíquia - Manto da Copa|Relíquia|As criaturas que você controla recebem +0/+2 e têm alcance.
+Rogue Relic - Canopy Mantle|Relíquia - Manto da Copa|Relíquia|As criaturas que você controla têm alcance.
 Rogue Relic - Chalice of Ages|Relíquia - Cálice das Eras|Relíquia|No início da sua etapa final, você ganha 4 pontos de vida.
 Rogue Relic - Chalice of Welcome|Relíquia - Cálice das Boas-Vindas|Relíquia|Toda vez que uma criatura que você controla entrar, você ganha 1 ponto de vida. Esta habilidade só é desencadeada uma vez por turno.
 Rogue Relic - Charnel Mound|Relíquia - Monte Ossuário|Relíquia|No início da sua etapa final, se houver sete ou mais cards no seu cemitério, crie uma ficha de criatura Zumbi preta 2/2.

@@ -52,7 +52,14 @@ public final class RogueFaces {
             return battleName(characterCard);
         }
         final java.util.Iterator<String> types = card.getRules().getType().getSubtypes().iterator();
-        return card.getRules().getType().isPlaneswalker() && types.hasNext() ? types.next() : characterCard;
+        if (card.getRules().getType().isPlaneswalker() && types.hasNext()) {
+            final String type = types.next();
+            // Some types leave out the first name ("Nixilis" for Ob Nixilis)
+            final int at = characterCard.indexOf(type);
+            return at > 0 && characterCard.lastIndexOf(',', at) < 0 ? characterCard.substring(0, at + type.length()) : type;
+        }
+        final int comma = characterCard.indexOf(',');
+        return comma > 0 ? characterCard.substring(0, comma) : characterCard;
     }
 
     /** The image key for the opponent: the card its deck is built around, in the printing the deck names. */

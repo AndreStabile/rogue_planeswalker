@@ -704,9 +704,9 @@ public final class ToBrowser {
     public record RogueHub(int runsPlayed, int runsWon, int battlesWon, int walkersWon, int walkers) {
     }
 
-    /** A planeswalker that a run can start with. cardKey names the planeswalker's card picture. */
+    /** A planeswalker that a run can start with. focus is as in RogueLocked. cardKey names the planeswalker's card picture. */
     public record RogueCharacter(int index, String name, String summary, String cardKey, @Nullable String art, @Nullable String artCredit,
-                                 boolean ownPath, RogueFighter fighter) {
+                                 @Nullable Integer focus, boolean ownPath, RogueFighter fighter) {
     }
 
     /** What the fighting-game view of the choice adds (27/12/2026): a short name, how its deck plays, that deck in numbers, the starting relic
@@ -715,8 +715,10 @@ public final class ToBrowser {
                                @Nullable String relic, @Nullable String relicText, @Nullable String relicKey, int runs, int wins) {
     }
 
-    /** A recurring planeswalker that has no deck in the mode yet (27/12/2026): the choice shows its place, but it cannot be picked. */
-    public record RogueLocked(String who, String name, String colors, String cardKey, String art, String artCredit, int focus) {
+    /** A planeswalker the player has still to free (28/12/2026): the choice shows its place and what frees it, but no run starts with it.
+     *  focus is where it stands in its picture, in percent from the left edge. */
+    public record RogueLocked(String who, String name, String colors, String cardKey, @Nullable String art, @Nullable String artCredit,
+                              @Nullable Integer focus, String unlock) {
     }
 
     /** The Art Card on the home banner: its picture, the quarter turns counterclockwise that lay its art flat, and its credit. */

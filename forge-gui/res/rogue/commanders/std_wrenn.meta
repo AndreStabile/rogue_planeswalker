@@ -1,0 +1,8 @@
+format=standard
+description=Wrenn piles up lands, on the battlefield and in the graveyard, and grows with them.
+theme=Lands, Graveyard, Ramp
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_rootsong_horn
+unlock=CharactersWon$ 47

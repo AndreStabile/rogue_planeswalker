@@ -1,6 +1,7 @@
 package forge.gamemodes.rogue;
 
 import forge.StaticData;
+import forge.card.ColorSet;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.item.PaperCard;
@@ -8,6 +9,7 @@ import forge.util.MyRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import org.apache.commons.lang3.StringUtils;
 
@@ -22,6 +24,7 @@ public class RogueDeck {
     private Deck startDeck;                 // 40-45 card starting deck (includes commander)
     private CardPool rewardPool;            // ~100 card pool for rewards during run
     private CardPool discardedRewardPool;   // Shown reward cards that can return on reshuffle
+    private boolean standardRewards;        // The reward pool is every Standard card of the deck's colors, gathered on first use
     private String description;             // Flavor text for UI
     private String themeDescription;        // Theme/archetype (e.g., "Instants/Sorceries matter")
     private String contributor;
@@ -46,6 +49,7 @@ public class RogueDeck {
         copy.commanderCardName = commanderCardName;
         copy.startDeck = startDeck == null ? null : new Deck(startDeck);
         copy.rewardPool.addAll(rewardPool);
+        copy.standardRewards = standardRewards;
         copy.discardedRewardPool.addAll(discardedRewardPool);
         copy.description = description;
         copy.themeDescription = themeDescription;
@@ -128,6 +132,40 @@ public class RogueDeck {
         if (discardedRewardPool == null) {
             discardedRewardPool = new CardPool();
         }
+        if (standardRewards) {
+            standardRewards = false;
+            ColorSet colors = getColors();
+            for (PaperCard card : RogueStandard.singlesPool()) {
+                if (card.getRules().getColorIdentity().hasNoColorsExcept(colors)
+                        && !card.getRules().getAiHints().getRemAIDecks() && !card.getName().equals(commanderCardName)) {
+                    rewardPool.add(card);
+                }
+            }
+        }
+    }
+
+    /**
+     * Offer every Standard card of the deck's colors as a reward, instead of a list of its own. The pool is gathered
+     * when a run first asks for it: most decks are only read to be shown on the character choice.
+     */
+    void useStandardRewards() {
+        standardRewards = true;
+    }
+
+    /** Its place in the order the Rogue Planeswalker characters are freed: 0 for those free from the start. */
+    public int getUnlockOrder() {
+        return rogueUnlockCondition == null ? 0 : rogueUnlockCondition.getCharactersWon();
+    }
+
+    /** The colors the starting deck's lands make. A hybrid card, which one color can pay, adds none of its own. */
+    public ColorSet getColors() {
+        int colors = 0;
+        for (Map.Entry<PaperCard, Integer> card : startDeck.getAllCardsInASinglePool()) {
+            if (card.getKey().getRules().getType().isLand()) {
+                colors |= card.getKey().getRules().getColorIdentity().getColor();
+            }
+        }
+        return ColorSet.fromMask(colors);
     }
 
     // Getters and Setters
