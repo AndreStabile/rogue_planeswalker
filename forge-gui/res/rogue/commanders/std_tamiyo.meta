@@ -1,0 +1,8 @@
+format=standard
+description=Tamiyo collects Clues and grows her creatures with every card drawn.
+theme=Clues, Card draw, Flying
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_page_of_tamiyos_journal
+unlock=CharactersWon$ 43

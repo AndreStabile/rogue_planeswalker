@@ -3,6 +3,7 @@ package forge.gamemodes.rogue.flow;
 import forge.gamemodes.rogue.RogueConfig;
 import forge.gamemodes.rogue.RogueDeck;
 import forge.gamemodes.rogue.RogueMetaProgress;
+import forge.gamemodes.rogue.RogueOwnPath;
 import forge.gamemodes.rogue.effect.AetherEffect;
 import forge.gamemodes.rogue.effect.CustomRunModification;
 import forge.gamemodes.rogue.effect.DescensionLevel;
@@ -27,11 +28,24 @@ public record RogueStart(RogueDeck deck, boolean custom, Set<CustomRunModificati
             availableDecks.removeIf(deck -> !deck.isStandard());
         }
 
-        // Sort commanders: unlocked first (alphabetically), then locked (alphabetically)
+        // Sort commanders: unlocked first, then locked, each in the order they are freed and then alphabetically
         availableDecks.sort(Comparator
             .comparing((RogueDeck d) -> !d.isUnlocked())  // false (unlocked) before true (locked)
+            .thenComparing(RogueDeck::getUnlockOrder)
             .thenComparing(RogueDeck::getName));
         return availableDecks;
+    }
+
+    /**
+     * The roster with "make my own path" after the characters that can be played (André, 26/12/2026). It belongs to
+     * Rogue Planeswalker, so a roster with Rogue Commander's commanders comes back as it is.
+     */
+    public static List<RogueDeck> withOwnPath(List<RogueDeck> roster) {
+        RogueDeck ownPath = !roster.isEmpty() && roster.stream().allMatch(RogueDeck::isStandard) ? RogueOwnPath.placeholder() : null;
+        if (ownPath != null) {
+            roster.add((int) roster.stream().filter(RogueDeck::isUnlocked).count(), ownPath);
+        }
+        return roster;
     }
 
     /** Ticking clears what conflicts; a generated commander brings the modifications included with it and takes them away again. */

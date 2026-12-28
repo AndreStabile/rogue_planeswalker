@@ -90,6 +90,7 @@ public class RogueHubTest extends AITest {
         RogueHubPanel.State state = newPlayerState();
         assertNull(state.runCard);
         assertEquals(state.roster.size(), 5, "Ajani, Jace, Liliana, Chandra and Garruk");
+        assertEquals(state.walkers, 53, "all 52 planeswalkers and \"make my own path\"");
         for (String[] entry : state.roster) {
             assertFalse(entry[1].isEmpty());
             assertFalse(entry[2].contains("\n"), "the banner's text is one paragraph");

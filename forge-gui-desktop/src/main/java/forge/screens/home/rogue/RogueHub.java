@@ -18,7 +18,9 @@ public final class RogueHub {
       s.runLine = RogueStandard.runSummary(run);
       s.runCard = run.getStartingCommanderName();
     }
+    s.walkers = 1; // "make my own path", which is not on the roster
     for (RogueDeck deck : roster) {
+      s.walkers++;
       if (deck.isUnlocked()) {
         String summary = oneParagraph(RogueStandard.characterSummary(deck));
         s.roster.add(new String[] {deck.getCommanderCardName(),
@@ -29,7 +31,7 @@ public final class RogueHub {
     s.runsPlayed = progress.getTotalRunsStarted();
     s.runsWon = progress.getTotalRunsWon();
     s.matchesWon = progress.getTotalMatchesWon();
-    s.walkersWon = progress.getDistinctCommandersWon();
+    s.walkersWon = progress.getDistinctCharactersWon();
     s.echoes = progress.getTotalEchoes();
     s.sparks = progress.getTotalSparks();
     return s;

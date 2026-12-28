@@ -1,0 +1,8 @@
+format=standard
+description=Ob Nixilis pays life and sacrifices creatures to always have more cards.
+theme=Sacrifice, Life as a resource, Cards
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_hungering_skull
+unlock=CharactersWon$ 41

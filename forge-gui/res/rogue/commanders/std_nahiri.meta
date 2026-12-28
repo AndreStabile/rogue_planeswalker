@@ -1,0 +1,8 @@
+format=standard
+description=Nahiri arms a few warriors with plenty of Equipment.
+theme=Equipment, Aggro, Warriors
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_forgefathers_anvil
+unlock=CharactersWon$ 38

@@ -1,13 +1,10 @@
 package forge.web.rogue;
 
+import forge.card.ColorSet;
 import forge.card.MagicColor;
-import forge.gamemodes.rogue.RogueStandard;
-import forge.item.PaperCard;
 import forge.localinstance.properties.ForgeConstants;
-import forge.model.FModel;
 import forge.util.Localizer;
 import forge.web.protocol.ToBrowser.RogueBanner;
-import forge.web.protocol.ToBrowser.RogueLocked;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -16,7 +13,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
@@ -26,7 +22,7 @@ final class ArtCards {
     private static final Path BRAND = Path.of(ForgeConstants.RES_DIR, "rogue", "ui", "brand");
     private static Map<String, String[]> characters;
     private static List<String[]> banners;
-    private static List<RogueLocked> locked;
+    private static final Map<String, Integer> focuses = new HashMap<>();
 
     private ArtCards() {
     }
@@ -39,6 +35,9 @@ final class ArtCards {
             for (final String[] p : rows("character-art.txt", 6)) {
                 if (p[5].startsWith("https://")) {
                     characters.put(p[0], new String[] {p[5], p[3], p[4]});
+                    if (p.length > 7 && p[5].contains("/art_crop/")) {
+                        focuses.put(p[0], Math.round(100 * Float.parseFloat(p[7].trim())));
+                    }
                 }
             }
         }
@@ -50,31 +49,17 @@ final class ArtCards {
         return Localizer.getInstance().getMessage(art[0].contains("/art_crop/") ? "lblRogueCardArtCredit" : "lblRogueHubArtCredit", art[1], art[2]);
     }
 
-    /** The recurring planeswalkers without a deck in the mode, in the list's order. A card the database lacks is left out. */
-    static synchronized List<RogueLocked> locked() {
-        if (locked == null) {
-            final List<RogueLocked> found = new ArrayList<>();
-            // nome curto|carta|set|número|artista|imagem|centro
-            for (final String[] p : rows("locked-walkers.txt", 7)) {
-                PaperCard card = FModel.getMagicDb().getCommonCards().getCard(p[1], p[2].toUpperCase(Locale.ROOT), p[3]);
-                if (card == null) {
-                    card = FModel.getMagicDb().getCommonCards().getCard(p[1]);
-                }
-                if (card != null && p[5].startsWith("https://")) {
-                    found.add(new RogueLocked(p[0], RogueStandard.displayName(p[1]), colors(card), card.getImageKey(false), p[5],
-                            credit(new String[] {p[5], p[1], p[4]}), Math.round(100 * Float.parseFloat(p[6].trim()))));
-                }
-            }
-            locked = List.copyOf(found);
-        }
-        return locked;
+    /** Where the planeswalker stands in its picture, in percent from the left edge, or null when the list does not say. */
+    static Integer focus(final String cardName) {
+        character(cardName);
+        return focuses.get(cardName);
     }
 
-    /** A planeswalker's own colors, in WUBRG order. */
-    static String colors(final PaperCard card) {
+    /** Colors as letters, in WUBRG order. */
+    static String colors(final ColorSet cardColors) {
         final StringBuilder colors = new StringBuilder();
         for (final byte color : MagicColor.WUBRG) {
-            if (card.getRules().getColor().hasAnyColor(color)) {
+            if (cardColors.hasAnyColor(color)) {
                 colors.append(MagicColor.toShortString(color));
             }
         }

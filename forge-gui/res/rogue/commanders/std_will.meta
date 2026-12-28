@@ -1,0 +1,8 @@
+format=standard
+description=Will gains life little by little and grows his creatures with it.
+theme=Life gain, Flying, Counters
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_pilgrims_chalice
+unlock=CharactersWon$ 27

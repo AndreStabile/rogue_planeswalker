@@ -1,0 +1,8 @@
+format=standard
+description=Tibalt punishes the opponent every time a creature dies.
+theme=Death triggers, Burn, Tokens
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_firebrand_urn
+unlock=CharactersWon$ 45

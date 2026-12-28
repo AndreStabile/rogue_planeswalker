@@ -685,7 +685,12 @@ public class RogueRun {
     }
 
     public void loseLife(int amount) {
-        this.setCurrentLife(Math.max(currentLife - amount, 0));
+        this.setCurrentLife(Math.max(currentLife - vigorLost(amount), 0));
+    }
+
+    /** What a loss of Vigor really takes: Ugin's Scale lowers every one by 1, in a battle or outside it (André, 28/12/2026). */
+    private int vigorLost(int amount) {
+        return isStandard() && hasRunEffect(RogueStandard.UGINS_SCALE) ? Math.max(0, amount - 1) : amount;
     }
 
     public void clampCurrentLifeToMax() {
@@ -699,10 +704,7 @@ public class RogueRun {
         if (isStandard()) {
             // Vigor: the match life total is not kept; the damage taken comes off Vigor 1 for 1.
             int start = standardMatchStartLife > 0 ? standardMatchStartLife : RogueStandard.startingLife(currentLife);
-            int loss = RogueStandard.vigorLoss(start, life);
-            if (hasRunEffect(RogueStandard.UGINS_SCALE)) {
-                loss = Math.max(0, loss - 1);
-            }
+            int loss = vigorLost(RogueStandard.vigorLoss(start, life));
             currentLife = life <= 0 ? 0 : Math.max(0, currentLife - loss);
             standardMatchStartLife = 0;
             clampCurrentLifeToMax();

@@ -63,6 +63,7 @@ import forge.web.protocol.ToBrowser.RogueDeckView;
 import forge.web.protocol.ToBrowser.RogueFighter;
 import forge.web.protocol.ToBrowser.RogueHistoryEntry;
 import forge.web.protocol.ToBrowser.RogueHub;
+import forge.web.protocol.ToBrowser.RogueLocked;
 import forge.web.protocol.ToBrowser.RogueLine;
 import forge.web.protocol.ToBrowser.RogueMeta;
 import forge.web.protocol.ToBrowser.RogueNodeView;
@@ -75,6 +76,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -197,16 +199,14 @@ public final class WebRogue implements IHasForgeLog {
         reading.start();
     }
 
-    /** The characters on the page: the planeswalkers, then "make my own path" (André, 26/12/2026). */
+    /** Every character of the choice: those free to play, "make my own path" (André, 26/12/2026), then those still locked. */
+    private static List<RogueDeck> roster() {
+        return RogueStart.withOwnPath(new ArrayList<>(RogueStart.roster(false)));
+    }
+
+    /** The characters a run can start with. The page names one by its place in this list. */
     private static List<RogueDeck> characters() {
-        final List<RogueDeck> roster = new ArrayList<>(RogueStart.roster(false));
-        if (!roster.isEmpty() && roster.stream().allMatch(RogueDeck::isStandard)) {
-            final RogueDeck ownPath = RogueOwnPath.placeholder();
-            if (ownPath != null) {
-                roster.add(ownPath);
-            }
-        }
-        return roster;
+        return roster().stream().filter(RogueDeck::isUnlocked).collect(Collectors.toList());
     }
 
     private void begin(final int character) {
@@ -654,9 +654,10 @@ public final class WebRogue implements IHasForgeLog {
 
     private RogueState state() {
         final RogueMetaProgress progress = RogueMetaProgress.getInstance();
-        final List<RogueDeck> shown = characters();
+        final List<RogueDeck> roster = roster();
+        final List<RogueDeck> shown = roster.stream().filter(RogueDeck::isUnlocked).collect(Collectors.toList());
         final RogueHub hub = new RogueHub(progress.getTotalRunsStarted(), progress.getTotalRunsWon(), progress.getTotalMatchesWon(),
-                progress.getDistinctCommandersWon(), (int) shown.stream().filter(d -> !RogueOwnPath.isPlaceholder(d)).count());
+                progress.getDistinctCharactersWon(), roster.size());
         final List<RogueCharacter> characters = new ArrayList<>();
         for (int i = 0; i < shown.size(); i++) {
             final RogueDeck deck = shown.get(i);
@@ -668,11 +669,28 @@ public final class WebRogue implements IHasForgeLog {
             characters.add(new RogueCharacter(i, RogueStandard.displayName(deck.getCommanderCardName()),
                     summary, card == null ? "" : card.getImageKey(false),
                     art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
-                    RogueOwnPath.isPlaceholder(deck), fighter(deck, progress)));
+                    RogueOwnPath.isPlaceholder(deck) ? null : ArtCards.focus(deck.getCommanderCardName()), RogueOwnPath.isPlaceholder(deck), fighter(deck, progress)));
         }
         final RogueRun run = flow.run();
-        // The places of the planeswalkers without a deck are only on the choice, so a run's updates leave them out
-        return new RogueState(hub, characters, run == null ? ArtCards.locked() : List.of(), run == null ? null : runView(run), busy, meta(progress), banner);
+        final List<RogueLocked> locked = new ArrayList<>();
+        // The planeswalkers still locked are only on the choice, so a run's updates leave them out
+        for (final RogueDeck deck : run == null ? roster : List.<RogueDeck>of()) {
+            if (!deck.isUnlocked()) {
+                locked.add(locked(deck));
+            }
+        }
+        return new RogueState(hub, characters, locked, run == null ? null : runView(run), busy, meta(progress), banner);
+    }
+
+    /** A planeswalker the player has still to free, with what frees it. */
+    private static RogueLocked locked(final RogueDeck deck) {
+        final String name = deck.getCommanderCardName();
+        final PaperCard card = deck.getCommanderCard();
+        final String[] art = ArtCards.character(name);
+        final String unlock = deck.getUnlockDescription();
+        return new RogueLocked(RogueFaces.shortName(name), RogueStandard.displayName(name), ArtCards.colors(deck.getColors()),
+                card == null ? "" : card.getImageKey(false), art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
+                ArtCards.focus(name), unlock == null ? "" : unlock);
     }
 
     /** The numbers beside a character on the fighting-game view, all read from its starting deck and the player's progress. */
@@ -705,7 +723,7 @@ public final class WebRogue implements IHasForgeLog {
         final String[] relic = RogueStandard.relicNameAndText(deck.getStartingRelic());
         final ChestEffect relicEffect = deck.getStartingRelic() == null ? null : ChestEffect.fromId(deck.getStartingRelic());
         final PaperCard relicCard = relicEffect == null ? null : RogueStandard.relicCard(relicEffect);
-        return new RogueFighter(RogueFaces.shortName(name), deck.getDescription(), ArtCards.colors(deck.getCommanderCard()), deck.getThemeDescription(),
+        return new RogueFighter(RogueFaces.shortName(name), deck.getDescription(), ArtCards.colors(deck.getColors()), deck.getThemeDescription(),
                 creatures, spells, lands, cards == 0 ? 0 : Math.round(cost * 10f / cards),
                 relic == null ? null : relic[0], relic == null ? null : relic[1],
                 relicCard == null ? null : relicCard.getImageKey(false), runs, wins);

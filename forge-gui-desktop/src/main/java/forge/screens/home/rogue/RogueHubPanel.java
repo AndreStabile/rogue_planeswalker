@@ -57,6 +57,8 @@ public final class RogueHubPanel extends JPanel {
         public int runsWon;
         public int matchesWon;
         public int walkersWon;
+        /** Every character there is, the locked ones and "make my own path" included. */
+        public int walkers;
         public int echoes;
         public int sparks;
     }
@@ -518,7 +520,7 @@ public final class RogueHubPanel extends JPanel {
             {state.runsPlayed, "lblRogueHubRunsPlayed"},
             {state.runsWon, "lblRogueHubRunsWon"},
             {state.matchesWon, "lblRogueHubMatchesWon"},
-            {state.walkersWon + "/" + Math.max(5, state.roster.size()), "lblRogueHubWalkersWon"},
+            {state.walkersWon + "/" + state.walkers, "lblRogueHubWalkersWon"},
         };
         final int playW = 230;
         final int area = r.width - pad * 2 - playW - pad;

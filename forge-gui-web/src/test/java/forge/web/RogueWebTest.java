@@ -49,19 +49,24 @@ public class RogueWebTest extends WebHubTest {
         final TestBrowser host = host();
         final JsonObject home = host.awaitMatching("rogue", s -> !s.get("busy").getAsBoolean() && !hasRun(s), "the mode's home never came");
         // the five planeswalkers, then "make my own path" (26/12/2026)
-        Assert.assertEquals(home.getAsJsonArray("characters").size(), 6, "the roster is not the five planeswalkers and the own path");
+        Assert.assertEquals(home.getAsJsonArray("characters").size(), 6, "a new player does not start with five planeswalkers and the own path");
         Assert.assertTrue(home.getAsJsonArray("characters").get(5).getAsJsonObject().get("ownPath").getAsBoolean(),
                 "the sixth choice is not the own path");
         Assert.assertTrue(home.has("meta"), "the page has no Aether, Codex or history");
-        // Every planeswalker with more than one card has a place on the choice (André, 27/12/2026): 52, five of them with a deck
+        // Every planeswalker with more than one card has a place on the choice (André, 27/12/2026): 52, and a new player has 47 to free (28/12/2026)
         final Set<String> places = new HashSet<>();
         for (int i = 0; i < 5; i++) {
             places.add(home.getAsJsonArray("characters").get(i).getAsJsonObject().getAsJsonObject("fighter").get("who").getAsString());
         }
-        Assert.assertEquals(home.getAsJsonArray("locked").size(), 47, "a recurring planeswalker without a deck lost its place");
+        Assert.assertEquals(home.getAsJsonArray("locked").size(), 47, "a planeswalker still to be freed lost its place");
         for (final JsonElement e : home.getAsJsonArray("locked")) {
             Assert.assertTrue(places.add(e.getAsJsonObject().get("who").getAsString()), "two places for one planeswalker: " + e);
+            Assert.assertFalse(e.getAsJsonObject().get("unlock").getAsString().isEmpty(), "nothing says how to free it: " + e);
+            Assert.assertTrue(e.getAsJsonObject().get("art").getAsString().startsWith("https://"), "no picture: " + e);
         }
+
+        // A locked planeswalker has no number of its own, so no message can start a run with one
+        sessions.onMessage(host, message("rogueStart", "character", 6));
 
         host.got.clear();
         sessions.onMessage(host, message("rogueStart", "character", 4));

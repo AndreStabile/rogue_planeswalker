@@ -1,0 +1,8 @@
+format=standard
+description=Ashiok sends the opponent's library to the graveyard and grows from what falls there.
+theme=Mill, Graveyard, Control
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_relic_neo_rotting_hourglass
+unlock=CharactersWon$ 7

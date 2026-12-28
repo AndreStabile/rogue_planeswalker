@@ -210,7 +210,7 @@ function Stat({ value, label }: { value: number | string; label: string }) {
 // Which of the two views of the character choice the player compares (27/12/2026): 'cards' or 'fight'
 const VIEW_KEY = 'forge.rogue.characterView';
 
-/** The choice of who climbs: the characters with a deck, and the places of the recurring planeswalkers that have none yet. */
+/** The choice of who climbs: the characters with a deck, and the planeswalkers still to be freed. */
 function Characters({ characters, locked, start, actions, themes }: {
   characters: RogueCharacter[]; locked: RogueLocked[]; start: (index: number) => void; actions: Actions; themes: RogueThemes | null;
 }) {
@@ -235,32 +235,32 @@ function Characters({ characters, locked, start, actions, themes }: {
   );
 }
 
-/** The choice as cards side by side, with what the picked one does under them, then the places without a deck. */
+/** The choice as cards of one size, with what the picked one does beside them. A locked planeswalker only looks darker. */
 function WalkerCards({ slots, picked, pick, confirm }: { slots: Slot[]; picked: number; pick: (index: number) => void; confirm: () => void }) {
   const chosen = slots[picked];
   const info = useRef<HTMLDivElement>(null);
-  // The places without a deck run far below what the page says of the picked one, so it comes back into sight
-  useEffect(() => { if (chosen && !chosen.character) info.current?.scrollIntoView({ block: 'nearest' }); }, [picked]);
-  const card = (s: Slot, i: number) => (
-    <button key={i} class={`rogue-walker${s.character ? '' : ' locked'}${i === picked ? ' picked' : ''}`} onClick={() => pick(i)}
-      aria-label={s.character ? s.name : `${s.name}. ${t('lblWebRogueSoon')}`} data-image={s.zoom}>
-      <img src={s.art} alt="" loading="lazy" style={s.focus === undefined ? undefined : { objectPosition: `${s.focus}% 50%` }} />
-      {!s.character && <span>{s.who}</span>}
-    </button>
-  );
+  // On a phone the cards run far below what the page says of the picked one, so it comes back into sight
+  const opened = useRef(false);
+  useEffect(() => { if (opened.current) info.current?.scrollIntoView({ block: 'nearest' }); opened.current = true; }, [picked]);
   return (
     <div class="rogue-characters">
-      <div class="rogue-roster">{slots.map((s, i) => s.character && card(s, i))}</div>
       {chosen && (
         <div class="rogue-walker-info" ref={info}>
           <h2>{chosen.name}</h2>
-          <p>{chosen.character ? chosen.character.summary : t('lblWebRogueSoonText', chosen.who)}</p>
-          <button class="primary rogue-cta" disabled={!chosen.character} onClick={confirm}>{chosen.character ? t('lblWebRogueStart') : t('lblWebRogueSoon')}</button>
+          <p>{chosen.character ? chosen.character.summary : chosen.unlock}</p>
+          <button class="primary rogue-cta" disabled={!chosen.character} onClick={confirm}>{chosen.character ? t('lblWebRogueStart') : t('lblWebRogueLocked')}</button>
           {chosen.credit && <p class="rogue-credit">{chosen.credit}</p>}
         </div>
       )}
-      {slots.some(s => !s.character) && <h3 class="rogue-others-title">{t('lblWebRogueSoonTitle')} <span>{t('lblWebRogueSoon')}</span></h3>}
-      <div class="rogue-others">{slots.map((s, i) => !s.character && card(s, i))}</div>
+      <div class="rogue-roster">
+        {slots.map((s, i) => (
+          <button key={i} class={`rogue-walker${s.character ? '' : ' locked'}${i === picked ? ' picked' : ''}`} onClick={() => pick(i)}
+            aria-label={s.character ? s.name : `${s.name}. ${t('lblWebRogueLocked')}`} data-image={s.zoom}>
+            <img src={s.art} alt="" loading="lazy" style={s.focus === undefined ? undefined : { objectPosition: `${s.focus}% 50%` }} />
+            <span>{s.who}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

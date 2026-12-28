@@ -329,7 +329,7 @@ public class RogueMetaProgress {
         String key = stat.getConditionKey();
 
         boolean changed = false;
-        // Rogue Planeswalker plays only its five planeswalkers: Rogue Commander's unlocks stay unannounced
+        // Rogue Planeswalker announces its next planeswalker in the run's summary: Rogue Commander's unlocks stay unannounced
         // (and unmarked, so Rogue Commander still shows them)
         final boolean standard = RogueStandard.isActive();
         for (RogueConfig.CommanderUnlock unlock : RogueConfig.getCommanderUnlocks()) {
@@ -360,7 +360,7 @@ public class RogueMetaProgress {
             }
         }
 
-        if (stat == RogueStats.RUNS_WON && notifyRunModeUnlocks()) {
+        if (!standard && stat == RogueStats.RUNS_WON && notifyRunModeUnlocks()) {
             changed = true;
         }
 
@@ -509,6 +509,20 @@ public class RogueMetaProgress {
         int count = 0;
         for (int wins : runsWonPerCommander.values()) {
             if (wins > 0) count++;
+        }
+        return count;
+    }
+
+    /**
+     * How many different Rogue Planeswalker characters have won a run, "make my own path" included. Each one frees the
+     * next planeswalker of the choice (André, 28/12/2026). Rogue Commander's commanders do not count.
+     */
+    public int getDistinctCharactersWon() {
+        int count = hasWonWithCommander(RogueOwnPath.PATH_CARD) ? 1 : 0;
+        for (RogueConfig.CommanderUnlock character : RogueConfig.getCommanderUnlocks()) {
+            if (character.standard() && hasWonWithCommander(character.commanderName())) {
+                count++;
+            }
         }
         return count;
     }

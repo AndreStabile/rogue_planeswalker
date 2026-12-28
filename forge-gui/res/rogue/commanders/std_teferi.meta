@@ -1,0 +1,8 @@
+format=standard
+description=Teferi plays on the opponent's turn, countering spells and bouncing creatures.
+theme=Flash, Counterspells, Bounce
+avatarIndex=1
+sleeveIndex=0
+landEdition=FDN
+startingRelic=std_dark_archive_of_lost_tolaria
+unlock=CharactersWon$ 44
