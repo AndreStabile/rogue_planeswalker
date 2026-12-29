@@ -5,7 +5,6 @@ import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
 import forge.ai.AITest;
-import forge.toolbox.FButton;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -63,16 +62,11 @@ public class RogueButtonsTest extends AITest {
     // Fails if the map's or the result's main button turns into one of the plain ones
     @Test
     public void theRoleComesFromTheColorTheModeGives() {
-        FButton button = new FButton("Teste");
-        assertNull(RogueButtons.role(button));
-        button.setAccent(RogueMatchLook.BUTTON_PRIMARY);
-        assertEquals(RogueButtons.role(button), RogueButtons.Role.PRIMARY);
-        button.setAccent(RogueMatchLook.BUTTON_DANGER);
-        assertEquals(RogueButtons.role(button), RogueButtons.Role.DANGER);
-        button.setAccent(RogueMatchLook.BUTTON_SECONDARY);
-        assertNull(RogueButtons.role(button));
-        RogueButtons.markPrimary(button);
-        assertEquals(RogueButtons.role(button), RogueButtons.Role.PRIMARY);
+        assertNull(RogueButtons.role(null, null));
+        assertEquals(RogueButtons.role(RogueMatchLook.BUTTON_PRIMARY, null), RogueButtons.Role.PRIMARY);
+        assertEquals(RogueButtons.role(RogueMatchLook.BUTTON_DANGER, null), RogueButtons.Role.DANGER);
+        assertNull(RogueButtons.role(RogueMatchLook.BUTTON_SECONDARY, null));
+        assertEquals(RogueButtons.role(null, RogueButtons.Role.PRIMARY), RogueButtons.Role.PRIMARY);
     }
 
     // Fails if a button's text no longer fits in it

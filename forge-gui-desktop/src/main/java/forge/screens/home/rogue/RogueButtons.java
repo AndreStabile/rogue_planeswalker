@@ -107,14 +107,14 @@ public final class RogueButtons {
   }
 
   /** The colors the mode gives its buttons (RogueMatchLook) already say which is the main one and which gives up. */
-  static Role role(FButton button) {
-    if (RogueMatchLook.BUTTON_PRIMARY.equals(button.getAccent())) {
+  static Role role(Color accent, Role marked) {
+    if (RogueMatchLook.BUTTON_PRIMARY.equals(accent)) {
       return Role.PRIMARY;
     }
-    if (RogueMatchLook.BUTTON_DANGER.equals(button.getAccent())) {
+    if (RogueMatchLook.BUTTON_DANGER.equals(accent)) {
       return Role.DANGER;
     }
-    return (Role) button.getClientProperty(ROLE);
+    return marked;
   }
 
   static void setResultShown(boolean shown) {
@@ -141,7 +141,7 @@ public final class RogueButtons {
     boolean enabled = button.isEnabled();
     boolean over = enabled && (hovered || button.isFocusOwner());
     boolean pressed = enabled && button.getModel().isPressed();
-    Role role = role(button);
+    Role role = role(button.getAccent(), (Role) button.getClientProperty(ROLE));
     int w = button.getWidth();
     int h = button.getHeight();
     if (!enabled) {
