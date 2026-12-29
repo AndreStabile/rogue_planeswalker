@@ -215,14 +215,12 @@ final class NeoLook {
       boolean enabled = isEnabled();
       boolean over = hover && enabled;
       Color text = Color.WHITE;
-      Color shade = null;
       if (!enabled && kind != Kind.FILTER) {
         g2.setComposite(java.awt.AlphaComposite.SrcOver.derive(0.42f));
       }
       switch (kind) {
         case PRIMARY:
           RogueButtons.pill(g2, GLOW, GLOW, w - 2 * GLOW, h - 2 * GLOW, tone, false, over, enabled);
-          shade = RogueButtons.shade(tone);
           break;
         case SEGMENT:
           if (on) {
@@ -262,7 +260,7 @@ final class NeoLook {
       g2.setFont(getFont());
       FontMetrics fm = g2.getFontMetrics();
       String label = fit(getText(), fm, w - 8);
-      RogueButtons.write(g2, label, (w - fm.stringWidth(label)) / 2f, RogueButtons.baseline(h, fm), text, shade);
+      RogueButtons.write(g2, label, (w - fm.stringWidth(label)) / 2f, RogueButtons.baseline(h, fm), text);
       g2.dispose();
     }
   }

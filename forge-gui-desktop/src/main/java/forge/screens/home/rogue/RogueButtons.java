@@ -38,18 +38,16 @@ public final class RogueButtons {
 
   /** The two color sets: orange as Arena's "Play", blue as its "Edit Deck". */
   enum Tone {
-    ORANGE("orange", new Color(0x2a, 0x12, 0x06), new Color(0xff, 0x6a, 0x13), new Color(0xff, 0xf0, 0xc8), new Color(0xff, 0xc2, 0x1f)),
-    BLUE("blue", new Color(0x0c, 0x10, 0x40), new Color(0x3f, 0x51, 0xff), new Color(0xdf, 0xe8, 0xff), new Color(0x9f, 0xc4, 0xff));
+    ORANGE("orange", new Color(0xff, 0x6a, 0x13), new Color(0xff, 0xf0, 0xc8), new Color(0xff, 0xc2, 0x1f)),
+    BLUE("blue", new Color(0x3f, 0x51, 0xff), new Color(0xdf, 0xe8, 0xff), new Color(0x9f, 0xc4, 0xff));
 
     private final String file;
-    private final Color shade;
     private final Color lit;
     private final Color hot;
     private final Color core;
 
-    Tone(String file, Color shade, Color lit, Color hot, Color core) {
+    Tone(String file, Color lit, Color hot, Color core) {
       this.file = file;
-      this.shade = shade;
       this.lit = lit;
       this.hot = hot;
       this.core = core;
@@ -148,7 +146,6 @@ public final class RogueButtons {
       g2.setComposite(AlphaComposite.SrcOver.derive(0.42f));
     }
     Color text = TEXT;
-    Color shade = null;
     Font font = button.getFont();
     if (button.isToggled()) {
       litPanel(g2, 0, 0, w, h, Math.min(h, 16), Tone.ORANGE);
@@ -156,7 +153,6 @@ public final class RogueButtons {
       float m = h * TIGHT_SHARE;
       pill(g2, m, m, w - 2 * m, h - 2 * m, Tone.ORANGE, false, over && !pressed, enabled);
       font = RogueFonts.title((h - 2 * m) * 0.56f);
-      shade = Tone.ORANGE.shade;
     } else {
       // the outline keeps the height of the lit pill beside it
       float m = h < TALL ? Math.max(1f, h * TIGHT_SHARE * 0.6f) : 1f;
@@ -165,13 +161,13 @@ public final class RogueButtons {
         text = DANGER_TEXT;
       }
     }
-    label(g2, button, font, text, shade, pressed ? 1 : 0);
+    label(g2, button, font, text, pressed ? 1 : 0);
     g2.dispose();
     return true;
   }
 
   /** The text, cut only if a smaller size does not help. A price drawn as an icon stays; the skin's small pictures go. */
-  private static void label(Graphics2D g, FButton button, Font font, Color color, Color shade, int push) {
+  private static void label(Graphics2D g, FButton button, Font font, Color color, int push) {
     String text = button.getText() == null ? "" : button.getText();
     javax.swing.Icon icon = button.getIcon() instanceof ImageIcon ? null : button.getIcon();
     if (text.isEmpty() && icon == null) {
@@ -188,7 +184,7 @@ public final class RogueButtons {
     String shown = NeoLook.fit(text, fm, room);
     g.setFont(used);
     int x = (button.getWidth() - fm.stringWidth(shown) - iconRoom) / 2;
-    write(g, shown, x, baseline(button.getHeight(), fm) + push, color, shade);
+    write(g, shown, x, baseline(button.getHeight(), fm) + push, color);
     if (icon != null) {
       icon.paintIcon(button, g, x + fm.stringWidth(shown) + 8, (button.getHeight() - icon.getIconHeight()) / 2 + push);
     }
@@ -198,15 +194,8 @@ public final class RogueButtons {
     return Math.round((height + fm.getAscent() - fm.getDescent()) / 2f);
   }
 
-  /** Text with Arena's hard shadow under it, when shade is not null. */
-  static void write(Graphics2D g, String text, float x, float y, Color color, Color shade) {
-    if (shade != null) {
-      g.setColor(new Color(shade.getRed(), shade.getGreen(), shade.getBlue(), 110));
-      g.drawString(text, x - 0.8f, y + 0.6f);
-      g.drawString(text, x + 1.4f, y + 2.2f);
-      g.setColor(shade);
-      g.drawString(text, x + 0.6f, y + 1.3f);
-    }
+  /** Plain text, with no shadow. */
+  static void write(Graphics2D g, String text, float x, float y, Color color) {
     g.setColor(color);
     g.drawString(text, x, y);
   }
@@ -344,10 +333,6 @@ public final class RogueButtons {
     g.setColor(new Color(0xff, 0xd3, 0x4d));
     g.setStroke(new BasicStroke(1.2f));
     g.draw(new Ellipse2D.Float(x + 3f, y + 3f, size - 6, size - 6));
-  }
-
-  static Color shade(Tone tone) {
-    return tone.shade;
   }
 
   static Color hot(Tone tone) {

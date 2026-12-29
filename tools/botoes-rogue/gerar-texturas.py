@@ -46,8 +46,9 @@ def ramp(t, stops):
     return np.stack([np.interp(t, [p for p, _ in stops], colors[:, k]) for k in range(3)], -1)
 
 
-def plasma(stops, seed, w=960, h=160):
-    """Long bent veils of light over a cloudy base, brighter along the lower edge."""
+def plasma(stops, seed, calm=0., w=960, h=160):
+    """Long bent veils of light over a cloudy base, brighter along the lower edge. The white words have no shadow, so calm
+    (0 to 1) dims the light behind them, in the middle of the height."""
     y, x = np.mgrid[0:h, 0:w].astype(float)
     dx = noise(h, w, 90, 30, seed) * 46
     dy = noise(h, w, 110, 34, seed + 1) * 20
@@ -60,6 +61,8 @@ def plasma(stops, seed, w=960, h=160):
     high = np.clip((.13 - v + bow * .7) / .13, 0, 1) ** 2 * .55 * np.clip(.6 + .5 * noise(h, w, 80, 200, seed + 6), 0, 1.1)
     t = .26 + .10 * noise(h, w, 70, 26, seed + 7) + .36 * veil + .50 * low + high * .8
     t = np.where(t > .72, .72 + (t - .72) * .55, t)
+    words = np.clip(1.5 - np.abs(v - .5) / .20, 0, 1)
+    t = np.where(t > .30, .30 + (t - .30) * (1 - calm * words), t)
     a = ramp(t, stops)
     a += np.random.default_rng(1).normal(0, 1.2, a.shape)
     return Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
@@ -92,9 +95,9 @@ def halo(rim, near, far, seed, glow=1., margin=48, pill=100, length=560):
 
 FILLS = {
     "orange": ([(0, "#e03a00"), (.18, "#f24808"), (.36, "#fb5a12"), (.55, "#ff8a3c"), (.75, "#ffb163"), (.92, "#ffd98a"),
-                (1, "#fff3cf")], 7),
+                (1, "#fff3cf")], 7, .8),
     "blue": ([(0, "#1c22c8"), (.18, "#2b35ee"), (.36, "#3a4aff"), (.55, "#5a7bff"), (.75, "#86aeff"), (.92, "#b4dcff"),
-              (1, "#eefcff")], 21),
+              (1, "#eefcff")], 21, .5),
 }
 HALOS = {
     "orange": ("#ffe3bd", "#ff2f6d", "#a10052", 5, 1.),

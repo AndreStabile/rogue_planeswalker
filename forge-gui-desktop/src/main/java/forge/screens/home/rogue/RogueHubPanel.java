@@ -543,8 +543,7 @@ public final class RogueHubPanel extends JPanel {
         c.setFont(title(26));
         final String label = RogueStandard.message(running ? "lblRogueHubContinue" : "lblRogueHubNewRun");
         final FontMetrics fm = c.getFontMetrics();
-        RogueButtons.write(c, label, btn.x + (btn.width - fm.stringWidth(label)) / 2f, btn.y + 36, Color.WHITE,
-                RogueButtons.shade(RogueButtons.Tone.ORANGE));
+        RogueButtons.write(c, label, btn.x + (btn.width - fm.stringWidth(label)) / 2f, btn.y + 36, Color.WHITE);
         c.dispose();
         hits.put(Target.PLAY, shape);
     }

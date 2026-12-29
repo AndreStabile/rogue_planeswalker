@@ -7,7 +7,6 @@
 :is(.rogue-page, .rogue-ask-back) {
   --act: url(../buttons/orange.webp);
   --act-halo: url(../buttons/orange-halo.webp);
-  --act-shade: #2a1206;
   --lit: #ff6a13;
   --lit-soft: #ff6a1355;
   --lit-hot: #fff0c8;
@@ -21,7 +20,6 @@
 .rogue-page :is(.rogue-neo-back, .rogue-art-back, .rogue-path) {
   --act: url(../buttons/blue.webp);
   --act-halo: url(../buttons/blue-halo.webp);
-  --act-shade: #0c1040;
   --lit: #3f51ff;
   --lit-soft: #3f51ff55;
   --lit-hot: #dfe8ff;
@@ -39,7 +37,7 @@
   position: relative; isolation: isolate; min-height: calc(var(--reach) * 2.2); padding: var(--cta-pad, 11px 38px 12px);
   border: 0; border-radius: 999px; background: var(--act) 30% 50% / cover no-repeat; box-shadow: none;
   color: #fff; font: 700 var(--cta-size, 21px)/1.15 var(--rogue-title); letter-spacing: .01em;
-  text-shadow: -1.5px 1.5px 0 var(--act-shade), -2px 2.5px 1px var(--act-shade), 0 0 7px var(--act-shade);
+  text-shadow: none;
   transition: filter .15s, transform .1s;
 }
 :is(#rogue, .rogue-ask-back) :is(.rogue-cta, .rogue-ask-buttons .primary, .rogue-neo-footer .primary, .rogue-path-foot .primary)::before {
