@@ -260,7 +260,7 @@ final class NeoLook {
       g2.setFont(getFont());
       FontMetrics fm = g2.getFontMetrics();
       String label = fit(getText(), fm, w - 8);
-      RogueButtons.write(g2, label, (w - fm.stringWidth(label)) / 2f, RogueButtons.baseline(h, fm), text);
+      RogueButtons.write(g2, label, (w - fm.stringWidth(label)) / 2f, RogueButtons.baseline(h, fm), text, kind == Kind.PRIMARY);
       g2.dispose();
     }
   }

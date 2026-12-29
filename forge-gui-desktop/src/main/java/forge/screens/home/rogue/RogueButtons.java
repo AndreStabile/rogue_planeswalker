@@ -146,6 +146,7 @@ public final class RogueButtons {
       g2.setComposite(AlphaComposite.SrcOver.derive(0.42f));
     }
     Color text = TEXT;
+    boolean lit = false;
     Font font = button.getFont();
     if (button.isToggled()) {
       litPanel(g2, 0, 0, w, h, Math.min(h, 16), Tone.ORANGE);
@@ -153,6 +154,7 @@ public final class RogueButtons {
       float m = h * TIGHT_SHARE;
       pill(g2, m, m, w - 2 * m, h - 2 * m, Tone.ORANGE, false, over && !pressed, enabled);
       font = RogueFonts.title((h - 2 * m) * 0.56f);
+      lit = true;
     } else {
       // the outline keeps the height of the lit pill beside it
       float m = h < TALL ? Math.max(1f, h * TIGHT_SHARE * 0.6f) : 1f;
@@ -161,13 +163,13 @@ public final class RogueButtons {
         text = DANGER_TEXT;
       }
     }
-    label(g2, button, font, text, pressed ? 1 : 0);
+    label(g2, button, font, text, lit, pressed ? 1 : 0);
     g2.dispose();
     return true;
   }
 
   /** The text, cut only if a smaller size does not help. A price drawn as an icon stays; the skin's small pictures go. */
-  private static void label(Graphics2D g, FButton button, Font font, Color color, int push) {
+  private static void label(Graphics2D g, FButton button, Font font, Color color, boolean lit, int push) {
     String text = button.getText() == null ? "" : button.getText();
     javax.swing.Icon icon = button.getIcon() instanceof ImageIcon ? null : button.getIcon();
     if (text.isEmpty() && icon == null) {
@@ -184,7 +186,7 @@ public final class RogueButtons {
     String shown = NeoLook.fit(text, fm, room);
     g.setFont(used);
     int x = (button.getWidth() - fm.stringWidth(shown) - iconRoom) / 2;
-    write(g, shown, x, baseline(button.getHeight(), fm) + push, color);
+    write(g, shown, x, baseline(button.getHeight(), fm) + push, color, lit);
     if (icon != null) {
       icon.paintIcon(button, g, x + fm.stringWidth(shown) + 8, (button.getHeight() - icon.getIconHeight()) / 2 + push);
     }
@@ -194,8 +196,14 @@ public final class RogueButtons {
     return Math.round((height + fm.getAscent() - fm.getDescent()) / 2f);
   }
 
-  /** Plain text, with no shadow. */
-  static void write(Graphics2D g, String text, float x, float y, Color color) {
+  /** The text, over the lit pill with a faint soft shadow just under it (André, 29/12/2026: "bem menor e mais sutil"). */
+  static void write(Graphics2D g, String text, float x, float y, Color color, boolean lit) {
+    if (lit) {
+      g.setColor(new Color(0, 0, 0, 38));
+      g.drawString(text, x, y + 1.8f);
+      g.drawString(text, x - 0.5f, y + 1.1f);
+      g.drawString(text, x + 0.5f, y + 1.1f);
+    }
     g.setColor(color);
     g.drawString(text, x, y);
   }

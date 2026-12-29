@@ -25974,7 +25974,7 @@ Rogue Relic - Ikorian Behemoth Hide|Relíquia - Couro de Behemoth Ikoriano|Relí
 Rogue Relic - Kolaghan's Warspear|Relíquia - Lança de Guerra de Kolaghan|Relíquia|As criaturas atacantes que você controla têm iniciativa.\nSempre que uma criatura que você controla bloquear, você perde 1 ponto de vida.
 Rogue Relic - Kor Hedge Charm|Relíquia - Amuleto de Proteção Kor|Relíquia|Se uma fonte controlada por um oponente for causar dano de combate a você, previna 1 desse dano.
 Rogue Relic - Lens of Meletis|Relíquia - Lente de Meletis|Relíquia|No início da sua manutenção, vidência 1.
-Rogue Relic - Mardu War Drum|Relíquia - Tambor de Guerra Mardu|Relíquia|As criaturas que você controla recebem +1/+0 e têm ímpeto.\nNo início da sua manutenção, esta relíquia causa 1 ponto de dano a cada oponente.
+Rogue Relic - Mardu War Drum|Relíquia - Tambor de Guerra Mardu|Relíquia|No início da sua manutenção, esta relíquia causa 1 ponto de dano a cada oponente.
 Rogue Relic - Obscura Rebate Ticket|Relíquia - Vale-Reembolso Obscura|Relíquia|Sempre que você comprar um booster, receba 15 moedas de volta.
 Rogue Relic - Omenpath Traveler's Pass|Relíquia - Passe de Viajante da Trilha Ominosa|Relíquia|As lojas oferecem um booster a mais.
 Rogue Relic - Orazca Golden Cup|Relíquia - Taça Dourada de Orazca|Relíquia|Sua mão inicial tem uma carta a mais. Seu tamanho máximo de mão diminui em dois.

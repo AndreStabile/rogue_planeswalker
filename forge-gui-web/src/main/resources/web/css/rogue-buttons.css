@@ -37,7 +37,7 @@
   position: relative; isolation: isolate; min-height: calc(var(--reach) * 2.2); padding: var(--cta-pad, 11px 38px 12px);
   border: 0; border-radius: 999px; background: var(--act) 30% 50% / cover no-repeat; box-shadow: none;
   color: #fff; font: 700 var(--cta-size, 21px)/1.15 var(--rogue-title); letter-spacing: .01em;
-  text-shadow: none;
+  text-shadow: 0 1px 2px #0006;
   transition: filter .15s, transform .1s;
 }
 :is(#rogue, .rogue-ask-back) :is(.rogue-cta, .rogue-ask-buttons .primary, .rogue-neo-footer .primary, .rogue-path-foot .primary)::before {

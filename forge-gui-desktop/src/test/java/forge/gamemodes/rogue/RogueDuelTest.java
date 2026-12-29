@@ -84,7 +84,7 @@ public class RogueDuelTest extends AITest {
     public void threeChallengesAreOpenAtATime() {
         assertEquals(names(State.OPEN), List.of("Elspeth", "Kaito", "Ral"));
         assertEquals(names(State.DUEL), List.of());
-        assertTrue(character("Elspeth").getUnlockDescription().startsWith("Challenge: Win with 6 or more"), character("Elspeth").getUnlockDescription());
+        assertTrue(character("Elspeth").getUnlockDescription().startsWith("Challenge: Win with 7 or more"), character("Elspeth").getUnlockDescription());
         challengeDone("Kaito");
         assertEquals(names(State.OPEN), List.of("Elspeth", "Ral", "Quintorius"));
         assertEquals(names(State.DUEL), List.of("Kaito"));
@@ -203,10 +203,10 @@ public class RogueDuelTest extends AITest {
     @Test
     public void theRunsOwnChallengesAreReadAfterAStop() {
         for (String who : List.of("Elspeth", "Kaito", "Ral", "Quintorius", "Kaya")) challengeDone(who);
-        // Oko 6 stolen cards, Ashiok, Tezzeret
+        // Oko 7 stolen cards, Ashiok, Tezzeret
         assertEquals(names(State.OPEN), List.of("Oko", "Ashiok", "Tezzeret"));
         RogueRun run = run("Garruk", 4);
-        run.addCardsStolen(5);
+        run.addCardsStolen(6);
         assertTrue(RogueDuels.stopDone(run).isEmpty());
         run.addCardsStolen(1);
         assertEquals(RogueDuels.stopDone(run).stream().map(r -> RogueFaces.shortName(r.name())).toList(), List.of("Oko"));
@@ -217,6 +217,11 @@ public class RogueDuelTest extends AITest {
         run.setCurrentGold(300);
         assertTrue(RogueChallenge.parse("Coins$ 300").metInRun(run));
         assertFalse(RogueChallenge.parse("Coins$ 301").metInRun(run));
+        run.setMaxLife(50);
+        run.setCurrentLife(49);
+        assertFalse(RogueChallenge.parse("Vigor$ 50").metInRun(run));
+        run.gainLifeUpToMax(1);
+        assertTrue(RogueChallenge.parse("Vigor$ 50").metInRun(run));
     }
 
     // ---- the counter of a battle, on a real table ----
@@ -272,6 +277,12 @@ public class RogueDuelTest extends AITest {
         assertTrue(met("LifeAtMost$ 3", tally) && !met("LifeAtMost$ 2", tally) && !met("NoLifeLost$ 0", tally));
     }
 
+    private static void attack(RogueBattleTally tally, Player hero, Player other, int attackers) {
+        com.google.common.collect.Multimap<forge.game.GameEntity, Card> map = com.google.common.collect.HashMultimap.create();
+        for (int i = 0; i < attackers; i++) map.put(other, new Card(9000 + i, hero.getGame()));
+        tally.onAttack(new forge.game.event.GameEventAttackersDeclared(hero, map));
+    }
+
     @Test
     public void whatHappensInTheBattleIsCounted() {
         Game game = initAndCreateGame();
@@ -294,6 +305,18 @@ public class RogueDuelTest extends AITest {
         hero.gainLife(4, null, null);
         hero.gainLife(3, null, null);
         assertEquals(tally.count(Kind.LifeGained), 7);
+        // an attack on every turn from the 3rd on, with 2 creatures or more
+        while (hero.getTurn() < 2) hero.incrementTurn();
+        attack(tally, hero, other, 1);
+        assertFalse(met("AttackEveryTurn$ 2 2", tally), "one attacker is not enough");
+        assertTrue(met("AttackEveryTurn$ 2", tally));
+        hero.incrementTurn();
+        attack(tally, hero, other, 2);
+        assertTrue(met("AttackEveryTurn$ 3 2", tally));
+        hero.incrementTurn();
+        hero.incrementTurn();
+        attack(tally, hero, other, 3);
+        assertFalse(met("AttackEveryTurn$ 3 2", tally), "a turn without an attack");
         hero.addSpellCountered();
         assertEquals(tally.count(Kind.SpellsCountered), 1);
     }

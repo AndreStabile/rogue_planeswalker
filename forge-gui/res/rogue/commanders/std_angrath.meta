@@ -6,4 +6,4 @@ sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_neo_berserkers_mask
 unlock=Duel$ 28
-challenge=AttackEveryTurn$ 3 | Where$ Elite
+challenge=AttackEveryTurn$ 3 2 | Where$ Elite
