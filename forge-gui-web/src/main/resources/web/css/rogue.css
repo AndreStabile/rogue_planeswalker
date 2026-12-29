@@ -535,4 +535,6 @@ html[data-form="portrait"] .rogue-hud { top: 56px; }
   .rogue-neo-grid, .rogue-neo-list { overflow: visible; }
   .rogue-neo-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
   .rogue-neo-footer { position: sticky; bottom: 0; z-index: 3; margin: 0 -12px; padding: 8px 12px; }
+  /* inside the screen's edge, or the glow would let the editor slide sideways */
+  .rogue-neo-footer .primary { margin-right: 11px; }
 }
