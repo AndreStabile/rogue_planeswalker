@@ -16,6 +16,9 @@ Nada para instalar: o Java ja vem na pasta "jre".
    Se fechou a pagina sem querer, abra o "Rogue Planeswalker.exe" de novo.
 4. Se preferir jogar sem navegador, abra a janelinha da barra de tarefas e clique em
    "Jogar em janela propria". Os saves sao os mesmos.
+5. O jogo abre em portugues se o Windows estiver em portugues, e em ingles nos outros
+   casos. Para trocar, jogue em janela propria, clique na engrenagem, escolha o idioma
+   e abra o jogo de novo. O idioma que voce escolher fica guardado.
 
 As imagens das cartas sao baixadas enquanto voce joga (precisa de internet).
 O jogo roda so no seu PC: nada fica aberto na rede.

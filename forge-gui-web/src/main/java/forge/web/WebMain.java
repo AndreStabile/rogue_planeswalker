@@ -1,6 +1,7 @@
 package forge.web;
 
 import forge.error.ExceptionHandler;
+import forge.gamemodes.rogue.RogueLanguage;
 import forge.gui.GuiBase;
 import forge.localinstance.properties.ForgeConstants;
 import forge.localinstance.properties.ForgeNetPreferences.FNetPref;
@@ -43,6 +44,9 @@ public final class WebMain implements IHasForgeLog {
         ExceptionHandler.registerErrorHandling();
         GuiBase.logHWInfo();
         final CountDownLatch quit = new CountDownLatch(1);
+        if (rogueOnly()) {
+            RogueLanguage.followSystem(FModel.getPreferences(), Locale.getDefault(Locale.Category.DISPLAY));
+        }
         // The console uses the player's language, which is known before FModel loads the rest
         Localizer.getInstance().initialize(FModel.getPreferences().getPref(FPref.UI_LANGUAGE), ForgeConstants.LANG_DIR);
         // The player opened the game again while it runs, so its page is all that is missing

@@ -23,6 +23,8 @@ function JogoAberto { Get-Process javaw -ErrorAction SilentlyContinue | Where-Ob
 
 $exes = @(Get-ChildItem $Pacote -File | Where-Object { $_.Extension -in '.exe', '.bat', '.cmd' })
 if ($exes.Count -ne 1) { throw "O pacote deve ter um unico executavel: $($exes.Name -join ', ')" }
+# Um PC em portugues: o Java le o idioma do Windows, que o servidor de testes tem em ingles
+$env:JAVA_TOOL_OPTIONS = '-Duser.language=pt -Duser.country=BR'
 Start-Process $exes[0].FullName
 
 # O .exe abre a versao do navegador: a tela de abertura, que carrega o jogo, e a pagina no navegador do PC
@@ -56,6 +58,8 @@ $fora = Get-NetTCPConnection -State Listen -LocalPort 36743 | Where-Object { $_.
 if ($fora) { throw "O jogo atende a rede: $($fora.LocalAddress)" }
 Start-Sleep 15
 Capturar '2-pagina'
+$idioma = Select-String -Path (Join-Path $env:APPDATA 'Forge\preferences\forge.preferences') -Pattern '^UI_LANGUAGE=(.*)$'
+if (-not $idioma -or $idioma.Matches[0].Groups[1].Value.Trim() -ne 'pt-BR') { throw "O jogo nao abriu em portugues: $idioma" }
 $servidor = (Get-NetTCPConnection -State Listen -LocalPort 36743).OwningProcess
 if (-not (Get-NetTCPConnection -State Established -LocalPort 36743 -ErrorAction SilentlyContinue)) { throw 'O navegador nao abriu a pagina do jogo' }
 
