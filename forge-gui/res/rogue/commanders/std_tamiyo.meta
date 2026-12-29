@@ -6,4 +6,4 @@ sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_page_of_tamiyos_journal
 unlock=Duel$ 43
-challenge=CardsInHand$ 5 | Where$ Elite
+challenge=CardsInHand$ 7 | Where$ Elite

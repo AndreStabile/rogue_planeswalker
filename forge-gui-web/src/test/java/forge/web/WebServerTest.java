@@ -224,6 +224,20 @@ public class WebServerTest {
         Assert.assertEquals(served, 3);
     }
 
+    // Fails if the buttons of Rogue Planeswalker lose the pictures they are painted with
+    @Test
+    public void theRogueButtonsHaveTheirPictures() throws Exception {
+        final Matcher picture = Pattern.compile("url\\(\\.\\./(buttons/[a-z-]+\\.webp)\\)").matcher(get("/css/page.css?token=secret", null).body());
+        final java.util.Set<String> served = new java.util.TreeSet<>();
+        while (picture.find()) {
+            final HttpResponse<String> response = get("/" + picture.group(1) + "?token=secret", null);
+            Assert.assertEquals(response.statusCode(), 200, picture.group(1));
+            Assert.assertEquals(response.headers().firstValue("content-type").orElse(null), "image/webp");
+            served.add(picture.group(1));
+        }
+        Assert.assertEquals(served.size(), 4, served.toString());
+    }
+
     // Fails if the browser's map loses the picture that the desktop version has behind its map
     @Test
     public void theMapHasTheDesktopVersionsPicture() throws Exception {

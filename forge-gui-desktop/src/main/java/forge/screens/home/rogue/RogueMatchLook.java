@@ -77,6 +77,7 @@ public final class RogueMatchLook {
     /** The result screen's buttons: the one that goes on with the run is the main action. */
     public static void colorResultButtons(final FButton next, final FButton restart, final FButton quit) {
         final boolean on = isActive();
+        RogueButtons.setResultShown(true);
         colorButton(next, BUTTON_SECONDARY, on);
         colorButton(restart, BUTTON_SECONDARY, on);
         colorButton(quit, BUTTON_PRIMARY, on);
@@ -108,6 +109,7 @@ public final class RogueMatchLook {
     /** The match prompt: OK (or End Turn) is the main action, Cancel the other. */
     public static void colorPrompt(final VPrompt prompt) {
         final boolean on = isActive();
+        RogueButtons.setResultShown(false);
         colorButton(prompt.getBtnOK(), BUTTON_PRIMARY, on);
         colorButton(prompt.getBtnCancel(), BUTTON_SECONDARY, on);
     }

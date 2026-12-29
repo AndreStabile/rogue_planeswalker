@@ -167,6 +167,7 @@ public final class RogueUIHelper {
 
   static void prepareChoiceDialog(FOptionPane optionPane, JComponent panel, int viewDeckOption,
                                   int viewMapOption) {
+    RogueButtons.markPlain(optionPane.getButton(viewDeckOption)); // the choices above are the main action
     configureChoicePane(optionPane);
     optionPane.getButton(viewDeckOption).setIcon(FSkin.getIcon(FSkinProp.ICO_CARD_IMAGE));
     optionPane.getButton(viewDeckOption).setHorizontalTextPosition(SwingConstants.RIGHT);

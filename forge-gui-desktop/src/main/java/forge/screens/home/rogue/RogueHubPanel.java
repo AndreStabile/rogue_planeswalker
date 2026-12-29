@@ -215,17 +215,12 @@ public final class RogueHubPanel extends JPanel {
             final boolean active = t == Target.HOME;
             final boolean locked = !state.tabsUnlocked && (t == Target.CODEX || t == Target.AETHER || t == Target.HISTORY);
             if (active) {
-                // the open tab: a warm glow rising from an orange underline
-                g.setPaint(new GradientPaint(0, TOP_BAR - 30, new Color(255, 132, 36, 0), 0, TOP_BAR,
-                        new Color(255, 132, 36, 90)));
-                g.fillRect(x, TOP_BAR - 30, tw, 28);
-                g.setColor(RogueBrand.EMBER);
-                g.fillRect(x + 4, TOP_BAR - 5, tw - 8, 3);
+                RogueButtons.litPanel(g, x, 0, tw, TOP_BAR - 2, 0, RogueButtons.Tone.ORANGE);
             } else if (t == hovered && !locked) {
                 g.setColor(new Color(255, 255, 255, 22));
                 g.fillRect(x, 6, tw, TOP_BAR - 10);
             }
-            g.setColor(locked ? new Color(130, 120, 110) : active ? GOLD_LIGHT : RogueBrand.TEXT);
+            g.setColor(locked ? new Color(130, 120, 110) : active ? Color.WHITE : RogueBrand.TEXT);
             g.drawString(text, x + 14, (TOP_BAR + fm.getAscent()) / 2 - 3);
             hits.put(t, new Rectangle(x, 0, tw, TOP_BAR));
             x += tw + 4;
@@ -258,11 +253,8 @@ public final class RogueHubPanel extends JPanel {
         final int x = right - bw;
         final int y = (TOP_BAR - bh) / 2 - 1;
         final Shape shape = new RoundRectangle2D.Float(x, y, bw, bh, bh, bh);
-        g.setColor(hover ? new Color(214, 172, 98, 60) : new Color(255, 255, 255, 14));
-        g.fill(shape);
-        g.setColor(hover ? GOLD_LIGHT : RogueBrand.BRONZE);
-        g.draw(shape);
-        g.setColor(hover ? GOLD_LIGHT : RogueBrand.TEXT);
+        RogueButtons.outline(g, x, y, bw, bh, RogueButtons.Tone.ORANGE, hover, false);
+        g.setColor(Color.WHITE);
         g.drawString(text, x + 16, y + (bh + fm.getAscent() - fm.getDescent()) / 2);
         hits.put(Target.BROWSER, shape);
     }
@@ -541,28 +533,17 @@ public final class RogueHubPanel extends JPanel {
             drawWrapped(g, RogueStandard.message((String) medals[i][1]), x + d + 12, cy - 4, step - d - 24, 2);
         }
 
-        // the glowing orange Play button
+        // the lit Play button
         final boolean running = state.runCard != null;
         final Rectangle btn = new Rectangle(r.x + r.width - pad - playW, cy - 27, playW, 54);
         final RoundRectangle2D shape = new RoundRectangle2D.Float(btn.x, btn.y, btn.width, btn.height, 54, 54);
         final boolean hover = hovered == Target.PLAY;
         final Graphics2D c = (Graphics2D) g.create();
-        c.setPaint(new RadialGradientPaint(btn.x + btn.width / 2f, btn.y + btn.height / 2f, btn.width * 0.75f,
-                new float[] {0f, 1f}, new Color[] {new Color(255, 132, 36, hover ? 150 : 100), new Color(255, 132, 36, 0)}));
-        c.fill(new Rectangle(btn.x - 60, btn.y - 40, btn.width + 120, btn.height + 80));
-        c.setPaint(new GradientPaint(0, btn.y, hover ? new Color(255, 190, 90) : new Color(255, 168, 64), 0,
-                btn.y + btn.height, new Color(214, 72, 14)));
-        c.fill(shape);
-        c.setColor(new Color(255, 236, 200, 200));
-        c.setStroke(new BasicStroke(1.5f));
-        c.draw(shape);
+        RogueButtons.pill(c, btn.x, btn.y, btn.width, btn.height, RogueButtons.Tone.ORANGE, true, hover, true);
         c.setFont(title(26));
         final String label = RogueStandard.message(running ? "lblRogueHubContinue" : "lblRogueHubNewRun");
         final FontMetrics fm = c.getFontMetrics();
-        c.setColor(new Color(60, 20, 4, 160));
-        c.drawString(label, btn.x + (btn.width - fm.stringWidth(label)) / 2 + 1, btn.y + 37);
-        c.setColor(Color.WHITE);
-        c.drawString(label, btn.x + (btn.width - fm.stringWidth(label)) / 2, btn.y + 36);
+        RogueButtons.write(c, label, btn.x + (btn.width - fm.stringWidth(label)) / 2f, btn.y + 36, Color.WHITE, true);
         c.dispose();
         hits.put(Target.PLAY, shape);
     }

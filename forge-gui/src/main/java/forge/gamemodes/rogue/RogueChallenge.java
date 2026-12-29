@@ -26,7 +26,7 @@ public final class RogueChallenge {
     public enum Kind {
         // read from the table when the battle ends
         CreaturesInPlay, OpponentCreaturesInGraveyard, OpponentGraveyard, ArtifactsInPlay, CreaturePower, CountersOnCreature,
-        TotalPower, LoneCreature, LandsInPlay, FlyersInPlay, FlyerPower, LifeAtMost, LifeAtLeast, NoLifeLost, WinByTurn, SharedType,
+        TotalPower, LoneCreature, LandsInPlay, FlyersInPlay, FlyerPower, LifeAtMost, NoLifeLost, WinByTurn, SharedType,
         OwnGraveyard, AttachedToCreature, OpponentHandEmpty, CardsInHand, LandsAndGraveyard,
         // known when the battle starts
         SmallestDeck, VigorAtMost, PactAccepted,
@@ -35,7 +35,7 @@ public final class RogueChallenge {
         OpponentDeathsInTurn, AttackEveryTurn, AttackersInTurn, NoncombatDamage, ManaInTurn, LifeGained, SpellsCountered,
         OwnCreaturesDied, CreaturesReturned,
         // read from the run
-        CardsStolen, Relics, ArtifactsInDeck, Coins, LegendariesInDeck, ElitesWon, EventsVisited;
+        CardsStolen, Relics, ArtifactsInDeck, Coins, Vigor, LegendariesInDeck, ElitesWon, EventsVisited;
 
         /** Whether it is read from the run after each stop, instead of from a won battle. */
         public boolean ofRun() {
@@ -55,7 +55,8 @@ public final class RogueChallenge {
         this.where = kind.ofRun() ? Where.RUN : where;
     }
 
-    /** Reads "Kind$ number [turn] | Where$ Elite", or gives null when there is none or it is not known. */
+    /** Reads "Kind$ number [second number] | Where$ Elite" (the second is the last turn of BigSpellByTurn and the attackers of
+     * AttackEveryTurn), or gives null when there is none or it is not known. */
     public static RogueChallenge parse(final String text) {
         if (text == null || text.isBlank()) {
             return null;
@@ -123,7 +124,7 @@ public final class RogueChallenge {
             case VigorAtMost -> tally.startVigor() <= number;
             case PactAccepted -> tally.pact();
             case BigSpellByTurn -> tally.bigSpellBy(number, turn);
-            case AttackEveryTurn -> tally.attackedEveryTurnFrom(number);
+            case AttackEveryTurn -> tally.attackedEveryTurnFrom(number, turn);
             default -> battleValue(tally) >= number;
         };
     }
@@ -144,7 +145,6 @@ public final class RogueChallenge {
             case LandsInPlay -> count(hero.getCardsIn(ZoneType.Battlefield), Card::isLand);
             case FlyersInPlay -> count(creatures(hero), c -> c.hasKeyword(Keyword.FLYING));
             case FlyerPower -> creatures(hero).stream().filter(c -> c.hasKeyword(Keyword.FLYING)).mapToInt(Card::getNetPower).max().orElse(0);
-            case LifeAtLeast -> hero.getLife();
             case SharedType -> sharedType(creatures(hero));
             case OwnGraveyard -> hero.getCardsIn(ZoneType.Graveyard).size();
             case AttachedToCreature -> creatures(hero).stream()
@@ -161,6 +161,7 @@ public final class RogueChallenge {
             case CardsStolen -> run.getCardsStolen();
             case Relics -> run.getActiveChestEffects().size();
             case Coins -> run.getCurrentGold();
+            case Vigor -> run.getCurrentLife();
             case ArtifactsInDeck -> inDeck(run, pc -> pc.getRules().getType().isArtifact());
             case LegendariesInDeck -> inDeck(run, pc -> pc.getRules().getType().isLegendary() && pc.getRules().getType().isPermanent());
             case ElitesWon -> completed(run, node -> node instanceof NodePlanebound pb && pb.getPlaneboundType() == RoguePlaneboundType.ELITE);

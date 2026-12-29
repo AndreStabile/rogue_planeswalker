@@ -6,4 +6,4 @@ sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_neo_firebrand_urn
 unlock=Duel$ 45
-challenge=OwnCreaturesDied$ 4 | Where$ Elite
+challenge=OwnCreaturesDied$ 5 | Where$ Elite

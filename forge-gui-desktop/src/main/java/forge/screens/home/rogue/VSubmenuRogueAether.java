@@ -300,6 +300,7 @@ public enum VSubmenuRogueAether implements IVSubmenu<CSubmenuRogueAether> {
           .fontSize(14).fontAlign(SwingConstants.CENTER).build();
 
       btnUpgrade = new FButton(Localizer.getInstance().getMessage("lblRogueUpgrade"));
+      RogueButtons.markPrimary(btnUpgrade);
       btnUpgrade.setHorizontalTextPosition(SwingConstants.LEFT);
 
       add(lblName, "growx, ax center");
@@ -307,7 +308,7 @@ public enum VSubmenuRogueAether implements IVSubmenu<CSubmenuRogueAether> {
       JPanel spacer = new JPanel();
       spacer.setOpaque(false);
       add(spacer, "growy, pushy");
-      add(btnUpgrade, "ax center, w 220px!, h 30px!");
+      add(btnUpgrade, "ax center, w 240px!, h " + (RogueButtons.isInstalled() ? 40 : 30) + "px!");
     }
 
     void update(AetherUpgrade upgrade) {

@@ -5,6 +5,7 @@ import forge.deck.Deck;
 import forge.game.Game;
 import forge.game.card.Card;
 import forge.game.keyword.Keyword;
+import forge.game.phase.PhaseType;
 import forge.game.player.Player;
 import forge.game.zone.ZoneType;
 import forge.gamemodes.rogue.effect.CardRewardContext;
@@ -119,11 +120,21 @@ public class RoguePlaneswalkerTest extends AITest {
         Card bears = addCard("Grizzly Bears", p);
         Card trained = addCard("Enormous Baloth", p);
         game.getAction().checkStateEffects(true);
-        // War Drum: +1/+0 and haste on every turn, not only the first three
-        assertEquals(bears.getNetPower(), 3);
-        assertTrue(bears.hasKeyword(Keyword.HASTE));
-        // Hunting Horn: power 4 or more gets +1/+1 and trample (7/7 Baloth + War Drum)
-        assertEquals(trained.getNetPower(), 7 + 1 + 1);
+        // War Drum: only the damage in the upkeep, nothing for the creatures (André, 29/12/2026)
+        assertEquals(bears.getNetPower(), 2);
+        assertFalse(bears.hasKeyword(Keyword.HASTE));
+        Player other = game.getPlayers().get(0);
+        int otherLife = other.getLife();
+        for (int i = 0; i < 5; i++) {
+            addCardToZone("Swamp", p, ZoneType.Library);
+            addCardToZone("Swamp", other, ZoneType.Library);
+        }
+        game.getPhaseHandler().devModeSet(PhaseType.CLEANUP, other);
+        playUntilPhase(game, PhaseType.DRAW);
+        assertEquals(game.getPhaseHandler().getPlayerTurn(), p);
+        assertEquals(other.getLife(), otherLife - 1);
+        // Hunting Horn: power 4 or more gets +1/+1 and trample (7/7 Baloth)
+        assertEquals(trained.getNetPower(), 7 + 1);
         assertEquals(trained.getNetToughness(), 7 + 1);
         assertTrue(trained.hasKeyword(Keyword.TRAMPLE));
         assertFalse(bears.hasKeyword(Keyword.TRAMPLE));

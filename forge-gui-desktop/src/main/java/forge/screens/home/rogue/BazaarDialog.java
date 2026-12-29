@@ -316,6 +316,8 @@ public class BazaarDialog {
       }
 
       optionPane.getButton(BUY_OPTION).setEnabled(!selectedItems.isEmpty());
+      RogueButtons.markPrimary(optionPane.getButton(BUY_OPTION));
+      RogueButtons.markPlain(optionPane.getButton(SKIP_OPTION));
 
       zoomUtil = new CardUtil(optionPane);
       zoomUtil.setupZoomOverlay();

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 
@@ -35,9 +36,9 @@ public final class RogueBattleTally {
     private Game game;
     private Player hero;
     private final Map<Kind, Integer> counts = new EnumMap<>(Kind.class);
-    /** The hero's own turns in which it dealt combat damage to the opponent, and in which it attacked. */
+    /** The hero's own turns in which it dealt combat damage to the opponent, and those in which it attacked with how many creatures. */
     private final TreeSet<Integer> combatDamageTurns = new TreeSet<>();
-    private final TreeSet<Integer> attackTurns = new TreeSet<>();
+    private final TreeMap<Integer, Integer> attackTurns = new TreeMap<>();
     /** {own turn, mana value} of each spell the hero cast. */
     private final List<int[]> spells = new ArrayList<>();
     private int deathsTurn;
@@ -106,16 +107,16 @@ public final class RogueBattleTally {
     }
 
     /** The turn the battle ended in is forgiven when the win came before its combat. */
-    boolean attackedEveryTurnFrom(final int first) {
+    boolean attackedEveryTurnFrom(final int first, final int attackers) {
         int last = hero.getTurn();
-        if (!attackTurns.contains(last) && game.getPhaseHandler().getPlayerTurn() == hero) {
+        if (!attackTurns.containsKey(last) && game.getPhaseHandler().getPlayerTurn() == hero) {
             last--;
         }
         if (last < first) {
             return false;
         }
         for (int turn = first; turn <= last; turn++) {
-            if (!attackTurns.contains(turn)) return false;
+            if (attackTurns.getOrDefault(turn, 0) < Math.max(1, attackers)) return false;
         }
         return true;
     }
@@ -222,7 +223,7 @@ public final class RogueBattleTally {
     @Subscribe
     public void onAttack(final GameEventAttackersDeclared event) {
         if (isHero(event.player()) && event.attackersMap() != null && !event.attackersMap().isEmpty()) {
-            attackTurns.add(hero.getTurn());
+            attackTurns.merge(hero.getTurn(), event.attackersMap().size(), Math::max);
             atLeast(Kind.AttackersInTurn, event.attackersMap().size());
         }
     }

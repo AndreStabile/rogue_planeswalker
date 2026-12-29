@@ -2,13 +2,11 @@ package forge.screens.home.rogue;
 
 import forge.gamemodes.rogue.awt.ManaText;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -47,24 +45,10 @@ final class NeoLook {
   static final Color ROW = new Color(0x20, 0x2a, 0x35);
   static final Color ROW_NAME = new Color(0xf5, 0xf0, 0xe6);
   static final Color ROW_QTY = new Color(0xf0, 0xca, 0x8f);
-  static final Color STEPPER_BG = new Color(8, 12, 18, 209);
-  static final Color STEPPER_LINE = new Color(0x6b, 0x63, 0x55);
-  static final Color STEPPER_TEXT = new Color(0xf4, 0xe6, 0xcc);
-  static final Color STEPPER_HOVER = new Color(0x9c, 0x77, 0x3f);
-  static final Color SEGMENT_BG = new Color(0x20, 0x28, 0x32);
   static final Color SEGMENT_TEXT = new Color(0xc3, 0xcb, 0xd6);
-  static final Color SEGMENT_LINE = new Color(0x40, 0x4a, 0x56);
-  static final Color SEGMENT_ON_BG = new Color(0x70, 0x55, 0x32);
-  static final Color SEGMENT_ON_TEXT = new Color(0xff, 0xf2, 0xda);
   static final Color INPUT_BG = new Color(0x09, 0x0f, 0x17);
   static final Color INPUT_LINE = new Color(0x55, 0x60, 0x6e);
   static final Color FOOTER = new Color(0x0b, 0x11, 0x19);
-  static final Color SECONDARY_LINE = new Color(0x71, 0x61, 0x49);
-  static final Color SECONDARY_TEXT = new Color(0xe0, 0xd6, 0xc4);
-  static final Color PRIMARY_TOP = new Color(0xed, 0xc6, 0x8a);
-  static final Color PRIMARY_BOTTOM = new Color(0xbe, 0x8a, 0x45);
-  static final Color PRIMARY_LINE = new Color(0xf5, 0xd6, 0x9f);
-  static final Color PRIMARY_TEXT = new Color(0x16, 0x14, 0x0f);
   static final Color BADGE_TEXT = new Color(0x10, 0x15, 0x1c);
   static final Color DIM = new Color(0x8d, 0x9a, 0xab);
   static final Color CURVE_BG = new Color(0x0c, 0x13, 0x1d);
@@ -73,7 +57,7 @@ final class NeoLook {
   static final Color STATS_TITLE = new Color(0x20, 0x2c, 0x39);
   static final Color STATS_TEXT = new Color(0xd6, 0xc7, 0xad);
 
-  /** The color filter's ring, by its letter. */
+  /** The color of a mana letter, by its letter. */
   static Color filter(char c) {
     switch (c) {
       case 'W': return new Color(0xF5, 0xF0, 0xDC);
@@ -147,25 +131,38 @@ final class NeoLook {
     return f;
   }
 
-  /** NeoForge's buttons: primary (bronze gradient), secondary (outlined), segment (on or off) and the round color
-   *  filter. */
+  /** The buttons of the deck screens, in RogueButtons' look: the lit main action, the steel ones, the options that light
+   *  up from below, the round color filter and the outlined themes. */
   static final class Button extends JButton {
-    enum Kind { PRIMARY, SECONDARY, SEGMENT, FILTER, STEPPER }
+    /** The room around the main action for its glow. */
+    private static final int GLOW = 6;
+
+    enum Kind { PRIMARY, SECONDARY, SEGMENT, FILTER, STEPPER, CHIP }
 
     private final Kind kind;
+    private final RogueButtons.Tone tone;
     private boolean on;
     private boolean hover;
 
     Button(String text, Kind kind) {
+      this(text, kind, RogueButtons.Tone.BLUE);
+    }
+
+    Button(String text, Kind kind, RogueButtons.Tone tone) {
       super(text);
       this.kind = kind;
+      this.tone = tone;
       setContentAreaFilled(false);
       setBorderPainted(false);
       setFocusPainted(false);
       setOpaque(false);
       setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-      setFont(kind == Kind.PRIMARY || kind == Kind.FILTER || kind == Kind.STEPPER ? bold(kind == Kind.PRIMARY ? 13 : 14)
-          : font(kind == Kind.SEGMENT ? 11.5f : 12));
+      switch (kind) {
+        case PRIMARY: setFont(RogueFonts.title(19)); break;
+        case FILTER: case STEPPER: setFont(bold(14)); break;
+        case SECONDARY: setFont(bold(12.5f)); break;
+        default: setFont(bold(11.5f)); break;
+      }
       addMouseListener(new MouseAdapter() {
         @Override
         public void mouseEntered(MouseEvent e) {
@@ -200,11 +197,12 @@ final class NeoLook {
       FontMetrics fm = getFontMetrics(getFont());
       int w = fm.stringWidth(getText());
       switch (kind) {
-        case PRIMARY: return new Dimension(w + 48, 38);
+        case PRIMARY: return new Dimension(w + 2 * (GLOW + 26), 36 + 2 * GLOW);
         case SEGMENT: return new Dimension(w + 20, 30);
-        case FILTER: return new Dimension(34, 34);
+        case CHIP: return new Dimension(w + 26, 30);
+        case FILTER: return new Dimension(38, 38);
         case STEPPER: return new Dimension(26, 26);
-        default: return new Dimension(w + 26, 32);
+        default: return new Dimension(w + 40, 36);
       }
     }
 
@@ -215,59 +213,54 @@ final class NeoLook {
       int w = getWidth();
       int h = getHeight();
       boolean enabled = isEnabled();
-      Color text;
+      boolean over = hover && enabled;
+      Color text = Color.WHITE;
+      if (!enabled && kind != Kind.FILTER) {
+        g2.setComposite(java.awt.AlphaComposite.SrcOver.derive(0.42f));
+      }
       switch (kind) {
         case PRIMARY:
-          g2.setPaint(hover && enabled ? new Color(0xf1, 0xce, 0x93) : new GradientPaint(0, 0, PRIMARY_TOP, 0, h, PRIMARY_BOTTOM));
-          g2.fillRoundRect(0, 0, w - 1, h - 1, 10, 10);
-          g2.setColor(PRIMARY_LINE);
-          g2.drawRoundRect(0, 0, w - 1, h - 1, 10, 10);
-          text = PRIMARY_TEXT;
+          RogueButtons.pill(g2, GLOW, GLOW, w - 2 * GLOW, h - 2 * GLOW, tone, false, over, enabled);
           break;
         case SEGMENT:
-          g2.setColor(on ? SEGMENT_ON_BG : SEGMENT_BG);
-          g2.fillRoundRect(0, 0, w - 1, h - 1, 8, 8);
-          g2.setColor(on ? ACCENT : hover ? DIM : SEGMENT_LINE);
-          g2.drawRoundRect(0, 0, w - 1, h - 1, 8, 8);
-          text = on ? SEGMENT_ON_TEXT : SEGMENT_TEXT;
+          if (on) {
+            RogueButtons.litPanel(g2, 0, 0, w, h, 8, tone);
+          } else {
+            RogueButtons.darkPanel(g2, 0, 0, w, h, 8, over);
+            text = SEGMENT_TEXT;
+          }
+          break;
+        case CHIP:
+          if (on) {
+            RogueButtons.chosenPill(g2, 0, 0, w, h, tone);
+          } else {
+            RogueButtons.outline(g2, 0, 0, w, h, RogueButtons.Tone.ORANGE, over, false);
+          }
           break;
         case FILTER: {
-          // the color's mana symbol, dim until chosen, with a ring once it is
-          String symbol = getText();
-          float inset = on ? 4 : 3;
+          // the color's mana symbol, dim until chosen, with a ring of fire once it is
+          int size = Math.min(w, h);
           Graphics2D dim = (Graphics2D) g2.create();
-          dim.setComposite(java.awt.AlphaComposite.SrcOver.derive(!enabled ? 0.3f : on ? 1f : hover ? 0.8f : 0.55f));
-          ManaText.drawSymbol(dim, symbol, inset, inset, Math.min(w, h) - 2 * inset);
+          dim.setComposite(java.awt.AlphaComposite.SrcOver.derive(!enabled ? 0.3f : on ? 1f : hover ? 0.85f : 0.55f));
+          ManaText.drawSymbol(dim, getText(), 5, 5, size - 10);
           dim.dispose();
           if (on) {
-            g2.setStroke(new BasicStroke(2f));
-            g2.setColor(filter(symbol.charAt(0)));
-            g2.drawOval(1, 1, w - 3, h - 3);
+            RogueButtons.fireRing(g2, 0, 0, size);
           }
           g2.dispose();
           return;
         }
         case STEPPER:
-          g2.setColor(hover && enabled ? STEPPER_HOVER : STEPPER_BG);
-          g2.fillRoundRect(0, 0, w - 1, h - 1, 6, 6);
-          g2.setColor(STEPPER_LINE);
-          g2.drawRoundRect(0, 0, w - 1, h - 1, 6, 6);
-          text = STEPPER_TEXT;
+          RogueButtons.step(g2, 0, 0, w, h, over);
           break;
         default:
-          g2.setColor(hover && enabled ? DIM : SECONDARY_LINE);
-          g2.drawRoundRect(0, 0, w - 1, h - 1, 10, 10);
-          text = hover && enabled ? TITLE : SECONDARY_TEXT;
+          RogueButtons.outline(g2, 0, 0, w, h, tone, over, false);
           break;
       }
-      if (!enabled) {
-        text = new Color(text.getRed(), text.getGreen(), text.getBlue(), 90);
-      }
       g2.setFont(getFont());
-      g2.setColor(text);
       FontMetrics fm = g2.getFontMetrics();
-      String label = getText();
-      g2.drawString(label, (w - fm.stringWidth(label)) / 2, (h + fm.getAscent() - fm.getDescent()) / 2);
+      String label = fit(getText(), fm, w - 8);
+      RogueButtons.write(g2, label, (w - fm.stringWidth(label)) / 2f, RogueButtons.baseline(h, fm), text, kind == Kind.PRIMARY);
       g2.dispose();
     }
   }

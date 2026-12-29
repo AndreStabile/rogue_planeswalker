@@ -6,4 +6,4 @@ sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_fragment_of_the_celestus
 unlock=Duel$ 29
-challenge=AttackersInTurn$ 4 | Where$ Elite
+challenge=AttackersInTurn$ 5 | Where$ Elite

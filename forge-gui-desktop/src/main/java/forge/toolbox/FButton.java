@@ -49,6 +49,19 @@ import forge.toolbox.FSkin.SkinnedButton;
 @SuppressWarnings("serial")
 public class FButton extends SkinnedButton implements ILocalRepaint, IButton {
 
+    /** Another look for every button (Rogue Planeswalker outside the match). */
+    public interface Look {
+        /** Draws the whole button, text included; false = the button draws itself with the skin. */
+        boolean paint(FButton button, Graphics2D g, boolean hovered);
+    }
+
+    private static Look look;
+
+    /** Sets the look of all buttons, or goes back to the skin with null. */
+    public static void setLook(final Look look0) {
+        look = look0;
+    }
+
     /** The img r. */
     private SkinImage imgL;
     private SkinImage imgM;
@@ -230,6 +243,9 @@ public class FButton extends SkinnedButton implements ILocalRepaint, IButton {
 
     @Override
     protected void paintComponent(final Graphics g) {
+        if (look != null && look.paint(this, (Graphics2D) g, hovered)) {
+            return;
+        }
         if (accent != null) {
             paintAccent((Graphics2D) g);
             super.paintComponent(g);
