@@ -3,7 +3,7 @@
 import { commandKind } from './command';
 import { reconcile } from './reconcile';
 import { createCard, updateCard, type CardClick } from './cards';
-import { deref, derefAll, game, isLocal, players, stateOf, zone, type Model } from '../model';
+import { deref, derefAll, game, isLocal, me, players, stateOf, zone, type Model } from '../model';
 import { isPortrait } from '../form';
 import { openedOver, sheet, swipeDown } from '../sheet';
 import { changeUi, ui } from '../ui';
@@ -63,6 +63,15 @@ function inHand(model: Model, flashback: CardView[]): CardView[] {
   }
   shownOnceListed = listed;
   return flashback.filter(c => (c.Zone !== 'Library' && c.Zone !== 'Hand') || listed.has(c.$key));
+}
+
+/** Whether the question is answered only with cards of your hand, as a discard is. Playing a card and paying a cost are not such questions. */
+export function asksHand(model: Model): boolean {
+  const p = model.prompt;
+  if (!p || !game(model)?.Turn || model.gameOver || model.spectating || p.opening || p.priority || p.paying || !p.selectable.length
+    || p.selectablePlayers.length || p.selectableStack.length) return false;
+  const held = new Set(zone(model, me(model), 'Hand').map(c => c.$key));
+  return p.selectable.every(r => held.has(r.ref));
 }
 
 /** The prompt open when the drawer was opened, so only a new prompt closes it. */

@@ -21,6 +21,7 @@ import { t } from '../text';
 import { ICONS, iconSvg } from '../icons';
 import { isSilent } from '../volume';
 import { shownZones } from './zones';
+import { asksHand } from './hand';
 
 let built = false;
 /** The row of tools. On a phone it is moved out of the prompt and onto the player's bar. */
@@ -253,8 +254,8 @@ function drawPrompt(model: Model, actions: Actions): void {
   const body = (heading ? lines.slice(1) : lines).map(line => line.trim()).filter(line => line).join('\n');
   setSymbolText(q(root, '.message'), body || (p.priority && p.ok.enabled ? priorityLine(model, p.ok.label) : ''));
   renderPromptCard(q<HTMLImageElement>(root, '.prompt-card'), model, p.card);
-  // Who goes first is answered on the board, under the coin (firstplayer.ts), and a desktop's opening hand in its panel (opening.ts). The prompt keeps only its message
-  const elsewhere = !!p.starterChoice || (!!p.opening && !isPortrait());
+  // Who goes first is answered on the board, under the coin (firstplayer.ts), and a desktop's opening hand and discards in their panel (opening.ts). The prompt keeps only its message
+  const elsewhere = !!p.starterChoice || (!isPortrait() && (!!p.opening || asksHand(model)));
   renderPlayerChoices(root, model, elsewhere ? [] : p.selectablePlayers ?? [], actions);
   setButton(q<HTMLButtonElement>(root, '.ok'), elsewhere ? undefined : p.ok);
   setButton(q<HTMLButtonElement>(root, '.cancel'), elsewhere ? undefined : p.cancel);
