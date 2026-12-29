@@ -184,7 +184,11 @@ public final class RogueArtCards {
   /** The planeswalkers' Art Cards, shown on the character choice instead of their cards. */
   public static final String CHARACTERS = "character-art.txt";
 
+  /** The Art Cards of the screen of a freed planeswalker. They stand, and focus is how far down to cut them. */
+  public static final String FREED = "freed-art.txt";
+
   private static Map<String, CharacterArt> characters;
+  private static Map<String, CharacterArt> freed;
 
   /** One planeswalker's Art Card, and where to centre the crop when its art lies. */
   public static final class CharacterArt {
@@ -224,17 +228,29 @@ public final class RogueArtCards {
   /** The planeswalkers' Art Cards shipped with the game, loaded once. */
   public static synchronized Map<String, CharacterArt> characters() {
     if (characters == null) {
-      File file = new File(ForgeConstants.RES_DIR, "rogue/ui/brand/" + CHARACTERS);
-      characters = Collections.emptyMap();
-      if (file.isFile()) {
-        try (Reader in = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
-          characters = parseCharacters(in);
-        } catch (IOException | RuntimeException e) {
-          characters = Collections.emptyMap();
-        }
-      }
+      characters = loadCharacters(CHARACTERS);
     }
     return characters;
+  }
+
+  /** The Art Cards for the screen of a freed planeswalker. Those without one keep the art of the choice. */
+  public static synchronized Map<String, CharacterArt> freed() {
+    if (freed == null) {
+      freed = loadCharacters(FREED);
+    }
+    return freed;
+  }
+
+  private static Map<String, CharacterArt> loadCharacters(String list) {
+    File file = new File(ForgeConstants.RES_DIR, "rogue/ui/brand/" + list);
+    if (file.isFile()) {
+      try (Reader in = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
+        return parseCharacters(in);
+      } catch (IOException | RuntimeException e) {
+        // without the list the cards themselves are shown
+      }
+    }
+    return Collections.emptyMap();
   }
 
   /**

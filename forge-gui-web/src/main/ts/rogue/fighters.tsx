@@ -222,7 +222,7 @@ export function Freed({ title, text, character, button, close }: { title: string
     <div class="rogue-ask-back">
       <div class="fight freed" data-aura={slot.aura} role="dialog" aria-label={`${title} ${slot.name}`}>
         <img class="fight-back" src={slot.art} alt="" />
-        <div class="fight-hero" data-who={slot.who} style={focusOf(slot)}>
+        <div class="fight-hero" data-who={slot.who} style={character.height === undefined ? focusOf(slot) : { '--face': `50% ${character.height}%` }}>
           <img src={slot.art} alt="" />
         </div>
         <div class={slot.who.length > 9 ? 'fight-name long' : 'fight-name'}>

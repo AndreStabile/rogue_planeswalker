@@ -271,7 +271,8 @@ body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
   box-shadow: 0 0 90px color-mix(in srgb, var(--aura) 45%, transparent), 0 30px 80px #000c;
   grid-template: "hero sheet" minmax(0, 1fr) "foot foot" auto / minmax(0, 46fr) minmax(0, 54fr);
 }
-.freed .fight-hero img { object-position: var(--face, 50% 14%); }
+/* Large enough to leave an Art Card's round corners outside */
+.freed .fight-hero img { object-position: var(--face, 50% 14%); scale: 1.09; }
 .freed .fight-name strong { font-size: clamp(56px, 7vw, 104px); }
 .freed .fight-name.long strong { font-size: clamp(38px, 4.6vw, 66px); }
 .freed .fight-sheet { max-height: 100%; overflow: auto; gap: 12px; }

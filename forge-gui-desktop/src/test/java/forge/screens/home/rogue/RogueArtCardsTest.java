@@ -223,4 +223,18 @@ public class RogueArtCardsTest extends AITest {
         assertEquals(small.getWidth(), 400);
         assertEquals(small.getHeight(), 220);
     }
+
+    /** The screen of a freed planeswalker shows its own Art Card, for the names on the roster (André, 28/12/2026). */
+    @Test
+    public void freedPlaneswalkersHaveTheirArtCards() {
+        Set<String> roster = new HashSet<>();
+        RogueStart.roster(false).forEach(deck -> roster.add(deck.getCommanderCardName()));
+        assertEquals(RogueArtCards.freed().size(), 30);
+        RogueArtCards.freed().forEach((card, art) -> {
+            assertTrue(roster.contains(card), "on the roster: " + card);
+            assertTrue(art.entry.set.startsWith("a"), "an Art Series set: " + art.entry);
+            assertEquals(art.entry.turn, 0, "it stands: " + card);
+            assertTrue(RogueArtCards.characters().containsKey(card), "the choice has its own art: " + card);
+        });
+    }
 }

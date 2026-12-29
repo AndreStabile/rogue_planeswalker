@@ -655,7 +655,7 @@ public final class WebRogue implements IHasForgeLog {
 
         void show(final String title) {
             if (freed != null) {
-                decisions.showFreed(character(0, freed, RogueMetaProgress.getInstance()));
+                decisions.showFreed(character(0, freed, RogueMetaProgress.getInstance(), ArtCards.freed(freed.getCommanderCardName())));
             }
             decisions.showSummary(title, lines);
         }
@@ -671,7 +671,7 @@ public final class WebRogue implements IHasForgeLog {
                 progress.getDistinctCharactersWon(), roster.size());
         final List<RogueCharacter> characters = new ArrayList<>();
         for (int i = 0; i < shown.size(); i++) {
-            characters.add(character(i, shown.get(i), progress));
+            characters.add(character(i, shown.get(i), progress, null));
         }
         final RogueRun run = flow.run();
         final List<RogueLocked> locked = new ArrayList<>();
@@ -699,16 +699,17 @@ public final class WebRogue implements IHasForgeLog {
                 ArtCards.focus(name), unlock == null ? "" : unlock, state.name().toLowerCase(Locale.ROOT));
     }
 
-    private static RogueCharacter character(final int index, final RogueDeck deck, final RogueMetaProgress progress) {
+    private static RogueCharacter character(final int index, final RogueDeck deck, final RogueMetaProgress progress, final String[] artCard) {
         final PaperCard card = deck.getCommanderCard();
-        final String[] art = ArtCards.character(deck.getCommanderCardName());
+        final String[] art = artCard == null ? ArtCards.character(deck.getCommanderCardName()) : artCard;
         // the own path says first what it does, as its card says on desktop
         final String summary = RogueOwnPath.isPlaceholder(deck)
                 ? deck.getDescription() + "\n" + RogueStandard.characterSummary(deck) : RogueStandard.characterSummary(deck);
         return new RogueCharacter(index, RogueStandard.displayName(deck.getCommanderCardName()),
                 summary, card == null ? "" : card.getImageKey(false),
                 art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
-                RogueOwnPath.isPlaceholder(deck) ? null : ArtCards.focus(deck.getCommanderCardName()), RogueOwnPath.isPlaceholder(deck), fighter(deck, progress));
+                RogueOwnPath.isPlaceholder(deck) || artCard != null ? null : ArtCards.focus(deck.getCommanderCardName()),
+                artCard == null ? null : Integer.valueOf(artCard[3]), RogueOwnPath.isPlaceholder(deck), fighter(deck, progress));
     }
 
     /** The numbers beside a character on the fighting-game view, all read from its starting deck and the player's progress. */

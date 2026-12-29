@@ -704,9 +704,10 @@ public final class ToBrowser {
     public record RogueHub(int runsPlayed, int runsWon, int battlesWon, int walkersWon, int walkers) {
     }
 
-    /** A planeswalker that a run can start with. focus is as in RogueLocked. cardKey names the planeswalker's card picture. */
+    /** A planeswalker that a run can start with. focus is as in RogueLocked. height is how far down an upright Art Card is cut on a wide
+     *  screen, in percent, only on the screen of a freed planeswalker. cardKey names the planeswalker's card picture. */
     public record RogueCharacter(int index, String name, String summary, String cardKey, @Nullable String art, @Nullable String artCredit,
-                                 @Nullable Integer focus, boolean ownPath, RogueFighter fighter) {
+                                 @Nullable Integer focus, @Nullable Integer height, boolean ownPath, RogueFighter fighter) {
     }
 
     /** What the fighting-game view of the choice adds (27/12/2026): a short name, how its deck plays, that deck in numbers, the starting relic

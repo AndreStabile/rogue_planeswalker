@@ -164,17 +164,17 @@ public final class RogueFreedDialog {
   private static final class Art extends JComponent {
     private final RogueDeck deck;
     private final Color aura;
-    private double focus = 0.5;
+    private final RogueArtCards.CharacterArt art;
     private transient BufferedImage image;
 
     Art(RogueDeck deck, Color aura) {
       this.deck = deck;
       this.aura = aura;
-      RogueArtCards.CharacterArt art = RogueArtCards.characters().get(deck.getCommanderCardName());
+      String card = deck.getCommanderCardName();
+      art = RogueArtCards.freed().getOrDefault(card, RogueArtCards.characters().get(card));
       if (art == null) {
         return;
       }
-      focus = art.focus;
       Thread loader = new Thread(() -> {
         if (!RogueArtCards.isCached(art.entry) && !RogueArtCards.fetch(art.entry)) {
           return;
@@ -202,11 +202,14 @@ public final class RogueFreedDialog {
       g2.setColor(mix(aura, 0.18f));
       g2.fillRect(0, 0, w, h);
       if (image != null) {
-        double scale = Math.max((double) w / image.getWidth(), (double) h / image.getHeight());
+        // a little larger than the place, which hides an Art Card's round corners and the edge of a card's frame
+        double scale = 1.08 * Math.max((double) w / image.getWidth(), (double) h / image.getHeight());
+        boolean stands = image.getHeight() > image.getWidth();
+        double focus = stands ? 0.5 : art.focus;
         int iw = (int) Math.ceil(image.getWidth() * scale);
         int ih = (int) Math.ceil(image.getHeight() * scale);
         int x = (int) Math.max(w - iw, Math.min(0, w / 2.0 - focus * iw));
-        g2.drawImage(image, x, Math.round((h - ih) * 0.14f), iw, ih, null);
+        g2.drawImage(image, x, (int) Math.round((h - ih) * (stands ? art.focus : 0.14)), iw, ih, null);
       }
       g2.setPaint(new GradientPaint(0, h * 0.55f, new Color(9, 8, 10, 0), 0, h * 0.95f, new Color(9, 8, 10, 235)));
       g2.fillRect(0, 0, w, h);
@@ -223,7 +226,6 @@ public final class RogueFreedDialog {
       g2.setFont(NeoLook.bold(15));
       g2.setColor(NeoLook.DECK_COUNT);
       g2.drawString(NeoLook.fit(RogueStandard.displayName(deck.getCommanderCardName()), g2.getFontMetrics(), w - 48), 26, h - 32);
-      RogueArtCards.CharacterArt art = RogueArtCards.characters().get(deck.getCommanderCardName());
       if (image != null && art != null) {
         g2.setFont(NeoLook.font(11));
         g2.setColor(NeoLook.CAPTION);
