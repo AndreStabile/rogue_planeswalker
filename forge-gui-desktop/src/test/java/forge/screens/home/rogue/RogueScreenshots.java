@@ -121,6 +121,23 @@ public final class RogueScreenshots {
             sleep(3000);
         }
 
+        if (Arrays.asList(args).contains("--duelo")) {
+            // the lowest duel on the map: meta_progress.dat needs a challenge done
+            RoguePathNode duel = run.getPath().getNodes().stream()
+                .filter(n -> forge.gamemodes.rogue.RogueDuels.rivalOf(n) != null).findFirst().orElseThrow();
+            JComponent map = VSubmenuRogueMap.SINGLETON_INSTANCE.getPathVisualizer();
+            for (java.awt.Component c : map.getComponents()) {
+                if (c instanceof RogueTowerNodePanel stop && stop.getNode() == duel) {
+                    Rectangle at = c.getBounds();
+                    at.grow(0, 200);
+                    later(() -> map.scrollRectToVisible(at));
+                }
+            }
+            new Robot().mouseMove(2, 2);
+            sleep(1500);
+            shot("07h-duelo-no-mapa");
+        }
+
         if (Arrays.asList(args).contains("--torre") && run.getPath().isTower()) {
             // climb part of the tower, so the map shows walked climbs and the stops ahead
             RoguePath tower = run.getPath();

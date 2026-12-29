@@ -67,7 +67,7 @@
 .rogue-challenges summary::-webkit-details-marker { display: none; }
 .rogue-challenges summary::after { content: " ▾"; }
 .rogue-challenges summary.duel { border-color: #ff6f9c; color: #ffd3e0; }
-.rogue-challenges ul { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; width: min(400px, 82vw); margin: 0; padding: 12px 14px; display: grid; gap: 12px;
+.rogue-challenges ul { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; width: min(400px, 82vw); margin: 0; padding: 12px 14px; display: grid; gap: 12px; max-height: 62vh; overflow-y: auto;
   list-style: none; background: #0d0b0afa; border: 1px solid #6a4f9e; border-radius: 12px; box-shadow: 0 12px 34px #000c; }
 .rogue-challenges li { display: grid; gap: 2px; font-size: 14px; line-height: 1.35; color: #e3d3b0; }
 .rogue-challenges li strong { font: 700 18px/1.2 var(--rogue-title); color: #f6d98f; }
@@ -390,6 +390,8 @@ html[data-form="portrait"] .fight-foot { justify-content: center; text-align: ce
 @media (max-width: 760px), (max-height: 520px) {
   .rogue-run { width: calc(100% - 16px); margin: 8px 0 10px; gap: 8px; }
   .rogue-hud { gap: 6px; padding: 5px 8px; top: 4px; }
+  .rogue-challenges { position: static; }
+  .rogue-challenges ul { left: 0; width: auto; }
   .rogue-hud-face { width: 34px; height: 34px; }
   .rogue-chip { padding: 4px 9px; }
   .rogue-chip.vigor { min-width: 110px; }
