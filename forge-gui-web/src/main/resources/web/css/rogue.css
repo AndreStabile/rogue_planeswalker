@@ -265,6 +265,8 @@ body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
 .freed .fight-name strong { font-size: clamp(56px, 7vw, 104px); }
 .freed .fight-name.long strong { font-size: clamp(38px, 4.6vw, 66px); }
 .freed .fight-sheet { max-height: 100%; overflow: auto; gap: 12px; }
+/* room for the button's glow, which would make the sheet scroll */
+.fight.freed .fight-sheet { padding-bottom: 24px; }
 .freed .fight-go { margin-top: 2px; }
 
 [data-who="Ajani"] { --face: 52% 9%; --near: 1.5; }
