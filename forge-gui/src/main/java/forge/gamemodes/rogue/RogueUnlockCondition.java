@@ -12,7 +12,7 @@ import org.tinylog.Logger;
  * Supported conditions:
  * - Default$ True/False - Always unlocked or always locked
  * - WinWithCommander$ Name - Unlock after winning a run with specified commander
- * - CharactersWon$ N - Unlock after winning a run with N different Rogue Planeswalker characters, or by a duel (RogueDuels)
+ * - Duel$ N - Rogue Planeswalker: unlock by winning a duel (RogueDuels), N being the place in the order
  * - Any RogueStats conditionKey$ N - Unlock when stat value reaches N
  */
 public class RogueUnlockCondition {
@@ -20,7 +20,7 @@ public class RogueUnlockCondition {
     // Non-stat condition keys (not backed by RogueStats enum)
     private static final String KEY_DEFAULT = "Default";
     private static final String KEY_WIN_WITH_COMMANDER = "WinWithCommander";
-    private static final String KEY_CHARACTERS_WON = "CharactersWon";
+    private static final String KEY_DUEL = "Duel";
     private final Map<String, String> conditions;
     private final String rawCondition;
 
@@ -83,7 +83,7 @@ public class RogueUnlockCondition {
     private boolean evaluateSingleCondition(String key, String value, RogueMetaProgress progress) {
         if (KEY_DEFAULT.equals(key)) return Boolean.parseBoolean(value);
         if (KEY_WIN_WITH_COMMANDER.equals(key)) return progress.hasWonWithCommander(value);
-        if (KEY_CHARACTERS_WON.equals(key)) return RogueDuels.isFree(parseIntSafe(value), progress);
+        if (KEY_DUEL.equals(key)) return RogueDuels.isFree(parseIntSafe(value), progress);
         // All other keys are stat-backed (RunsStarted, MatchesWon, MaxLife, etc.)
         return progress.getProgressionStatValue(key) >= parseIntSafe(value);
     }
@@ -95,9 +95,9 @@ public class RogueUnlockCondition {
         return conditions.containsKey(key);
     }
 
-    /** How many different Rogue Planeswalker characters must have won a run, or 0 when that is not asked. */
-    public int getCharactersWon() {
-        return conditions.containsKey(KEY_CHARACTERS_WON) ? parseIntSafe(conditions.get(KEY_CHARACTERS_WON)) : 0;
+    /** The place in the order of the planeswalkers freed by a duel, or 0 for any other condition. */
+    public int getDuelOrder() {
+        return conditions.containsKey(KEY_DUEL) ? parseIntSafe(conditions.get(KEY_DUEL)) : 0;
     }
 
     /**
@@ -140,7 +140,7 @@ public class RogueUnlockCondition {
         // Non-stat conditions
         if (KEY_WIN_WITH_COMMANDER.equals(key)) return "Win a Run with " + value;
 
-        if (KEY_CHARACTERS_WON.equals(key)) {
+        if (KEY_DUEL.equals(key)) {
             return RogueDuels.describe(parseIntSafe(value));
         }
 

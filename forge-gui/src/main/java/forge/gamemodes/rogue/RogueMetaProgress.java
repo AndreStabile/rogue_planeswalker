@@ -86,12 +86,16 @@ public class RogueMetaProgress {
     // Rogue Planeswalker: whose challenge was done and whose duel was won, by the name of the planeswalker's card
     private Set<String> challengesDone;
     private Set<String> duelsWon;
+    /** How many planeswalkers runs freed while winning one did that. Older progress keeps them; false until it was counted. */
+    private int freedByRuns;
+    private boolean freedByRunsCounted;
 
     // Dev-only: persistent bypass of all commander unlock checks
     private boolean devUnlockAllCommanders;
 
     // Private constructor for singleton
     private RogueMetaProgress() {
+        freedByRunsCounted = true;
         runsStartedPerCommander = new HashMap<>();
         runsWonPerCommander = new HashMap<>();
         planeboundStats = new HashMap<>();
@@ -148,6 +152,7 @@ public class RogueMetaProgress {
         devUnlockAllCommanders = false;
         challengesDone = new HashSet<>();
         duelsWon = new HashSet<>();
+        freedByRuns = 0;
 
         // Reset Aether system
         totalEchoes = 0;
@@ -520,8 +525,8 @@ public class RogueMetaProgress {
     }
 
     /**
-     * How many different Rogue Planeswalker characters have won a run, "make my own path" included. Each one frees the
-     * next planeswalker of the choice (André, 28/12/2026). Rogue Commander's commanders do not count.
+     * How many different Rogue Planeswalker characters have won a run, "make my own path" included. Rogue
+     * Commander's commanders do not count.
      */
     public int getDistinctCharactersWon() {
         int count = hasWonWithCommander(RogueOwnPath.PATH_CARD) ? 1 : 0;
@@ -542,6 +547,10 @@ public class RogueMetaProgress {
     void recordChallengeDone(String commanderName) {
         if (challengesDone == null) challengesDone = new HashSet<>();
         if (challengesDone.add(commanderName)) save();
+    }
+
+    int getFreedByRuns() {
+        return freedByRuns;
     }
 
     public boolean hasWonDuel(String commanderName) {
@@ -1255,7 +1264,14 @@ public class RogueMetaProgress {
         byte[] bytes = readBytes(file);
         try (GZIPInputStream zin = new GZIPInputStream(new ByteArrayInputStream(bytes));
              InputStreamReader reader = new InputStreamReader(zin)) {
-            return (RogueMetaProgress) getSerializer().fromXML(reader);
+            RogueMetaProgress progress = (RogueMetaProgress) getSerializer().fromXML(reader);
+            if (!progress.freedByRunsCounted) {
+                // until 28/12/2026 the first run won with each character freed the next planeswalker
+                progress.freedByRuns = progress.getDistinctCharactersWon();
+                progress.freedByRunsCounted = true;
+                progress.save();
+            }
+            return progress;
         } catch (Exception e) {
             Logger.error(e, "Error loading Rogue meta progress from {}, starting fresh", file);
             RogueIO.setAside(file);

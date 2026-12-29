@@ -5,5 +5,5 @@ avatarIndex=1
 sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_neo_hunters_charm
-unlock=CharactersWon$ 14
+unlock=Duel$ 14
 challenge=LoneCreature$ 1 | Where$ Elite

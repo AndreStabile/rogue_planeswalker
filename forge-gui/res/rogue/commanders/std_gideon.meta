@@ -5,5 +5,5 @@ avatarIndex=1
 sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_banner_of_kytheons_irregulars
-unlock=CharactersWon$ 33
+unlock=Duel$ 33
 challenge=VigorAtMost$ 5 | Where$ Elite

@@ -156,7 +156,7 @@ public class RogueDeck {
 
     /** Its place in the order the Rogue Planeswalker characters are freed: 0 for those free from the start. */
     public int getUnlockOrder() {
-        return rogueUnlockCondition == null ? 0 : rogueUnlockCondition.getCharactersWon();
+        return rogueUnlockCondition == null ? 0 : rogueUnlockCondition.getDuelOrder();
     }
 
     /** The feat that opens the duel for this character while it is locked, or null. */

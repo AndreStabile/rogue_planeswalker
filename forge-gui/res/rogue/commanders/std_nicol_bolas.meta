@@ -5,5 +5,5 @@ avatarIndex=1
 sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_neo_widows_toll
-unlock=CharactersWon$ 39
+unlock=Duel$ 39
 challenge=OpponentHandEmpty$ 0 | Where$ Boss

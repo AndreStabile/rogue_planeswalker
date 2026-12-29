@@ -735,11 +735,6 @@ public final class RogueStandard {
                 }
             }
         }
-        RogueDeck freed = won ? justFreed(run) : null;
-        if (freed != null) {
-            lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_STAKES, message("lblRogueStdRunEndFreed", RogueFaces.shortName(freed.getCommanderCardName())),
-                freed.getThemeDescription()));
-        }
         boolean tower = run.getPath() != null && run.getPath().isTower();
         lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SHIELD,
             tower ? message("lblRogueStdRunEndBattlesTower", battles) : message("lblRogueStdRunEndBattles", battles, BATTLES),
@@ -772,19 +767,6 @@ public final class RogueStandard {
             ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
             : String.format("%d:%02d", seconds / 60, seconds % 60))));
         return lines;
-    }
-
-    /** The planeswalker this won run has just freed: only the first win of each character frees one. */
-    static RogueDeck justFreed(RogueRun run) {
-        RogueMetaProgress progress = RogueMetaProgress.getInstance();
-        if (run.isCustomRun() || progress.isDevUnlockAllCommanders()
-                || progress.getRunsWonWithCommander(run.getStartingCommanderName()) != 1) {
-            return null;
-        }
-        int won = progress.getDistinctCharactersWon();
-        return RogueConfig.loadRogueDecks().stream().filter(deck -> deck.isStandard() && won > 0 && deck.getUnlockOrder() > 0
-                && !progress.hasWonDuel(deck.getCommanderCardName()) && RogueDuels.winsNeeded(deck.getUnlockOrder(), progress) == won)
-            .findFirst().orElse(null);
     }
 
     /** The run's character as the map header names it: the planeswalker card's translated name. */

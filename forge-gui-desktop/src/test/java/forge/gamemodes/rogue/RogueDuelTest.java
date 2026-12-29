@@ -19,6 +19,7 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -91,7 +92,7 @@ public class RogueDuelTest extends AITest {
     }
 
     @Test
-    public void winningTheDuelFreesOnlyThatPlaneswalkerAndRunsStillFreeTheNext() {
+    public void onlyTheDuelFreesAPlaneswalker() {
         challengeDone("Kaito");
         RogueRun run = run("Chandra", 5);
         NodePlanebound duel = duels(run).get(0);
@@ -100,32 +101,66 @@ public class RogueDuelTest extends AITest {
         assertFalse(character("Elspeth").isUnlocked());
         assertFalse(character("Ral").isUnlocked());
         assertNull(RogueDuels.duelWon(run, duel), "nobody is freed twice");
-        // a first win frees Elspeth, a second one skips Kaito, who is already free
-        RogueStats.fireOnRunCompleted(run, RogueMetaProgress.getInstance(), true);
-        assertEquals(RogueStandard.justFreed(run).getCommanderCardName(), character("Elspeth").getCommanderCardName());
-        RogueRun second = run("Jace", 5);
-        RogueStats.fireOnRunCompleted(second, RogueMetaProgress.getInstance(), true);
-        assertEquals(RogueStandard.justFreed(second).getCommanderCardName(), character("Ral").getCommanderCardName());
-        assertTrue(character("Ral").isUnlocked());
-        assertFalse(character("Quintorius").isUnlocked());
     }
 
-    /** On 200 maps: one duel in an act, off the first floors, the treasure, the rest and the boss, and never the only way up. */
+    /** The map without its duels, a line for each stop with where it leads. */
+    private static List<String> stops(RoguePath path) {
+        List<String> lines = new ArrayList<>();
+        for (RoguePathNode node : path.getNodes()) {
+            if (RogueDuels.rivalOf(node) == null) {
+                lines.add(node.getRowIndex() + ":" + node.getColumnIndex() + " " + node.getClass().getSimpleName() + " "
+                    + path.getReachableNodes(node).stream().filter(n -> RogueDuels.rivalOf(n) == null).map(RoguePathNode::getColumnIndex).toList());
+            }
+        }
+        return lines;
+    }
+
+    private static List<NodePlanebound> duelsOf(RoguePath path) {
+        return path.getNodes().stream().filter(n -> RogueDuels.rivalOf(n) != null).map(NodePlanebound.class::cast).toList();
+    }
+
+    /**
+     * On 300 maps, one duel in each act. It is a stop more beside the others, which keep their places and trails; whoever can
+     * enter it can enter another stop instead; and no trail crosses another.
+     */
     @Test
-    public void theDuelTakesAPlaceThatCanBeReachedAndAvoided() {
-        challengeDone("Elspeth");
-        challengeDone("Kaito");
-        for (long seed = 1; seed <= 200; seed++) {
+    public void theDuelStandsBesideTheOthersAndCanAlwaysBeWalkedPast() {
+        List<List<String>> plain = new ArrayList<>();
+        for (long seed = 1; seed <= 300; seed++) plain.add(stops(run("Ajani", seed).getPath()));
+        for (String who : List.of("Elspeth", "Kaito", "Ral")) challengeDone(who);
+        for (long seed = 1; seed <= 300; seed++) {
             RogueRun run = run("Ajani", seed);
             RoguePath path = run.getPath();
-            List<NodePlanebound> duels = duels(run);
-            assertEquals(duels.stream().map(d -> RogueFaces.shortName(d.getRival())).toList(), List.of("Elspeth", "Kaito"), "seed " + seed);
-            assertEquals(duels.stream().map(d -> path.actOfRow(d.getRowIndex())).toList(), List.of(0, 1), "seed " + seed);
+            assertEquals(stops(path), plain.get((int) seed - 1), "seed " + seed + ": the duel changed another stop");
+            List<NodePlanebound> duels = duelsOf(path);
+            assertEquals(duels.stream().map(d -> RogueFaces.shortName(d.getRival())).toList(), List.of("Elspeth", "Kaito", "Ral"), "seed " + seed);
+            assertEquals(duels.stream().map(d -> path.actOfRow(d.getRowIndex())).toList(), List.of(0, 1, 2), "seed " + seed);
             for (NodePlanebound duel : duels) {
-                int floor = path.floorOfRow(duel.getRowIndex());
-                assertTrue(floor >= 2 && floor <= 9, "floor " + floor);
-                assertTrue(path.getNodesInRow(duel.getRowIndex()).size() > 1);
+                int row = duel.getRowIndex();
+                int floor = path.floorOfRow(row);
+                assertTrue(floor >= 2 && floor <= 9 && floor != 5, "floor " + floor);
+                assertTrue(duel.getColumnIndex() >= 0 && duel.getColumnIndex() < 7);
+                assertEquals(path.getNodesInRow(row).stream().filter(n -> n.getColumnIndex() == duel.getColumnIndex()).count(), 1);
+                assertFalse(path.getReachableNodes(duel).isEmpty());
                 assertNotNull(RogueDuels.duelAhead(run, duel.getRival()));
+                int leading = 0;
+                for (RoguePathNode below : path.getNodesInRow(row - 1)) {
+                    List<RoguePathNode> next = path.getReachableNodes(below);
+                    if (next.contains(duel)) {
+                        leading++;
+                        assertTrue(next.size() > 1, "seed " + seed + ": a stop leads only to the duel");
+                    }
+                }
+                assertTrue(leading > 0);
+                for (int r = row - 1; r <= row; r++) {
+                    List<int[]> steps = new ArrayList<>();
+                    for (RoguePathNode a : path.getNodesInRow(r)) {
+                        for (RoguePathNode b : path.getReachableNodes(a)) steps.add(new int[] {a.getColumnIndex(), b.getColumnIndex()});
+                    }
+                    for (int[] a : steps) {
+                        for (int[] b : steps) assertTrue((a[0] - b[0]) * (a[1] - b[1]) >= 0, "seed " + seed + ": trails cross");
+                    }
+                }
                 assertEquals(duel.getRoguePlanebound().planeboundName(), duel.getRival());
                 assertTrue(RogueConfig.loadPlaneboundDeck(duel.getRoguePlanebound()).getMain().countAll() >= 29);
             }
@@ -146,8 +181,7 @@ public class RogueDuelTest extends AITest {
             assertEquals(act1, 1);
             assertNotSame(node, first);
             node.setCompleted(true);
-            List<RoguePathNode> ways = path.getReachableNodes(node).stream().filter(n -> n != first).toList();
-            RoguePathNode next = ways.stream().filter(n -> RogueDuels.rivalOf(n) == null).findFirst().orElseThrow();
+            RoguePathNode next = path.getReachableNodes(node).stream().filter(n -> RogueDuels.rivalOf(n) == null).findFirst().orElseThrow();
             run.setCurrentNodeIndex(path.getNodes().indexOf(next));
         }
         RogueDuels.afterStop(run);

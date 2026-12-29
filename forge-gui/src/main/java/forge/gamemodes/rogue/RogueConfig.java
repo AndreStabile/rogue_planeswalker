@@ -80,7 +80,7 @@ public class RogueConfig {
                                   RogueChallenge challenge) {
         /** The place in the order the Rogue Planeswalker characters are freed in, or 0 for one that is free from the start. */
         public int order() {
-            return standard && condition != null ? condition.getCharactersWon() : 0;
+            return standard && condition != null ? condition.getDuelOrder() : 0;
         }
 
         public boolean isUnlocked() {
