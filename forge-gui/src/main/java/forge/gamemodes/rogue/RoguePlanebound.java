@@ -41,6 +41,11 @@ public class RoguePlanebound {
         return new RoguePlanebound(planeName, deck.getName(), deckPath, randomAvatarIndex(), type, minRow, deck);
     }
 
+    /** A planeswalker met in a duel, who plays the deck of the character with this card. */
+    static RoguePlanebound rival(Deck deck, String character, int minRow) {
+        return new RoguePlanebound(null, character, "rival/" + character, DEFAULT_AVATAR_INDEX, RoguePlaneboundType.ELITE, minRow, deck);
+    }
+
     static int randomAvatarIndex() {
         return ThreadLocalRandom.current().nextInt(125); // Index 125 is the question-mark avatar.
     }

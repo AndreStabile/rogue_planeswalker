@@ -109,12 +109,18 @@ public class RogueWinLoseController {
         // Persist life total and check carry card survival
         handleMatchData();
         int vigorAfterBattle = currentRun.getCurrentLife();
+        if (currentRun.isStandard()) {
+            readDuelAndChallenges(resolvePlanebound(currentRun.getCurrentNode()));
+        }
 
         // Rogue Standard (GDD 2.3): a win that brings Vigor to 0 still ends the run, before healing.
         if (currentRun.isStandard() && currentRun.getCurrentLife() <= 0) {
             recordMatchStats(RogueMetaProgress.getInstance(), true);
             view.showMessage(RogueStandard.message("lblRogueStdVigorZero"),
                 localizer.getMessage("lblRogueEffect"), FSkinProp.ICO_QUEST_CHARM);
+            // the win still counts for the planeswalkers to free
+            duelLines.addAll(RogueDuels.announce(currentRun, challengesDone));
+            showDuelLines(duelLines);
             handleRunDefeat(getDefeatedByCurrentNode(currentRun));
             return;
         }
@@ -164,6 +170,9 @@ public class RogueWinLoseController {
         }
 
         if (currentRun.isStandard()) {
+            challengesDone.addAll(RogueDuels.stopDone(currentRun));
+            RogueDuels.place(currentRun, MyRandom.getRandom());
+            duelLines.addAll(RogueDuels.announce(currentRun, challengesDone));
             showStandardSummary(planeboundNode, vigorBefore, vigorAfterBattle, goldReward, echoReward);
         }
 
@@ -179,6 +188,10 @@ public class RogueWinLoseController {
         if (planeboundNode != null && !rewardCtx.skipRewards) {
             boolean isElite = planeboundNode.getPlaneboundType() == RoguePlaneboundType.ELITE;
             awardCardRewards(isElite, goldReward, echoReward, rewardCtx);
+            if (currentRun.isStandard()) {
+                // the card just taken can be the one a challenge was missing
+                showDuelLines(RogueDuels.afterStop(currentRun));
+            }
         }
 
         // Track meta progress for match
@@ -227,6 +240,32 @@ public class RogueWinLoseController {
         }
     }
 
+    /** Rogue Planeswalker: the open challenges this victory did, and what the player reads about them and the duel. */
+    private final List<RogueDuels.Rival> challengesDone = new ArrayList<>();
+    private final List<RogueSummaryLine> duelLines = new ArrayList<>();
+
+    private void readDuelAndChallenges(NodePlanebound node) {
+        String freed = RogueDuels.duelWon(currentRun, node);
+        if (freed != null) {
+            duelLines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_STAKES,
+                RogueStandard.message("lblRogueStdRunEndFreed", RogueFaces.shortName(freed)),
+                RogueStandard.message("lblRogueStdDuelFreedDetail")));
+        }
+        RoguePlaneboundType type = node == null ? RoguePlaneboundType.NORMAL : node.getPlaneboundType();
+        challengesDone.addAll(RogueDuels.battleWon(currentRun, currentRun.getBattleTally(), type));
+        currentRun.setBattleTally(null);
+        if (type == RoguePlaneboundType.BOSS) {
+            currentRun.setPactAccepted(false);
+        }
+    }
+
+    private void showDuelLines(List<RogueSummaryLine> lines) {
+        if (!lines.isEmpty()) {
+            view.showMessage(String.join("\n", RogueSummaryLine.texts(lines)), RogueStandard.message("lblRogueStdChallenges"),
+                FSkinProp.ICO_QUEST_STAKES);
+        }
+    }
+
     /** Rogue Planeswalker: the relics' messages of this victory, for the battle summary. */
     private final List<String> standardEffects = new ArrayList<>();
 
@@ -249,6 +288,13 @@ public class RogueWinLoseController {
         List<RogueSummaryLine> lines = RogueStandard.victorySummaryLines(opponent, type, vigorBefore, vigorAfterBattle,
             currentRun.getCurrentLife(), currentRun.getMaxLife(), coins, currentRun.getCurrentGold(), parts,
             standardEffects, echoes, next);
+        if (node != null && node.getRival() != null) {
+            lines.set(0, new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SWORD,
+                RogueStandard.message("lblRogueStdSummaryOpponent", RogueStandard.displayName(opponent)),
+                RogueStandard.message("lblRogueStdSummaryOpponentType", RogueStandard.message("lblRogueStdTowerKindDuel"))));
+        }
+        // who was freed and which challenges were done come first after the opponent
+        lines.addAll(Math.min(1, lines.size()), duelLines);
         view.showSummary(RogueStandard.message("lblRogueStdSummaryTitle"), lines);
     }
 
@@ -349,6 +395,7 @@ public class RogueWinLoseController {
         RogueStandard.addStealReroll(steal, currentRun, defeated, count, MyRandom.getRandom());
         List<PaperCard> chosen = CardRewardHelper.runReward(currentRun, rewardDialog, false, null, steal);
         if (!chosen.isEmpty()) {
+            currentRun.addCardsStolen(chosen.size());
             view.showCards(localizer.getMessage("lblRogueCardsAdded"), chosen);
         }
     }

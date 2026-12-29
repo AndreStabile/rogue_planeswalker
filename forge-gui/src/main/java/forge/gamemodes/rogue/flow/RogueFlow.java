@@ -6,6 +6,9 @@ import forge.gamemodes.rogue.PreviewReference;
 import forge.gamemodes.rogue.PreviewReferenceType;
 import forge.gamemodes.rogue.RogueCommanderDeckGenerator;
 import forge.gamemodes.rogue.RogueStandard;
+import forge.gamemodes.rogue.RogueSummaryLine;
+import forge.gamemodes.rogue.RogueDuels;
+import forge.gamemodes.rogue.RogueFaces;
 import forge.gamemodes.rogue.RogueConfig;
 import forge.gamemodes.rogue.RogueDeck;
 import forge.gamemodes.rogue.RogueIO;
@@ -181,6 +184,9 @@ public final class RogueFlow {
             case PLANEBOUND -> {
                 NodePlanebound nodePlanebound = (NodePlanebound) node;
                 if (currentRun.isStandard() && !forge.gamemodes.rogue.RogueStandard.mapShowsOpponents(currentRun)) {
+                    if (nodePlanebound.getRival() != null) {
+                        yield Localizer.getInstance().getMessage("lblRogueStdFaceDuel", RogueFaces.shortName(nodePlanebound.getRival()));
+                    }
                     // the tower names only the kind of battle: who waits there shows when it starts
                     forge.gamemodes.rogue.RoguePlaneboundType type = nodePlanebound.getPlaneboundType();
                     String kind = type == forge.gamemodes.rogue.RoguePlaneboundType.BOSS ? "Boss"
@@ -218,7 +224,7 @@ public final class RogueFlow {
     /** 0 when the current node is not a plane or a match is on. */
     public int rerollsLeft() {
         if (currentRun == null || currentRun.getHostedMatch() != null
-            || !(currentRun.getCurrentNode() instanceof NodePlanebound)) {
+            || !(currentRun.getCurrentNode() instanceof NodePlanebound battle) || battle.getRival() != null) {
             return 0;
         }
         return pathContext().remainingPlaneboundRerolls;
@@ -310,8 +316,13 @@ public final class RogueFlow {
         node.setCompleted(true);
         currentRun.nextNode();
         RogueStats.fireOnSideNodeCompleted(currentRun, RogueMetaProgress.getInstance());
+        List<RogueSummaryLine> challenges = currentRun.isStandard() ? RogueDuels.afterStop(currentRun) : List.of();
         RogueIO.saveRun(currentRun);
         decisions.mapChanged(currentRun);
+        if (!challenges.isEmpty()) {
+            decisions.showMessage(Localizer.getInstance().getMessage("lblRogueStdChallenges"),
+                String.join("\n", RogueSummaryLine.texts(challenges)));
+        }
     }
 
     boolean checkSideNodeDefeat(String defeatedBy) {

@@ -20,7 +20,8 @@ import java.awt.geom.RoundRectangle2D;
 /**
  * One stop of the Rogue Planeswalker tower map, as a card like the map's earlier stops (André, 26/12/2026): a picture
  * area with the stop's icon, its kind below and, for battles, the opponent's life. Battles never show the opponent's
- * art, name or colors on the map: that is left for relics that reveal it.
+ * art, name or colors on the map: that is left for relics that reveal it. A duel is the exception: it shows the planeswalker
+ * the player can free there (28/12/2026).
  */
 final class RogueTowerNodePanel extends NodePanel {
 
@@ -32,12 +33,13 @@ final class RogueTowerNodePanel extends NodePanel {
   private static final int ARC = 16;
 
   /** What a stop is, for its look. */
-  enum Kind { BATTLE, ELITE, BOSS, EVENT, SHOP, REST, TREASURE }
+  enum Kind { BATTLE, ELITE, BOSS, DUEL, EVENT, SHOP, REST, TREASURE }
 
   private final Kind kind;
   private final String title;
   private final String detail;
   private boolean available;
+  private java.awt.image.BufferedImage face;
 
   RogueTowerNodePanel(RoguePathNode node, int difficultyBattle) {
     super(node);
@@ -49,11 +51,14 @@ final class RogueTowerNodePanel extends NodePanel {
     setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
     Localizer loc = Localizer.getInstance();
-    this.title = kindName(kind);
+    String rival = forge.gamemodes.rogue.RogueDuels.rivalOf(node);
+    String rivalName = rival == null ? "" : forge.gamemodes.rogue.RogueFaces.shortName(rival);
+    this.face = rival == null ? null : face(rival, true);
+    this.title = rival == null ? kindName(kind) : kindName(kind) + ": " + rivalName;
     StringBuilder tip = new StringBuilder("<html><b>").append(escape(title)).append("</b><br>");
     if (node instanceof NodePlanebound battle) {
       this.detail = "\u2665 " + battle.getPlaneboundLife(difficultyBattle);
-      tip.append(escape(loc.getMessage("lblRogueStdTowerTip" + camel(kind)))).append("<br>")
+      tip.append(escape(loc.getMessage("lblRogueStdTowerTip" + camel(kind), rivalName))).append("<br>")
           .append(escape(loc.getMessage("lblRogueStdTowerLife", battle.getPlaneboundLife(difficultyBattle))));
       forge.gamemodes.rogue.effect.StandardCurse curse = battle.getBossCurse() == null ? null
           : forge.gamemodes.rogue.effect.StandardCurse.fromId(battle.getBossCurse());
@@ -70,6 +75,9 @@ final class RogueTowerNodePanel extends NodePanel {
 
   static Kind kindOf(RoguePathNode node) {
     if (node instanceof NodePlanebound battle) {
+      if (battle.getRival() != null) {
+        return Kind.DUEL;
+      }
       RoguePlaneboundType type = battle.getPlaneboundType();
       return type == RoguePlaneboundType.BOSS ? Kind.BOSS
           : type == RoguePlaneboundType.ELITE ? Kind.ELITE : Kind.BATTLE;
@@ -80,6 +88,22 @@ final class RogueTowerNodePanel extends NodePanel {
       case SANCTUM -> Kind.REST;
       default -> Kind.TREASURE;
     };
+  }
+
+  /** The art of the rival's card, or null until it is on the disk. */
+  private java.awt.image.BufferedImage face(String rival, boolean fetch) {
+    forge.item.PaperCard card = forge.gamemodes.rogue.RogueFaces.card(rival);
+    if (card == null) {
+      return null;
+    }
+    // fetch at most once, so a missing image cannot loop
+    java.awt.image.BufferedImage image = fetch
+        ? CardUtil.getCardImageAndFetchIfNeeded(card.getImageKey(false), () -> javax.swing.SwingUtilities.invokeLater(() -> {
+          face = face(rival, false);
+          repaint();
+        }))
+        : forge.ImageCache.getCardOriginalImageInfo(card.getImageKey(false), true).getLeft();
+    return image == null ? null : NodePlaneboundPanel.cropArt(image);
   }
 
   static String kindName(Kind kind) {
@@ -114,6 +138,7 @@ final class RogueTowerNodePanel extends NodePanel {
       case BATTLE -> new Color(176, 132, 82);
       case ELITE -> new Color(232, 186, 74);
       case BOSS -> new Color(236, 96, 52);
+      case DUEL -> new Color(255, 111, 156);
       case EVENT -> new Color(150, 118, 240);
       case SHOP -> new Color(214, 176, 92);
       case REST -> new Color(244, 142, 54);
@@ -126,6 +151,7 @@ final class RogueTowerNodePanel extends NodePanel {
       case BATTLE -> FSkinProp.ICO_QUEST_BIG_SWORD;
       case ELITE -> FSkinProp.ICO_QUEST_BIG_AXE;
       case BOSS -> FSkinProp.ICO_QUEST_BIG_SHIELD;
+      case DUEL -> FSkinProp.ICO_QUEST_BIG_STAKES;
       case EVENT -> FSkinProp.ICO_QUEST_BIG_BOOK;
       case SHOP -> FSkinProp.ICO_QUEST_BIG_COIN;
       case REST -> FSkinProp.ICO_QUEST_BIG_ELIXIR;
@@ -157,15 +183,24 @@ final class RogueTowerNodePanel extends NodePanel {
     g2.setPaint(new java.awt.RadialGradientPaint(w / 2f, pad + picH / 2f, w / 2f, new float[] {0f, 1f},
         new Color[] {new Color(ring.getRed(), ring.getGreen(), ring.getBlue(), 90), new Color(26, 22, 34)}));
     g2.fill(picture);
-    int size = (int) (picH * 0.78);
-    FSkin.drawImage(g2, FSkin.getImage(icon(kind)), (w - size) / 2, pad + (picH - size) / 2, size, size);
+    if (face != null) {
+      java.awt.Shape clip = g2.getClip();
+      g2.clip(picture);
+      int faceW = w - 2 * pad;
+      int faceH = Math.max(picH, face.getHeight() * faceW / face.getWidth());
+      g2.drawImage(face, pad, pad - (faceH - picH) / 4, faceW, faceH, null);
+      g2.setClip(clip);
+    } else {
+      int size = (int) (picH * 0.78);
+      FSkin.drawImage(g2, FSkin.getImage(icon(kind)), (w - size) / 2, pad + (picH - size) / 2, size, size);
+    }
 
     Font font = FSkin.getRelativeBoldFont(kind == Kind.BOSS ? 14 : 12).getBaseFont();
     g2.setFont(font);
     FontMetrics fm = g2.getFontMetrics();
     int ty = pad + picH + fm.getAscent() + 4;
     String text = fit(title, fm, w - 10);
-    g2.setColor(kind == Kind.ELITE || kind == Kind.BOSS ? ring.brighter() : new Color(240, 230, 210));
+    g2.setColor(kind == Kind.ELITE || kind == Kind.BOSS || kind == Kind.DUEL ? ring.brighter() : new Color(240, 230, 210));
     g2.drawString(text, (w - fm.stringWidth(text)) / 2, ty);
     if (detail != null) {
       Font small = font.deriveFont(Font.PLAIN, font.getSize2D() - 1f);

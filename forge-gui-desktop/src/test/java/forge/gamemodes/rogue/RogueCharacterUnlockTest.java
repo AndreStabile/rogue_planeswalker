@@ -71,8 +71,8 @@ public class RogueCharacterUnlockTest extends AITest {
             assertFalse(new RogueStart(choice.get(i), false, Set.of(), 0).canBegin(RogueMetaProgress.getInstance()), choice.get(i).getName());
         }
         assertEquals(choice.subList(6, 12).stream().map(d -> RogueFaces.shortName(d.getCommanderCardName())).toList(), FIRST);
-        assertEquals(choice.get(6).getUnlockDescription(), RogueStandard.message("lblRogueStdUnlockNext"));
-        assertEquals(choice.get(8).getUnlockDescription(), RogueStandard.message("lblRogueStdUnlock", 3));
+        assertTrue(choice.get(6).getUnlockDescription().endsWith("\n" + RogueStandard.message("lblRogueStdUnlockNext")));
+        assertTrue(choice.get(8).getUnlockDescription().endsWith("\n" + RogueStandard.message("lblRogueStdUnlock", 3)));
     }
 
     @Test

@@ -12,7 +12,7 @@ import org.tinylog.Logger;
  * Supported conditions:
  * - Default$ True/False - Always unlocked or always locked
  * - WinWithCommander$ Name - Unlock after winning a run with specified commander
- * - CharactersWon$ N - Unlock after winning a run with N different Rogue Planeswalker characters
+ * - CharactersWon$ N - Unlock after winning a run with N different Rogue Planeswalker characters, or by a duel (RogueDuels)
  * - Any RogueStats conditionKey$ N - Unlock when stat value reaches N
  */
 public class RogueUnlockCondition {
@@ -83,7 +83,7 @@ public class RogueUnlockCondition {
     private boolean evaluateSingleCondition(String key, String value, RogueMetaProgress progress) {
         if (KEY_DEFAULT.equals(key)) return Boolean.parseBoolean(value);
         if (KEY_WIN_WITH_COMMANDER.equals(key)) return progress.hasWonWithCommander(value);
-        if (KEY_CHARACTERS_WON.equals(key)) return progress.getDistinctCharactersWon() >= parseIntSafe(value);
+        if (KEY_CHARACTERS_WON.equals(key)) return RogueDuels.isFree(parseIntSafe(value), progress);
         // All other keys are stat-backed (RunsStarted, MatchesWon, MaxLife, etc.)
         return progress.getProgressionStatValue(key) >= parseIntSafe(value);
     }
@@ -141,8 +141,7 @@ public class RogueUnlockCondition {
         if (KEY_WIN_WITH_COMMANDER.equals(key)) return "Win a Run with " + value;
 
         if (KEY_CHARACTERS_WON.equals(key)) {
-            int missing = parseIntSafe(value) - RogueMetaProgress.getInstance().getDistinctCharactersWon();
-            return missing > 1 ? RogueStandard.message("lblRogueStdUnlock", missing) : RogueStandard.message("lblRogueStdUnlockNext");
+            return RogueDuels.describe(parseIntSafe(value));
         }
 
         // Stat-backed conditions — look up by enum key

@@ -1189,6 +1189,7 @@ public enum EventEffect implements RogueEffect {
         @Override
         public void applyEffect(RogueRun run, EffectResultContext ctx) {
             run.loseMaxLife(3);
+            run.setPactAccepted(true);
             List<ChestEffect> dark = ChestEffect.getAvailableDarkRelics(run);
             Collections.shuffle(dark, MyRandom.getRandom());
             ctx.chestChoices = new ArrayList<>(dark.subList(0, Math.min(3, dark.size())));

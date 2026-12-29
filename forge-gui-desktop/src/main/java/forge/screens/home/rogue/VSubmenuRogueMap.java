@@ -111,6 +111,28 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       .fontStyle(Font.BOLD)
       .build();
 
+  /** Rogue Planeswalker: how many challenges and duels the run can work for, each one in the tooltip. */
+  private final FLabel lblChallenges = new FLabel.Builder()
+      .text("")
+      .fontSize(14)
+      .fontStyle(Font.BOLD)
+      .build();
+
+  private void updateChallenges(RogueRun run) {
+    List<forge.gamemodes.rogue.RogueDuels.Rival> rivals = run.isStandard() && !run.isCustomRun()
+        ? forge.gamemodes.rogue.RogueDuels.active() : List.of();
+    lblChallenges.setVisible(!rivals.isEmpty());
+    lblChallenges.setText(localizer.getMessage("lblRogueStdChallengesCount", rivals.size()));
+    StringBuilder tooltip = new StringBuilder("<html><div style='width:320px'>");
+    for (forge.gamemodes.rogue.RogueDuels.Rival rival : rivals) {
+      String who = forge.gamemodes.rogue.RogueFaces.shortName(rival.name());
+      tooltip.append("<b>").append(rival.state() == forge.gamemodes.rogue.RogueDuels.State.DUEL
+              ? localizer.getMessage("lblRogueStdTowerKindDuel") + ": " + who : who).append("</b><br>")
+          .append(forge.gamemodes.rogue.RogueDuels.mapLine(rival, run)).append("<br><br>");
+    }
+    lblChallenges.setToolTipText(tooltip.append("</div></html>").toString());
+  }
+
   private final FLabel lblDescension = new FLabel.Builder()
       .text("")
       .fontSize(14)
@@ -151,6 +173,8 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     lblEndless.setVisible(false);
     lblProgress.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_MAP).resize(16, 16).getIcon());
     lblProgress.setVisible(false);
+    lblChallenges.setIcon(FSkin.getImage(FSkinProp.ICO_QUEST_STAKES).resize(16, 16).getIcon());
+    lblChallenges.setVisible(false);
 
     // Setup buttons with icons
     btnEditDeck = new FButton(localizer.getMessage("lblRogueEditDeck"));
@@ -233,6 +257,7 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       // Rogue Planeswalker's deck edits are free (26/12/2026): no removal credits, and a deck to look at
       lblRemovalCredits.setVisible(!forge.gamemodes.rogue.RogueCollection.active(run));
       btnViewDeck.setVisible(standard);
+      updateChallenges(run);
       updateDescension(run.getDescensionLevel());
       int endlessLevel = run.getEndlessLevel();
       lblEndless.setVisible(endlessLevel > 0);
@@ -500,6 +525,7 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
     infoRow.add(lblGold);
     infoRow.add(lblEchoes);
     infoRow.add(lblRemovalCredits);
+    infoRow.add(lblChallenges);
     infoRow.add(lblDescension);
     infoRow.add(scrollEffects);
     infoRow.add(scrollCarryCards);

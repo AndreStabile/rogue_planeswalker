@@ -716,9 +716,10 @@ public final class ToBrowser {
     }
 
     /** A planeswalker the player has still to free (28/12/2026): the choice shows its place and what frees it, but no run starts with it.
-     *  focus is where it stands in its picture, in percent from the left edge. */
+     *  focus is where it stands in its picture, in percent from the left edge. state is open while its challenge can be done, duel while
+     *  it waits on the map, and closed until its turn comes. */
     public record RogueLocked(String who, String name, String colors, String cardKey, @Nullable String art, @Nullable String artCredit,
-                              @Nullable Integer focus, String unlock) {
+                              @Nullable Integer focus, String unlock, String state) {
     }
 
     /** The Art Card on the home banner: its picture, the quarter turns counterclockwise that lay its art flat, and its credit. */
@@ -730,7 +731,11 @@ public final class ToBrowser {
     public record RogueRunView(String id, String character, String cardKey, String progress, int vigor, int maxVigor, int coins, int echoes,
                                int removals, int deckSize, List<String> relics, List<RogueNodeView> nodes, int current,
                                List<Integer> selectable, @Nullable String opponent, String enter, RogueDeckView deck,
-                               int floors) {
+                               int floors, List<RogueChallengeView> challenges) {
+    }
+
+    /** A locked planeswalker the run can work for: what it asks, or where its duel waits. */
+    public record RogueChallengeView(String who, String text, boolean duel) {
     }
 
     /** The run's deck as the editor shows it between battles. size counts the signature card; minimum is the next battle's.
@@ -766,7 +771,7 @@ public final class ToBrowser {
     public record RoguePrintings(String card, List<RogueDeckCard> printings) {
     }
 
-    /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to.
+    /** One stop on the map. kind is battle, elite, boss, duel, shop, chest, event or sanctum. next are the nodes it leads to.
      *  colors are a revealed opponent's deck colors, as one-letter codes in WUBRG order. */
     public record RogueNodeView(int index, int row, int column, String kind, String name, @Nullable String cardKey,
                                 boolean hidden, boolean done, int life, List<Integer> next, List<String> colors) {

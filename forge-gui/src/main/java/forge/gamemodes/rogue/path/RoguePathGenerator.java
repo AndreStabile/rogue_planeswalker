@@ -453,6 +453,7 @@ public class RoguePathGenerator {
         }
         run.setPath(path);
         RogueEffectComposite.INSTANCE.afterPathGeneration(run);
+        forge.gamemodes.rogue.RogueDuels.place(run, rnd);
     }
 
     /** Planebounds of one type in one act (act = minRow / 3). */

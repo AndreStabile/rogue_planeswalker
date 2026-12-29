@@ -76,7 +76,13 @@ public class RogueConfig {
             Suppliers.memoize(RogueConfig::loadCommanderUnlocks);
 
     /** What an unlock check needs from a commander deck. Unlike the deck, it never changes while the game runs. */
-    public record CommanderUnlock(String commanderName, boolean experimental, boolean standard, RogueUnlockCondition condition) {
+    public record CommanderUnlock(String commanderName, boolean experimental, boolean standard, RogueUnlockCondition condition,
+                                  RogueChallenge challenge) {
+        /** The place in the order the Rogue Planeswalker characters are freed in, or 0 for one that is free from the start. */
+        public int order() {
+            return standard && condition != null ? condition.getCharactersWon() : 0;
+        }
+
         public boolean isUnlocked() {
             return RogueUnlockCondition.isUnlocked(condition);
         }
@@ -90,7 +96,8 @@ public class RogueConfig {
     private static List<CommanderUnlock> loadCommanderUnlocks() {
         List<CommanderUnlock> unlocks = new ArrayList<>();
         for (RogueDeck deck : rogueDecks()) {
-            unlocks.add(new CommanderUnlock(deck.getCommanderCardName(), deck.isExperimental(), deck.isStandard(), deck.getUnlockCondition()));
+            unlocks.add(new CommanderUnlock(deck.getCommanderCardName(), deck.isExperimental(), deck.isStandard(), deck.getUnlockCondition(),
+                deck.getChallenge()));
         }
         return ImmutableList.copyOf(unlocks);
     }
@@ -279,6 +286,7 @@ public class RogueConfig {
         if (unlockString != null && !unlockString.isEmpty()) {
             rogueDeck.setUnlockCondition(new RogueUnlockCondition(unlockString));
         }
+        rogueDeck.setChallenge(RogueChallenge.parse(meta.getProperty("challenge")));
 
         return rogueDeck;
     }

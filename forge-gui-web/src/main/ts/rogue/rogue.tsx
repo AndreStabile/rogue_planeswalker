@@ -336,6 +336,7 @@ function RunPage({ run, actions, printings, clearPrintings }: {
         <span class="rogue-chip coins">{t('lblWebRogueCoins', run.coins)}</span>
         <span class="rogue-chip">{t('lblWebRogueDeck', run.deckSize)}</span>
         {run.relics.length > 0 && <span class="rogue-chip relics" title={run.relics.join('\n')}>{t('lblWebRogueRelics', run.relics.length)}</span>}
+        {run.challenges.length > 0 && <Challenges run={run} />}
       </div>
       {run.opponent && <p class="rogue-preview">{run.opponent}</p>}
       {run.floors > 0
@@ -623,6 +624,23 @@ const TOWER_TOP = 40;
 /** Below this scale a stop's name is too small to read, so its icon takes the room. */
 const TOWER_ICONS_ONLY = 0.6;
 
+/** The locked planeswalkers the run can work for, behind a chip of the status line: each one's challenge, or its duel on the map. */
+function Challenges({ run }: { run: RogueRunView }) {
+  return (
+    <details class="rogue-challenges">
+      <summary class={run.challenges.some(c => c.duel) ? 'rogue-chip duel' : 'rogue-chip'}>{t('lblRogueStdChallengesCount', run.challenges.length)}</summary>
+      <ul>
+        {run.challenges.map(c => (
+          <li key={c.who} class={c.duel ? 'duel' : ''}>
+            <strong>{c.duel ? `${t('lblRogueStdTowerKindDuel')}: ${c.who}` : c.who}</strong>
+            <span>{c.text}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /**
  * The Rogue Planeswalker tower (decided 26/12/2026): climbed from the bottom of the page to the top, one floor per row and
  * one place per column, with a faint band behind each act and a stone landing at its foot, as in the desktop version.
@@ -688,12 +706,15 @@ function TowerMap({ run, select }: { run: RogueRunView; select: (index: number) 
         const cls = ['rogue-node', 'rogue-tower-card', node.kind, node.done ? 'done' : '', isCurrent ? 'current' : '',
           canPick ? 'pickable' : ''].join(' ');
         // the tower names only the kind of each stop: who waits in a battle shows when it starts (André, 26/12/2026)
-        const name = t(TOWER_KINDS[node.kind] ?? 'lblRogueStdTowerKindBattle');
-        const tip = [name, node.life > 0 ? t('lblRogueStdTowerLife', node.life) : ''].filter(Boolean).join(' · ');
+        // a duel is the exception: it names the planeswalker the player can free there (28/12/2026)
+        const duel = node.kind === 'duel';
+        const name = duel ? node.name : t(TOWER_KINDS[node.kind] ?? 'lblRogueStdTowerKindBattle');
+        const tip = [duel ? t('lblRogueStdTowerTipDuel', node.name) : name, node.life > 0 ? t('lblRogueStdTowerLife', node.life) : ''].filter(Boolean).join(' · ');
         return (
           <button key={node.index} class={cls} style={{ left: `${p.x}px`, top: `${p.y}px` }} disabled={!canPick}
             onClick={() => canPick && select(node.index)} title={tip}>
-            <span class="rogue-node-icon">{ICONS[node.kind] ?? '•'}</span>
+            <span class="rogue-node-icon">{duel && node.cardKey ? <img src={smallImage(artUrl(node.cardKey))} alt="" /> : ICONS[node.kind] ?? '•'}</span>
+            {duel && <span class="rogue-duel-mark">{t('lblRogueStdTowerKindDuel')}</span>}
             {node.done && <span class="rogue-tower-check">✓</span>}
             <span class="rogue-node-name">{name}</span>
             {node.life > 0 && <span class="rogue-node-life">♥ {node.life}</span>}
@@ -711,7 +732,7 @@ const TOWER_KINDS: Record<string, 'lblRogueStdTowerKindBattle' | 'lblRogueStdTow
   chest: 'lblRogueStdTowerKindTreasure',
 };
 
-const ICONS: Record<string, string> = { shop: '⚖', chest: '⛁', event: '✦', sanctum: '✚', battle: '⚔', elite: '★', boss: '♛' };
+const ICONS: Record<string, string> = { shop: '⚖', chest: '⛁', event: '✦', sanctum: '✚', battle: '⚔', elite: '★', boss: '♛', duel: '⚔' };
 const KIND_NAMES: Record<string, 'lblWebRogueBattle' | 'lblWebRogueElite' | 'lblWebRogueBoss'> = {
   battle: 'lblWebRogueBattle', elite: 'lblWebRogueElite', boss: 'lblWebRogueBoss',
 };

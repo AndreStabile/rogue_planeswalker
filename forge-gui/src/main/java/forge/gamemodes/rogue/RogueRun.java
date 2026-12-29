@@ -137,6 +137,10 @@ public class RogueRun {
     private int standardMatchStartLife;
     // Rogue Standard: last match statistics for the coin table (not saved)
     private transient int[] standardMatchStats = {0, 0, 99};
+    // Rogue Planeswalker challenges: cards taken from beaten decks, the Dark Pact until the next boss, and the battle's counter
+    private int cardsStolen;
+    private boolean pactAccepted;
+    private transient RogueBattleTally battleTally;
 
     // Constructors
     public RogueRun() {
@@ -723,6 +727,32 @@ public class RogueRun {
         return standardMatchStats == null ? new int[] {0, 0, 99} : standardMatchStats;
     }
 
+    public int getCardsStolen() {
+        return cardsStolen;
+    }
+
+    void addCardsStolen(int cards) {
+        cardsStolen += cards;
+    }
+
+    /** The Dark Pact was accepted, and no boss was beaten since. */
+    public boolean isPactAccepted() {
+        return pactAccepted;
+    }
+
+    public void setPactAccepted(boolean accepted) {
+        pactAccepted = accepted;
+    }
+
+    /** Set before the battle's match is made, which then reports its game to it. */
+    public void setBattleTally(RogueBattleTally tally) {
+        battleTally = tally;
+    }
+
+    RogueBattleTally getBattleTally() {
+        return battleTally;
+    }
+
     public boolean isStandard() {
         return selectedRogueDeck != null && selectedRogueDeck.isStandard();
     }
@@ -739,6 +769,11 @@ public class RogueRun {
     // Match hosting (transient)
     public void setHostedMatch(HostedMatch match) {
         this.hostedMatch = match;
+        if (match != null && battleTally != null) {
+            RogueBattleTally tally = battleTally;
+            match.setGameCreatedHook(game -> tally.watch(game,
+                p -> p.getLobbyPlayer() == forge.player.GamePlayerUtil.getGuiPlayer()));
+        }
     }
 
     public HostedMatch getHostedMatch() {

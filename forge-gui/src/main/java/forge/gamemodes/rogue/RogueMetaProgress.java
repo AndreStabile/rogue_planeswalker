@@ -83,6 +83,10 @@ public class RogueMetaProgress {
     private List<RogueRunHistoryEntry> runHistory;
     private long totalPlaytimeMillis;
 
+    // Rogue Planeswalker: whose challenge was done and whose duel was won, by the name of the planeswalker's card
+    private Set<String> challengesDone;
+    private Set<String> duelsWon;
+
     // Dev-only: persistent bypass of all commander unlock checks
     private boolean devUnlockAllCommanders;
 
@@ -142,6 +146,8 @@ public class RogueMetaProgress {
         maxEndlessCompletedPerCommander = new HashMap<>();
         codexProgress = new CodexProgress();
         devUnlockAllCommanders = false;
+        challengesDone = new HashSet<>();
+        duelsWon = new HashSet<>();
 
         // Reset Aether system
         totalEchoes = 0;
@@ -525,6 +531,26 @@ public class RogueMetaProgress {
             }
         }
         return count;
+    }
+
+    // ==================== Challenges and duels (Rogue Planeswalker) ====================
+
+    public boolean hasDoneChallenge(String commanderName) {
+        return challengesDone != null && challengesDone.contains(commanderName);
+    }
+
+    void recordChallengeDone(String commanderName) {
+        if (challengesDone == null) challengesDone = new HashSet<>();
+        if (challengesDone.add(commanderName)) save();
+    }
+
+    public boolean hasWonDuel(String commanderName) {
+        return duelsWon != null && duelsWon.contains(commanderName);
+    }
+
+    void recordDuelWon(String commanderName) {
+        if (duelsWon == null) duelsWon = new HashSet<>();
+        if (duelsWon.add(commanderName)) save();
     }
 
     // ==================== Per-Planebound Tracking ====================

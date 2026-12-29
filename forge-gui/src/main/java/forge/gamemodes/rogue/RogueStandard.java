@@ -782,7 +782,8 @@ public final class RogueStandard {
             return null;
         }
         int won = progress.getDistinctCharactersWon();
-        return RogueConfig.loadRogueDecks().stream().filter(deck -> deck.isStandard() && won > 0 && deck.getUnlockOrder() == won)
+        return RogueConfig.loadRogueDecks().stream().filter(deck -> deck.isStandard() && won > 0 && deck.getUnlockOrder() > 0
+                && !progress.hasWonDuel(deck.getCommanderCardName()) && RogueDuels.winsNeeded(deck.getUnlockOrder(), progress) == won)
             .findFirst().orElse(null);
     }
 
