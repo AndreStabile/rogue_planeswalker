@@ -94,6 +94,7 @@ public class RogueStandardSimulation extends AITest {
         byCharType.forEach((k, t) -> report.append(String.format("ROGUE-SIM total | %s | %d-%d-%d | %.0f%%%n",
             k, t[0], t[1], t[2], 100.0 * t[0] / Math.max(1, t[0] + t[1] + t[2]))));
         System.out.println(report);
+        reportChallenges();
     }
 
     /** -Drogue.sim.ranks=true: draft rank of each starter card and the best mono-color commons/uncommons left out. */
@@ -341,6 +342,64 @@ public class RogueStandardSimulation extends AITest {
         System.out.println(report);
     }
 
+    // ------------------------------------------------------------------ duels and challenges
+
+    /**
+     * -Drogue.sim.duels=N: every character of rogue.sim.chars duels each planeswalker to free (rogue.sim.rivals) N times in
+     * act rogue.sim.act (1 to 3). Also how often each battle challenge is done in the battles won, whatever the opponent.
+     */
+    @Test
+    public void simulateDuels() {
+        int games = Integer.getInteger("rogue.sim.duels", 0);
+        if (games <= 0) {
+            return;
+        }
+        Random rnd = setUp();
+        int act = Integer.getInteger("rogue.sim.act", 1) - 1;
+        Set<String> wanted = filter("rogue.sim.rivals");
+        List<RogueDeck> rivals = RogueConfig.loadRogueDecks().stream().filter(d -> d.getChallenge() != null)
+            .filter(d -> wanted.isEmpty() || wanted.stream().anyMatch(f -> name(d).toLowerCase(Locale.ROOT).startsWith(f))).toList();
+        Map<String, int[]> totals = new TreeMap<>();
+        for (RogueDeck c : characters()) {
+            for (RogueDeck rival : rivals) {
+                for (int g = 0; g < games; g++) {
+                    MatchResult r = play(c, RogueStandard.toMatchDeck(c.getStartDeck()), 20, RogueDuels.opponent(rival, act), null, 0, rnd);
+                    count(totals, "RIVAL " + name(rival), r);
+                    count(totals, "HERO " + name(c), r);
+                    count(totals, "ALL", r);
+                }
+            }
+        }
+        StringBuilder report = new StringBuilder();
+        totals.forEach((k, t) -> report.append(String.format("ROGUE-SIM duel | %s | %d-%d-%d | %.0f%%%n",
+            k, t[0], t[1], t[2], 100.0 * t[0] / Math.max(1, t[0] + t[1] + t[2]))));
+        System.out.println(report);
+        reportChallenges();
+    }
+
+    /** Per character and challenge: battles won that did it, and battles won. */
+    private static final Map<String, int[]> CHALLENGES = new TreeMap<>();
+
+    private static void reportChallenges() {
+        StringBuilder report = new StringBuilder();
+        CHALLENGES.forEach((k, t) -> report.append(String.format("ROGUE-SIM challenge | %s | %d/%d | %.0f%%%n", k, t[0], t[1], 100.0 * t[0] / t[1])));
+        System.out.println(report);
+    }
+
+    private static void readChallenges(RogueDeck c, RogueBattleTally tally) {
+        for (RogueConfig.CommanderUnlock unlock : RogueConfig.getCommanderUnlocks()) {
+            if (unlock.challenge() == null || unlock.challenge().kind().ofRun()) {
+                continue;
+            }
+            int[] t = CHALLENGES.computeIfAbsent(String.format("%02d %s %s | %s", unlock.order(), RogueFaces.shortName(unlock.commanderName()),
+                unlock.challenge(), name(c)), k -> new int[2]);
+            t[1]++;
+            if (unlock.challenge().metInBattle(tally, RoguePlaneboundType.BOSS)) {
+                t[0]++;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ run policy of the simulated player
 
     /** Shop before the boss: up to the two boosters of the stock, keeping the best-ranked cards of the deck's colors. */
@@ -423,9 +482,10 @@ public class RogueStandardSimulation extends AITest {
         RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
         // the opponent's act comes from its deck (minRow 0, 3 or 6), as on the map
         villain.setStartingLife(RogueStandard.opponentStartingLife(pb.minRow() / 3 * 3 + 1, pb.type())
-            + EndlessMode.getLifeBonus(endless));
+            + EndlessMode.getLifeBonus(endless) + (pb.hasGeneratedDeck() ? RogueDuels.EXTRA_LIFE : 0));
         villain.setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
-        RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(pb), villain);
+        RogueStandard.addOpponentRelics(pb.hasGeneratedDeck() ? RogueDuels.relics(pb.planeboundName())
+            : RogueConfig.loadPlaneboundRelics(pb), villain);
         if (c.getStartingRelic() != null) {
             ChestEffect.fromId(c.getStartingRelic()).onMatchStart(hero, villain, null);
         }
@@ -441,6 +501,8 @@ public class RogueStandardSimulation extends AITest {
         Match match = new Match(rules, List.of(hero, villain), "RogueSim");
         Game game = match.createGame();
         game.setNoGUIUser();
+        RogueBattleTally tally = new RogueBattleTally(vigor, false, false);
+        tally.watch(game, p -> "Hero".equals(p.getName()));
         try {
             forge.view.TimeLimitedCodeBlock.runWithTimeout(() -> match.startGame(game), 90,
                 java.util.concurrent.TimeUnit.SECONDS);
@@ -464,6 +526,9 @@ public class RogueStandardSimulation extends AITest {
         forge.game.GameOutcome outcome = game.getOutcome();
         String result = outcome == null || outcome.isDraw() ? "draw"
             : "Hero".equals(outcome.getWinningLobbyPlayer().getName()) ? "win" : "loss";
+        if ("win".equals(result)) {
+            readChallenges(c, tally);
+        }
         return new MatchResult(result, life, spells, types.size(), turns);
     }
 

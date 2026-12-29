@@ -5,4 +5,5 @@ avatarIndex=1
 sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_azorius_efficiency_writ
-unlock=CharactersWon$ 32
+unlock=Duel$ 32
+challenge=SmallestDeck$ 0 | Where$ Boss

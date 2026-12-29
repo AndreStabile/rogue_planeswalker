@@ -104,6 +104,7 @@ public class Player extends GameEntity implements Comparable<Player> {
     private int landsPlayedMyLastTurn;
     private int numPowerSurgeLands;
     private int spellsCastThisGame;
+    private int spellsCounteredThisGame;
     private int spellsCastLastTurn;
     private List<Card> spellsCastSinceBeginningOfLastTurn = Lists.newArrayList();
     private int investigatedThisTurn;
@@ -2400,6 +2401,14 @@ public class Player extends GameEntity implements Comparable<Player> {
     public final void setSpellsCastLastTurn(int num) {
         spellsCastLastTurn = num;
     }
+    /** How many spells of others this player's spells and abilities have countered in this game. */
+    public final int getSpellsCounteredThisGame() {
+        return spellsCounteredThisGame;
+    }
+    public final void addSpellCountered() {
+        spellsCounteredThisGame++;
+    }
+
     public final int getSpellsCastThisGame() {
         return spellsCastThisGame;
     }

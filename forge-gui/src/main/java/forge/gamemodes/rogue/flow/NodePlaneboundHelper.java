@@ -8,7 +8,9 @@ import forge.game.player.Player;
 import forge.game.player.RegisteredPlayer;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.rogue.CodexHelper;
+import forge.gamemodes.rogue.RogueBattleTally;
 import forge.gamemodes.rogue.RogueConfig;
+import forge.gamemodes.rogue.RogueDuels;
 import forge.gamemodes.rogue.RogueFaces;
 import forge.gamemodes.rogue.RogueIO;
 import forge.gamemodes.rogue.RoguePlanebound;
@@ -154,7 +156,8 @@ class NodePlaneboundHelper {
             ai.setPlayer(aiLobbyPlayer);
             if (standard) {
                 // Opponents carry relics too (normal 2, elite 2, boss 3), read from the deck's [metadata] relics=
-                RogueStandard.addOpponentRelics(RogueConfig.loadPlaneboundRelics(planebound), ai);
+                RogueStandard.addOpponentRelics(node.getRival() != null ? RogueDuels.relics(node.getRival())
+                    : RogueConfig.loadPlaneboundRelics(planebound), ai);
             }
 
             int planeboundRowCount = currentRun.getPath().getDifficultyBattle(node.getRowIndex());
@@ -172,6 +175,9 @@ class NodePlaneboundHelper {
                 }
             }
 
+            if (standard) {
+                currentRun.setBattleTally(new RogueBattleTally(currentRun, planeboundRowCount));
+            }
             List<RegisteredPlayer> players = Arrays.asList(human, ai);
             flow.decisions().startMatch(new RogueMatch(
                 currentRun,

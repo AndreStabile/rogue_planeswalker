@@ -62,6 +62,16 @@
 .rogue-node-colors { display: flex; justify-content: center; gap: 3px; }
 .rogue-node-colors .pip { width: 16px; height: 16px; }
 .rogue-chip.coins { border-color: var(--gold-old); color: #f6d98f; }
+.rogue-challenges { position: relative; }
+.rogue-challenges summary { cursor: pointer; list-style: none; border-color: #9676f0; }
+.rogue-challenges summary::-webkit-details-marker { display: none; }
+.rogue-challenges summary::after { content: " ▾"; }
+.rogue-challenges summary.duel { border-color: #ff6f9c; color: #ffd3e0; }
+.rogue-challenges ul { position: absolute; top: calc(100% + 10px); right: 0; z-index: 6; width: min(400px, 82vw); margin: 0; padding: 12px 14px; display: grid; gap: 12px; max-height: 62vh; overflow-y: auto;
+  list-style: none; background: #0d0b0afa; border: 1px solid #6a4f9e; border-radius: 12px; box-shadow: 0 12px 34px #000c; }
+.rogue-challenges li { display: grid; gap: 2px; font-size: 14px; line-height: 1.35; color: #e3d3b0; }
+.rogue-challenges li strong { font: 700 18px/1.2 var(--rogue-title); color: #f6d98f; }
+.rogue-challenges li.duel strong { color: #ff9dbb; }
 .rogue-preview { margin: 0; color: #cbbd9e; font-size: 13px; }
 .rogue-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; position: sticky; bottom: 10px; padding: 10px;
   background: #0d0b0ae6; border: 1px solid #3a2c18; border-radius: 12px; }
@@ -96,6 +106,8 @@
 
 /* The run's questions, over any page */
 .rogue-ask-back { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #05070cd0; padding: 20px; }
+/* The match hides the enlarged card once it ends, but the run's rewards come up over that same match */
+body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
 .rogue-ask {
   width: min(100%, 980px); max-height: calc(100vh - 40px); overflow: auto; display: grid; gap: 12px; padding: 22px 24px;
   border-radius: 14px; background: linear-gradient(180deg, #221a12, #120e0a); border: 1px solid #b8913f;
@@ -195,7 +207,8 @@
 .fight-hero { grid-area: hero; position: relative; min-height: 0; overflow: hidden; clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant) * 2) 100%, 0 100%); }
 .fight-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; animation: fight-in .28s cubic-bezier(.2, .9, .3, 1); }
 .fight-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 52%, #0a080ae6 96%); }
-.fight-hero[data-who="Fblthp"] img { scale: 1.08; }
+/* An illustration cut from a card keeps a dark edge of its frame at the sides. Only these say where the character stands */
+.fight-hero[style] img { scale: 1.08; }
 .fight-name { grid-area: hero; align-self: end; z-index: 1; display: grid; padding: 0 0 18px 34px; pointer-events: none; animation: fight-in .34s cubic-bezier(.2, .9, .3, 1); }
 .fight-name strong {
   font: 700 clamp(64px, 8.4vw, 132px)/1.12 var(--rogue-title); color: #fff4da; letter-spacing: -.01em; white-space: nowrap;
@@ -231,6 +244,12 @@
 .fight-tile.random .fight-face { display: grid; place-items: center; font: 700 36px var(--rogue-title); color: #f6d98f; }
 .fight-tile.locked .fight-face { border-color: #453a27; }
 .fight-tile.locked .fight-face img { filter: grayscale(.85) brightness(.5); }
+.fight-tile.locked.open .fight-face { border-color: #9676f0; }
+.fight-tile.locked.duel .fight-face { border-color: #ff6f9c; }
+.fight-tile.locked.open .fight-face img, .fight-tile.locked.duel .fight-face img { filter: grayscale(.4) brightness(.75); }
+.fight-badge { position: absolute; right: -2px; top: -6px; z-index: 1; min-width: 20px; height: 20px; padding: 0 3px; display: grid; place-items: center; border-radius: 999px;
+  background: #6d48c9; color: #fff; font-size: 13px; font-weight: 700; }
+.fight-tile.duel .fight-badge { background: #c12a5f; }
 .fight-tile:hover:not(:disabled) .fight-face { border-color: #f6d98f; }
 .fight-tile:hover:not(:disabled) .fight-face img, .fight-tile.picked .fight-face img { filter: none; }
 .fight-tile.picked { z-index: 1; }
@@ -243,7 +262,21 @@
 
 .no-deck .fight-hero img { scale: 1.08; filter: grayscale(.6) brightness(.72); }
 .fight-name.long strong { font-size: clamp(42px, 5.4vw, 84px); }
+.fight-other { margin: 0; font-size: 15px; line-height: 1.35; color: #cbbd9e; text-wrap: pretty; }
 .fight-soon { justify-self: start; padding: 4px 18px; background: var(--aura); color: #0d0a0c; font: 700 34px/1.2 var(--rogue-title); transform: skewX(-12deg); }
+
+/* The planeswalker a won duel has just freed (28/12/2026): the same stage, alone over the match */
+.fight.freed {
+  width: min(100%, 1220px); height: min(760px, calc(100dvh - 40px)); min-height: 0; margin: 0; border: 2px solid var(--gold-old);
+  box-shadow: 0 0 90px color-mix(in srgb, var(--aura) 45%, transparent), 0 30px 80px #000c;
+  grid-template: "hero sheet" minmax(0, 1fr) "foot foot" auto / minmax(0, 46fr) minmax(0, 54fr);
+}
+/* Large enough to leave an Art Card's round corners outside */
+.freed .fight-hero img { object-position: var(--face, 50% 14%); scale: 1.09; }
+.freed .fight-name strong { font-size: clamp(56px, 7vw, 104px); }
+.freed .fight-name.long strong { font-size: clamp(38px, 4.6vw, 66px); }
+.freed .fight-sheet { max-height: 100%; overflow: auto; gap: 12px; }
+.freed .fight-go { margin-top: 2px; }
 
 [data-who="Ajani"] { --face: 52% 9%; --near: 1.5; }
 [data-who="Chandra"] { --face: 50% 17%; --near: 1.9; }
@@ -280,6 +313,7 @@
 
 /* The sheet stands 10% of the page further to the right (André, 28/12/2026) */
 html:not([data-form="portrait"]) .fight-sheet { margin-left: 10vw; }
+html:not([data-form="portrait"]) .freed .fight-sheet { margin-left: 0; }
 
 /* A phone held upright: the character on top, the sheet under it, and the roster always at hand at the bottom */
 html[data-form="portrait"] .fight { height: auto; min-height: calc(100dvh - 118px); overflow: clip; grid-template: "hero" 36dvh "sheet" 1fr "foot" auto "roster" auto / minmax(0, 1fr); border-bottom: 0; }
@@ -299,6 +333,10 @@ html[data-form="portrait"] .fight-tile.random { grid-row: 1 / -1; height: auto; 
 html[data-form="portrait"] .fight-tile.picked::before { display: none; }
 html[data-form="portrait"] .fight-name.long strong { font-size: 46px; }
 html[data-form="portrait"] .fight-keys { display: none; }
+html[data-form="portrait"] .fight.freed { height: auto; min-height: 0; max-height: calc(100dvh - 24px); overflow: hidden auto; grid-template: "hero" 30dvh "sheet" auto "foot" auto / minmax(0, 1fr); border-bottom: 2px solid var(--gold-old); }
+html[data-form="portrait"] .freed .fight-sheet { max-height: none; overflow: visible; }
+html[data-form="portrait"] .freed .fight-soon { font-size: 26px; }
+html[data-form="portrait"] .freed .fight-go { bottom: 0; }
 html[data-form="portrait"] .fight-foot { justify-content: center; text-align: center; }
 
 /* The run's deck editor (24/12/2026) */
@@ -345,6 +383,13 @@ html[data-form="portrait"] .fight-foot { justify-content: center; text-align: ce
 .rogue-tower-card.boss { width: 172px; border-color: #ec6034; box-shadow: 0 0 18px #ec603466; }
 .rogue-tower-card.boss .rogue-node-icon { width: 158px; height: 84px; font-size: 40px; }
 .rogue-tower-card.boss .rogue-node-name { color: #ff9a6e; font-size: 14px; }
+.rogue-tower-card.duel { border-color: #ff6f9c; box-shadow: 0 0 18px #ff6f9c77; }
+.rogue-tower-card.duel .rogue-node-name { color: #ffb3ca; }
+.rogue-tower-card.duel .rogue-node-icon { padding: 0; overflow: hidden; }
+.rogue-tower-card.duel .rogue-node-icon img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.rogue-duel-mark { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); padding: 1px 10px; border-radius: 999px; background: #a3204d; color: #fff;
+  font-size: 11px; font-weight: 700; }
+.rogue-tower.icons-only .rogue-duel-mark { display: none; }
 .rogue-tower-card.event { border-color: #9676f0; }
 .rogue-tower-card.shop { border-color: #d6b05c; }
 .rogue-tower-card.sanctum { border-color: #f48e36; }
@@ -366,6 +411,8 @@ html[data-form="portrait"] .fight-foot { justify-content: center; text-align: ce
 @media (max-width: 760px), (max-height: 520px) {
   .rogue-run { width: calc(100% - 16px); margin: 8px 0 10px; gap: 8px; }
   .rogue-hud { gap: 6px; padding: 5px 8px; top: 4px; }
+  .rogue-challenges { position: static; }
+  .rogue-challenges ul { left: 0; width: auto; }
   .rogue-hud-face { width: 34px; height: 34px; }
   .rogue-chip { padding: 4px 9px; }
   .rogue-chip.vigor { min-width: 110px; }

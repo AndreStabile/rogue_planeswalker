@@ -36,6 +36,7 @@ public class RogueDeck {
     private boolean standard;               // Rogue Standard variant (format=standard in .meta)
     private String startingRelic;           // Rogue Standard: chest effect id granted at run start
     private RogueUnlockCondition rogueUnlockCondition;  // Unlock condition
+    private transient RogueChallenge challenge;         // Rogue Standard: what opens the duel that frees it
 
     // Constructors
     public RogueDeck() {
@@ -62,6 +63,7 @@ public class RogueDeck {
         copy.standard = standard;
         copy.startingRelic = startingRelic;
         copy.rogueUnlockCondition = rogueUnlockCondition;
+        copy.challenge = challenge;
         return copy;
     }
 
@@ -154,7 +156,16 @@ public class RogueDeck {
 
     /** Its place in the order the Rogue Planeswalker characters are freed: 0 for those free from the start. */
     public int getUnlockOrder() {
-        return rogueUnlockCondition == null ? 0 : rogueUnlockCondition.getCharactersWon();
+        return rogueUnlockCondition == null ? 0 : rogueUnlockCondition.getDuelOrder();
+    }
+
+    /** The feat that opens the duel for this character while it is locked, or null. */
+    public RogueChallenge getChallenge() {
+        return challenge;
+    }
+
+    void setChallenge(RogueChallenge challenge) {
+        this.challenge = challenge;
     }
 
     /** The colors the starting deck's lands make. A hybrid card, which one color can pay, adds none of its own. */

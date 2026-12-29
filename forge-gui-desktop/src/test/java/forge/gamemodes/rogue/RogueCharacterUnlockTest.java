@@ -21,7 +21,7 @@ import static org.testng.Assert.*;
 
 /**
  * The 47 planeswalkers approved on 28/12/2026 are freed one at a time: the choice opens with the first five and "make my
- * own path", and the first win of each character frees the next one. Also the five relics André changed that day.
+ * own path", and a duel frees each of the others. Also the five relics André changed that day.
  */
 public class RogueCharacterUnlockTest extends AITest {
     private static final List<String> FIRST = List.of("Elspeth", "Kaito", "Ral", "Quintorius", "Kaya", "Oko");
@@ -71,44 +71,53 @@ public class RogueCharacterUnlockTest extends AITest {
             assertFalse(new RogueStart(choice.get(i), false, Set.of(), 0).canBegin(RogueMetaProgress.getInstance()), choice.get(i).getName());
         }
         assertEquals(choice.subList(6, 12).stream().map(d -> RogueFaces.shortName(d.getCommanderCardName())).toList(), FIRST);
-        assertEquals(choice.get(6).getUnlockDescription(), RogueStandard.message("lblRogueStdUnlockNext"));
-        assertEquals(choice.get(8).getUnlockDescription(), RogueStandard.message("lblRogueStdUnlock", 3));
+        assertTrue(choice.get(6).getUnlockDescription().startsWith("Challenge: "), choice.get(6).getUnlockDescription());
+        assertEquals(choice.get(10).getUnlockDescription(), RogueStandard.message("lblRogueStdChallengeClosed", 3));
     }
 
     @Test
-    public void eachNewCharacterThatWinsFreesTheNextPlaneswalker() {
-        assertTrue(win("Chandra").contains(freed("Elspeth")));
-        assertEquals(free().size(), 7);
-        assertTrue(free().contains("Elspeth"));
-        // the same character again frees nobody
-        assertFalse(win("Chandra").contains(freed("")), "a second win with Chandra freed someone");
-        assertEquals(free().size(), 7);
-        // the one just freed counts, and so does the own path, once
-        assertTrue(win("Elspeth").contains(freed("Kaito")));
-        assertTrue(win("Fblthp").contains(freed("Ral")));
-        assertFalse(win("Fblthp").contains(freed("")));
-        assertEquals(free().size(), 9);
-        assertEquals(free().subList(5, 9), List.of("Elspeth", "Kaito", "Ral", "Fblthp"));
-    }
-
-    @Test
-    public void aLostRunFreesNobody() {
-        RogueRun run = new RogueRun(choice().get(0));
-        RogueStats.fireOnRunCompleted(run, RogueMetaProgress.getInstance(), false);
+    public void winningRunsFreesNobody() {
+        for (String who : List.of("Chandra", "Ajani", "Garruk", "Jace", "Liliana", "Fblthp")) {
+            assertFalse(win(who).contains(freed("")), who + " freed someone by winning a run");
+        }
         assertEquals(free().size(), 6);
-        assertFalse(String.join("\n", RogueStandard.runEndSummary(run, false, "x")).contains(freed("")));
     }
 
-    /** Every planeswalker can be reached: 47 different characters win before the last one is freed. */
+    /** Every planeswalker can be reached: 47 duels, each opened by its challenge. */
     @Test
-    public void everyPlaneswalkerIsReached() {
+    public void everyPlaneswalkerIsReachedByDuels() {
+        RogueMetaProgress progress = RogueMetaProgress.getInstance();
         for (int won = 1; won <= 47; won++) {
-            String next = free().stream().filter(w -> choice().stream().anyMatch(d -> RogueFaces.shortName(d.getCommanderCardName()).equals(w)
-                && !RogueMetaProgress.getInstance().hasWonWithCommander(d.getCommanderCardName()))).findFirst().orElseThrow();
-            win(next);
-            assertEquals(free().size(), 6 + won, "after " + won + " wins");
+            RogueDuels.Rival next = RogueDuels.active().get(0);
+            assertEquals(next.state(), RogueDuels.State.OPEN);
+            progress.recordChallengeDone(next.name());
+            assertEquals(free().size(), 5 + won, "the challenge alone freed someone");
+            progress.recordDuelWon(next.name());
+            assertEquals(free().size(), 6 + won, "after " + won + " duels");
         }
         assertEquals(new HashSet<>(free()).size(), 53, "two characters share a name");
+    }
+
+    /** Progress saved while runs still freed planeswalkers keeps those, and wins from then on free nobody. */
+    @Test
+    public void planeswalkersFreedByRunsBeforeStayFree() throws Exception {
+        win("Chandra");
+        win("Ajani");
+        RogueMetaProgress old = RogueMetaProgress.getInstance();
+        java.lang.reflect.Field counted = RogueMetaProgress.class.getDeclaredField("freedByRunsCounted");
+        counted.setAccessible(true);
+        counted.set(old, false);
+        old.save();
+        RogueMetaProgress.reload();
+        assertEquals(free().size(), 8);
+        assertTrue(free().containsAll(List.of("Elspeth", "Kaito")));
+        win("Garruk");
+        RogueMetaProgress.reload();
+        assertEquals(free().size(), 8);
+        // a duel frees its own planeswalker and nobody else
+        RogueMetaProgress.getInstance().recordDuelWon(RogueDuels.locked().get(1).name());
+        assertEquals(free().size(), 9);
+        assertFalse(free().contains("Ral"));
     }
 
     @Test

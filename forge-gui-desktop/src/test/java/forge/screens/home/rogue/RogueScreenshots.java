@@ -121,6 +121,51 @@ public final class RogueScreenshots {
             sleep(3000);
         }
 
+        if (Arrays.asList(args).contains("--duelo")) {
+            // the lowest duel on the map: meta_progress.dat needs a challenge done
+            RoguePathNode duel = run.getPath().getNodes().stream()
+                .filter(n -> forge.gamemodes.rogue.RogueDuels.rivalOf(n) != null).findFirst().orElseThrow();
+            JComponent map = VSubmenuRogueMap.SINGLETON_INSTANCE.getPathVisualizer();
+            for (java.awt.Component c : map.getComponents()) {
+                if (c instanceof RogueTowerNodePanel stop && stop.getNode() == duel) {
+                    Rectangle at = c.getBounds();
+                    at.grow(0, 200);
+                    later(() -> map.scrollRectToVisible(at));
+                }
+            }
+            new Robot().mouseMove(2, 2);
+            sleep(1500);
+            shot("07h-duelo-no-mapa");
+            // what the player sees after winning it, and one with a longer name and two colors
+            String rival = forge.gamemodes.rogue.RogueDuels.rivalOf(duel);
+            for (forge.gamemodes.rogue.RogueDeck freed : forge.gamemodes.rogue.flow.RogueStart.roster(false)) {
+                if (freed.getCommanderCardName().equals(rival) || freed.getCommanderCardName().startsWith("Quintorius")) {
+                    modal("07i-liberado-" + forge.gamemodes.rogue.RogueFaces.shortName(freed.getCommanderCardName()),
+                        () -> RogueFreedDialog.show(freed, map));
+                }
+            }
+            if (Arrays.asList(args).contains("--resultado")) {
+                // play the duel itself: the rival concedes, and the screen opens by itself over the result
+                run.setCurrentNodeIndex(run.getPath().getNodes().indexOf(duel));
+                later(flow::enter);
+                sleep(20000);
+                captureDialogs("07j-antes-do-duelo");
+                shot("07k-duelo");
+                forge.game.Game game = run.getHostedMatch().getGame();
+                for (forge.game.player.Player p : game.getPlayers()) {
+                    if (p.getController().isAI()) {
+                        p.concede();
+                    }
+                }
+                game.getAction().checkGameOverCondition();
+                forge.gamemodes.match.DrawOfferCoordinator.releaseInputQueues(game);
+                sleep(8000);
+                captureDialogs("07l-depois-do-duelo");
+                shot("07m-resultado-do-duelo");
+                System.exit(0);
+            }
+        }
+
         if (Arrays.asList(args).contains("--torre") && run.getPath().isTower()) {
             // climb part of the tower, so the map shows walked climbs and the stops ahead
             RoguePath tower = run.getPath();

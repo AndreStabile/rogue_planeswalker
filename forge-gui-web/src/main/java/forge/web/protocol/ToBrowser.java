@@ -704,9 +704,10 @@ public final class ToBrowser {
     public record RogueHub(int runsPlayed, int runsWon, int battlesWon, int walkersWon, int walkers) {
     }
 
-    /** A planeswalker that a run can start with. focus is as in RogueLocked. cardKey names the planeswalker's card picture. */
+    /** A planeswalker that a run can start with. focus is as in RogueLocked. height is how far down an upright Art Card is cut on a wide
+     *  screen, in percent, only on the screen of a freed planeswalker. cardKey names the planeswalker's card picture. */
     public record RogueCharacter(int index, String name, String summary, String cardKey, @Nullable String art, @Nullable String artCredit,
-                                 @Nullable Integer focus, boolean ownPath, RogueFighter fighter) {
+                                 @Nullable Integer focus, @Nullable Integer height, boolean ownPath, RogueFighter fighter) {
     }
 
     /** What the fighting-game view of the choice adds (27/12/2026): a short name, how its deck plays, that deck in numbers, the starting relic
@@ -716,9 +717,10 @@ public final class ToBrowser {
     }
 
     /** A planeswalker the player has still to free (28/12/2026): the choice shows its place and what frees it, but no run starts with it.
-     *  focus is where it stands in its picture, in percent from the left edge. */
+     *  focus is where it stands in its picture, in percent from the left edge. state is open while its challenge can be done, duel while
+     *  it waits on the map, and closed until its turn comes. */
     public record RogueLocked(String who, String name, String colors, String cardKey, @Nullable String art, @Nullable String artCredit,
-                              @Nullable Integer focus, String unlock) {
+                              @Nullable Integer focus, String unlock, String state) {
     }
 
     /** The Art Card on the home banner: its picture, the quarter turns counterclockwise that lay its art flat, and its credit. */
@@ -730,7 +732,11 @@ public final class ToBrowser {
     public record RogueRunView(String id, String character, String cardKey, String progress, int vigor, int maxVigor, int coins, int echoes,
                                int removals, int deckSize, List<String> relics, List<RogueNodeView> nodes, int current,
                                List<Integer> selectable, @Nullable String opponent, String enter, RogueDeckView deck,
-                               int floors) {
+                               int floors, List<RogueChallengeView> challenges) {
+    }
+
+    /** A locked planeswalker the run can work for: what it asks, or where its duel waits. */
+    public record RogueChallengeView(String who, String text, boolean duel) {
     }
 
     /** The run's deck as the editor shows it between battles. size counts the signature card; minimum is the next battle's.
@@ -766,7 +772,7 @@ public final class ToBrowser {
     public record RoguePrintings(String card, List<RogueDeckCard> printings) {
     }
 
-    /** One stop on the map. kind is battle, elite, boss, shop, chest, event or sanctum. next are the nodes it leads to.
+    /** One stop on the map. kind is battle, elite, boss, duel, shop, chest, event or sanctum. next are the nodes it leads to.
      *  colors are a revealed opponent's deck colors, as one-letter codes in WUBRG order. */
     public record RogueNodeView(int index, int row, int column, String kind, String name, @Nullable String cardKey,
                                 boolean hidden, boolean done, int life, List<Integer> next, List<String> colors) {
@@ -774,11 +780,11 @@ public final class ToBrowser {
 
     /**
      * A question from the run, or a notice when it has one option. kind is pick (choose min to max options), shop (buy any
-     * options whose prices fit the coins) or info. The answer names the id.
+     * options whose prices fit the coins), info or freed (the planeswalker the player has just freed). The answer names the id.
      */
     @Message("rogueAsk")
     public record RogueAsk(int id, String kind, String title, @Nullable String text, List<RogueOption> options, int min, int max,
-                           @Nullable String reroll, boolean rerollEnabled, @Nullable String skip, int coins) {
+                           @Nullable String reroll, boolean rerollEnabled, @Nullable String skip, int coins, @Nullable RogueCharacter freed) {
     }
 
     /** One choice in a question. cardKey shows a card picture; price is 0 outside a shop. lines replace text in a battle or run summary. */

@@ -300,6 +300,9 @@ public class CounterEffect extends SpellAbilityEffect {
         game.getTriggerHandler().runTrigger(TriggerType.Countered, runParams, false);
 
         if (!tgtSA.isAbility()) {
+            if (srcSA.getActivatingPlayer() != null && srcSA.getActivatingPlayer() != tgtSA.getActivatingPlayer()) {
+                srcSA.getActivatingPlayer().addSpellCountered();
+            }
             game.fireEvent(new GameEventAddLog(GameLogEntryType.ZONE_CHANGE, "Send countered spell to " + destination));
         }
 

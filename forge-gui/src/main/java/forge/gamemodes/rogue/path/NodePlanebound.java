@@ -22,6 +22,8 @@ public class NodePlanebound extends RoguePathNode {
     private String bossCurse;
     private int startingLifeModification;
     private boolean revealed;
+    /** Rogue Planeswalker: the locked planeswalker who waits here for a duel, by the name of its card. */
+    private String rival;
 
     public NodePlanebound() {
         super();
@@ -94,6 +96,14 @@ public class NodePlanebound extends RoguePathNode {
 
     public void setStartingLifeModification(int startingLifeModification) {
         this.startingLifeModification = startingLifeModification;
+    }
+
+    public String getRival() {
+        return rival;
+    }
+
+    public void setRival(String rival) {
+        this.rival = rival;
     }
 
     public boolean isRevealed() {

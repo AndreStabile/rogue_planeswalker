@@ -7,6 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.HierarchyListener;
 import java.awt.image.BufferedImage;
 import java.util.function.Supplier;
 
@@ -32,6 +33,13 @@ final class CardZoom extends JComponent {
     private Supplier<BufferedImage> image;
     private Rectangle from;
     private boolean open;
+    private Component source;
+    /** A screen that changes under the pointer sends no exit, and the card would stay over the next screen. */
+    private final HierarchyListener gone = e -> {
+        if (source != null && !source.isShowing()) {
+            close();
+        }
+    };
 
     private CardZoom() {
         opening.setRepeats(false);
@@ -74,6 +82,11 @@ final class CardZoom extends JComponent {
         setBounds(0, 0, getParent().getWidth(), getParent().getHeight());
         from = SwingUtilities.convertRectangle(component, area, this);
         image = card;
+        if (source != component) {
+            forgetSource();
+            source = component;
+            component.addHierarchyListener(gone);
+        }
         if (open) {
             repaint();
         } else {
@@ -81,7 +94,15 @@ final class CardZoom extends JComponent {
         }
     }
 
+    private void forgetSource() {
+        if (source != null) {
+            source.removeHierarchyListener(gone);
+            source = null;
+        }
+    }
+
     void close() {
+        forgetSource();
         opening.stop();
         image = null;
         open = false;

@@ -24,6 +24,8 @@ export interface Slot {
   character?: RogueCharacter;
   /** What frees a planeswalker that is still locked. */
   unlock?: string;
+  /** open: its challenge can be done now. duel: it waits on the map. closed: its turn has not come. */
+  state?: string;
 }
 
 /** The characters first, then the planeswalkers still locked. A pick is an index into this list. */
@@ -34,7 +36,7 @@ export function slotsOf(characters: RogueCharacter[], locked: RogueLocked[]): Sl
       colors: c.fighter.colors, focus: c.focus, zoom: c.ownPath ? undefined : c.cardKey || undefined, character: c,
     })),
     ...locked.map((l): Slot => ({
-      who: l.who, name: l.name, art: l.art ?? imageUrl(l.cardKey), credit: l.artCredit, aura: l.colors[0] ?? 'own', colors: l.colors, focus: l.focus, zoom: l.cardKey, unlock: l.unlock,
+      who: l.who, name: l.name, art: l.art ?? imageUrl(l.cardKey), credit: l.artCredit, aura: l.colors[0] ?? 'own', colors: l.colors, focus: l.focus, zoom: l.cardKey, unlock: l.unlock, state: l.state,
     })),
   ];
 }
@@ -98,10 +100,11 @@ export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; pick
     if (chosen.character) confirm();
   };
   const tile = (s: Slot, i: number) => (
-    <button key={i} data-slot={i} class={`fight-tile${s.character ? '' : ' locked'}${i === picked ? ' picked' : ''}`} data-who={s.who} data-aura={s.aura}
+    <button key={i} data-slot={i} class={`fight-tile${s.character ? '' : ` locked ${s.state}`}${i === picked ? ' picked' : ''}`} data-who={s.who} data-aura={s.aura}
       style={focusOf(s)} disabled={drawing} aria-pressed={i === picked} aria-label={s.character ? s.name : `${s.name}. ${t('lblWebRogueLocked')}`}
       onClick={() => pick(i)} onKeyDown={e => onTileKey(e, i)} data-image={s.zoom}>
       <span class="fight-face"><img src={s.art} alt="" loading="lazy" /></span>
+      {(s.state === 'open' || s.state === 'duel') && <span class="fight-badge" aria-hidden="true">{s.state === 'duel' ? '⚔' : '!'}</span>}
     </button>
   );
 
@@ -156,7 +159,7 @@ function Locked({ slot }: { slot: Slot }) {
     <div class="fight-sheet">
       {slot.colors && <div class="fight-tags"><span class="fight-pips"><Pips colors={slot.colors} /></span></div>}
       <strong class="fight-soon">{t('lblWebRogueLocked')}</strong>
-      <p class="fight-pitch">{slot.unlock}</p>
+      {slot.unlock?.split('\n').map((line, i) => <p key={i} class={i === 0 ? 'fight-pitch' : 'fight-other'}>{line}</p>)}
     </div>
   );
 }
@@ -164,12 +167,27 @@ function Locked({ slot }: { slot: Slot }) {
 /** The picked character's sheet. Its bars are counts of the real starting deck, not made-up power levels. */
 function Sheet({ character, confirm, busy }: { character: RogueCharacter; confirm: () => void; busy: boolean }) {
   const f = character.fighter;
-  const cards = f.creatures + f.spells;
-  const cost = f.averageCost / 10;
   // The summary's last line gives the starting Vigor and coins. The rest of it has its own places here
   const start = character.summary.split('\n').pop();
   return (
     <div class="fight-sheet">
+      <Details character={character} />
+      <p class="fight-start">{start}</p>
+      <div class="fight-go">
+        <button class="primary rogue-cta" disabled={busy} onClick={confirm}>{t('lblWebRogueStart')}</button>
+        <span>{t('lblWebRogueFightRecord', f.runs, f.wins)}</span>
+      </div>
+    </div>
+  );
+}
+
+/** How a character plays: colors and themes, the deck in numbers and the starting relic. */
+function Details({ character }: { character: RogueCharacter }) {
+  const f = character.fighter;
+  const cards = f.creatures + f.spells;
+  const cost = f.averageCost / 10;
+  return (
+    <>
       <div class="fight-tags">
         {f.colors && <span class="fight-pips"><Pips colors={f.colors} /></span>}
         {f.themes?.split(',').map(x => <span key={x} class="fight-theme">{x.trim()}</span>)}
@@ -190,10 +208,46 @@ function Sheet({ character, confirm, busy }: { character: RogueCharacter; confir
           {f.relicText && <span><SymbolText text={f.relicText} /></span>}
         </div>
       </div>
-      <p class="fight-start">{start}</p>
-      <div class="fight-go">
-        <button class="primary rogue-cta" disabled={busy} onClick={confirm}>{t('lblWebRogueStart')}</button>
-        <span>{t('lblWebRogueFightRecord', f.runs, f.wins)}</span>
+    </>
+  );
+}
+
+/** The planeswalker a won duel has just freed (28/12/2026): its art and its sheet, as the choice will show it from now on. */
+export function Freed({ title, text, character, button, close }: { title: string; text: string; character: RogueCharacter; button: string; close: () => void }) {
+  const slot = slotsOf([character], [])[0];
+  const go = useRef<HTMLButtonElement>(null);
+  useEffect(() => go.current?.focus({ preventScroll: true }), []);
+  const [meaning, count] = text.split('\n');
+  return (
+    <div class="rogue-ask-back">
+      <div class="fight freed" data-aura={slot.aura} role="dialog" aria-label={`${title} ${slot.name}`}>
+        <img class="fight-back" src={slot.art} alt="" />
+        <div class="fight-hero" data-who={slot.who} style={character.height === undefined ? focusOf(slot) : { '--face': `50% ${character.height}%` }}>
+          <img src={slot.art} alt="" />
+        </div>
+        <div class={slot.who.length > 9 ? 'fight-name long' : 'fight-name'}>
+          <strong>{slot.who}</strong>
+          <span>{slot.name}</span>
+        </div>
+        <div class="fight-sheet">
+          <strong class="fight-soon">{title}</strong>
+          <Details character={character} />
+          {slot.zoom && (
+            <div class="fight-relic" data-image={slot.zoom}>
+              <img src={smallImage(imageUrl(slot.zoom))} alt="" />
+              <div>
+                <small>{t('lblWebRogueFightCard')}</small>
+                <strong>{slot.name}</strong>
+              </div>
+            </div>
+          )}
+          <p class="fight-start">{meaning}</p>
+          <div class="fight-go">
+            <button class="primary rogue-cta" ref={go} onClick={close}>{button}</button>
+            <span>{count}</span>
+          </div>
+        </div>
+        {slot.credit && <div class="fight-foot"><span class="rogue-credit">{slot.credit}</span></div>}
       </div>
     </div>
   );

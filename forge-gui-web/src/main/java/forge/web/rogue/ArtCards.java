@@ -21,6 +21,7 @@ import java.util.Random;
 final class ArtCards {
     private static final Path BRAND = Path.of(ForgeConstants.RES_DIR, "rogue", "ui", "brand");
     private static Map<String, String[]> characters;
+    private static Map<String, String[]> freed;
     private static List<String[]> banners;
     private static final Map<String, Integer> focuses = new HashMap<>();
 
@@ -42,6 +43,18 @@ final class ArtCards {
             }
         }
         return characters.get(cardName);
+    }
+
+    /** The Art Card on the screen of a freed planeswalker, as in character, and last how far down the cut stands on a wide screen, in
+     *  percent. Null when the planeswalker has no Art Card for it, and that screen then shows the art of the choice. */
+    static synchronized String[] freed(final String cardName) {
+        if (freed == null) {
+            freed = new HashMap<>();
+            for (final String[] p : rows("freed-art.txt", 8)) {
+                freed.put(p[0], new String[] {p[5], p[3], p[4], Integer.toString(Math.round(100 * Float.parseFloat(p[7].trim())))});
+            }
+        }
+        return freed.get(cardName);
     }
 
     /** The line under the character: an Art Card says so, a card's own art names only the card. */

@@ -5,4 +5,5 @@ avatarIndex=1
 sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_neo_pathfinders_map
-unlock=CharactersWon$ 16
+unlock=Duel$ 16
+challenge=LandsInPlay$ 8

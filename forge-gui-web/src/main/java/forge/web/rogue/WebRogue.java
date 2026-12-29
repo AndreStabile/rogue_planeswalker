@@ -7,6 +7,7 @@ import forge.gamemodes.rogue.CodexHelper;
 import forge.card.CardRules;
 import forge.deck.CardPool;
 import forge.gamemodes.rogue.RogueDeck;
+import forge.gamemodes.rogue.RogueDuels;
 import forge.gamemodes.rogue.RogueFaces;
 import forge.gamemodes.rogue.RogueOwnPath;
 import forge.gamemodes.rogue.RogueCollection;
@@ -63,6 +64,7 @@ import forge.web.protocol.ToBrowser.RogueDeckView;
 import forge.web.protocol.ToBrowser.RogueFighter;
 import forge.web.protocol.ToBrowser.RogueHistoryEntry;
 import forge.web.protocol.ToBrowser.RogueHub;
+import forge.web.protocol.ToBrowser.RogueChallengeView;
 import forge.web.protocol.ToBrowser.RogueLocked;
 import forge.web.protocol.ToBrowser.RogueLine;
 import forge.web.protocol.ToBrowser.RogueMeta;
@@ -74,6 +76,7 @@ import forge.web.protocol.ToBrowser.RogueState;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -612,6 +615,8 @@ public final class WebRogue implements IHasForgeLog {
     /** The result script's messages, gathered while it runs and shown as one notice at the end. */
     private final class Summary {
         private final List<RogueOption> lines = new ArrayList<>();
+        /** Shown only once the result script is over, as everything else here, so that leaving the page loses nothing. */
+        private RogueDeck freed;
 
         IWinLoseView<IButton> view() {
             final ClassLoader loader = IWinLoseView.class.getClassLoader();
@@ -635,6 +640,9 @@ public final class WebRogue implements IHasForgeLog {
                 @Override public void showMessage(final String message, final String title, final FSkinProp icon) {
                     lines.add(new RogueOption(title == null ? "" : title, message, null, true, null, 0));
                 }
+                @Override public void showFreed(final RogueDeck planeswalker) {
+                    freed = planeswalker;
+                }
                 @Override public void showSummary(final String title, final List<RogueSummaryLine> summary) {
                     final List<RogueLine> rows = new ArrayList<>();
                     for (final RogueSummaryLine line : summary) {
@@ -646,6 +654,9 @@ public final class WebRogue implements IHasForgeLog {
         }
 
         void show(final String title) {
+            if (freed != null) {
+                decisions.showFreed(character(0, freed, RogueMetaProgress.getInstance(), ArtCards.freed(freed.getCommanderCardName())));
+            }
             decisions.showSummary(title, lines);
         }
     }
@@ -660,37 +671,45 @@ public final class WebRogue implements IHasForgeLog {
                 progress.getDistinctCharactersWon(), roster.size());
         final List<RogueCharacter> characters = new ArrayList<>();
         for (int i = 0; i < shown.size(); i++) {
-            final RogueDeck deck = shown.get(i);
-            final PaperCard card = deck.getCommanderCard();
-            final String[] art = ArtCards.character(deck.getCommanderCardName());
-            // the own path says first what it does, as its card says on desktop
-            final String summary = RogueOwnPath.isPlaceholder(deck)
-                    ? deck.getDescription() + "\n" + RogueStandard.characterSummary(deck) : RogueStandard.characterSummary(deck);
-            characters.add(new RogueCharacter(i, RogueStandard.displayName(deck.getCommanderCardName()),
-                    summary, card == null ? "" : card.getImageKey(false),
-                    art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
-                    RogueOwnPath.isPlaceholder(deck) ? null : ArtCards.focus(deck.getCommanderCardName()), RogueOwnPath.isPlaceholder(deck), fighter(deck, progress)));
+            characters.add(character(i, shown.get(i), progress, null));
         }
         final RogueRun run = flow.run();
         final List<RogueLocked> locked = new ArrayList<>();
+        final Map<String, RogueDuels.State> states = new java.util.HashMap<>();
+        for (final RogueDuels.Rival rival : RogueDuels.locked()) {
+            states.put(rival.name(), rival.state());
+        }
         // The menu, with its choice of characters, is a click away from a run in progress, so they go with every update
         for (final RogueDeck deck : roster) {
             if (!deck.isUnlocked()) {
-                locked.add(locked(deck));
+                locked.add(locked(deck, states.getOrDefault(deck.getCommanderCardName(), RogueDuels.State.CLOSED)));
             }
         }
         return new RogueState(hub, characters, locked, run == null ? null : runView(run), busy, meta(progress), banner);
     }
 
     /** A planeswalker the player has still to free, with what frees it. */
-    private static RogueLocked locked(final RogueDeck deck) {
+    private static RogueLocked locked(final RogueDeck deck, final RogueDuels.State state) {
         final String name = deck.getCommanderCardName();
         final PaperCard card = deck.getCommanderCard();
         final String[] art = ArtCards.character(name);
         final String unlock = deck.getUnlockDescription();
         return new RogueLocked(RogueFaces.shortName(name), RogueStandard.displayName(name), ArtCards.colors(deck.getColors()),
                 card == null ? "" : card.getImageKey(false), art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
-                ArtCards.focus(name), unlock == null ? "" : unlock);
+                ArtCards.focus(name), unlock == null ? "" : unlock, state.name().toLowerCase(Locale.ROOT));
+    }
+
+    private static RogueCharacter character(final int index, final RogueDeck deck, final RogueMetaProgress progress, final String[] artCard) {
+        final PaperCard card = deck.getCommanderCard();
+        final String[] art = artCard == null ? ArtCards.character(deck.getCommanderCardName()) : artCard;
+        // the own path says first what it does, as its card says on desktop
+        final String summary = RogueOwnPath.isPlaceholder(deck)
+                ? deck.getDescription() + "\n" + RogueStandard.characterSummary(deck) : RogueStandard.characterSummary(deck);
+        return new RogueCharacter(index, RogueStandard.displayName(deck.getCommanderCardName()),
+                summary, card == null ? "" : card.getImageKey(false),
+                art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
+                RogueOwnPath.isPlaceholder(deck) || artCard != null ? null : ArtCards.focus(deck.getCommanderCardName()),
+                artCard == null ? null : Integer.valueOf(artCard[3]), RogueOwnPath.isPlaceholder(deck), fighter(deck, progress));
     }
 
     /** The numbers beside a character on the fighting-game view, all read from its starting deck and the player's progress. */
@@ -804,7 +823,9 @@ public final class WebRogue implements IHasForgeLog {
                 RogueStandard.progressText(run), run.getCurrentLife(), run.getMaxLife(), run.getCurrentGold(),
                 RogueMetaProgress.getInstance().getTotalEchoes(), run.getRemovalCredits(),
                 RogueStandard.countMain(run.getCurrentDeck()), relics, nodes, run.getCurrentNodeIndex(), selectable,
-                preview == null ? null : preview[0], flow.enterText(), deckView(run), path.isTower() ? path.getFloorsPerAct() : 0);
+                preview == null ? null : preview[0], flow.enterText(), deckView(run), path.isTower() ? path.getFloorsPerAct() : 0,
+                run.isCustomRun() ? List.of() : RogueDuels.active().stream().map(r -> new RogueChallengeView(RogueFaces.shortName(r.name()),
+                        RogueDuels.mapLine(r, run), r.state() == RogueDuels.State.DUEL)).collect(Collectors.toList()));
     }
 
     /** The colors of each opponent's deck, read once: the map asks for them on every update. */
@@ -840,6 +861,12 @@ public final class WebRogue implements IHasForgeLog {
                 kind = "elite";
             } else if (type == RoguePlaneboundType.BOSS) {
                 kind = "boss";
+            }
+            if (battle.getRival() != null) {
+                kind = "duel";
+                name = RogueFaces.shortName(battle.getRival());
+                final PaperCard walker = RogueFaces.card(battle.getRival());
+                cardKey = walker == null ? null : walker.getImageKey(false);
             }
             life = battle.getPlaneboundLife(path.getDifficultyBattle(node.getRowIndex()));
             // the tower shows only the kind of battle and its life (André, 26/12/2026)

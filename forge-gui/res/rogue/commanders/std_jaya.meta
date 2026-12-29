@@ -5,4 +5,5 @@ avatarIndex=1
 sleeveIndex=0
 landEdition=FDN
 startingRelic=std_relic_neo_kindlers_flint
-unlock=CharactersWon$ 35
+unlock=Duel$ 35
+challenge=NoncombatDamage$ 6
