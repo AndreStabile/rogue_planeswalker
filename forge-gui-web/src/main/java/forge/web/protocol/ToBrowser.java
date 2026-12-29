@@ -779,11 +779,11 @@ public final class ToBrowser {
 
     /**
      * A question from the run, or a notice when it has one option. kind is pick (choose min to max options), shop (buy any
-     * options whose prices fit the coins) or info. The answer names the id.
+     * options whose prices fit the coins), info or freed (the planeswalker the player has just freed). The answer names the id.
      */
     @Message("rogueAsk")
     public record RogueAsk(int id, String kind, String title, @Nullable String text, List<RogueOption> options, int min, int max,
-                           @Nullable String reroll, boolean rerollEnabled, @Nullable String skip, int coins) {
+                           @Nullable String reroll, boolean rerollEnabled, @Nullable String skip, int coins, @Nullable RogueCharacter freed) {
     }
 
     /** One choice in a question. cardKey shows a card picture; price is 0 outside a shop. lines replace text in a battle or run summary. */

@@ -12,7 +12,7 @@ import type { Model } from '../model';
 import type { RogueAsk, RogueCharacter, RogueCodexEntry, RogueDeckView, RogueLocked, RogueMeta, RogueNodeView, RogueOption, RoguePrintings, RogueRunView, RogueState, RogueThemes } from '../protocol';
 import type { RogueDeckCard } from '../protocol';
 import { t } from '../text';
-import { Fighters, slotsOf } from './fighters';
+import { Fighters, Freed, slotsOf } from './fighters';
 
 type Tab = 'home' | 'codex' | 'aether' | 'history';
 
@@ -761,6 +761,9 @@ export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actio
     });
   };
   const ready = shop || (picked.length >= ask.min && picked.length <= ask.max);
+  if (ask.freed) {
+    return <Freed title={ask.title} text={ask.text ?? ''} character={ask.freed} button={ask.skip ?? ''} close={() => answer([], false, true)} />;
+  }
   return (
     <div class="rogue-ask-back">
       <div class={`rogue-ask ${ask.kind}`} role="dialog" aria-label={ask.title}>

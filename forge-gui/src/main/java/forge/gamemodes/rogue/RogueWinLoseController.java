@@ -243,10 +243,13 @@ public class RogueWinLoseController {
     /** Rogue Planeswalker: the open challenges this victory did, and what the player reads about them and the duel. */
     private final List<RogueDuels.Rival> challengesDone = new ArrayList<>();
     private final List<RogueSummaryLine> duelLines = new ArrayList<>();
+    /** The planeswalker this victory freed, shown on a screen of its own (28/12/2026). */
+    private RogueDeck freedDeck;
 
     private void readDuelAndChallenges(NodePlanebound node) {
         String freed = RogueDuels.duelWon(currentRun, node);
         if (freed != null) {
+            freedDeck = RogueDuels.deckOf(freed);
             duelLines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_STAKES,
                 RogueStandard.message("lblRogueStdRunEndFreed", RogueFaces.shortName(freed)),
                 RogueStandard.message("lblRogueStdDuelFreedDetail")));
@@ -295,6 +298,9 @@ public class RogueWinLoseController {
         }
         // who was freed and which challenges were done come first after the opponent
         lines.addAll(Math.min(1, lines.size()), duelLines);
+        if (freedDeck != null) {
+            view.showFreed(freedDeck);
+        }
         view.showSummary(RogueStandard.message("lblRogueStdSummaryTitle"), lines);
     }
 

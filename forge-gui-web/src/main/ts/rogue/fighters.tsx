@@ -167,12 +167,27 @@ function Locked({ slot }: { slot: Slot }) {
 /** The picked character's sheet. Its bars are counts of the real starting deck, not made-up power levels. */
 function Sheet({ character, confirm, busy }: { character: RogueCharacter; confirm: () => void; busy: boolean }) {
   const f = character.fighter;
-  const cards = f.creatures + f.spells;
-  const cost = f.averageCost / 10;
   // The summary's last line gives the starting Vigor and coins. The rest of it has its own places here
   const start = character.summary.split('\n').pop();
   return (
     <div class="fight-sheet">
+      <Details character={character} />
+      <p class="fight-start">{start}</p>
+      <div class="fight-go">
+        <button class="primary rogue-cta" disabled={busy} onClick={confirm}>{t('lblWebRogueStart')}</button>
+        <span>{t('lblWebRogueFightRecord', f.runs, f.wins)}</span>
+      </div>
+    </div>
+  );
+}
+
+/** How a character plays: colors and themes, the deck in numbers and the starting relic. */
+function Details({ character }: { character: RogueCharacter }) {
+  const f = character.fighter;
+  const cards = f.creatures + f.spells;
+  const cost = f.averageCost / 10;
+  return (
+    <>
       <div class="fight-tags">
         {f.colors && <span class="fight-pips"><Pips colors={f.colors} /></span>}
         {f.themes?.split(',').map(x => <span key={x} class="fight-theme">{x.trim()}</span>)}
@@ -193,10 +208,46 @@ function Sheet({ character, confirm, busy }: { character: RogueCharacter; confir
           {f.relicText && <span><SymbolText text={f.relicText} /></span>}
         </div>
       </div>
-      <p class="fight-start">{start}</p>
-      <div class="fight-go">
-        <button class="primary rogue-cta" disabled={busy} onClick={confirm}>{t('lblWebRogueStart')}</button>
-        <span>{t('lblWebRogueFightRecord', f.runs, f.wins)}</span>
+    </>
+  );
+}
+
+/** The planeswalker a won duel has just freed (28/12/2026): its art and its sheet, as the choice will show it from now on. */
+export function Freed({ title, text, character, button, close }: { title: string; text: string; character: RogueCharacter; button: string; close: () => void }) {
+  const slot = slotsOf([character], [])[0];
+  const go = useRef<HTMLButtonElement>(null);
+  useEffect(() => go.current?.focus({ preventScroll: true }), []);
+  const [meaning, count] = text.split('\n');
+  return (
+    <div class="rogue-ask-back">
+      <div class="fight freed" data-aura={slot.aura} role="dialog" aria-label={`${title} ${slot.name}`}>
+        <img class="fight-back" src={slot.art} alt="" />
+        <div class="fight-hero" data-who={slot.who} style={focusOf(slot)}>
+          <img src={slot.art} alt="" />
+        </div>
+        <div class={slot.who.length > 9 ? 'fight-name long' : 'fight-name'}>
+          <strong>{slot.who}</strong>
+          <span>{slot.name}</span>
+        </div>
+        <div class="fight-sheet">
+          <strong class="fight-soon">{title}</strong>
+          <Details character={character} />
+          {slot.zoom && (
+            <div class="fight-relic" data-image={slot.zoom}>
+              <img src={smallImage(imageUrl(slot.zoom))} alt="" />
+              <div>
+                <small>{t('lblWebRogueFightCard')}</small>
+                <strong>{slot.name}</strong>
+              </div>
+            </div>
+          )}
+          <p class="fight-start">{meaning}</p>
+          <div class="fight-go">
+            <button class="primary rogue-cta" ref={go} onClick={close}>{button}</button>
+            <span>{count}</span>
+          </div>
+        </div>
+        {slot.credit && <div class="fight-foot"><span class="rogue-credit">{slot.credit}</span></div>}
       </div>
     </div>
   );

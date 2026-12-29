@@ -845,7 +845,7 @@ public final class RogueStandard {
         StringBuilder caption = new StringBuilder(progressText(run));
         if (run.getCurrentNode() instanceof forge.gamemodes.rogue.path.NodePlanebound battle
                 && battle.getPlaneboundType() != null) {
-            caption.append(" · ").append(message(typeKey(battle.getPlaneboundType())));
+            caption.append(" · ").append(message(battle.getRival() != null ? "lblRogueStdTowerKindDuel" : typeKey(battle.getPlaneboundType())));
         }
         if (!title.isEmpty()) {
             caption.append(" | ").append(title);

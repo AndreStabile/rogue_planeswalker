@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 
 import forge.deck.Deck;
 import forge.gamemodes.rogue.path.NodePlanebound;
+import forge.gamemodes.rogue.flow.RogueStart;
 import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathGenerator;
 import forge.gamemodes.rogue.path.RoguePathNode;
@@ -48,6 +49,23 @@ public final class RogueDuels {
             }
         }
         return order - before <= progress.getFreedByRuns();
+    }
+
+    /** The starting deck of a planeswalker of the roster, or null when there is none for that card. */
+    static RogueDeck deckOf(final String name) {
+        for (final RogueDeck deck : RogueStart.roster(false)) {
+            if (name.equals(deck.getCommanderCardName())) {
+                return deck;
+            }
+        }
+        return null;
+    }
+
+    /** What the screen of a freed planeswalker says under its name: what it means, and how many are free. */
+    public static String freedText() {
+        final int all = RogueStart.roster(false).size();
+        return RogueStandard.message("lblRogueStdDuelFreedDetail") + "\n"
+            + RogueStandard.message("lblRogueStdFreedCount", all - locked().size(), all);
     }
 
     /** Every planeswalker still locked, in the order of the roster. */

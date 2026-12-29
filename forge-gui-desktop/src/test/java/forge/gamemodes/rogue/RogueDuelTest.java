@@ -101,6 +101,12 @@ public class RogueDuelTest extends AITest {
         assertFalse(character("Elspeth").isUnlocked());
         assertFalse(character("Ral").isUnlocked());
         assertNull(RogueDuels.duelWon(run, duel), "nobody is freed twice");
+        // the screen that shows the freed planeswalker has its deck, and counts it as free
+        assertEquals(RogueDuels.deckOf(character("Kaito").getCommanderCardName()).getCommanderCardName(), character("Kaito").getCommanderCardName());
+        assertNotNull(RogueDuels.deckOf(character("Kaito").getCommanderCardName()).getStartingRelic());
+        int all = 5 + 47;
+        assertTrue(RogueDuels.freedText().endsWith(RogueStandard.message("lblRogueStdFreedCount", all - RogueDuels.locked().size(), all)),
+            RogueDuels.freedText());
     }
 
     /** The map without its duels, a line for each stop with where it leads. */

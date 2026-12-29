@@ -248,6 +248,11 @@ public class ViewWinLose implements IWinLoseView<FButton> {
             } else {
                 btnQuit.requestFocusInWindow();
             }
+            if (freed != null) {
+                final forge.gamemodes.rogue.RogueDeck planeswalker = freed;
+                freed = null;
+                forge.screens.home.rogue.RogueFreedDialog.show(planeswalker, btnQuit);
+            }
         });
 
         showGameOutcomeSummary();
@@ -371,6 +376,14 @@ public class ViewWinLose implements IWinLoseView<FButton> {
             return;
         }
         getPnlCustom().add(lblMessage, CONSTRAINTS_TEXT);
+    }
+
+    /** The planeswalker a won duel freed, shown over the result once it is on the screen. */
+    private forge.gamemodes.rogue.RogueDeck freed;
+
+    @Override
+    public void showFreed(final forge.gamemodes.rogue.RogueDeck planeswalker) {
+        freed = planeswalker;
     }
 
     /** Rogue Planeswalker's summaries: each line with its own icon, in the centred column (15/12/2026), and its detail under it (24/12/2026). */

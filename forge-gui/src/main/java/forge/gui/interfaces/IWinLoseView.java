@@ -16,6 +16,13 @@ public interface IWinLoseView<T extends IButton> {
     void showMessage(String message, String title, FSkinProp icon);
 
     /**
+     * Rogue Planeswalker: the player beat this planeswalker in a duel and can start runs with it now. The summary
+     * says so too, so a view without a screen for it shows nothing here.
+     */
+    default void showFreed(forge.gamemodes.rogue.RogueDeck planeswalker) {
+    }
+
+    /**
      * A summary with an icon on each line (Rogue Planeswalker). Views that draw no icons per line
      * show the lines as one message under the first line's icon.
      */

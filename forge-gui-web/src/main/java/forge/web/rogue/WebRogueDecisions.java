@@ -2,6 +2,7 @@ package forge.web.rogue;
 
 import forge.card.CardEdition;
 import forge.gamemodes.match.HostedMatch;
+import forge.gamemodes.rogue.RogueDuels;
 import forge.gamemodes.rogue.RogueEvent;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
@@ -26,6 +27,7 @@ import forge.web.WebGuiBase;
 import forge.web.protocol.FromBrowser.RogueAnswer;
 import forge.web.protocol.ToBrowser.RogueAsk;
 import forge.web.protocol.ToBrowser.RogueAskClosed;
+import forge.web.protocol.ToBrowser.RogueCharacter;
 import forge.web.protocol.ToBrowser.RogueOption;
 
 import java.util.ArrayList;
@@ -114,9 +116,14 @@ final class WebRogueDecisions implements RogueDecisions {
     /** Asks and waits. The question closes when it is answered. */
     private RogueAnswer ask(final String kind, final String title, final String body, final List<RogueOption> options, final int min,
                             final int max, final String reroll, final boolean rerollEnabled, final String skip) {
+        return ask(kind, title, body, options, min, max, reroll, rerollEnabled, skip, null);
+    }
+
+    private RogueAnswer ask(final String kind, final String title, final String body, final List<RogueOption> options, final int min,
+                            final int max, final String reroll, final boolean rerollEnabled, final String skip, final RogueCharacter freed) {
         final RogueRun run = owner.run();
         final RogueAsk question = new RogueAsk(ids.incrementAndGet(), kind, title == null ? "" : title, body, options, min, max,
-                reroll, rerollEnabled, skip, run == null ? 0 : run.getCurrentGold());
+                reroll, rerollEnabled, skip, run == null ? 0 : run.getCurrentGold(), freed);
         final CompletableFuture<RogueAnswer> waiting = new CompletableFuture<>();
         answer = waiting;
         open = question;
@@ -376,6 +383,11 @@ final class WebRogueDecisions implements RogueDecisions {
         }
         progress.markTutorialSeen(tutorial);
         info(tutorial.getTitle(), tutorial.getMessage(), List.of());
+    }
+
+    /** The planeswalker that a won duel has just freed, on a screen of its own before the battle's summary. */
+    void showFreed(final RogueCharacter freed) {
+        ask("freed", text("lblRogueStdFreedTitle"), RogueDuels.freedText(), List.of(), 0, 0, null, false, text("lblContinue"), freed);
     }
 
     /** The summary of a battle, gathered from the result script, shown as one notice. */
