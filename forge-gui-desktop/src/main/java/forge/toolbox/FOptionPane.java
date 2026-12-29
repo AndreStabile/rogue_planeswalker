@@ -247,8 +247,10 @@ public class FOptionPane extends FDialog {
         this.pack(); //resize dialog to fit component and title to help determine button layout
 
         int width = this.getWidth();
-        final int gapBetween = 3;
-        final int buttonHeight = 26;
+        final int gapBetween = forge.screens.home.rogue.RogueButtons.isInstalled() ? 10 : 3;
+        // the lit main button of Rogue Planeswalker needs room for its glow
+        final boolean rogue = forge.screens.home.rogue.RogueButtons.isInstalled();
+        final int buttonHeight = rogue ? 40 : 26;
         final int buttonWidth = Math.max(maxTextWidth + btnMeasure.getMargin().left + btnMeasure.getMargin().right, 120); //account for margins and enforce minimum width
         final int dx = buttonWidth + gapBetween;
         final int totalButtonWidth = dx * optionCount - gapBetween;
@@ -294,6 +296,9 @@ public class FOptionPane extends FDialog {
                     }
                 }
             });
+            if (rogue && (option == defaultOption || optionCount == 1 && defaultOption < 0)) {
+                forge.screens.home.rogue.RogueButtons.markPrimary(btn);
+            }
             if (option == defaultOption) {
                 this.setDefaultFocus(btn);
             }

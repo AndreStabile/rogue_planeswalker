@@ -21,13 +21,6 @@
 .rogue-error { justify-self: center; color: var(--error); }
 .rogue-wait { justify-self: center; color: var(--muted); margin-top: 40px; }
 
-.rogue-cta {
-  background: linear-gradient(180deg, var(--ember-hot), var(--ember) 60%, #b4501a);
-  color: #1b0d03; font-weight: 700; letter-spacing: .02em; border: 1px solid #ffcf8a;
-  box-shadow: 0 0 18px #e8742a66; padding: 10px 26px; border-radius: 999px;
-}
-.rogue-cta:hover { filter: brightness(1.08); }
-
 /* The home: the banner and the totals */
 .rogue-hub { justify-self: center; width: min(100% - 40px, 1100px); margin: 20px 0 40px; display: grid; gap: 18px; }
 .rogue-banner {
@@ -39,6 +32,7 @@
 .rogue-banner-text { position: absolute; left: 28px; right: 28px; bottom: 22px; display: grid; gap: 6px; color: #f3e6c8; }
 .rogue-banner-text strong { font: 700 34px/1.1 var(--rogue-title); color: #f6d98f; text-shadow: 0 2px 8px #000; }
 .rogue-stats {
+  /* over the banner's long shadow */ position: relative;
   display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 14px 18px; border-radius: 12px;
   background: #0d0b0acc; border: 1px solid #3a2c18;
 }
@@ -141,13 +135,9 @@ body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
 .rogue-summary-detail { display: block; margin-top: 2px; font-size: 12.5px; color: #b9ab8c; }
 .rogue-option-reason { font-size: 12px; color: #ffb4a8; }
 .rogue-ask-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.rogue-ask-buttons .primary { background: linear-gradient(180deg, #ffb15a, #e8742a 60%, #b4501a); color: #1b0d03; border-color: #ffcf8a; }
 
 /* Between runs: the tabs, the Aether, the Codex and the history */
-.rogue-tabs { justify-self: center; width: min(100% - 40px, 1100px); display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid #3a2c18; }
-.rogue-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: #cbbd9e; padding: 8px 14px; }
-.rogue-tabs button.on { color: #f6d98f; border-bottom-color: var(--ember); }
-.rogue-tabs button:disabled { opacity: .4; }
+.rogue-tabs { justify-self: center; width: min(100% - 40px, 1100px); display: flex; margin-top: 18px; border-bottom: 1px solid #3a2c18; }
 .rogue-meta { justify-self: center; width: min(100% - 40px, 1100px); display: grid; gap: 14px; margin: 18px 0 40px; color: #e3d3b0; }
 .rogue-meta h3 { margin: 0; font: 700 20px var(--rogue-title); color: #f6d98f; }
 .rogue-meta h4 { margin: 0 0 6px; color: #f6d98f; }
@@ -235,7 +225,6 @@ body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
 .fight-relic strong { color: #f6d98f; font-size: 16px; }
 .fight-relic div span { font-size: 14px; }
 .fight-go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.fight-go .rogue-cta { font-size: 18px; padding: 12px 34px; }
 /* Every character has a place of the same size (André, 28/12/2026). A locked one is only darker */
 .fight-roster { grid-area: roster; z-index: 1; display: grid; grid-template-columns: repeat(18, minmax(0, 84px)); justify-content: center; gap: 5px 4px; padding: 26px 40px 12px; background: linear-gradient(transparent, #080608 30%); }
 .fight-tile { position: relative; min-width: 0; height: 58px; padding: 0; border: 0; border-radius: 0; background: none; color: #eadfc6; overflow: visible; }
@@ -302,7 +291,7 @@ body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
   html:not([data-form="portrait"]) .fight-relic-none { width: 40px; height: 56px; font-size: 24px; }
   html:not([data-form="portrait"]) .fight-relic div span { font-size: 13px; line-height: 1.2; }
   html:not([data-form="portrait"]) .fight-start { display: none; }
-  html:not([data-form="portrait"]) .fight-go .rogue-cta { font-size: 16px; padding: 7px 26px; }
+  html:not([data-form="portrait"]) .fight-go { --cta-size: 18px; --cta-pad: 6px 28px 7px; --cta-reach: 17px; }
   html:not([data-form="portrait"]) .fight-name { padding-bottom: 6px; }
   html:not([data-form="portrait"]) .fight-name strong { font-size: clamp(44px, 6vw, 84px); }
   html:not([data-form="portrait"]) .fight-roster { padding: 20px 40px 6px; gap: 4px 3px; }
@@ -469,14 +458,12 @@ html[data-form="portrait"] .rogue-hud { top: 56px; }
 .rogue-neo-caption { margin-right: auto; color: #cbb992; font-weight: 700; font-size: 12px; letter-spacing: .03em; }
 .rogue-neo-count { color: #f3d5a4; font-size: 15px; }
 .rogue-neo-segs { display: inline-flex; gap: 4px; }
-.rogue-neo-segs button { padding: 5px 11px; border: 1px solid #404a56; border-radius: 3px; background: #202832; color: #c3cbd6; font-size: 13px; cursor: pointer; }
-.rogue-neo-segs button.on { background: #705532; color: #fff2da; border-color: #d4a466; }
+.rogue-neo-segs button { padding: 5px 11px; font-size: 13px; cursor: pointer; }
 .rogue-neo-search { flex: 1; min-width: 160px; padding: 8px 10px; border: 1px solid #55606e; border-radius: 3px; background: #090f17; color: #e6ecf2; font: inherit; }
 .rogue-neo-filters { display: inline-flex; gap: 6px; }
 .rogue-neo-filter { width: 32px; height: 32px; padding: 2px; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer; }
 .rogue-neo-filter .pip, .rogue-path-color .pip { display: block; width: 100%; height: 100%; opacity: .55; }
 .rogue-neo-filter:hover .pip, .rogue-path-color:hover .pip { opacity: .8; }
-.rogue-neo-filter.on { border-color: #d4a466; }
 .rogue-neo-filter.on .pip, .rogue-path-color.on .pip { opacity: 1; }
 .rogue-neo-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; align-content: start; padding: 4px; }
 .rogue-neo-tile { position: relative; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; }
@@ -500,8 +487,7 @@ html[data-form="portrait"] .rogue-hud { top: 56px; }
 .rogue-neo-name:not(:disabled):hover { color: #f3d5a4; }
 .rogue-neo-pips { display: inline-flex; gap: 2px; }
 .rogue-neo-pips .pip { width: 18px; height: 18px; }
-.rogue-neo-step { width: 26px; height: 26px; padding: 0; border: 1px solid #6b6355; border-radius: 3px; background: rgba(8, 12, 18, .82); color: #f4e6cc; font-weight: 700; cursor: pointer; }
-.rogue-neo-step:not(:disabled):hover { background: #9c773f; }
+.rogue-neo-step { width: 26px; height: 26px; padding: 0; font-weight: 700; cursor: pointer; }
 .rogue-neo-step:disabled { opacity: .35; cursor: default; }
 .rogue-neo-box { border: 1px solid #384555; border-radius: 4px; background: #101721; }
 .rogue-neo-boxtitle { padding: 5px 10px; background: #202c39; color: #d6c7ad; font-size: 12px; font-weight: 700; }
@@ -510,10 +496,8 @@ html[data-form="portrait"] .rogue-hud { top: 56px; }
 .rogue-neo-slot i { display: block; min-height: 0; background: linear-gradient(#e3bb77, #886238); border-radius: 2px 2px 0 0; }
 .rogue-neo-slot small { margin-top: 3px; color: #8d99a7; }
 .rogue-neo-numbers { padding: 8px 10px; font-size: 13px; line-height: 1.5; }
-.rogue-neo-footer { display: flex; gap: 10px; margin: 0 -24px; padding: 12px 24px; background: #0b1119; border-top: 1px solid #4a3c2c; }
-.rogue-neo-footer button { padding: 8px 14px; border: 1px solid #716149; border-radius: 4px; background: transparent; color: #e0d6c4; font-size: 14px; cursor: pointer; }
-.rogue-neo-footer button:disabled { opacity: .45; cursor: default; }
-.rogue-neo-footer .primary { margin-left: auto; padding: 8px 26px; border-color: #f5d69f; background: linear-gradient(#edc68a, #be8a45); color: #16140f; font-weight: 700; }
+.rogue-neo-footer { display: flex; align-items: center; gap: 10px; margin: 0 -24px; padding: 12px 24px; background: #0b1119; border-top: 1px solid #4a3c2c; }
+.rogue-neo-footer .primary { margin-left: auto; }
 
 /* "Make my own path" (26/12/2026): the theme choice, in NeoForge's Ascent colors */
 .rogue-path { justify-self: center; width: min(100% - 40px, 1040px); display: grid; gap: 12px; margin: 20px 0 40px; padding: 20px 24px;
@@ -521,17 +505,13 @@ html[data-form="portrait"] .rogue-hud { top: 56px; }
 .rogue-path h2 { margin: 0; font: 700 31px var(--rogue-title); color: #f2eadb; }
 .rogue-path-kicker { margin: 0; font: 700 11px var(--rogue-text); letter-spacing: .08em; text-transform: uppercase; color: #d4a466; }
 .rogue-path-pitch { margin: 0; font-size: 13px; }
-.rogue-path button { font: 12px var(--rogue-text); color: #c3cbd6; background: #202832; border: 1px solid #404a56; border-radius: 6px;
-  padding: 6px 12px; cursor: pointer; }
-.rogue-path button.on { background: #705532; color: #fff2da; border-color: #9c773f; }
-.rogue-path button.primary { background: linear-gradient(#edc68a, #be8a45); color: #16140f; border-color: #f5d69f; font-weight: 700; padding: 9px 22px; }
+.rogue-path button { padding: 6px 12px; font: 12px var(--rogue-text); }
 .rogue-path button:disabled { opacity: .45; cursor: default; }
 .rogue-path-tabs { display: flex; gap: 6px; }
 .rogue-path-search { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .rogue-path-search input { background: #090f17; color: #f2eadb; border: 1px solid #55606e; padding: 8px 12px; font: 13px var(--rogue-text); }
 .rogue-path-colors { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #cbb992; }
 .rogue-path .rogue-path-color { width: 34px; height: 34px; border: 2px solid transparent; border-radius: 50%; padding: 2px; background: none; }
-.rogue-path .rogue-path-color.on { border-color: #f5d69f; background: none; }
 .rogue-path-foot .pip { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
 .rogue-path-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 420px; overflow-y: auto; padding: 8px;
   border: 1px solid #343943; background: rgba(10, 15, 22, .48); }

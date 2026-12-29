@@ -55,6 +55,16 @@ public final class RogueScreenshots {
         captureDialogs("00-ao-abrir");
         shot("01-tela-inicial");
 
+        if (Arrays.asList(args).contains("--abas")) {
+            for (EDocID tab : new EDocID[] {EDocID.HOME_ROGUEAETHER, EDocID.HOME_ROGUESTATS, EDocID.HOME_ROGUEHISTORY}) {
+                later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(tab));
+                sleep(4000);
+                captureDialogs("02-" + tab);
+                shot("02-" + tab);
+            }
+            System.exit(0);
+        }
+
         // start screen: an NPC may greet first
         later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUESTART));
         sleep(5000);

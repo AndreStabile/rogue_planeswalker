@@ -892,13 +892,10 @@ final class RogueDeckBuilder {
     }
 
     private void stepper(Graphics2D g2, int x, int y, String text, boolean enabled, boolean hot) {
-      g2.setColor(hot && enabled ? NeoLook.STEPPER_HOVER : NeoLook.STEPPER_BG);
-      g2.fillRoundRect(x, y, 26, 26, 6, 6);
-      g2.setColor(NeoLook.STEPPER_LINE);
-      g2.drawRoundRect(x, y, 26, 26, 6, 6);
+      RogueButtons.step(g2, x, y, 27, 27, hot && enabled);
       g2.setFont(NeoLook.bold(14));
       FontMetrics fm = g2.getFontMetrics();
-      Color c = NeoLook.STEPPER_TEXT;
+      Color c = Color.WHITE;
       g2.setColor(enabled ? c : new Color(c.getRed(), c.getGreen(), c.getBlue(), 70));
       g2.drawString(text, x + (26 - fm.stringWidth(text)) / 2, y + (26 + fm.getAscent() - fm.getDescent()) / 2);
     }

@@ -1,0 +1,99 @@
+/* Rogue Planeswalker's buttons outside a battle (André, 29/12/2026), after MTG Arena's: the main button is liquid light with an
+   uneven thread and a halo, the others are black with a silver thread, and what is chosen lights up from below. Orange is the
+   game's color. The deck screens take blue, with steel for the other buttons. The textures are the mode's own
+   (tools/botoes-rogue/gerar-texturas.py). The id outranks the theme's button rules, and
+   the run's questions stand outside #rogue, over any page */
+
+:is(.rogue-page, .rogue-ask-back) {
+  --act: url(../buttons/orange.webp);
+  --act-halo: url(../buttons/orange-halo.webp);
+  --act-shade: #2a1206;
+  --lit: #ff6a13;
+  --lit-soft: #ff6a1355;
+  --lit-hot: #fff0c8;
+  --lit-core: #ffc21f;
+  --sec: #050608e0;
+  --sec-over: #3a3f45e0;
+  --sec-line: #c9ccd0;
+  --sec-line-top: #c9ccd0;
+  --sec-line-low: #c9ccd0;
+}
+.rogue-page :is(.rogue-neo-back, .rogue-art-back, .rogue-path) {
+  --act: url(../buttons/blue.webp);
+  --act-halo: url(../buttons/blue-halo.webp);
+  --act-shade: #0c1040;
+  --lit: #3f51ff;
+  --lit-soft: #3f51ff55;
+  --lit-hot: #dfe8ff;
+  --lit-core: #9fc4ff;
+  --sec: linear-gradient(#7d9197, #4c5b60 30%, #1c2326 56%, #0b0f11);
+  --sec-over: linear-gradient(#a3b9c0, #64777d 30%, #2b363a 56%, #151c1f);
+  --sec-line: #6f8a8c;
+  --sec-line-top: #c4d3d6;
+  --sec-line-low: #5c8482;
+}
+
+/* The main button. Its halo's corners are cut for a pill, so the height is never under twice the halo's reach */
+:is(#rogue, .rogue-ask-back) :is(.rogue-cta, .rogue-ask-buttons .primary, .rogue-neo-footer .primary, .rogue-path-foot .primary) {
+  --reach: var(--cta-reach, 22px);
+  position: relative; isolation: isolate; min-height: calc(var(--reach) * 2.2); padding: var(--cta-pad, 11px 38px 12px);
+  border: 0; border-radius: 999px; background: var(--act) 30% 50% / cover no-repeat; box-shadow: none;
+  color: #fff; font: 700 var(--cta-size, 21px)/1.15 var(--rogue-title); letter-spacing: .01em;
+  text-shadow: -1.5px 1.5px 0 var(--act-shade), -2px 2.5px 1px var(--act-shade), 0 0 7px var(--act-shade);
+  transition: filter .15s, transform .1s;
+}
+:is(#rogue, .rogue-ask-back) :is(.rogue-cta, .rogue-ask-buttons .primary, .rogue-neo-footer .primary, .rogue-path-foot .primary)::before {
+  content: ""; position: absolute; inset: calc(var(--reach) * -1); z-index: -1; pointer-events: none;
+  border: calc(var(--reach) * 2.0417) solid transparent; border-image: var(--act-halo) 97 fill stretch;
+}
+:is(#rogue, .rogue-ask-back) :is(.rogue-cta, .rogue-ask-buttons .primary, .rogue-neo-footer .primary, .rogue-path-foot .primary):hover:not(:disabled) { filter: brightness(1.12) saturate(1.08); }
+:is(#rogue, .rogue-ask-back) :is(.rogue-cta, .rogue-ask-buttons .primary, .rogue-neo-footer .primary, .rogue-path-foot .primary):active:not(:disabled) { filter: brightness(.9); transform: scale(.975); }
+
+/* The others */
+:is(#rogue, .rogue-ask-back) :is(.rogue-go, .rogue-actions, .rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot, .rogue-path-search, .rogue-work-buttons, .page-head) button:not(.rogue-cta, .icon-button, :is(.rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot) > .primary) {
+  padding: 9px 24px; border: 1.5px solid var(--sec-line); border-top-color: var(--sec-line-top); border-bottom-color: var(--sec-line-low);
+  border-radius: 999px; background: var(--sec); box-shadow: 0 1px 4px #000a; color: #fff;
+  font: 700 15.5px/1.2 var(--rogue-text); text-shadow: 0 1px 2px #000;
+  transition: background-color .15s, border-color .15s, transform .1s;
+}
+:is(#rogue, .rogue-ask-back) :is(.rogue-go, .rogue-actions, .rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot, .rogue-path-search, .rogue-work-buttons, .page-head) button:not(.rogue-cta, .icon-button, :is(.rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot) > .primary):hover:not(:disabled) { background: var(--sec-over); border-color: #fff; }
+:is(#rogue, .rogue-ask-back) :is(.rogue-go, .rogue-actions, .rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot, .rogue-path-search, .rogue-work-buttons, .page-head) button:not(.rogue-cta, .icon-button, :is(.rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot) > .primary):active:not(:disabled) { transform: scale(.975); }
+:is(#rogue, .rogue-ask-back) .rogue-actions button.danger:not(.rogue-cta) { border-color: #e2705c; color: #ffb3a3; }
+:is(#rogue, .rogue-ask-back) .rogue-actions button.danger:not(.rogue-cta):hover:not(:disabled) { background: #4a1510e0; border-color: #ff9a86; color: #ffe0d8; }
+/* An Aetherwork that is on */
+:is(#rogue, .rogue-ask-back) .rogue-work-buttons button.primary:not(.rogue-cta) { border-color: var(--lit-hot); box-shadow: 0 0 9px var(--lit); }
+:is(#rogue, .rogue-ask-back) .page-head .icon-button { border: 1.5px solid var(--sec-line); border-radius: 50%; background: var(--sec); color: #fff; }
+:is(#rogue, .rogue-ask-back) .page-head .icon-button:hover { background: var(--sec-over); }
+
+/* Tabs, lit from below */
+:is(#rogue, .rogue-ask-back) .rogue-tabs { gap: 0; }
+:is(#rogue, .rogue-ask-back) .rogue-tabs button { padding: 10px 24px; border: 0; border-right: 1px solid #ffffff24; border-radius: 0; background: #0b0d0f80; color: #b3b5b4; font: 700 18px var(--rogue-title); }
+:is(#rogue, .rogue-ask-back) .rogue-tabs button:hover:not(:disabled) { color: #fff; }
+:is(#rogue, .rogue-ask-back) .rogue-tabs button:disabled { opacity: .72; }
+:is(#rogue, .rogue-ask-back) .rogue-tabs button.on {
+  color: #fff0d4; box-shadow: inset 0 -3px 0 var(--lit-hot), 0 4px 7px -2px var(--lit);
+  background: radial-gradient(38% 60% at 50% 104%, var(--lit-core), transparent), radial-gradient(75% 105% at 50% 108%, var(--lit), var(--lit-soft) 45%, transparent 85%), linear-gradient(#ffffff1f, #ffffff30);
+}
+:is(#rogue, .rogue-ask-back) :is(.rogue-neo-segs, .rogue-path-tabs) button { border: 1px solid #3f4a4d; border-top: 1.5px solid #6d7a7d; border-radius: 10px 10px 2px 2px; background: linear-gradient(#20262a, #12171ae0); color: #b4bcbd; }
+:is(#rogue, .rogue-ask-back) :is(.rogue-neo-segs, .rogue-path-tabs) button:hover { color: #fff; }
+:is(#rogue, .rogue-ask-back) :is(.rogue-neo-segs, .rogue-path-tabs) button.on {
+  border-color: #6d7a7d; color: #fff; font-weight: 700; box-shadow: inset 0 -2.5px 0 var(--lit-hot), 0 4px 7px -2px var(--lit);
+  background: radial-gradient(90% 95% at 50% 108%, var(--lit), var(--lit-soft) 45%, transparent 75%), linear-gradient(#5b5d60, #3a3836);
+}
+:is(#rogue, .rogue-ask-back) .rogue-path-chips button { border: 1px solid #5d6467; border-radius: 999px; background: #050608c0; color: #d3d8d9; }
+:is(#rogue, .rogue-ask-back) .rogue-path-chips button:hover { border-color: #fff; color: #fff; }
+:is(#rogue, .rogue-ask-back) .rogue-path-chips button.on { border-color: var(--lit-hot); box-shadow: 0 0 8px var(--lit); color: #fff; font-weight: 700; }
+
+/* A chosen mana color burns, on every screen */
+:is(#rogue, .rogue-ask-back) :is(.rogue-neo-filter, .rogue-path-color).on { border-color: #ffd34d; box-shadow: 0 0 0 1px #ff8a1f, 0 0 9px 2px #ff6a13, 0 0 16px 3px #ff3d0088; }
+:is(#rogue, .rogue-ask-back) .rogue-neo-step { border: 1px solid #4b5759; border-top-color: #a9b8ba; border-bottom: 2px solid #5a8482; border-radius: 5px; background: linear-gradient(#3d484b, #20282a); color: #fff; }
+:is(#rogue, .rogue-ask-back) .rogue-neo-step:hover:not(:disabled) { background: linear-gradient(#5d6d71, #364246); }
+
+:is(#rogue, .rogue-ask-back) :is(.rogue-go, .rogue-actions, .rogue-upgrade, .fight-go, .rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot, .rogue-path-search, .rogue-work-buttons) button:disabled { filter: grayscale(1) brightness(.7); opacity: .65; }
+:is(#rogue, .rogue-ask-back) :is(.rogue-cta, .rogue-go button, .rogue-actions button, .rogue-ask-buttons button, .rogue-neo-footer button, .rogue-path-foot button, .rogue-path-search button, .rogue-work-buttons button, .page-head button, .rogue-tabs button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 600px) {
+  :is(.rogue-page, .rogue-ask-back) { --cta-size: 19px; --cta-pad: 10px 24px 11px; }
+  :is(#rogue, .rogue-ask-back) :is(.rogue-go, .rogue-actions, .rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot, .rogue-path-search, .rogue-work-buttons) button:not(.rogue-cta, .icon-button, :is(.rogue-ask-buttons, .rogue-neo-footer, .rogue-path-foot) > .primary) { padding: 9px 14px; }
+  :is(#rogue, .rogue-ask-back) .rogue-tabs button { padding: 10px 13px; }
+}

@@ -93,6 +93,7 @@ public final class Main {
         ExceptionHandler.registerErrorHandling();
         GuiBase.logHWInfo();
         if (RogueBrand.isDirect()) {
+            forge.screens.home.rogue.RogueButtons.install();
             RogueLanguage.followSystem(FModel.getPreferences(), Locale.getDefault(Locale.Category.DISPLAY));
         }
 

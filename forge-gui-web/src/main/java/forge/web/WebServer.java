@@ -81,6 +81,7 @@ public final class WebServer implements AutoCloseable, IHasForgeLog {
             ".svg", "image/svg+xml",
             ".png", "image/png",
             ".jpg", "image/jpeg",
+            ".webp", "image/webp",
             ".woff2", "font/woff2",
             ".webmanifest", "application/manifest+json");
     /** Written out, because Android answers getLoopbackAddress with IPv6. */

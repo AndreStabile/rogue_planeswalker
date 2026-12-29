@@ -216,7 +216,7 @@ final class RogueThemePicker {
         continue;
       }
       NeoLook.Button chip = new NeoLook.Button(RogueOwnPath.label(t) + "  \u00b7  " + RogueOwnPath.cardsIn(t, set),
-          NeoLook.Button.Kind.SEGMENT);
+          NeoLook.Button.Kind.CHIP);
       chip.setName("theme:" + t.id());
       chip.setOn(theme != null && theme.id().equals(t.id()));
       chip.addActionListener(e -> {

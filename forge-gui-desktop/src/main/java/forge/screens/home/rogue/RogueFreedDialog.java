@@ -109,7 +109,8 @@ public final class RogueFreedDialog {
       text.add(cardRow(walker, "lblWebRogueFightCard", RogueStandard.displayName(card), null), "growx, gaptop 8");
     }
     text.add(wrapped(RogueDuels.freedText(), 14, NeoLook.CAPTION, TEXT_WIDTH), "gaptop 14");
-    NeoLook.Button close = new NeoLook.Button(Localizer.getInstance().getMessage("lblContinue"), NeoLook.Button.Kind.PRIMARY);
+    NeoLook.Button close = new NeoLook.Button(Localizer.getInstance().getMessage("lblContinue"), NeoLook.Button.Kind.PRIMARY,
+        RogueButtons.Tone.ORANGE);
     close.addActionListener(e -> dialog.dispose());
     dialog.getRootPane().setDefaultButton(close);
     text.add(close, "gaptop 14");
