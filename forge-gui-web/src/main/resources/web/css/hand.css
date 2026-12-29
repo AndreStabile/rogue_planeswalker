@@ -42,7 +42,7 @@
   align-items: center; --hand-w: var(--open-w); --hand-h: calc(var(--open-w) * 88 / 63); }
 /* A longer hand scrolls. The box reaches up past its rows, so the first row's costs are not cut off, and its padding keeps the rows in place */
 #match.opening #hand.scrolls { height: calc(var(--open-room) + 24px); padding: 34px 0 34px; align-content: flex-start; overflow: hidden auto; overscroll-behavior: contain;
-  scrollbar-gutter: stable both-edges; scrollbar-width: thin; scrollbar-color: var(--brass, #c9a227) #0006; }
+  scrollbar-gutter: stable both-edges; scrollbar-width: auto; scrollbar-color: #e0b64a #000a; }
 #match.opening #hand::before { display: none; }
 #match.opening #hand .card { transform: none; }
 #match.opening #hand .card + .card { margin-left: 0; --lift: 0 4px 14px #000b; }
