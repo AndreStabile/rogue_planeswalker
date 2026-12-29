@@ -20,8 +20,11 @@ package forge.view;
 import forge.GuiDesktop;
 import forge.Singletons;
 import forge.error.ExceptionHandler;
+import forge.gamemodes.rogue.RogueLanguage;
 import forge.gui.GuiBase;
 import forge.gui.card.CardReaderExperiments;
+import forge.model.FModel;
+import forge.screens.home.rogue.RogueBrand;
 import forge.util.BuildInfo;
 import io.sentry.Sentry;
 
@@ -88,6 +91,9 @@ public final class Main {
         //install our error handler
         ExceptionHandler.registerErrorHandling();
         GuiBase.logHWInfo();
+        if (RogueBrand.isDirect()) {
+            RogueLanguage.followSystem(FModel.getPreferences());
+        }
 
         // "puzzle <file>" is a normal GUI launch that drops straight into the board laid out in that file.
         if ("puzzle".equals(mode)) {

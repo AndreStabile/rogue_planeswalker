@@ -202,6 +202,8 @@ public class ForgePreferences extends AbstractPreferences<ForgePreferences.FPref
         UI_VIBRATE_ON_SHOP_ACTION("true"),
 
         UI_LANGUAGE("en-US"),
+        /** Set once Rogue Planeswalker has taken the system's Portuguese, so that a language chosen later stays (RogueLanguage). */
+        ROGUE_LANGUAGE_FOLLOWED("false"),
 
         AUTO_UPDATE("none"),
         USE_SENTRY("false"), // this controls whether automated bug reporting is done or not
