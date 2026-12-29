@@ -45,7 +45,7 @@ public final class WebMain implements IHasForgeLog {
         GuiBase.logHWInfo();
         final CountDownLatch quit = new CountDownLatch(1);
         if (rogueOnly()) {
-            RogueLanguage.followSystem(FModel.getPreferences());
+            RogueLanguage.followSystem(FModel.getPreferences(), Locale.getDefault(Locale.Category.DISPLAY));
         }
         // The console uses the player's language, which is known before FModel loads the rest
         Localizer.getInstance().initialize(FModel.getPreferences().getPref(FPref.UI_LANGUAGE), ForgeConstants.LANG_DIR);

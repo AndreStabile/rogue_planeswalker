@@ -18,9 +18,13 @@ public final class RogueLanguage {
     private RogueLanguage() {
     }
 
-    /** Call it before anything reads the language. Portugal's system gets the same translation, the only one in Portuguese. */
-    public static void followSystem(ForgePreferences preferences) {
-        if (follow(preferences, Locale.getDefault(Locale.Category.DISPLAY))) {
+    /**
+     * Call it before anything reads the language. Portugal's system gets the same translation, the only one in Portuguese.
+     *
+     * @param system the language the system shows. The PC versions ask for it, because iOS lacks Locale.Category and links this class too.
+     */
+    public static void followSystem(ForgePreferences preferences, Locale system) {
+        if (follow(preferences, system)) {
             // The first opening comes here before the game has made its folders
             new File(ForgeConstants.MAIN_PREFS_FILE).getParentFile().mkdirs();
             preferences.save();
