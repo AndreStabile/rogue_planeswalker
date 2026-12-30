@@ -470,7 +470,7 @@ public enum CSubmenuRogueStart implements ICDoc {
       return text;
     }
     if (deck.getMotive() != null) {
-      story += "\n" + forge.gamemodes.rogue.RogueStandard.message("lblRogueStdWhy") + ": " + deck.getMotive();
+      story += "\n" + deck.getMotive();
     }
     return storyFirst ? story + "\n\n" + text : text + "\n\n" + story;
   }

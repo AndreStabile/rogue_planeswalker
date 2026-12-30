@@ -97,10 +97,9 @@ public final class RogueFreedDialog {
       text.add(wrapped(deck.getStory(), 16, NeoLook.TITLE, TEXT_WIDTH), "gaptop 10");
     }
     if (deck.getMotive() != null) {
-      text.add(NeoLook.label(RogueStandard.message("lblRogueStdWhy"), NeoLook.font(13), NeoLook.CAPTION), "gaptop 8");
       JLabel motive = wrapped(deck.getMotive(), 18, NeoLook.DECK_COUNT, TEXT_WIDTH);
       motive.setFont(RogueFonts.title(19));
-      text.add(motive);
+      text.add(motive, "gaptop 10");
     }
     if (!brief) {
       text.add(wrapped(deck.getDescription(), deck.getStory() == null ? 17 : 14, NeoLook.TITLE, TEXT_WIDTH), "gaptop 10");

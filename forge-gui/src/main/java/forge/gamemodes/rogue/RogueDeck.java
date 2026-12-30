@@ -233,7 +233,7 @@ public class RogueDeck {
         return storyText("lblRogueStdLore_");
     }
 
-    /** The single fate this character climbs the tower to change. Null for a character without one. */
+    /** Why this character climbs the tower, as told by someone who watched it. Null for a character without one. */
     public String getMotive() {
         return storyText("lblRogueStdMotive_");
     }

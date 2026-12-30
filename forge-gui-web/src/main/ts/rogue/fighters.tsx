@@ -163,7 +163,7 @@ function Story({ story, motive }: { story?: string; motive?: string }) {
   return (
     <div class="fight-story">
       <p>{story}</p>
-      {motive && <p class="fight-why"><small>{t('lblRogueStdWhy')}</small>{motive}</p>}
+      {motive && <p class="fight-why">{motive}</p>}
     </div>
   );
 }

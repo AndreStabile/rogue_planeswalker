@@ -229,7 +229,7 @@ body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
 .fight-story { display: grid; gap: 10px; }
 .fight-story p { margin: 0; font-size: 18px; line-height: 1.38; color: #fff4da; text-wrap: pretty; }
 .fight-story .fight-why { padding: 4px 0 5px 14px; border-left: 3px solid var(--aura); font: 700 20px/1.25 var(--rogue-title); color: #f6d98f; }
-.fight-why small, .fight-pitch.how small { display: block; font: 400 13px/1.35 var(--rogue-text, inherit); color: #cbbd9e; }
+.fight-pitch.how small { display: block; font: 400 13px/1.35 var(--rogue-text, inherit); color: #cbbd9e; }
 .fight-pitch.how { font-size: 15px; color: #eadfc6; }
 .fight-pitch.how small { display: inline; margin-right: 8px; font-size: inherit; }
 .fight-start, .fight-go span { color: #cbbd9e; font-size: 14px; }
