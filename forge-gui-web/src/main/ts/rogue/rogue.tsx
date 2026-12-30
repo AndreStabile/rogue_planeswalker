@@ -578,7 +578,7 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
     rows.set(node.row, list);
   }
   const rowCount = Math.max(0, ...run.nodes.map(n => n.row)) + 1;
-  // One round of the endgame, the duels, the shop and the boss: few stops, so they are drawn large
+  // One round of the endgame, the duels, the shop or the rest, and the boss: few stops, so they are drawn large
   const few = rowCount <= 3;
   const rowHeight = few ? 162 : ROW_HEIGHT;
   const place = new Map<number, { x: number; y: number }>();
@@ -615,7 +615,7 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
               ? <span class="rogue-node-art" style={{ backgroundImage: `url("${artUrl(node.cardKey)}")` }} />
               : <span class="rogue-node-icon">{node.hidden ? '?' : ICONS[node.kind] ?? '•'}</span>}
             {node.kind === 'duel' && <span class="rogue-duel-mark">{t('lblRogueStdTowerKindDuel')}</span>}
-            <span class="rogue-node-name">{node.hidden ? '???' : few && node.kind === 'shop' ? t('lblRogueStdShop') : node.name || t(KIND_NAMES[node.kind] ?? 'lblWebRogueBattle')}</span>
+            <span class="rogue-node-name">{node.hidden ? '???' : few && node.kind === 'shop' ? t('lblRogueStdShop') : few && node.kind === 'sanctum' ? t('lblRogueStdTowerKindRest') : node.name || t(KIND_NAMES[node.kind] ?? 'lblWebRogueBattle')}</span>
             {node.colors.length > 0 && (
               <span class="rogue-node-colors" title={t('lblWebRogueOpponentColors')}>
                 {node.colors.map(c => <Pip key={c} letter={c} />)}

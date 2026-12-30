@@ -4,6 +4,7 @@ import forge.gamemodes.rogue.effect.ChestEffect;
 import forge.gamemodes.rogue.effect.StandardCurse;
 import forge.gamemodes.rogue.path.NodeBazaar;
 import forge.gamemodes.rogue.path.NodePlanebound;
+import forge.gamemodes.rogue.path.NodeSanctum;
 import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathNode;
 
@@ -17,7 +18,8 @@ import java.util.stream.Collectors;
 /**
  * Rogue Planeswalker's endgame (André, 30/12/2026): once the final boss falls, the player may face one boss after another, for as
  * long as the Vigor lasts. The opponents are the legendary creatures that guard a run, its elites, and every third one is a run's
- * boss. Each fight adds 10 life and one more relic to the opponent. The planeswalkers who wait for a duel and a shop come before the boss.
+ * boss. Each fight adds 10 life and one more relic to the opponent. The planeswalkers who wait for a duel come first, then the choice between a shop
+ * and a rest, then the boss.
  *
  * <p>Everything is drawn from the seed of the run, so that the boss the player is told about is the one who comes.</p>
  */
@@ -198,7 +200,7 @@ public final class RogueEndgame {
     }
 
     /**
-     * Sets up the next fight: the planeswalkers who wait for a duel, a shop, then the boss (André, 30/12/2026).
+     * Sets up the next fight: the planeswalkers who wait for a duel, a shop or a rest, then the boss (André, 30/12/2026).
      * Entering the endgame restores all the Vigor, once.
      */
     public static void begin(final RogueRun run) {
@@ -209,7 +211,7 @@ public final class RogueEndgame {
         final int fight = nextFight(run);
         final List<RoguePathNode> nodes = new ArrayList<>();
         int row = 0;
-        // the duels stand side by side, and none has to be fought: from their row the shop can be chosen too (RoguePath)
+        // the duels stand side by side, and none has to be fought: from their row the shop and the rest can be chosen too (RoguePath)
         final List<NodePlanebound> duels = RogueDuels.endgameDuels(run);
         for (final NodePlanebound duel : duels) {
             nodes.add(at(duel, row, duels.indexOf(duel)));
@@ -217,7 +219,9 @@ public final class RogueEndgame {
         if (!duels.isEmpty()) {
             row++;
         }
-        nodes.add(at(new NodeBazaar(), row++, 0));
+        // the player takes one of the two, never both
+        nodes.add(at(new NodeBazaar(), row, 0));
+        nodes.add(at(new NodeSanctum(), row++, 1));
         final RoguePlanebound opponent = opponent(run, fight);
         final NodePlanebound boss = new NodePlanebound(opponent);
         boss.setStartingLifeModification(extraLife(fight));

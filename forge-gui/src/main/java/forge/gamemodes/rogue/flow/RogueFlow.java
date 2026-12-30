@@ -125,7 +125,7 @@ public final class RogueFlow {
             return false;
         }
 
-        // The endgame's duels and the shop after them are chosen freely
+        // The endgame's duels, and the shop or the rest after them, are chosen freely
         if (currentRun.getPath().isEndgame()) {
             if (!currentRun.getPath().getVisibleNodesInCurrentRow(currentNode.getRowIndex(), pathContext()).contains(nodeIndex)) {
                 return false;

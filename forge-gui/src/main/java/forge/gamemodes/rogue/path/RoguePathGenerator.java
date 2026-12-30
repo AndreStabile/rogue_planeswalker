@@ -178,14 +178,12 @@ public class RoguePathGenerator {
     public static final int TOWER_FLOORS = 12;
     /** Places across a floor. */
     public static final int TOWER_COLUMNS = 7;
-    /** Climbs drawn from the bottom of each act to its rest floor. */
+    /** Climbs drawn from the bottom of each act to the choice before its boss. */
     public static final int TOWER_CLIMBS = 6;
     /** The floor (0-based) of the act's treasure. */
     public static final int TOWER_TREASURE_FLOOR = 5;
-    /** The floor (0-based) of the shop right before the boss (André, 30/12/2026): one place, where every climb meets. */
-    public static final int TOWER_SHOP_FLOOR = TOWER_FLOORS - 2;
-    /** The floor (0-based) of the rest before that shop. */
-    public static final int TOWER_REST_FLOOR = TOWER_SHOP_FLOOR - 1;
+    /** The floor (0-based) right before the boss: a shop and a rest, and the player takes one of them, never both (André, 30/12/2026). */
+    public static final int TOWER_CHOICE_FLOOR = TOWER_FLOORS - 2;
     /** No elite or rest below this floor (0-based). */
     public static final int TOWER_NO_HARD_BELOW = 4;
     /** Chances (%) of a drawn floor's stop: event, shop, rest, and elite 8 + 4 per act; battle is the rest. */
@@ -213,10 +211,11 @@ public class RoguePathGenerator {
     }
 
     /**
-     * One act of the tower: {@link #TOWER_CLIMBS} climbs carved from the bottom floor to the rest
-     * floor, each moving at most one column a floor and never crossing another climb, then one shop
-     * and the boss above. Floor 0 is all battles, floor 5 treasure, floor 9 rest; the others are drawn
-     * (no elite or rest below floor 4, and no rest, shop or elite right after the same kind).
+     * One act of the tower: {@link #TOWER_CLIMBS} climbs carved from the bottom floor to floor
+     * 9, each moving at most one column a floor and never crossing another climb. All of them lead to
+     * both the shop and the rest of floor 10, and those to the boss. Floor 0 is all battles, floor 5
+     * treasure; the others are drawn (no elite or rest below floor 4, no rest, shop or elite right
+     * after the same kind, and neither a rest nor a shop on floor 9, so that nobody gets both in a row).
      * The same seed and act always draw the same act.
      */
     static List<List<TowerSpot>> drawTowerAct(long seed, int act) {
@@ -228,7 +227,7 @@ public class RoguePathGenerator {
         for (int climb = 0; climb < TOWER_CLIMBS; climb++) {
             int column = rnd.nextInt(TOWER_COLUMNS);
             TowerSpot previous = spotAt(floors, 0, column);
-            for (int f = 1; f <= TOWER_REST_FLOOR; f++) {
+            for (int f = 1; f < TOWER_CHOICE_FLOOR; f++) {
                 List<Integer> moves = new ArrayList<>(List.of(-1, 0, 1));
                 Collections.shuffle(moves, rnd);
                 int chosen = column;
@@ -248,21 +247,23 @@ public class RoguePathGenerator {
         }
         TowerSpot boss = spotAt(floors, TOWER_FLOORS - 1, TOWER_COLUMNS / 2);
         boss.kind = TowerKind.BOSS;
-        TowerSpot lastShop = spotAt(floors, TOWER_SHOP_FLOOR, TOWER_COLUMNS / 2);
-        lastShop.kind = TowerKind.SHOP;
-        for (TowerSpot rest : floors.get(TOWER_REST_FLOOR).values()) {
-            link(rest, lastShop);
+        TowerSpot shop = spotAt(floors, TOWER_CHOICE_FLOOR, TOWER_COLUMNS / 2 - 1);
+        shop.kind = TowerKind.SHOP;
+        TowerSpot rest = spotAt(floors, TOWER_CHOICE_FLOOR, TOWER_COLUMNS / 2 + 1);
+        rest.kind = TowerKind.REST;
+        for (TowerSpot below : floors.get(TOWER_CHOICE_FLOOR - 1).values()) {
+            link(below, shop);
+            link(below, rest);
         }
-        link(lastShop, boss);
+        link(shop, boss);
+        link(rest, boss);
 
-        for (int f = 0; f <= TOWER_REST_FLOOR; f++) {
+        for (int f = 0; f < TOWER_CHOICE_FLOOR; f++) {
             for (TowerSpot spot : floors.get(f).values()) {
                 if (f == 0) {
                     spot.kind = TowerKind.BATTLE;
                 } else if (f == TOWER_TREASURE_FLOOR) {
                     spot.kind = TowerKind.TREASURE;
-                } else if (f == TOWER_REST_FLOOR) {
-                    spot.kind = TowerKind.REST;
                 } else {
                     spot.kind = rollTowerKind(rnd, f, act, spot);
                 }
@@ -308,8 +309,9 @@ public class RoguePathGenerator {
     private static TowerKind weightedTowerKind(java.util.Random rnd, int floor, int act) {
         boolean hard = floor >= TOWER_NO_HARD_BELOW;
         int elite = hard ? TOWER_ELITE_BASE + TOWER_ELITE_PER_ACT * (act + 1) : 0;
-        int rest = hard && floor != TOWER_REST_FLOOR - 1 ? TOWER_REST_CHANCE : 0;
-        int shop = act > 0 || hard ? TOWER_SHOP_CHANCE : 0;
+        boolean beforeChoice = floor == TOWER_CHOICE_FLOOR - 1;
+        int rest = hard && !beforeChoice ? TOWER_REST_CHANCE : 0;
+        int shop = (act > 0 || hard) && !beforeChoice ? TOWER_SHOP_CHANCE : 0;
         int event = TOWER_EVENT_CHANCE;
         int battle = 100 - elite - rest - shop - event;
         int roll = rnd.nextInt(100);

@@ -7,6 +7,7 @@ import forge.ai.AITest;
 import forge.gamemodes.rogue.effect.ChestEffect;
 import forge.gamemodes.rogue.path.NodeBazaar;
 import forge.gamemodes.rogue.path.NodePlanebound;
+import forge.gamemodes.rogue.path.NodeSanctum;
 import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathGenerator;
 import forge.gamemodes.rogue.path.RoguePathNode;
@@ -89,9 +90,10 @@ public class RogueEndgameTest extends AITest {
                 assertEquals(List.of(offer.fight(), offer.opponent(), offer.life(), offer.relics()), List.of(fight, name, life, 3 + fight));
                 assertTrue(met.isEmpty() || !met.get(met.size() - 1).equals(name), "the same boss twice in a row");
                 met.add(name);
-                // a shop, then the boss
-                assertEquals(run.getPath().getNodeCount(), 2);
-                assertTrue(run.getCurrentNode() instanceof NodeBazaar);
+                // a shop or a rest, then the boss
+                assertEquals(run.getPath().getNodeCount(), 3);
+                assertEquals(open(run), Set.copyOf(run.getPath().getNodesInRow(0)));
+                assertTrue(run.getPath().getNode(0) instanceof NodeBazaar && run.getPath().getNode(1) instanceof NodeSanctum);
                 beat(run, boss);
                 assertEquals(run.getEndgameWins(), fight);
             }
@@ -125,7 +127,7 @@ public class RogueEndgameTest extends AITest {
         assertEquals(RogueStandard.progressText(run), RogueStandard.message("lblRogueStdProgressEndgame", 2));
     }
 
-    /** The duels come first, then the shop, then the boss, and no duel has to be fought (André, 30/12/2026). */
+    /** The duels come first, then a shop or a rest, then the boss, and no duel has to be fought (André, 30/12/2026). */
     @Test
     public void theDuelsComeBeforeTheShopAndTheBoss() {
         for (String who : List.of("Elspeth", "Kaito", "Ral", "Kaya")) {
@@ -139,15 +141,17 @@ public class RogueEndgameTest extends AITest {
         assertTrue(duels.stream().allMatch(d -> RogueDuels.rivalOf(d) != null));
         RoguePathNode shop = path.getNodesInRow(1).get(0);
         assertTrue(shop instanceof NodeBazaar);
-        assertEquals(path.getNodesInRow(1).size(), 1);
+        RoguePathNode rest = path.getNodesInRow(1).get(1);
+        assertTrue(rest instanceof NodeSanctum);
+        assertEquals(path.getNodesInRow(1).size(), 2);
         assertEquals(path.getNodesInRow(2), List.of(boss(run)));
         assertEquals(RogueDuels.mapLine(rival("Elspeth"), run), RogueStandard.message("lblRogueStdDuelBeforeBoss"));
         assertEquals(RogueDuels.mapLine(rival("Kaya"), run), RogueStandard.message("lblRogueStdDuelNextBoss"));
         assertFalse(path.isFaceDown(run, shop), "the map shows the shop from the start");
-        // every duel and the shop are open, the boss is not
-        assertEquals(open(run), Set.of(duels.get(0), duels.get(1), duels.get(2), shop));
+        // every duel, the shop and the rest are open, the boss is not
+        assertEquals(open(run), Set.of(duels.get(0), duels.get(1), duels.get(2), shop, rest));
 
-        // one duel won: the next one, or the shop
+        // one duel won: the next one, the shop or the rest
         NodePlanebound first = (NodePlanebound) run.getCurrentNode();
         assertSame(first, duels.get(0));
         beat(run, first);
@@ -156,12 +160,12 @@ public class RogueEndgameTest extends AITest {
         assertEquals(run.getEndgameWins(), 0);
         run.nextNode();
         assertSame(run.getCurrentNode(), duels.get(1));
-        assertEquals(open(run), Set.of(duels.get(1), duels.get(2), shop));
+        assertEquals(open(run), Set.of(duels.get(1), duels.get(2), shop, rest));
 
-        // the other two are left behind: after the shop only the boss is open
-        run.setCurrentNodeIndex(path.getNodes().indexOf(shop));
-        assertEquals(open(run), Set.of(duels.get(1), duels.get(2), shop));
-        shop.setCompleted(true);
+        // the other two are left behind: after the rest only the boss is open, and the shop is lost
+        run.setCurrentNodeIndex(path.getNodes().indexOf(rest));
+        assertEquals(open(run), Set.of(duels.get(1), duels.get(2), shop, rest));
+        rest.setCompleted(true);
         run.nextNode();
         assertSame(run.getCurrentNode(), boss(run));
         assertEquals(open(run), Set.of(boss(run)));

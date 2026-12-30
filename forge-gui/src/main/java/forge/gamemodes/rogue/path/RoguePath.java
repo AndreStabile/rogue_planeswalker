@@ -433,7 +433,7 @@ public class RoguePath {
         return node instanceof NodePlanebound battle && battle.getRival() != null;
     }
 
-    /** The endgame's duels can be fought in any order or left behind: until the shop is done, all of them and the shop are open. */
+    /** The endgame's duels can be fought in any order or left behind: until the shop or the rest is taken, all of them and those two are open. */
     private List<Integer> getOpenEndgameStops(int currentRow) {
         List<Integer> open = getNodeIndicesInRow(currentRow);
         List<RoguePathNode> duels = getNodesInRow(0).stream().filter(RoguePath::isDuel).collect(Collectors.toList());

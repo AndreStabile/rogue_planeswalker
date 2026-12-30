@@ -25,7 +25,7 @@ public final class RogueDuels {
     public static final int OPEN_AT_ONCE = 3;
     /** The floors of an act a duel may take, counted from 0: not the first ones, nor those of the last rest and the boss. */
     private static final int FIRST_FLOOR = 2;
-    private static final int LAST_FLOOR = RoguePathGenerator.TOWER_REST_FLOOR - 1;
+    private static final int LAST_FLOOR = RoguePathGenerator.TOWER_CHOICE_FLOOR - 2;
     /** Duels at most before one boss of the endgame: those that fit side by side on a phone. The others come before the next boss. */
     static final int ENDGAME_DUELS = 3;
     /** Life the rival has beyond an elite of the act: simulated, a starting deck alone is weaker than an elite. */
