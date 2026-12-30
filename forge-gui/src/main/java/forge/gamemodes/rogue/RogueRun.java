@@ -51,6 +51,12 @@ public class RogueRun {
     // Endless Mode (0 = original Trail and default for old saves)
     private int endlessLevel;
 
+    // Rogue Planeswalker's endgame: the tower that was climbed (null before it), the bosses beaten after it, and the
+    // fight the last shop came before
+    private RoguePath trail;
+    private int endgameWins;
+    private int endgameShop;
+
     // Aether effects (Aetherworks) (snapshotted from RogueMetaProgress at run creation)
     private List<RogueRunEffect> activeAetherEffects;
 
@@ -179,11 +185,11 @@ public class RogueRun {
 
     // Path navigation
     public void nextNode() {
-        if (currentNodeIndex >= path.getNodeCount() - 1) {
+        RoguePathNode currentNode = path.getNode(currentNodeIndex);
+        if (path.isEnd(currentNode) || currentNode == null && currentNodeIndex >= path.getNodeCount() - 1) {
             return; // Already at last node
         }
 
-        RoguePathNode currentNode = path.getNode(currentNodeIndex);
         if (currentNode == null) {
             currentNodeIndex++;
             return;
@@ -206,8 +212,12 @@ public class RogueRun {
     }
 
     public boolean isRunComplete() {
-        return currentNodeIndex >= path.getNodeCount() - 1 &&
-               (getCurrentNode() == null || getCurrentNode().isCompleted());
+        RoguePathNode node = getCurrentNode();
+        if (node == null) {
+            return currentNodeIndex >= path.getNodeCount() - 1;
+        }
+        // by its row: a duel put on the map later is at the end of the list, but on the way
+        return node.isCompleted() && path.isEnd(node);
     }
 
     public boolean isRunFailed() {
@@ -946,6 +956,31 @@ public class RogueRun {
 
     public void setEndlessLevel(int level) {
         this.endlessLevel = level;
+    }
+
+    /** The tower this run climbed before its endgame, or null while it is still on it. */
+    public RoguePath getTrail() {
+        return trail;
+    }
+
+    public void setTrail(RoguePath trail) {
+        this.trail = trail;
+    }
+
+    public int getEndgameWins() {
+        return endgameWins;
+    }
+
+    public void setEndgameWins(int endgameWins) {
+        this.endgameWins = endgameWins;
+    }
+
+    public int getEndgameShop() {
+        return endgameShop;
+    }
+
+    public void setEndgameShop(int endgameShop) {
+        this.endgameShop = endgameShop;
     }
 
     // Aetherwork management

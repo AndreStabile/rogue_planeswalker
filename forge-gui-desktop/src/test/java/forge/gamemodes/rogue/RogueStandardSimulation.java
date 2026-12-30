@@ -342,6 +342,50 @@ public class RogueStandardSimulation extends AITest {
         System.out.println(report);
     }
 
+    /**
+     * -Drogue.sim.endgame=N (30/12/2026): N endgames per character, each fight of rogue.sim.fights ("1,2,3,6") on its own.
+     * The player comes from a climb: rogue.sim.battles (12) stolen cards from the opponents of the runs, rogue.sim.relics (6)
+     * more relics and rogue.sim.vigor of Vigor.
+     */
+    @Test
+    public void simulateEndgame() {
+        int games = Integer.getInteger("rogue.sim.endgame", 0);
+        if (games <= 0) {
+            return;
+        }
+        Random rnd = setUp();
+        int vigor = Integer.getInteger("rogue.sim.vigor", 20);
+        List<RoguePlanebound> all = planebounds();
+        Map<String, int[]> totals = new TreeMap<>();
+        for (String number : System.getProperty("rogue.sim.fights", "1,2,3,6").split(",")) {
+            int fight = Integer.parseInt(number);
+            for (RogueDeck c : characters()) {
+                ColorSet colors = deckColors(c.getStartDeck());
+                for (int g = 0; g < games; g++) {
+                    RogueRun run = new RogueRun(c);
+                    forge.gamemodes.rogue.path.RoguePathGenerator.generateStandardPath(run, rnd.nextLong());
+                    Deck deck = RogueStandard.toMatchDeck(c.getStartDeck());
+                    for (int i = 0; i < Integer.getInteger("rogue.sim.battles", 12); i++) {
+                        steal(deck, colors, all.get(rnd.nextInt(all.size())), 0, rnd, new StringBuilder());
+                    }
+                    fillToMinimum(deck, colors, RogueStandard.minimumDeckSize(RogueEndgame.DIFFICULTY_BATTLE));
+                    List<String> own = new ArrayList<>(RogueEndgame.extraRelics(run));
+                    Collections.shuffle(own, rnd);
+                    RoguePlanebound pb = RogueEndgame.opponent(run, fight);
+                    StandardCurse curse = RogueEndgame.isRunBoss(fight) ? StandardCurse.pick(1, rnd).get(0) : null;
+                    MatchResult m = play(c, deck, vigor, pb, curse, 0, new Endgame(RogueEndgame.life(fight),
+                        RogueEndgame.relics(run, pb, fight), own.subList(0, Integer.getInteger("rogue.sim.relics", 6))), rnd);
+                    count(totals, String.format("fight %02d | ALL", fight), m);
+                    count(totals, String.format("fight %02d | %s", fight, name(c)), m);
+                }
+            }
+        }
+        StringBuilder report = new StringBuilder("ROGUE-SIM endgame: fight | character | W-L-D | hero win %\n");
+        totals.forEach((k, t) -> report.append(String.format("ROGUE-SIM endgame | %s | %d-%d-%d | %.0f%%%n",
+            k, t[0], t[1], t[2], 100.0 * t[0] / Math.max(1, t[0] + t[1] + t[2]))));
+        System.out.println(report);
+    }
+
     // ------------------------------------------------------------------ duels and challenges
 
     /**
@@ -473,21 +517,32 @@ public class RogueStandardSimulation extends AITest {
 
     // ------------------------------------------------------------------ one match
 
+    /** An opponent of the endgame, and the relics the climb left the player with. */
+    private record Endgame(int life, List<String> relics, List<String> heroRelics) { }
+
     private static MatchResult play(RogueDeck c, Deck heroDeck, int vigor, RoguePlanebound pb, StandardCurse curse,
                                     int endless, Random rnd) {
+        return play(c, heroDeck, vigor, pb, curse, endless, null, rnd);
+    }
+
+    private static MatchResult play(RogueDeck c, Deck heroDeck, int vigor, RoguePlanebound pb, StandardCurse curse,
+                                    int endless, Endgame endgame, Random rnd) {
         RegisteredPlayer hero = new RegisteredPlayer(new Deck(heroDeck));
         hero.setStartingLife(RogueStandard.startingLife(vigor));
         hero.setPlayer(GamePlayerUtil.createAiPlayer("Hero", 0));
         hero.addExtraCardsInCommandZone(List.of(RogueStandard.powerPlay()));
         RegisteredPlayer villain = new RegisteredPlayer(RogueStandard.toMatchDeck(RogueConfig.loadPlaneboundDeck(pb)));
         // the opponent's act comes from its deck (minRow 0, 3 or 6), as on the map
-        villain.setStartingLife(RogueStandard.opponentStartingLife(pb.minRow() / 3 * 3 + 1, pb.type())
+        villain.setStartingLife(endgame != null ? endgame.life() : RogueStandard.opponentStartingLife(pb.minRow() / 3 * 3 + 1, pb.type())
             + EndlessMode.getLifeBonus(endless) + (pb.hasGeneratedDeck() ? RogueDuels.EXTRA_LIFE : 0));
         villain.setPlayer(GamePlayerUtil.createAiPlayer("Villain", 1));
-        RogueStandard.addOpponentRelics(pb.hasGeneratedDeck() ? RogueDuels.relics(pb.planeboundName())
+        RogueStandard.addOpponentRelics(endgame != null ? endgame.relics() : pb.hasGeneratedDeck() ? RogueDuels.relics(pb.planeboundName())
             : RogueConfig.loadPlaneboundRelics(pb), villain);
         if (c.getStartingRelic() != null) {
             ChestEffect.fromId(c.getStartingRelic()).onMatchStart(hero, villain, null);
+        }
+        if (endgame != null) {
+            endgame.heroRelics().forEach(id -> ChestEffect.fromId(id).onMatchStart(hero, villain, null));
         }
         if (endless > 0) {
             EndlessMode.applyToMatch(hero, villain, endless);

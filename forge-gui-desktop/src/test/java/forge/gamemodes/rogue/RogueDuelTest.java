@@ -321,6 +321,25 @@ public class RogueDuelTest extends AITest {
         assertEquals(tally.count(Kind.SpellsCountered), 1);
     }
 
+    /** The duel is at the end of the map's list, after the final boss: beating the boss still ends the run. */
+    @Test
+    public void theFinalBossEndsARunWithDuelsOnTheMap() {
+        challengeDone("Kaito");
+        RogueRun run = run("Chandra", 5);
+        assertFalse(duels(run).isEmpty());
+        RoguePathNode boss = run.getPath().getNodesInRow(run.getPath().getMaxRow()).get(0);
+        run.setCurrentNodeIndex(run.getPath().getNodes().indexOf(boss));
+        assertFalse(run.isRunComplete(), "the final boss still stands");
+        boss.setCompleted(true);
+        assertTrue(run.isRunComplete(), "beating the final boss ends the run");
+        run.nextNode();
+        assertSame(run.getCurrentNode(), boss, "nothing comes after the final boss");
+        // and a duel, the last of the list, does not end it
+        run.setCurrentNodeIndex(run.getPath().getNodes().indexOf(duels(run).get(duels(run).size() - 1)));
+        run.getCurrentNode().setCompleted(true);
+        assertFalse(run.isRunComplete(), "a duel on the way does not end the run");
+    }
+
     @Test
     public void aRunKeepsItsDuelWhenSaved() throws Exception {
         challengeDone("Elspeth");

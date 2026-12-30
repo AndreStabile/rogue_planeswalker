@@ -122,6 +122,9 @@ public final class RogueDuels {
                 + challenge.number() + ")" : challenge.text();
         }
         final NodePlanebound duel = duelAhead(run, rival.name());
+        if (RogueEndgame.isOn(run)) {
+            return RogueStandard.message(duel == null ? "lblRogueStdDuelNextBoss" : "lblRogueStdDuelBesideBoss");
+        }
         return duel == null ? RogueStandard.message("lblRogueStdDuelNotHere") : RogueStandard.message("lblRogueStdChallengeDoneOnMap",
             run.getPath().actOfRow(duel.getRowIndex()) + 1, run.getPath().floorOfRow(duel.getRowIndex()) + 1);
     }
@@ -166,7 +169,9 @@ public final class RogueDuels {
             final NodePlanebound duel = duelAhead(run, rival.name());
             lines.add(new RogueSummaryLine(forge.localinstance.skin.FSkinProp.ICO_QUEST_STAKES,
                 RogueStandard.message("lblRogueStdChallengeDone", RogueFaces.shortName(rival.name())),
-                duel == null ? RogueStandard.message("lblRogueStdChallengeDoneNextRun")
+                RogueEndgame.isOn(run) && duel != null ? RogueStandard.message("lblRogueStdDuelBesideBoss")
+                    : duel == null ? RogueStandard.message(run != null && run.getPath() != null && (RogueEndgame.isOn(run)
+                        || run.isRunComplete()) ? "lblRogueStdDuelNextBoss" : "lblRogueStdChallengeDoneNextRun")
                     : RogueStandard.message("lblRogueStdChallengeDoneOnMap", run.getPath().actOfRow(duel.getRowIndex()) + 1,
                         run.getPath().floorOfRow(duel.getRowIndex()) + 1)));
         }
@@ -225,15 +230,9 @@ public final class RogueDuels {
             if (place == null) {
                 continue;
             }
-            final Rival rival = waiting.remove(0);
-            final RogueDeck deck = RogueConfig.loadRogueDecks().stream()
-                .filter(d -> d.isStandard() && d.getCommanderCardName().equals(rival.name())).findFirst().orElseThrow();
-            final NodePlanebound duel = new NodePlanebound(opponent(deck, act));
+            final NodePlanebound duel = duel(waiting.remove(0), act);
             duel.setRowIndex(place.row());
             duel.setColumnIndex(place.column());
-            duel.setRival(rival.name());
-            duel.setStartingLifeModification(EXTRA_LIFE);
-            duel.setRevealed(true);
             // at the end of the list: the run remembers its stop by its index
             path.getNodes().add(duel);
             path.setTrail(place.row(), place.column(), place.to());
@@ -243,6 +242,24 @@ public final class RogueDuels {
                 path.setTrail(from.getRowIndex(), from.getColumnIndex(), next);
             }
         }
+    }
+
+    private static NodePlanebound duel(final Rival rival, final int act) {
+        final RogueDeck deck = RogueConfig.loadRogueDecks().stream()
+            .filter(d -> d.isStandard() && d.getCommanderCardName().equals(rival.name())).findFirst().orElseThrow();
+        final NodePlanebound duel = new NodePlanebound(opponent(deck, act));
+        duel.setRival(rival.name());
+        duel.setStartingLifeModification(EXTRA_LIFE);
+        duel.setRevealed(true);
+        return duel;
+    }
+
+    /** The first planeswalker who waits for a duel, as strong as in the last act, to stand beside a boss of the endgame; or null. */
+    static NodePlanebound endgameDuel(final RogueRun run) {
+        if (!run.isStandard() || run.isCustomRun()) {
+            return null;
+        }
+        return locked().stream().filter(r -> r.state() == State.DUEL).findFirst().map(r -> duel(r, 2)).orElse(null);
     }
 
     /** Where the duel of this act goes: a place at least half as many ways lead to as to the best one, or null when there is none. */

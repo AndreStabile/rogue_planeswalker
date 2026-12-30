@@ -318,7 +318,8 @@ public class PathVisualizerPanel extends SkinnedPanel {
       return;
     }
 
-    if (currentRun.isStandard()) {
+    // the endgame is not in any act
+    if (currentRun.isStandard() && !path.isEndgame()) {
       paintActBands(g2d, path);
     }
 

@@ -1,6 +1,7 @@
 package forge.screens.match;
 
 import forge.game.GameView;
+import forge.gamemodes.rogue.RogueEndgame;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueWinLoseController;
 import forge.gamemodes.rogue.flow.RogueFlow;
@@ -42,7 +43,11 @@ public class RogueWinLose extends ControlWinLose {
     @Override
     public final boolean populateCustomPanel() {
         controller = flow.matchOver(lastGame, getView());
-        if (flow.offersEnding(controller)) {
+        if (asksEnding()) {
+            // the question comes when this screen is left
+            getView().getBtnContinue().setVisible(false);
+            getView().getBtnQuit().setText(localizer.getMessage("lblRogueStdEndgameWhatNow"));
+        } else if (flow.offersEnding(controller)) {
             boolean unlocked = RogueMetaProgress.getInstance().isEndlessModeUnlocked();
             getView().getBtnContinue().setText(localizer.getMessage("lblRogueCompleteRun"));
             getView().getBtnContinue().setVisible(true);
@@ -73,9 +78,14 @@ public class RogueWinLose extends ControlWinLose {
         return !forge.gamemodes.rogue.RogueStandard.isActive();
     }
 
+    /** Rogue Planeswalker asks what comes after a won run in a question of its own. */
+    private boolean asksEnding() {
+        return flow.offersEnding(controller) && RogueEndgame.awaitsChoice(flow.run());
+    }
+
     @Override
     public final void actionOnQuit() {
-        if (flow.offersEnding(controller)) {
+        if (!asksEnding() && flow.offersEnding(controller)) {
             if (flow.run().isRunWon() || !RogueMetaProgress.getInstance().isEndlessModeUnlocked()) {
                 return;
             }

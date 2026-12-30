@@ -117,8 +117,9 @@ public enum CHomeUI implements ICDoc, IMenuProvider {
         } catch (final Exception e) { }
 
         if (RogueBrand.isDirect()) {
-            // The standalone version always opens on its own home screen.
-            itemClick(EDocID.HOME_ROGUEHUB);
+            // The standalone version always opens on its own home screen. Back from a match, the player
+            // stays where the end of the match led: the run's map, or the choice of character.
+            itemClick(currentDocID == null ? EDocID.HOME_ROGUEHUB : currentDocID);
             return;
         }
         if (selected == EDocID.HOME_ROGUEMAP) {

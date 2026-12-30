@@ -176,6 +176,37 @@ public final class RogueScreenshots {
             }
         }
 
+        if (Arrays.asList(args).contains("--endgame")) {
+            // the final boss concedes, then the player goes on: the question, the endgame's map and its first boss
+            forge.gamemodes.rogue.RogueMetaProgress.getInstance().markAllTutorialsSeen();
+            RoguePathNode last = run.getPath().getNodesInRow(run.getPath().getMaxRow()).get(0);
+            run.setCurrentNodeIndex(run.getPath().getNodes().indexOf(last));
+            run.getCurrentDeck().getMain().add(run.getCurrentDeck().getMain().toFlatList().stream()
+                .filter(c -> c.getRules().getType().isBasicLand()).findFirst().orElseThrow(), 15);
+            later(flow::enter);
+            sleep(20000);
+            captureDialogs("20-antes-do-chefe-final");
+            forge.game.Game game = run.getHostedMatch().getGame();
+            for (forge.game.player.Player p : game.getPlayers()) {
+                if (p.getController().isAI()) {
+                    p.concede();
+                }
+            }
+            game.getAction().checkGameOverCondition();
+            forge.gamemodes.match.DrawOfferCoordinator.releaseInputQueues(game);
+            sleep(8000);
+            captureDialogs("21-depois-do-chefe-final");
+            sleep(3000);
+            shot("22-resultado");
+            press(RogueStandard.message("lblRogueStdEndgameWhatNow"));
+            sleep(4000);
+            shot("23-e-agora");
+            press(RogueStandard.message("lblRogueStdEndgameFace"));
+            sleep(5000);
+            shot("24-mapa-do-endgame");
+            System.exit(0);
+        }
+
         if (Arrays.asList(args).contains("--torre") && run.getPath().isTower()) {
             // climb part of the tower, so the map shows walked climbs and the stops ahead
             RoguePath tower = run.getPath();
@@ -301,6 +332,30 @@ public final class RogueScreenshots {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** Presses the button on screen with this text. */
+    private static void press(String text) throws Exception {
+        List<javax.swing.AbstractButton> found = new ArrayList<>();
+        edt(() -> {
+            for (Window w : Window.getWindows()) {
+                if (w.isShowing()) {
+                    collectButtons(w, text, found);
+                }
+            }
+        });
+        System.out.println("PRESS " + text + ": " + found.size());
+        later(found.get(found.size() - 1)::doClick);
+    }
+
+    private static void collectButtons(java.awt.Container c, String text, List<javax.swing.AbstractButton> found) {
+        for (java.awt.Component child : c.getComponents()) {
+            if (child instanceof javax.swing.AbstractButton b && child.isShowing() && text.equals(b.getText())) {
+                found.add(b);
+            } else if (child instanceof java.awt.Container inner) {
+                collectButtons(inner, text, found);
+            }
+        }
+    }
 
     private static void modal(String name, Runnable open) throws Exception {
         later(() -> {

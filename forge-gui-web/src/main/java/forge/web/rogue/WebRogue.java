@@ -794,7 +794,8 @@ public final class WebRogue implements IHasForgeLog {
             };
             final PaperCard card = RogueFaces.card(entry.getCommanderName());
             history.add(new RogueHistoryEntry(RogueStandard.displayName(entry.getCommanderName()), card == null ? null : card.getImageKey(false),
-                    outcome, entry.getOutcomeDetail(), entry.getTimestamp(), entry.getFormattedRunTime(), entry.getPath().size()));
+                    outcome, entry.getOutcomeDetail(), entry.getTimestamp(), entry.getFormattedRunTime(),
+                    entry.getPath().size() + entry.getEndgameWins()));
         }
         return new RogueMeta(RogueStart.tabsUnlocked(progress), progress.getTotalEchoes(), progress.getTotalSparks(), level,
                 AetherUpgrade.getMaxLevel(), next, progress.getActiveAetherEffectSlots(), progress.getActiveAetherEffectCount(), works,
@@ -870,7 +871,7 @@ public final class WebRogue implements IHasForgeLog {
             }
             life = battle.getPlaneboundLife(path.getDifficultyBattle(node.getRowIndex()));
             // the tower shows only the kind of battle and its life (André, 26/12/2026)
-            if (!hidden && battle.getRoguePlanebound() != null && RogueStandard.mapShowsOpponents(run)) {
+            if (!hidden && battle.getRival() == null && battle.getRoguePlanebound() != null && RogueStandard.mapShowsOpponents(run)) {
                 final String opponent = battle.getRoguePlanebound().planeboundName();
                 name = RogueStandard.displayName(opponent);
                 colors = opponentColors(battle.getRoguePlanebound());

@@ -45,6 +45,26 @@ public class RoguePath {
         return floorsPerAct > 0;
     }
 
+    /** Rogue Planeswalker's endgame: the number of the fight this small map leads to, 0 on any other map. */
+    private int endgameFight;
+
+    public int getEndgameFight() {
+        return endgameFight;
+    }
+
+    public void setEndgameFight(int endgameFight) {
+        this.endgameFight = endgameFight;
+    }
+
+    public boolean isEndgame() {
+        return endgameFight > 0;
+    }
+
+    /** Whether this stop is on the map's last row: nothing comes after it. The last of the list can be a duel on the way. */
+    public boolean isEnd(RoguePathNode node) {
+        return node != null && node.getRowIndex() >= getMaxRow();
+    }
+
     public long getSeed() {
         return seed;
     }
@@ -553,6 +573,9 @@ public class RoguePath {
      * on any other map it is the number of battle rows up to the row.
      */
     public int getDifficultyBattle(int row) {
+        if (isEndgame()) {
+            return forge.gamemodes.rogue.RogueEndgame.DIFFICULTY_BATTLE;
+        }
         return isTower() ? actOfRow(row) * 3 + 1 : countPlaneboundRowsUpTo(row);
     }
 

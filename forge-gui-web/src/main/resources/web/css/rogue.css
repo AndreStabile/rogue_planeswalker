@@ -75,6 +75,11 @@
   position: relative; border-radius: 14px; border: 1px solid #3a2c18; overflow: hidden;
   background: repeating-linear-gradient(180deg, #ffffff12 0 150px, transparent 150px 300px);
 }
+.rogue-map.few { background: #0d0b0a80; }
+.rogue-map.few .rogue-node { width: min(236px, 43vw); font-size: 15px; }
+.rogue-map.few .rogue-node-art, .rogue-map.few .rogue-node-icon { width: 100%; height: 136px; font-size: 44px; }
+.rogue-map.few .rogue-duel-mark { top: 124px; }
+.rogue-map.few .rogue-node-life { font-size: 14px; }
 .rogue-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rogue-lines line { stroke: #5a4628; stroke-width: 2; }
 .rogue-lines line.lit { stroke: var(--ember); stroke-width: 3; }
@@ -134,6 +139,11 @@ body:has(.rogue-ask-back) #match.ending ~ #zoom { display: flex; }
 .rogue-summary-text { display: block; font-size: 15px; color: #f1e6cc; }
 .rogue-summary-detail { display: block; margin-top: 2px; font-size: 12.5px; color: #b9ab8c; }
 .rogue-option-reason { font-size: 12px; color: #ffb4a8; }
+/* after the final boss: who comes next, over the art of its card */
+.rogue-ask.ending { width: min(860px, 100%); }
+@media (max-width: 640px) { .rogue-ask.ending .rogue-ask-buttons { flex-direction: column-reverse; align-items: stretch; } }
+.rogue-ending-boss { display: flex; align-items: flex-end; min-height: clamp(120px, 34vh, 300px); padding: 14px 16px; border: 1px solid #6d5a33; border-radius: 10px; background: #10131c center 22% / cover no-repeat; }
+.rogue-ending-boss strong { font: 700 20px var(--rogue-title); color: #fff; text-shadow: 0 1px 3px #000c; }
 .rogue-ask-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
 /* Between runs: the tabs, the Aether, the Codex and the history */

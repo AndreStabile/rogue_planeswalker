@@ -54,6 +54,11 @@ public class RoguePlanebound {
         return new RoguePlanebound(planeName, planeboundName, deckPath, avatarIndex, type, minRow, generatedDeck);
     }
 
+    /** The same opponent, met as a boss: the elites of a run are bosses in the endgame. */
+    public RoguePlanebound asBoss() {
+        return new RoguePlanebound(planeName, planeboundName, deckPath, avatarIndex, RoguePlaneboundType.BOSS, minRow, generatedDeck);
+    }
+
     public boolean hasGeneratedDeck() {
         return generatedDeck != null;
     }

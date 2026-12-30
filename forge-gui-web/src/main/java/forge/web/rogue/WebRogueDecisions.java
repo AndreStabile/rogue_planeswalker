@@ -3,6 +3,7 @@ package forge.web.rogue;
 import forge.card.CardEdition;
 import forge.gamemodes.match.HostedMatch;
 import forge.gamemodes.rogue.RogueDuels;
+import forge.gamemodes.rogue.RogueEndgame;
 import forge.gamemodes.rogue.RogueEvent;
 import forge.gamemodes.rogue.RogueMetaProgress;
 import forge.gamemodes.rogue.RogueRun;
@@ -428,6 +429,21 @@ final class WebRogueDecisions implements RogueDecisions {
     public void runStarted(final RogueRun run) {
         run.getPath().revealVisible(run);
         owner.sendState();
+    }
+
+    @Override
+    public RogueEndgame.Ending chooseEnding(final RogueEndgame.Offer offer) {
+        final PaperCard boss = FModel.getMagicDb().getCommonCards().getCard(offer.opponent());
+        final List<RogueOption> options = List.of(
+                new RogueOption(text("lblRogueStdEndgameFace"), offer.text(), boss == null ? null : boss.getImageKey(false), true, null, 0),
+                new RogueOption(text("lblRogueStdEndgameNewRun"), null, null, true, null, 0),
+                new RogueOption(text("lblRogueStdEndgameMenu"), null, null, true, null, 0));
+        final RogueAnswer a = ask("ending", text("lblRogueStdEndgameTitle"), offer.story(), options, 1, 1, null, false, null);
+        return switch (a.picks().isEmpty() ? 2 : a.picks().get(0)) {
+            case 0 -> RogueEndgame.Ending.NEXT_BOSS;
+            case 1 -> RogueEndgame.Ending.NEW_RUN;
+            default -> RogueEndgame.Ending.MENU;
+        };
     }
 
     @Override
