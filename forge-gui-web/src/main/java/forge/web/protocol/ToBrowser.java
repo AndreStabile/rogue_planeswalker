@@ -711,8 +711,8 @@ public final class ToBrowser {
     }
 
     /** What the fighting-game view of the choice adds (27/12/2026): a short name, how its deck plays, that deck in numbers, the starting relic
-     *  and the player's record. The own path has no deck or relic yet, so its counts are 0. averageCost is in tenths of a mana. */
-    public record RogueFighter(String who, String pitch, String colors, @Nullable String themes, int creatures, int spells, int lands, int averageCost,
+     *  and the player's record. story is the character's past and motive why it climbs the tower. The own path has no deck or relic yet, so its counts are 0. averageCost is in tenths of a mana. */
+    public record RogueFighter(String who, @Nullable String story, @Nullable String motive, String pitch, String colors, @Nullable String themes, int creatures, int spells, int lands, int averageCost,
                                @Nullable String relic, @Nullable String relicText, @Nullable String relicKey, int runs, int wins) {
     }
 
@@ -720,7 +720,7 @@ public final class ToBrowser {
      *  focus is where it stands in its picture, in percent from the left edge. state is open while its challenge can be done, duel while
      *  it waits on the map, and closed until its turn comes. */
     public record RogueLocked(String who, String name, String colors, String cardKey, @Nullable String art, @Nullable String artCredit,
-                              @Nullable Integer focus, String unlock, String state) {
+                              @Nullable Integer focus, @Nullable String story, @Nullable String motive, String unlock, String state) {
     }
 
     /** The Art Card on the home banner: its picture, the quarter turns counterclockwise that lay its art flat, and its credit. */

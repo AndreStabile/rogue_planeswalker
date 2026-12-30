@@ -7,6 +7,7 @@ import { hoverCard } from '../preview';
 import { Pips, SymbolText } from '../symbols';
 import type { RogueCharacter, RogueLocked } from '../protocol';
 import { t } from '../text';
+import { isPortrait } from '../form';
 
 /** One place on the roster: a character a run can start with, or a planeswalker still to be freed, which has no character. */
 export interface Slot {
@@ -22,6 +23,9 @@ export interface Slot {
   /** The card shown while the mouse rests on it. */
   zoom?: string;
   character?: RogueCharacter;
+  /** Its past, and why it climbs the tower. */
+  story?: string;
+  motive?: string;
   /** What frees a planeswalker that is still locked. */
   unlock?: string;
   /** open: its challenge can be done now. duel: it waits on the map. closed: its turn has not come. */
@@ -33,10 +37,10 @@ export function slotsOf(characters: RogueCharacter[], locked: RogueLocked[]): Sl
   return [
     ...characters.map((c): Slot => ({
       who: c.fighter.who, name: c.name, art: c.art ?? (c.cardKey ? imageUrl(c.cardKey) : ''), credit: c.artCredit, aura: c.fighter.colors[0] ?? 'own',
-      colors: c.fighter.colors, focus: c.focus, zoom: c.ownPath ? undefined : c.cardKey || undefined, character: c,
+      colors: c.fighter.colors, focus: c.focus, zoom: c.ownPath ? undefined : c.cardKey || undefined, character: c, story: c.fighter.story, motive: c.fighter.motive,
     })),
     ...locked.map((l): Slot => ({
-      who: l.who, name: l.name, art: l.art ?? imageUrl(l.cardKey), credit: l.artCredit, aura: l.colors[0] ?? 'own', colors: l.colors, focus: l.focus, zoom: l.cardKey, unlock: l.unlock, state: l.state,
+      who: l.who, name: l.name, art: l.art ?? imageUrl(l.cardKey), credit: l.artCredit, aura: l.colors[0] ?? 'own', colors: l.colors, focus: l.focus, zoom: l.cardKey, story: l.story, motive: l.motive, unlock: l.unlock, state: l.state,
     })),
   ];
 }
@@ -153,6 +157,17 @@ function rowAway(tiles: HTMLElement[], from: number, down: 1 | -1): number {
   return best;
 }
 
+/** The character's past, and the one fate it climbs the tower to change (30/12/2026). */
+function Story({ story, motive }: { story?: string; motive?: string }) {
+  if (!story) return null;
+  return (
+    <div class="fight-story">
+      <p>{story}</p>
+      {motive && <p class="fight-why"><small>{t('lblRogueStdWhy')}</small>{motive}</p>}
+    </div>
+  );
+}
+
 /** What the sheet says of a planeswalker still to be freed. */
 function Locked({ slot }: { slot: Slot }) {
   return (
@@ -160,6 +175,7 @@ function Locked({ slot }: { slot: Slot }) {
       {slot.colors && <div class="fight-tags"><span class="fight-pips"><Pips colors={slot.colors} /></span></div>}
       <strong class="fight-soon">{t('lblWebRogueLocked')}</strong>
       {slot.unlock?.split('\n').map((line, i) => <p key={i} class={i === 0 ? 'fight-pitch' : 'fight-other'}>{line}</p>)}
+      <Story story={slot.story} motive={slot.motive} />
     </div>
   );
 }
@@ -172,10 +188,10 @@ function Sheet({ character, confirm, busy }: { character: RogueCharacter; confir
   return (
     <div class="fight-sheet">
       <Details character={character} />
-      <p class="fight-start">{start}</p>
+      {isPortrait() && <p class="fight-start">{start}</p>}
       <div class="fight-go">
         <button class="primary rogue-cta" disabled={busy} onClick={confirm}>{t('lblWebRogueStart')}</button>
-        <span>{t('lblWebRogueFightRecord', f.runs, f.wins)}</span>
+        <span>{!isPortrait() && <>{start}<br /></>}{t('lblWebRogueFightRecord', f.runs, f.wins)}</span>
       </div>
     </div>
   );
@@ -192,7 +208,8 @@ function Details({ character }: { character: RogueCharacter }) {
         {f.colors && <span class="fight-pips"><Pips colors={f.colors} /></span>}
         {f.themes?.split(',').map(x => <span key={x} class="fight-theme">{x.trim()}</span>)}
       </div>
-      <p class="fight-pitch">{f.pitch}</p>
+      <Story story={f.story} motive={f.motive} />
+      <p class={f.story ? 'fight-pitch how' : 'fight-pitch'}>{f.story && <small>{t('lblRogueStdHow')}</small>}{f.pitch}</p>
       {cards > 0
         ? <div class="fight-bars">
           <Bar label={t('lblWebRogueFightCreatures')} value={f.creatures} text={`${f.creatures}`} max={cards} />

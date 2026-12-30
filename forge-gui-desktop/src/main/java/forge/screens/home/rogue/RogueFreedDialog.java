@@ -40,7 +40,7 @@ import net.miginfocom.swing.MigLayout;
  */
 public final class RogueFreedDialog {
   private static final int WIDTH = 1080;
-  private static final int HEIGHT = 640;
+  private static final int HEIGHT = 740;
   private static final int ART_WIDTH = 460;
   private static final int TEXT_WIDTH = 540;
   private static final int CARD_WIDTH = 74;
@@ -74,7 +74,10 @@ public final class RogueFreedDialog {
         g2.dispose();
       }
     };
-    root.setPreferredSize(new Dimension(WIDTH, HEIGHT));
+    // a short screen keeps the story and the cards, and leaves out how the deck plays
+    int room = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height - 70;
+    boolean brief = room < HEIGHT && deck.getStory() != null;
+    root.setPreferredSize(new Dimension(WIDTH, Math.min(HEIGHT, Math.max(560, room))));
     root.setBorder(BorderFactory.createLineBorder(NeoLook.ACCENT, 2));
     root.add(new Art(deck, aura), "grow");
 
@@ -90,14 +93,27 @@ public final class RogueFreedDialog {
       tags.add(NeoLook.label(deck.getThemeDescription().replace(", ", "  \u00b7  "), NeoLook.bold(14), NeoLook.CAPTION));
     }
     text.add(tags, "gaptop 8");
-    text.add(wrapped(deck.getDescription(), 17, NeoLook.TITLE, TEXT_WIDTH), "gaptop 10");
+    if (deck.getStory() != null) {
+      text.add(wrapped(deck.getStory(), 16, NeoLook.TITLE, TEXT_WIDTH), "gaptop 10");
+    }
+    if (deck.getMotive() != null) {
+      text.add(NeoLook.label(RogueStandard.message("lblRogueStdWhy"), NeoLook.font(13), NeoLook.CAPTION), "gaptop 8");
+      JLabel motive = wrapped(deck.getMotive(), 18, NeoLook.DECK_COUNT, TEXT_WIDTH);
+      motive.setFont(RogueFonts.title(19));
+      text.add(motive);
+    }
+    if (!brief) {
+      text.add(wrapped(deck.getDescription(), deck.getStory() == null ? 17 : 14, NeoLook.TITLE, TEXT_WIDTH), "gaptop 10");
+    }
     PaperCard walker = deck.getCommanderCard();
     List<PaperCard> cards = new ArrayList<>(RogueDeckView.sorted(deck.getStartDeck(), true));
     if (walker != null) {
       cards.add(walker); // it is shuffled into the deck when a battle starts
     }
-    text.add(wrapped(RogueDeckView.stats(cards), 14, NeoLook.SUMMARY, TEXT_WIDTH), "gaptop 12");
-    text.add(wrapped(RogueDeckView.typeLine(cards), 14, NeoLook.SUMMARY, TEXT_WIDTH), "gaptop 2");
+    if (!brief) {
+      text.add(wrapped(RogueDeckView.stats(cards), 14, NeoLook.SUMMARY, TEXT_WIDTH), "gaptop 12");
+      text.add(wrapped(RogueDeckView.typeLine(cards), 14, NeoLook.SUMMARY, TEXT_WIDTH), "gaptop 2");
+    }
 
     ChestEffect relic = deck.getStartingRelic() == null ? null : ChestEffect.fromId(deck.getStartingRelic());
     PaperCard relicCard = relic == null ? null : RogueStandard.relicCard(relic);

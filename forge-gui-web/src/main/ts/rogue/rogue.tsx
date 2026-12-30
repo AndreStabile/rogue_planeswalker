@@ -128,6 +128,10 @@ function Hub({ state, newRun, resume }: { state: RogueState; newRun: () => void;
           <button class="primary rogue-cta" onClick={go}>{t(run ? 'lblRogueHubContinue' : 'lblRogueHubNewRun')}</button>
         </div>
       </div>
+      <section class="rogue-tower-story">
+        <h2>{t('lblRogueStdTowerTitle')}</h2>
+        <p>{t('lblRogueStdTowerStory')}</p>
+      </section>
     </div>
   );
 }

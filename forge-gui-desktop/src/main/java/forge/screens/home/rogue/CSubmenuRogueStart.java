@@ -429,7 +429,7 @@ public enum CSubmenuRogueStart implements ICDoc {
       view.getLblDescriptionLock().setVisible(true);
       String unlockDesc = deck.getUnlockDescription();
       if (unlockDesc != null && !unlockDesc.isEmpty()) {
-        view.getTxtDescription().setText(unlockDesc);
+        view.getTxtDescription().setText(withStory(deck, unlockDesc, false));
       } else {
         view.getTxtDescription().setText(Localizer.getInstance().getMessage("lblRogueLocked"));
       }
@@ -444,13 +444,15 @@ public enum CSubmenuRogueStart implements ICDoc {
       view.getLblDescriptionLabel().setText(Localizer.getInstance().getMessage("lblRogueDescriptionLabel"));
       view.getLblDescriptionLock().setVisible(false);
       String summary = forge.gamemodes.rogue.RogueStandard.characterSummary(deck);
-      view.getTxtDescription().setText(summary.isEmpty() ? deck.getDescription()
-          : deck.getDescription() + "\n" + summary);
+      view.getTxtDescription().setText(withStory(deck,
+          summary.isEmpty() ? deck.getDescription() : deck.getDescription() + "\n" + summary, true));
       view.getTxtTheme().setText(deck.getThemeDescription());
       // Show theme row for unlocked commanders
       view.getLblThemeLabel().setVisible(true);
       view.getScrollTheme().setVisible(true);
     }
+
+    view.getTxtDescription().setCaretPosition(0); // the story is long: start at its first line
 
     // Force UI refresh for text areas
     view.getLblDescriptionLabel().revalidate();
@@ -459,6 +461,18 @@ public enum CSubmenuRogueStart implements ICDoc {
     view.getTxtDescription().repaint();
     view.getTxtTheme().revalidate();
     view.getTxtTheme().repaint();
+  }
+
+  /** The text with the character's past and why it climbs the tower, before it or after it. */
+  private static String withStory(RogueDeck deck, String text, boolean storyFirst) {
+    String story = deck.getStory();
+    if (story == null) {
+      return text;
+    }
+    if (deck.getMotive() != null) {
+      story += "\n" + forge.gamemodes.rogue.RogueStandard.message("lblRogueStdWhy") + ": " + deck.getMotive();
+    }
+    return storyFirst ? story + "\n\n" + text : text + "\n\n" + story;
   }
 
   private void updateDescensionVisibility(CommanderCardPanel panel, boolean preserveDescension) {

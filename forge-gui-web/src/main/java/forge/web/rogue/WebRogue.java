@@ -696,7 +696,7 @@ public final class WebRogue implements IHasForgeLog {
         final String unlock = deck.getUnlockDescription();
         return new RogueLocked(RogueFaces.shortName(name), RogueStandard.displayName(name), ArtCards.colors(deck.getColors()),
                 card == null ? "" : card.getImageKey(false), art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
-                ArtCards.focus(name), unlock == null ? "" : unlock, state.name().toLowerCase(Locale.ROOT));
+                ArtCards.focus(name), deck.getStory(), deck.getMotive(), unlock == null ? "" : unlock, state.name().toLowerCase(Locale.ROOT));
     }
 
     private static RogueCharacter character(final int index, final RogueDeck deck, final RogueMetaProgress progress, final String[] artCard) {
@@ -718,7 +718,7 @@ public final class WebRogue implements IHasForgeLog {
         final int runs = progress.getRunsStartedWithCommander(name);
         final int wins = progress.getRunsWonWithCommander(name);
         if (RogueOwnPath.isPlaceholder(deck)) {
-            return new RogueFighter(RogueFaces.battleName(name), deck.getDescription(), "", null, 0, 0, 0, 0, null, null, null, runs, wins);
+            return new RogueFighter(RogueFaces.battleName(name), deck.getStory(), deck.getMotive(), deck.getDescription(), "", null, 0, 0, 0, 0, null, null, null, runs, wins);
         }
         int creatures = 0;
         int spells = 0;
@@ -742,7 +742,7 @@ public final class WebRogue implements IHasForgeLog {
         final String[] relic = RogueStandard.relicNameAndText(deck.getStartingRelic());
         final ChestEffect relicEffect = deck.getStartingRelic() == null ? null : ChestEffect.fromId(deck.getStartingRelic());
         final PaperCard relicCard = relicEffect == null ? null : RogueStandard.relicCard(relicEffect);
-        return new RogueFighter(RogueFaces.shortName(name), deck.getDescription(), ArtCards.colors(deck.getColors()), deck.getThemeDescription(),
+        return new RogueFighter(RogueFaces.shortName(name), deck.getStory(), deck.getMotive(), deck.getDescription(), ArtCards.colors(deck.getColors()), deck.getThemeDescription(),
                 creatures, spells, lands, cards == 0 ? 0 : Math.round(cost * 10f / cards),
                 relic == null ? null : relic[0], relic == null ? null : relic[1],
                 relicCard == null ? null : relicCard.getImageKey(false), runs, wins);

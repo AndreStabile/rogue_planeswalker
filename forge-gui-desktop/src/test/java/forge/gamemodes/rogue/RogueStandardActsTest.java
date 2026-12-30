@@ -375,7 +375,13 @@ public class RogueStandardActsTest extends AITest {
             String id = d.getCommanderCardName().replaceAll("[^A-Za-z0-9]", "");
             assertTrue(en.contains("lblRogueStdDesc_" + id), id);
             assertTrue(en.contains("lblRogueStdTheme_" + id), id);
+            // the past, and why the character climbs the tower
+            assertTrue(en.contains("lblRogueStdLore_" + id), id);
+            assertTrue(en.contains("lblRogueStdMotive_" + id), id);
+            assertTrue(d.getStory() != null && d.getMotive() != null, id);
         }
+        assertTrue(en.contains("lblRogueStdLore_RoguePathYourOwnPath"));
+        assertTrue(en.contains("lblRogueStdMotive_RoguePathYourOwnPath"));
     }
 
     /** The whole Rogue interface (Rogue Commander and Rogue Standard) has Portuguese texts with the same placeholders. */
