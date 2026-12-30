@@ -13,6 +13,7 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Represents the path (sequence of nodes) in a Rogue Commander run.
@@ -413,6 +414,9 @@ public class RoguePath {
      * @return List of indices of visible nodes in current row
      */
     public List<Integer> getVisibleNodesInCurrentRow(int currentRow, PathUpdateContext pathCtx) {
+        if (isEndgame()) {
+            return getOpenEndgameStops(currentRow);
+        }
         if (pathCtx != null && pathCtx.allowAllNodesInCurrentRow) {
             return getNodeIndicesInRow(currentRow);
         }
@@ -423,6 +427,31 @@ public class RoguePath {
         }
 
         return getNodeIndicesInRow(currentRow);
+    }
+
+    private static boolean isDuel(RoguePathNode node) {
+        return node instanceof NodePlanebound battle && battle.getRival() != null;
+    }
+
+    /** The endgame's duels can be fought in any order or left behind: until the shop is done, all of them and the shop are open. */
+    private List<Integer> getOpenEndgameStops(int currentRow) {
+        List<Integer> open = getNodeIndicesInRow(currentRow);
+        List<RoguePathNode> duels = getNodesInRow(0).stream().filter(RoguePath::isDuel).collect(Collectors.toList());
+        if (duels.isEmpty() || currentRow > 1 || getNodesInRow(1).stream().anyMatch(RoguePathNode::isCompleted)) {
+            return open;
+        }
+        open = new ArrayList<>(getNodeIndicesInRow(0));
+        open.removeIf(index -> nodes.get(index).isCompleted());
+        open.addAll(getNodeIndicesInRow(1));
+        return open;
+    }
+
+    /** After a duel of the endgame, the next one of its row, or null. */
+    public Integer nextDuelBeside(RoguePathNode node) {
+        if (!isEndgame() || !isDuel(node)) {
+            return null;
+        }
+        return getNodesInRow(node.getRowIndex()).stream().filter(n -> n != node && !n.isCompleted()).map(nodes::indexOf).findFirst().orElse(null);
     }
 
     public List<Integer> getVisibleNodesInFuturePlaneboundRows(int currentRow,
@@ -454,7 +483,8 @@ public class RoguePath {
     }
 
     public boolean isFaceDown(RogueRun run, RoguePathNode node) {
-        if (node instanceof NodePlanebound planebound && planebound.isRevealed()) {
+        // the endgame shows its whole round: the player chooses between the duels and the shop
+        if (isEndgame() || node instanceof NodePlanebound planebound && planebound.isRevealed()) {
             return false;
         }
 

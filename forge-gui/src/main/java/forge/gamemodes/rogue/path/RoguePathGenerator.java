@@ -182,8 +182,10 @@ public class RoguePathGenerator {
     public static final int TOWER_CLIMBS = 6;
     /** The floor (0-based) of the act's treasure. */
     public static final int TOWER_TREASURE_FLOOR = 5;
-    /** The floor (0-based) of the rest before the boss. */
-    public static final int TOWER_REST_FLOOR = TOWER_FLOORS - 2;
+    /** The floor (0-based) of the shop right before the boss (André, 30/12/2026): one place, where every climb meets. */
+    public static final int TOWER_SHOP_FLOOR = TOWER_FLOORS - 2;
+    /** The floor (0-based) of the rest before that shop. */
+    public static final int TOWER_REST_FLOOR = TOWER_SHOP_FLOOR - 1;
     /** No elite or rest below this floor (0-based). */
     public static final int TOWER_NO_HARD_BELOW = 4;
     /** Chances (%) of a drawn floor's stop: event, shop, rest, and elite 8 + 4 per act; battle is the rest. */
@@ -212,8 +214,8 @@ public class RoguePathGenerator {
 
     /**
      * One act of the tower: {@link #TOWER_CLIMBS} climbs carved from the bottom floor to the rest
-     * floor, each moving at most one column a floor and never crossing another climb, then the
-     * boss above. Floor 0 is all battles, floor 5 treasure, floor 10 rest; the others are drawn
+     * floor, each moving at most one column a floor and never crossing another climb, then one shop
+     * and the boss above. Floor 0 is all battles, floor 5 treasure, floor 9 rest; the others are drawn
      * (no elite or rest below floor 4, and no rest, shop or elite right after the same kind).
      * The same seed and act always draw the same act.
      */
@@ -246,11 +248,14 @@ public class RoguePathGenerator {
         }
         TowerSpot boss = spotAt(floors, TOWER_FLOORS - 1, TOWER_COLUMNS / 2);
         boss.kind = TowerKind.BOSS;
+        TowerSpot lastShop = spotAt(floors, TOWER_SHOP_FLOOR, TOWER_COLUMNS / 2);
+        lastShop.kind = TowerKind.SHOP;
         for (TowerSpot rest : floors.get(TOWER_REST_FLOOR).values()) {
-            link(rest, boss);
+            link(rest, lastShop);
         }
+        link(lastShop, boss);
 
-        for (int f = 0; f < TOWER_FLOORS - 1; f++) {
+        for (int f = 0; f <= TOWER_REST_FLOOR; f++) {
             for (TowerSpot spot : floors.get(f).values()) {
                 if (f == 0) {
                     spot.kind = TowerKind.BATTLE;

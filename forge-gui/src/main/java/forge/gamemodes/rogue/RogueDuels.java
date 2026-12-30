@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import forge.deck.Deck;
 import forge.gamemodes.rogue.path.NodePlanebound;
@@ -24,7 +25,9 @@ public final class RogueDuels {
     public static final int OPEN_AT_ONCE = 3;
     /** The floors of an act a duel may take, counted from 0: not the first ones, nor those of the last rest and the boss. */
     private static final int FIRST_FLOOR = 2;
-    private static final int LAST_FLOOR = 9;
+    private static final int LAST_FLOOR = RoguePathGenerator.TOWER_REST_FLOOR - 1;
+    /** Duels at most before one boss of the endgame: those that fit side by side on a phone. The others come before the next boss. */
+    static final int ENDGAME_DUELS = 3;
     /** Life the rival has beyond an elite of the act: simulated, a starting deck alone is weaker than an elite. */
     static final int EXTRA_LIFE = 5;
 
@@ -123,7 +126,7 @@ public final class RogueDuels {
         }
         final NodePlanebound duel = duelAhead(run, rival.name());
         if (RogueEndgame.isOn(run)) {
-            return RogueStandard.message(duel == null ? "lblRogueStdDuelNextBoss" : "lblRogueStdDuelBesideBoss");
+            return RogueStandard.message(duel == null ? "lblRogueStdDuelNextBoss" : "lblRogueStdDuelBeforeBoss");
         }
         return duel == null ? RogueStandard.message("lblRogueStdDuelNotHere") : RogueStandard.message("lblRogueStdChallengeDoneOnMap",
             run.getPath().actOfRow(duel.getRowIndex()) + 1, run.getPath().floorOfRow(duel.getRowIndex()) + 1);
@@ -169,7 +172,7 @@ public final class RogueDuels {
             final NodePlanebound duel = duelAhead(run, rival.name());
             lines.add(new RogueSummaryLine(forge.localinstance.skin.FSkinProp.ICO_QUEST_STAKES,
                 RogueStandard.message("lblRogueStdChallengeDone", RogueFaces.shortName(rival.name())),
-                RogueEndgame.isOn(run) && duel != null ? RogueStandard.message("lblRogueStdDuelBesideBoss")
+                RogueEndgame.isOn(run) && duel != null ? RogueStandard.message("lblRogueStdDuelBeforeBoss")
                     : duel == null ? RogueStandard.message(run != null && run.getPath() != null && (RogueEndgame.isOn(run)
                         || run.isRunComplete()) ? "lblRogueStdDuelNextBoss" : "lblRogueStdChallengeDoneNextRun")
                     : RogueStandard.message("lblRogueStdChallengeDoneOnMap", run.getPath().actOfRow(duel.getRowIndex()) + 1,
@@ -254,12 +257,12 @@ public final class RogueDuels {
         return duel;
     }
 
-    /** The first planeswalker who waits for a duel, as strong as in the last act, to stand beside a boss of the endgame; or null. */
-    static NodePlanebound endgameDuel(final RogueRun run) {
+    /** The planeswalkers who wait for a duel, as strong as in the last act, to come before a boss of the endgame. */
+    static List<NodePlanebound> endgameDuels(final RogueRun run) {
         if (!run.isStandard() || run.isCustomRun()) {
-            return null;
+            return List.of();
         }
-        return locked().stream().filter(r -> r.state() == State.DUEL).findFirst().map(r -> duel(r, 2)).orElse(null);
+        return locked().stream().filter(r -> r.state() == State.DUEL).limit(ENDGAME_DUELS).map(r -> duel(r, 2)).collect(Collectors.toList());
     }
 
     /** Where the duel of this act goes: a place at least half as many ways lead to as to the best one, or null when there is none. */

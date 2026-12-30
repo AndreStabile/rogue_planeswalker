@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 /**
  * Rogue Planeswalker's endgame (André, 30/12/2026): once the final boss falls, the player may face one boss after another, for as
  * long as the Vigor lasts. The opponents are the legendary creatures that guard a run, its elites, and every third one is a run's
- * boss. Each fight adds 10 life and one more relic to the opponent. A planeswalker who waits for a duel stands beside the boss.
+ * boss. Each fight adds 10 life and one more relic to the opponent. The planeswalkers who wait for a duel and a shop come before the boss.
  *
  * <p>Everything is drawn from the seed of the run, so that the boss the player is told about is the one who comes.</p>
  */
@@ -198,8 +198,8 @@ public final class RogueEndgame {
     }
 
     /**
-     * Sets up the next fight: a shop first, when the climb or a run's boss is just behind, then the boss, with the planeswalker who
-     * waits for a duel beside it. Entering the endgame restores all the Vigor, once.
+     * Sets up the next fight: the planeswalkers who wait for a duel, a shop, then the boss (André, 30/12/2026).
+     * Entering the endgame restores all the Vigor, once.
      */
     public static void begin(final RogueRun run) {
         if (!isOn(run)) {
@@ -209,10 +209,15 @@ public final class RogueEndgame {
         final int fight = nextFight(run);
         final List<RoguePathNode> nodes = new ArrayList<>();
         int row = 0;
-        if (fight % RUN_BOSS_EVERY == 1 && run.getEndgameShop() != fight) {
-            run.setEndgameShop(fight);
-            nodes.add(at(new NodeBazaar(), row++, 0));
+        // the duels stand side by side, and none has to be fought: from their row the shop can be chosen too (RoguePath)
+        final List<NodePlanebound> duels = RogueDuels.endgameDuels(run);
+        for (final NodePlanebound duel : duels) {
+            nodes.add(at(duel, row, duels.indexOf(duel)));
         }
+        if (!duels.isEmpty()) {
+            row++;
+        }
+        nodes.add(at(new NodeBazaar(), row++, 0));
         final RoguePlanebound opponent = opponent(run, fight);
         final NodePlanebound boss = new NodePlanebound(opponent);
         boss.setStartingLifeModification(extraLife(fight));
@@ -222,10 +227,6 @@ public final class RogueEndgame {
             boss.setBossCurse(StandardCurse.pick(1, random(run, 50 + fight)).get(0).getId());
         }
         nodes.add(at(boss, row, 0));
-        final NodePlanebound duel = RogueDuels.endgameDuel(run);
-        if (duel != null) {
-            nodes.add(at(duel, row, 1));
-        }
         final RoguePath path = new RoguePath(nodes);
         path.setFullyConnected(true);
         path.setEndgameFight(fight);

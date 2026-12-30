@@ -51,11 +51,9 @@ public class RogueRun {
     // Endless Mode (0 = original Trail and default for old saves)
     private int endlessLevel;
 
-    // Rogue Planeswalker's endgame: the tower that was climbed (null before it), the bosses beaten after it, and the
-    // fight the last shop came before
+    // Rogue Planeswalker's endgame: the tower that was climbed (null before it), and the bosses beaten after it
     private RoguePath trail;
     private int endgameWins;
-    private int endgameShop;
 
     // Aether effects (Aetherworks) (snapshotted from RogueMetaProgress at run creation)
     private List<RogueRunEffect> activeAetherEffects;
@@ -192,6 +190,12 @@ public class RogueRun {
 
         if (currentNode == null) {
             currentNodeIndex++;
+            return;
+        }
+
+        Integer duel = path.nextDuelBeside(currentNode);
+        if (duel != null) {
+            currentNodeIndex = duel;
             return;
         }
 
@@ -973,14 +977,6 @@ public class RogueRun {
 
     public void setEndgameWins(int endgameWins) {
         this.endgameWins = endgameWins;
-    }
-
-    public int getEndgameShop() {
-        return endgameShop;
-    }
-
-    public void setEndgameShop(int endgameShop) {
-        this.endgameShop = endgameShop;
     }
 
     // Aetherwork management

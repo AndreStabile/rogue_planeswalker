@@ -757,7 +757,8 @@ public final class WebRogue implements IHasForgeLog {
         final Set<AetherEffect> active = progress.getActiveAetherEffects();
         final List<RogueAetherworkView> works = new ArrayList<>();
         for (final AetherEffect effect : AetherEffect.values()) {
-            if (!effect.appliesInStandard()) {
+            // a work that needs a higher Aether level cannot be raised yet, so it is not offered, as on desktop
+            if (!effect.appliesInStandard() || !effect.isAccessibleAt(level)) {
                 continue;
             }
             final int rank = progress.getAetherEffectRank(effect);
@@ -810,7 +811,7 @@ public final class WebRogue implements IHasForgeLog {
             nodes.add(nodeView(run, path, i));
         }
         List<Integer> selectable = List.of();
-        if (current != null && path.getNodesInRow(current.getRowIndex()).size() > 1) {
+        if (current != null && (path.isEndgame() || path.getNodesInRow(current.getRowIndex()).size() > 1)) {
             selectable = path.getVisibleNodesInCurrentRow(current.getRowIndex(), flow.pathContext());
         }
         final List<String> relics = new ArrayList<>();

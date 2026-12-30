@@ -578,9 +578,9 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
     rows.set(node.row, list);
   }
   const rowCount = Math.max(0, ...run.nodes.map(n => n.row)) + 1;
-  // One fight of the endgame, with its shop: few stops, so they are drawn large
-  const few = rowCount <= 2;
-  const rowHeight = few ? 244 : ROW_HEIGHT;
+  // One round of the endgame, the duels, the shop and the boss: few stops, so they are drawn large
+  const few = rowCount <= 3;
+  const rowHeight = few ? 162 : ROW_HEIGHT;
   const place = new Map<number, { x: number; y: number }>();
   for (const [row, list] of rows) {
     list.sort((a, b) => a.column - b.column);
@@ -593,7 +593,7 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
     document.querySelector('.rogue-node.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [run.current]);
   return (
-    <div class={few ? 'rogue-map few' : 'rogue-map'} style={{ height: `${height}px` }}>
+    <div class={few ? `rogue-map few${Math.max(...[...rows.values()].map(r => r.length)) > 2 ? ' three' : ''}` : 'rogue-map'} style={{ height: `${height}px` }}>
       <svg class="rogue-lines" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none">
         {run.nodes.flatMap(node => node.next.map(to => {
           const a = place.get(node.index);

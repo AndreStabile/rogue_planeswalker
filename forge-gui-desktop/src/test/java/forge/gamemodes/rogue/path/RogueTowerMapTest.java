@@ -100,6 +100,9 @@ public class RogueTowerMapTest extends AITest {
                             assertTrue(node instanceof NodeChest, where);
                         } else if (floor == RoguePathGenerator.TOWER_REST_FLOOR) {
                             assertTrue(node instanceof NodeSanctum, where);
+                        } else if (floor == RoguePathGenerator.TOWER_SHOP_FLOOR) {
+                            assertEquals(nodes.size(), 1, where + ": one shop, for every climb");
+                            assertTrue(node instanceof NodeBazaar, where + ": a shop right before the boss");
                         } else if (floor == FLOORS - 1) {
                             assertEquals(nodes.size(), 1, where + ": one boss");
                             assertEquals(type, RoguePlaneboundType.BOSS, where);

@@ -204,6 +204,15 @@ public final class RogueScreenshots {
             press(RogueStandard.message("lblRogueStdEndgameFace"));
             sleep(5000);
             shot("24-mapa-do-endgame");
+            // leave the duels behind: a click on the shop
+            NodePanel shop = VSubmenuRogueMap.SINGLETON_INSTANCE.getPathVisualizer().getNodePanels()
+                .get(run.getPath().getNodes().indexOf(run.getPath().getNodesInRow(1).get(0)));
+            for (int id : new int[] {java.awt.event.MouseEvent.MOUSE_PRESSED, java.awt.event.MouseEvent.MOUSE_RELEASED, java.awt.event.MouseEvent.MOUSE_CLICKED}) {
+                later(() -> shop.dispatchEvent(new java.awt.event.MouseEvent(shop, id, System.currentTimeMillis(), 0, 40, 40, 1, false,
+                    java.awt.event.MouseEvent.BUTTON1)));
+            }
+            sleep(1500);
+            shot("25-loja-escolhida-no-endgame");
             System.exit(0);
         }
 

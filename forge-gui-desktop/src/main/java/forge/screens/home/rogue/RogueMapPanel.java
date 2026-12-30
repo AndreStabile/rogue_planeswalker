@@ -3,6 +3,7 @@ package forge.screens.home.rogue;
 import forge.util.Localizer;
 
 import forge.gamemodes.rogue.RogueRun;
+import forge.gamemodes.rogue.path.RoguePath;
 import forge.toolbox.FLabel;
 import forge.toolbox.FScrollPane;
 import forge.toolbox.FSkin;
@@ -22,6 +23,7 @@ final class RogueMapPanel extends SkinnedPanel {
   private final FScrollPane scrollPathDisplay;
   private String displayedRunName;
   private int displayedEndlessLevel = -1;
+  private RoguePath displayedPath;
 
   RogueMapPanel(Component infoComponent) {
     super(new MigLayout("insets 0, gap 0, wrap", "[grow]", ""));
@@ -49,7 +51,10 @@ final class RogueMapPanel extends SkinnedPanel {
     String runName = run == null ? null : run.getName();
     int endlessLevel = run == null ? -1 : run.getEndlessLevel();
     boolean newTrail = run != null && (!Objects.equals(runName, displayedRunName)
-        || endlessLevel != displayedEndlessLevel);
+        || endlessLevel != displayedEndlessLevel
+        // each round of the endgame is a map of its own
+        || run.getPath() != null && run.getPath().isEndgame() && run.getPath() != displayedPath);
+    displayedPath = run == null ? null : run.getPath();
     displayedRunName = runName;
     displayedEndlessLevel = endlessLevel;
     pathVisualizer.updatePath(run);
@@ -63,6 +68,7 @@ final class RogueMapPanel extends SkinnedPanel {
 
   void clearPath() {
     displayedRunName = null;
+    displayedPath = null;
     displayedEndlessLevel = -1;
     pathVisualizer.clearPath();
     pathVisualizer.setSelectedNode(null);

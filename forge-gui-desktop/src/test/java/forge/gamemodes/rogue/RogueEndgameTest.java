@@ -1,9 +1,13 @@
 package forge.gamemodes.rogue;
 
+import forge.gui.GuiBase;
+import forge.gui.interfaces.IGuiBase;
+import forge.net.HeadlessGuiDesktop;
 import forge.ai.AITest;
 import forge.gamemodes.rogue.effect.ChestEffect;
 import forge.gamemodes.rogue.path.NodeBazaar;
 import forge.gamemodes.rogue.path.NodePlanebound;
+import forge.gamemodes.rogue.path.RoguePath;
 import forge.gamemodes.rogue.path.RoguePathGenerator;
 import forge.gamemodes.rogue.path.RoguePathNode;
 import org.testng.annotations.AfterMethod;
@@ -13,6 +17,8 @@ import org.testng.annotations.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.testng.Assert.*;
 
@@ -83,8 +89,9 @@ public class RogueEndgameTest extends AITest {
                 assertEquals(List.of(offer.fight(), offer.opponent(), offer.life(), offer.relics()), List.of(fight, name, life, 3 + fight));
                 assertTrue(met.isEmpty() || !met.get(met.size() - 1).equals(name), "the same boss twice in a row");
                 met.add(name);
-                // a shop after the climb and after each run's boss
-                assertEquals(run.getPath().getNode(0) instanceof NodeBazaar, fight % 3 == 1);
+                // a shop, then the boss
+                assertEquals(run.getPath().getNodeCount(), 2);
+                assertTrue(run.getCurrentNode() instanceof NodeBazaar);
                 beat(run, boss);
                 assertEquals(run.getEndgameWins(), fight);
             }
@@ -118,32 +125,61 @@ public class RogueEndgameTest extends AITest {
         assertEquals(RogueStandard.progressText(run), RogueStandard.message("lblRogueStdProgressEndgame", 2));
     }
 
+    /** The duels come first, then the shop, then the boss, and no duel has to be fought (André, 30/12/2026). */
     @Test
-    public void aDuelStandsBesideTheBossAndDoesNotCountAsOne() {
-        RogueMetaProgress.getInstance().recordChallengeDone(character("Kaito").getCommanderCardName());
+    public void theDuelsComeBeforeTheShopAndTheBoss() {
+        for (String who : List.of("Elspeth", "Kaito", "Ral", "Kaya")) {
+            RogueMetaProgress.getInstance().recordChallengeDone(character(who).getCommanderCardName());
+        }
         RogueRun run = wonRun(6);
         RogueEndgame.begin(run);
-        assertTrue(run.getPath().getNode(0) instanceof NodeBazaar);
-        run.getCurrentNode().setCompleted(true);
-        run.nextNode();
-        List<RoguePathNode> row = run.getPath().getNodesInRow(1);
-        assertEquals(row.size(), 2, "the boss and the duel, side by side");
-        assertSame(run.getCurrentNode(), boss(run), "the boss comes first, so the duel can be left alone");
-        NodePlanebound duel = (NodePlanebound) row.get(1);
-        assertEquals(RogueDuels.rivalOf(duel), character("Kaito").getCommanderCardName());
-        assertEquals(RogueDuels.mapLine(RogueDuels.active().stream().filter(r -> r.state() == RogueDuels.State.DUEL).findFirst().orElseThrow(), run),
-            RogueStandard.message("lblRogueStdDuelBesideBoss"));
-        String waited = boss(run).getRoguePlanebound().planeboundName();
-        beat(run, duel);
-        assertNotNull(RogueDuels.duelWon(run, duel));
-        assertTrue(run.isRunComplete());
+        RoguePath path = run.getPath();
+        List<RoguePathNode> duels = path.getNodesInRow(0);
+        assertEquals(duels.size(), 3, "at most three duels before one boss");
+        assertTrue(duels.stream().allMatch(d -> RogueDuels.rivalOf(d) != null));
+        RoguePathNode shop = path.getNodesInRow(1).get(0);
+        assertTrue(shop instanceof NodeBazaar);
+        assertEquals(path.getNodesInRow(1).size(), 1);
+        assertEquals(path.getNodesInRow(2), List.of(boss(run)));
+        assertEquals(RogueDuels.mapLine(rival("Elspeth"), run), RogueStandard.message("lblRogueStdDuelBeforeBoss"));
+        assertEquals(RogueDuels.mapLine(rival("Kaya"), run), RogueStandard.message("lblRogueStdDuelNextBoss"));
+        assertFalse(path.isFaceDown(run, shop), "the map shows the shop from the start");
+        // every duel and the shop are open, the boss is not
+        assertEquals(open(run), Set.of(duels.get(0), duels.get(1), duels.get(2), shop));
+
+        // one duel won: the next one, or the shop
+        NodePlanebound first = (NodePlanebound) run.getCurrentNode();
+        assertSame(first, duels.get(0));
+        beat(run, first);
+        assertNotNull(RogueDuels.duelWon(run, first));
+        assertFalse(run.isRunComplete());
         assertEquals(run.getEndgameWins(), 0);
-        // the Vigor was restored on entering, so it is not promised again
-        assertFalse(RogueEndgame.offer(run).entering());
-        // the same boss still waits, without another shop and without the planeswalker who is free now
+        run.nextNode();
+        assertSame(run.getCurrentNode(), duels.get(1));
+        assertEquals(open(run), Set.of(duels.get(1), duels.get(2), shop));
+
+        // the other two are left behind: after the shop only the boss is open
+        run.setCurrentNodeIndex(path.getNodes().indexOf(shop));
+        assertEquals(open(run), Set.of(duels.get(1), duels.get(2), shop));
+        shop.setCompleted(true);
+        run.nextNode();
+        assertSame(run.getCurrentNode(), boss(run));
+        assertEquals(open(run), Set.of(boss(run)));
+        beat(run, boss(run));
+        assertTrue(RogueEndgame.awaitsChoice(run));
+        // those left behind come back before the next boss
         RogueEndgame.begin(run);
-        assertEquals(run.getPath().getNodeCount(), 1);
-        assertEquals(boss(run).getRoguePlanebound().planeboundName(), waited);
+        assertEquals(run.getPath().getNodesInRow(0).stream().map(RogueDuels::rivalOf).map(RogueFaces::shortName).toList(),
+            List.of("Kaito", "Ral", "Kaya"));
+    }
+
+    private static RogueDuels.Rival rival(String who) {
+        return RogueDuels.active().stream().filter(r -> RogueFaces.shortName(r.name()).equals(who)).findFirst().orElseThrow();
+    }
+
+    private static Set<RoguePathNode> open(RogueRun run) {
+        return run.getPath().getVisibleNodesInCurrentRow(run.getCurrentNode().getRowIndex(), null).stream()
+            .map(run.getPath()::getNode).collect(Collectors.toSet());
     }
 
     @Test
@@ -156,7 +192,15 @@ public class RogueEndgameTest extends AITest {
         RogueMetaProgress progress = RogueMetaProgress.getInstance();
         int won = progress.getTotalRunsWon();
         run.setCurrentLife(0);
-        RogueWinLoseController.finalizeRunDefeat(run, "Bonny Pall, Clearcutter");
+        // the won run unlocks achievements, and their trophies need a skin that only the real window loads: other tests leave
+        // a real GuiDesktop behind
+        IGuiBase previous = GuiBase.getInterface();
+        GuiBase.setInterface(new HeadlessGuiDesktop());
+        try {
+            RogueWinLoseController.finalizeRunDefeat(run, "Bonny Pall, Clearcutter");
+        } finally {
+            GuiBase.setInterface(previous);
+        }
         assertEquals(progress.getTotalRunsWon(), won + 1);
         RogueRunHistoryEntry entry = progress.getRunHistory().get(progress.getRunHistory().size() - 1);
         assertEquals(entry.getShownOutcome(), "VICTORY");

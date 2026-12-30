@@ -125,6 +125,15 @@ public final class RogueFlow {
             return false;
         }
 
+        // The endgame's duels and the shop after them are chosen freely
+        if (currentRun.getPath().isEndgame()) {
+            if (!currentRun.getPath().getVisibleNodesInCurrentRow(currentNode.getRowIndex(), pathContext()).contains(nodeIndex)) {
+                return false;
+            }
+            currentRun.setCurrentNodeIndex(nodeIndex);
+            return true;
+        }
+
         // Only allow selecting nodes in the current row
         if (clickedNode.getRowIndex() != currentNode.getRowIndex()) {
             return false;
@@ -170,8 +179,9 @@ public final class RogueFlow {
         java.util.List<String> colors = forge.gamemodes.rogue.RogueStandard.deckColors(
             forge.gamemodes.rogue.RogueConfig.loadPlaneboundDeck(planebound));
         java.util.List<String> relics = RogueEndgame.relicsOf(battle);
+        String line = forge.gamemodes.rogue.RogueStandard.opponentPreviewLine(planebound.planeboundName(), colors, relics);
         return new String[] {
-            forge.gamemodes.rogue.RogueStandard.opponentPreviewLine(planebound.planeboundName(), colors, relics),
+            battle.getRival() == null ? line : line + ". " + forge.gamemodes.rogue.RogueStandard.message("lblRogueStdDuelOptional"),
             forge.gamemodes.rogue.RogueStandard.opponentPreview(colors, relics)
         };
     }

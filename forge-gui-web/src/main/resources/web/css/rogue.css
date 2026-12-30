@@ -77,8 +77,9 @@
 }
 .rogue-map.few { background: #0d0b0a80; }
 .rogue-map.few .rogue-node { width: min(236px, 43vw); font-size: 15px; }
-.rogue-map.few .rogue-node-art, .rogue-map.few .rogue-node-icon { width: 100%; height: 136px; font-size: 44px; }
-.rogue-map.few .rogue-duel-mark { top: 124px; }
+.rogue-map.few .rogue-node-art, .rogue-map.few .rogue-node-icon { width: 100%; height: 76px; font-size: 34px; }
+.rogue-map.few .rogue-duel-mark { top: 64px; }
+.rogue-map.few.three .rogue-node { width: min(236px, 29vw); }
 .rogue-map.few .rogue-node-life { font-size: 14px; }
 .rogue-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rogue-lines line { stroke: #5a4628; stroke-width: 2; }
