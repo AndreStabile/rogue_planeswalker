@@ -1,5 +1,7 @@
 // The opening hand on a desktop. After who goes first, the hand is laid out large over the board with the mulligan's questions,
-// in the coin toss's panel style. Keeping lowers it into the hand row. A phone keeps its hand drawer (hand.ts)
+// in the coin toss's panel style. A hand too long for one row takes several, and past three rows it scrolls. Keeping lowers it
+// into the hand row. A discard during the game lifts the hand into the same rows, at the bottom so the board stays in view.
+// A phone keeps its hand drawer (hand.ts)
 
 import { game, me, players, type Model } from '../model';
 import { byId, make, replay } from '../dom';
@@ -9,7 +11,9 @@ import { keyName } from '../keys';
 import { boundKeys } from '../settings';
 import { t } from '../text';
 import { starterShowing } from './firstplayer';
-import { fanOut } from './hand';
+import { asksHand, fanOut } from './hand';
+import { setSymbolText } from '../images';
+import { GAP, handRows, ROW_GAP, tall } from './handrows';
 import type { Actions } from '../actions';
 import type { GameEvent, Prompt, PromptButton } from '../protocol';
 
@@ -21,6 +25,9 @@ let open = false;
 let lastHand = new Set<string>();
 /** The opening question the player last answered, and whether another follows: a mulligan deals a new hand, and the cards a London mulligan puts on the bottom are chosen before its next keep question. */
 let answered: { prompt: Prompt; more: boolean } | null = null;
+/** The space kept clear at each side of the cards, and above and below them. */
+const MARGIN = 24, EDGE = 10;
+
 /** The player answered Mulligan this game. Their own mulligan event arrives only after a London mulligan's bottom question. */
 let tookMulligan = false;
 
@@ -42,7 +49,7 @@ export function resetOpening(): void {
   lastHand = new Set();
   answered = null;
   document.getElementById('opening')?.remove();
-  document.getElementById('match')?.classList.remove('opening');
+  document.getElementById('match')?.classList.remove('opening', 'choosing');
 }
 
 /**
@@ -61,32 +68,62 @@ export function renderOpening(model: Model, actions: Actions, events: readonly G
   const before = !game(model)?.Turn && !model.gameOver && !model.spectating && !!me(model) && !isPortrait() && !starterShowing();
   // Between its own answers the panel stays open with nothing to answer. Any other question before the first turn is the prompt's
   if (p?.opening && p !== answered?.prompt) answered = null;
-  const show = before && (answered ? answered.more : !!p?.opening);
+  const choosing = !isPortrait() && asksHand(model);
+  const show = choosing || before && (answered ? answered.more : !!p?.opening);
+  let panel = document.getElementById('opening');
+  // The panel comes first, because the hand's rows are measured from it
+  if (show) {
+    if (!panel || panel.classList.contains('closing')) {
+      panel?.remove();
+      panel = make('div', '');
+      panel.id = 'opening';
+      panel.setAttribute('role', 'dialog');
+      byId('match').append(panel);
+    }
+    panel.classList.toggle('low', choosing);
+    drawPanel(panel, model, p?.opening || choosing ? p : null, actions);
+  }
   if (show !== open) {
     const move = () => {
       byId('match').classList.toggle('opening', show);
+      byId('match').classList.toggle('choosing', choosing);
+      layRows();
       // The fan was laid out for the old place this frame (renderHand)
       fanOut(byId('hand'));
     };
     if (wasHidden) move();
     else slideHand(move);
+  } else {
+    layRows();
   }
   open = show;
   lastHand = new Set([...document.querySelectorAll<HTMLElement>('#hand .card')].map(el => el.dataset.key ?? ''));
-  let panel = document.getElementById('opening');
-  if (!show) {
-    leave(panel?.classList.contains('closing') ? null : panel);
+  if (!show) leave(panel?.classList.contains('closing') ? null : panel);
+}
+
+/**
+ * Lays the hand in rows that stay inside the panel, which ends at the side column. The cards are drawn as large as lets every row
+ * show, up to three. The rest of a longer hand is reached by scrolling, and a window too low for three rows shows fewer.
+ */
+function layRows(): void {
+  const match = byId('match'), hand = byId('hand');
+  const panel = document.getElementById('opening');
+  const count = hand.children.length;
+  if (!panel || !count || !match.classList.contains('opening')) {
+    hand.classList.remove('scrolls');
     return;
   }
-  if (!panel || panel.classList.contains('closing')) {
-    panel?.remove();
-    panel = make('div', '');
-    panel.id = 'opening';
-    panel.setAttribute('role', 'dialog');
-    byId('match').append(panel);
-  }
-  drawPanel(panel, model, p?.opening ? p : null, actions);
+  const style = getComputedStyle(panel);
+  // The title's row and the answers' row are the same height
+  const around = 2 * (parseFloat(style.gridTemplateRows) + parseFloat(style.rowGap));
+  const width = panel.clientWidth - 2 * MARGIN, height = panel.clientHeight - parseFloat(style.paddingBottom) - around - 2 * EDGE;
+  const { card, columns, shown, scrolls } = handRows(count, width, height);
+  hand.classList.toggle('scrolls', scrolls);
+  match.style.setProperty('--open-w', `${card}px`);
+  match.style.setProperty('--open-across', `${columns * (card + GAP) - GAP}px`);
+  match.style.setProperty('--open-room', `${Math.ceil(shown * tall(card) + (shown - 1) * ROW_GAP + 2 * EDGE)}px`);
 }
+window.addEventListener('resize', layRows);
 
 /** The question, the room the hand is laid over, then the answers. While waiting, each other player's mulligans replace the answers. */
 function drawPanel(panel: HTMLElement, model: Model, p: Prompt | null, actions: Actions): void {
@@ -100,15 +137,22 @@ function drawPanel(panel: HTMLElement, model: Model, p: Prompt | null, actions: 
     // The engine's message says who goes first, then asks the question
     title.textContent = lines.at(-1) ?? '';
     small.textContent = [...lines.slice(0, -1), mine ? `${t('lblMulligan')} ${mine}` : ''].filter(Boolean).join(' · ');
-  } else {
+  } else if (p.opening) {
     title.textContent = lines[0] ?? '';
+  } else {
+    // A discard's message may name its source before it asks. The last line is the question
+    const said = (p.message ?? '').split('\n').map(s => s.trim()).filter(Boolean);
+    setSymbolText(title, said.at(-1) ?? '');
+    small.textContent = [...said.slice(0, -1), p.selectableMin > 1 ? t('lblWebPromptPickedOf', p.highlighted.length, p.selectableMin) : ''].filter(Boolean).join(' · ');
   }
   if (small.textContent) title.append(small);
   const room = make('div', 'room');
   let foot: HTMLElement;
   if (p) {
     foot = make('div', 'first-answers');
-    foot.append(answer(p.ok, 'primary ok', keyName(boundKeys().ok), () => actions.ok()), answer(p.cancel, 'cancel', 'Esc', () => actions.cancel()));
+    foot.append(answer(p.ok, 'primary ok', keyName(boundKeys().ok), () => actions.ok()));
+    // A discard that must be made has no second answer
+    if (p.opening || p.cancel.enabled) foot.append(answer(p.cancel, 'cancel', 'Esc', () => actions.cancel()));
   } else {
     foot = make('div', 'others');
     for (const other of players(model).filter(o => o.$key !== me(model)?.$key)) {
