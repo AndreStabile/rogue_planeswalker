@@ -18,7 +18,7 @@ import { isPortrait } from '../form';
 import { cutFor } from './stickers';
 import { Backdrop } from '../dialog';
 import { leave } from '../closing';
-import { type Answer, useCardFit, offerAnswer, withdrawAnswer, FoldButton, OkKey, Button, ButtonRow, SECTION, OptionView, BoardCard } from './questionparts';
+import { type Answer, useCardFit, useSplitFit, offerAnswer, withdrawAnswer, FoldButton, OkKey, Button, ButtonRow, SECTION, OptionView, BoardCard } from './questionparts';
 import { Manipulate, Order, Sideboard } from './arrange';
 
 export function Requests({ model, actions }: { model: Model; actions: Actions }) {
@@ -563,7 +563,7 @@ function Distribute({ req, model, answer }: { req: DistributeRequest; model: Mod
   // The card dealing the damage, such as the attacker, leads the row with the amount still to assign under it
   const source = req.card ? model.objects.get(req.card.ref) : undefined;
   // Under each card are its step buttons, and the lethal damage note if the question has lethal values
-  useCardFit(row, order.length + (source ? 1 : 0), { gap: 26, below: req.lethal ? 88 : 62, wrap: true });
+  useSplitFit(row, order.length, !!req.lethal);
   const count = left ? tNodes('lblWebDialogLeftToAssign', <b>{left}</b>) : tNodes('lblWebDialogAllAssigned', req.amount);
   // The targets are side by side, each with its count under it, as cards are laid out on the table
   return (
@@ -576,17 +576,19 @@ function Distribute({ req, model, answer }: { req: DistributeRequest; model: Mod
           </div>
           <svg class="dist-arrow" viewBox="0 0 70 24" aria-hidden="true"><path d="M2 12h60M52 4l10 8-10 8" /></svg>
         </>}
-        {order.map(i => (
-          <div key={i} class="dist-target">
-            <OptionView model={model} opt={req.options[i]} />
-            <div class="dist-step">
-              <Button onClick={() => step(i, -1)}>−</Button>
-              <b>{values[i]}</b>
-              <Button onClick={() => step(i, 1)}>+</Button>
+        <div class="dist-targets">
+          {order.map(i => (
+            <div key={i} class="dist-target">
+              <OptionView model={model} opt={req.options[i]} />
+              <div class="dist-step">
+                <Button onClick={() => step(i, -1)}>−</Button>
+                <b>{values[i]}</b>
+                <Button onClick={() => step(i, 1)}>+</Button>
+              </div>
+              {req.lethal && <p class={note(i).lethal ? 'dist-note lethal' : 'dist-note'}>{note(i).text}</p>}
             </div>
-            {req.lethal && <p class={note(i).lethal ? 'dist-note lethal' : 'dist-note'}>{note(i).text}</p>}
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
       <ButtonRow>
         {/* Reset is next to the count it resets, and away from the answer buttons. With a source card the count is under the card instead */}
