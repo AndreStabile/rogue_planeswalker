@@ -122,6 +122,12 @@ public final class RogueScreenshots {
         sleep(5000);
         captureDialogs("06-ao-abrir-o-mapa");
         shot("07-mapa");
+        if (Arrays.asList(args).contains("--desafios")) {
+            edt(() -> invoke(VSubmenuRogueMap.SINGLETON_INSTANCE, "showChallenges", new Class<?>[0]));
+            sleep(1000);
+            shot("07a-desafios");
+            System.exit(0);
+        }
         if (RogueBrand.isDirect()) {
             // the standalone version's home screen, now with the run in progress
             later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUEHUB));

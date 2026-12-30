@@ -28,7 +28,7 @@ export interface Slot {
   motive?: string;
   /** What frees a planeswalker that is still locked. */
   unlock?: string;
-  /** open: its challenge can be done now. duel: it waits on the map. closed: its turn has not come. */
+  /** open: its challenge can be done. duel: it waits on the map. */
   state?: string;
 }
 
@@ -108,7 +108,7 @@ export function Fighters({ slots, picked, pick, confirm }: { slots: Slot[]; pick
       style={focusOf(s)} disabled={drawing} aria-pressed={i === picked} aria-label={s.character ? s.name : `${s.name}. ${t('lblWebRogueLocked')}`}
       onClick={() => pick(i)} onKeyDown={e => onTileKey(e, i)} data-image={s.zoom}>
       <span class="fight-face"><img src={s.art} alt="" loading="lazy" /></span>
-      {(s.state === 'open' || s.state === 'duel') && <span class="fight-badge" aria-hidden="true">{s.state === 'duel' ? '⚔' : '!'}</span>}
+      {s.state === 'duel' && <span class="fight-badge" aria-hidden="true">⚔</span>}
     </button>
   );
 

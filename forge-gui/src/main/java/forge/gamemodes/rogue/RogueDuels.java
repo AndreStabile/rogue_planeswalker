@@ -18,21 +18,24 @@ import forge.gamemodes.rogue.path.RoguePathNode;
 
 /**
  * How a locked planeswalker is freed (André, 28/12/2026): doing the planeswalker's challenge opens a duel, which waits in a
- * stop of its own on the map, and winning the duel frees the planeswalker. Three challenges are open at a time, in the order
- * of the roster. Winning a run frees nobody by itself.
+ * stop of its own on the map, and winning the duel frees the planeswalker. Every challenge is open from the first run on, and
+ * a run may do any number of them (André, 30/12/2026). Winning a run frees nobody by itself.
  */
 public final class RogueDuels {
-    public static final int OPEN_AT_ONCE = 3;
     /** The floors of an act a duel may take, counted from 0: not the first ones, nor those of the last rest and the boss. */
     private static final int FIRST_FLOOR = 2;
     private static final int LAST_FLOOR = RoguePathGenerator.TOWER_CHOICE_FLOOR - 2;
+    /** Duels at most on the map of one act, each on a floor of its own. The others wait for the next run or the endgame. */
+    static final int ACT_DUELS = 3;
+    /** Challenges done together that the player reads one by one. More than these share a line. */
+    private static final int ANNOUNCED = 3;
     /** Duels at most before one boss of the endgame: those that fit side by side on a phone. The others come before the next boss. */
     static final int ENDGAME_DUELS = 3;
     /** Life the rival has beyond an elite of the act: simulated, a starting deck alone is weaker than an elite. */
     static final int EXTRA_LIFE = 5;
 
-    /** CLOSED until its turn comes, OPEN while its challenge can be done, DUEL while the planeswalker waits on the map. */
-    public enum State { CLOSED, OPEN, DUEL }
+    /** OPEN while its challenge can be done, DUEL while the planeswalker waits on the map. */
+    public enum State { OPEN, DUEL }
 
     /** A planeswalker still locked. */
     public record Rival(String name, int order, RogueChallenge challenge, State state) { }
@@ -85,23 +88,18 @@ public final class RogueDuels {
             }
         }
         order.sort(java.util.Comparator.comparingInt(RogueConfig.CommanderUnlock::order));
-        int open = 0;
         for (final RogueConfig.CommanderUnlock unlock : order) {
-            State state = State.CLOSED;
-            if (progress.hasDoneChallenge(unlock.commanderName())) {
-                state = State.DUEL;
-            } else if (unlock.challenge() != null && open < OPEN_AT_ONCE) {
-                state = State.OPEN;
-                open++;
-            }
-            rivals.add(new Rival(unlock.commanderName(), unlock.order(), unlock.challenge(), state));
+            rivals.add(new Rival(unlock.commanderName(), unlock.order(), unlock.challenge(),
+                progress.hasDoneChallenge(unlock.commanderName()) ? State.DUEL : State.OPEN));
         }
         return rivals;
     }
 
-    /** The locked planeswalkers the player can act on now: the open challenges and the duels that wait. */
+    /** Every planeswalker still locked, those who wait for a duel first. */
     public static List<Rival> active() {
-        return locked().stream().filter(r -> r.state() != State.CLOSED).collect(java.util.stream.Collectors.toList());
+        final List<Rival> rivals = locked();
+        rivals.sort(java.util.Comparator.comparing(r -> r.state() != State.DUEL));
+        return rivals;
     }
 
     /** What frees this planeswalker, for the choice of character. */
@@ -113,7 +111,6 @@ public final class RogueDuels {
         return switch (rival.state()) {
             case OPEN -> RogueStandard.message("lblRogueStdChallengeOpen", rival.challenge().text());
             case DUEL -> RogueStandard.message("lblRogueStdChallengeDuel");
-            case CLOSED -> RogueStandard.message("lblRogueStdChallengeClosed", OPEN_AT_ONCE);
         };
     }
 
@@ -168,6 +165,13 @@ public final class RogueDuels {
     /** What the player reads when a challenge is done: whose it is, and where the duel waits. */
     static List<RogueSummaryLine> announce(final RogueRun run, final List<Rival> done) {
         final List<RogueSummaryLine> lines = new ArrayList<>();
+        if (done.size() > ANNOUNCED) {
+            lines.add(new RogueSummaryLine(forge.localinstance.skin.FSkinProp.ICO_QUEST_STAKES,
+                RogueStandard.message("lblRogueStdChallengesDone", done.size()),
+                done.stream().map(r -> RogueFaces.shortName(r.name())).collect(Collectors.joining(", ")) + ". "
+                    + RogueStandard.message("lblRogueStdChallengesDoneDetail")));
+            return lines;
+        }
         for (final Rival rival : done) {
             final NodePlanebound duel = duelAhead(run, rival.name());
             lines.add(new RogueSummaryLine(forge.localinstance.skin.FSkinProp.ICO_QUEST_STAKES,
@@ -207,7 +211,7 @@ public final class RogueDuels {
     private record Place(int row, int column, List<RoguePathNode> from, List<Integer> to) { }
 
     /**
-     * Puts the rivals who wait on the map of this run, at most one in each act. The duel is a stop more, beside those of its
+     * Puts the rivals who wait on the map of this run: one in each act, then a second and a third. The duel is a stop more, beside those of its
      * floor: nothing leaves the map for it, and every stop that leads to it leads to another one too, so the player can always
      * walk past it (André, 28/12/2026). One the player walked past comes back in the next act.
      */
@@ -223,9 +227,13 @@ public final class RogueDuels {
         }
         final int lastAct = path.actOfRow(path.getMaxRow());
         final int firstAct = path.actOfRow(run.getCurrentNode().getRowIndex());
-        for (int act = firstAct; act <= lastAct && !waiting.isEmpty(); act++) {
-            final int thisAct = act;
-            if (path.getNodes().stream().anyMatch(n -> rivalOf(n) != null && path.actOfRow(n.getRowIndex()) == thisAct)) {
+        for (int turn = 0; turn < ACT_DUELS * (lastAct - firstAct + 1) && !waiting.isEmpty(); turn++) {
+            final int act = firstAct + turn % (lastAct - firstAct + 1);
+            final Set<String> here = path.getNodes().stream().filter(n -> rivalOf(n) != null && path.actOfRow(n.getRowIndex()) == act)
+                .map(RogueDuels::rivalOf).collect(Collectors.toSet());
+            // one the player walked past does not come back in the same act
+            final Rival rival = waiting.stream().filter(r -> !here.contains(r.name())).findFirst().orElse(null);
+            if (rival == null || here.size() > turn / (lastAct - firstAct + 1)) {
                 continue;
             }
             final List<RoguePathNode> starts = act == firstAct ? nextStops(run) : path.getNodesInRow(act * path.getFloorsPerAct());
@@ -233,7 +241,8 @@ public final class RogueDuels {
             if (place == null) {
                 continue;
             }
-            final NodePlanebound duel = duel(waiting.remove(0), act);
+            waiting.remove(rival);
+            final NodePlanebound duel = duel(rival, act);
             duel.setRowIndex(place.row());
             duel.setColumnIndex(place.column());
             // at the end of the list: the run remembers its stop by its index
@@ -300,7 +309,8 @@ public final class RogueDuels {
 
     /** The place in this row and column, linked to the stops at most step columns away without crossing a trail, or null. */
     private static Place placeAt(final RoguePath path, final int row, final int column, final int step, final Set<RoguePathNode> reachable) {
-        if (path.getNodesInRow(row).stream().anyMatch(n -> n.getColumnIndex() == column)) {
+        // one duel on a floor, so that the player can walk past every one of them
+        if (path.getNodesInRow(row).stream().anyMatch(n -> n.getColumnIndex() == column || rivalOf(n) != null)) {
             return null;
         }
         final List<RoguePathNode> from = new ArrayList<>();
@@ -311,12 +321,15 @@ public final class RogueDuels {
             }
         }
         final List<Integer> to = new ArrayList<>();
+        boolean past = false;
         for (final RoguePathNode above : path.getNodesInRow(row + 1)) {
             if (Math.abs(above.getColumnIndex() - column) <= step && !crosses(path, row, column, above.getColumnIndex())) {
                 to.add(above.getColumnIndex());
+                past |= rivalOf(above) == null;
             }
         }
-        return from.isEmpty() || to.isEmpty() ? null : new Place(row, column, from, to);
+        // a duel neither hangs on another duel nor leads only to one
+        return !past || from.stream().allMatch(n -> rivalOf(n) != null) ? null : new Place(row, column, from, to);
     }
 
     /** Whether a step from this column of the row to that one of the next would cross a trail of the map. */

@@ -682,7 +682,7 @@ public final class WebRogue implements IHasForgeLog {
         // The menu, with its choice of characters, is a click away from a run in progress, so they go with every update
         for (final RogueDeck deck : roster) {
             if (!deck.isUnlocked()) {
-                locked.add(locked(deck, states.getOrDefault(deck.getCommanderCardName(), RogueDuels.State.CLOSED)));
+                locked.add(locked(deck, states.getOrDefault(deck.getCommanderCardName(), RogueDuels.State.OPEN)));
             }
         }
         return new RogueState(hub, characters, locked, run == null ? null : runView(run), busy, meta(progress), banner);
