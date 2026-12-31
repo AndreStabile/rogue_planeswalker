@@ -345,7 +345,9 @@ public final class RogueHubPanel extends JPanel {
         }
 
         // caption on dark glass
-        final int capH = Math.min(130, r.height / 3);
+        // without a run, the tower's story goes under the call, where the banner is tall enough
+        final boolean story = !running && r.height >= 480;
+        final int capH = story ? 206 : Math.min(130, r.height / 3);
         final Rectangle cap = new Rectangle(r.x, r.y + r.height - capH, r.width, capH);
         c.setColor(GLASS);
         c.fill(cap);
@@ -367,7 +369,11 @@ public final class RogueHubPanel extends JPanel {
         c.drawString(title, cap.x + 26, cap.y + 44);
         c.setFont(sans(16, false));
         c.setColor(RogueBrand.TEXT);
-        drawWrapped(c, line, cap.x + 26, cap.y + 72, textW, 2);
+        final int below = drawWrapped(c, line, cap.x + 26, cap.y + 72, textW, 2);
+        if (story) {
+            c.setColor(GOLD_LIGHT);
+            drawWrapped(c, RogueStandard.message("lblRogueStdTowerStory"), cap.x + 26, below + 8, textW, 4);
+        }
         if (artCard() != null && artCredit != null) {
             c.setFont(sans(12, false));
             c.setColor(new Color(232, 224, 210, 150));
@@ -659,10 +665,10 @@ public final class RogueHubPanel extends JPanel {
         return sharpen.filter(out, null);
     }
 
-    private static void drawWrapped(final Graphics2D g, final String text, final int x, final int y, final int width,
+    private static int drawWrapped(final Graphics2D g, final String text, final int x, final int y, final int width,
             final int maxLines) {
         if (text == null || text.isEmpty()) {
-            return;
+            return y;
         }
         final FontMetrics fm = g.getFontMetrics();
         final String[] words = text.split(" ");
@@ -676,7 +682,7 @@ public final class RogueHubPanel extends JPanel {
                 if (lines == maxLines) {
                     g.drawString(fit(g, line + " " + String.join(" ", java.util.Arrays.copyOfRange(words, i, words.length)),
                             width), x, yy);
-                    return;
+                    return yy + fm.getHeight();
                 }
                 g.drawString(line.toString(), x, yy);
                 yy += fm.getHeight();
@@ -688,6 +694,7 @@ public final class RogueHubPanel extends JPanel {
             }
         }
         g.drawString(line.toString(), x, yy);
+        return yy + fm.getHeight();
     }
 
     private static String fit(final Graphics2D g, final String text, final int width) {

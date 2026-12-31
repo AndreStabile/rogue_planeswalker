@@ -59,6 +59,7 @@ public class RogueMetaProgress {
     // Endless Mode is unlocked by a Custom Run victory. Old saves can also use customStatValues.
     private boolean endlessModeUnlocked;
     private Map<String, Integer> maxEndlessCompletedPerCommander = new HashMap<>();
+    private Map<String, Integer> endgameRecords = new HashMap<>();
 
     // Aether system - persistent Echoes, Sparks, and Aetherworks
     private int totalEchoes;                        // Persistent echo currency
@@ -148,6 +149,7 @@ public class RogueMetaProgress {
         maxDescensionWonPerCommander = new HashMap<>();
         endlessModeUnlocked = false;
         maxEndlessCompletedPerCommander = new HashMap<>();
+        endgameRecords = new HashMap<>();
         codexProgress = new CodexProgress();
         devUnlockAllCommanders = false;
         challengesDone = new HashSet<>();
@@ -465,6 +467,18 @@ public class RogueMetaProgress {
         String commanderName = run.getStartingCommanderName();
         if (level <= getMaxEndlessCompleted(commanderName)) return;
         maxEndlessCompletedPerCommander.put(commanderName, level);
+        save();
+    }
+
+    /** Rogue Planeswalker's endgame: the most bosses this character beat after a run, 0 for none. */
+    public int getEndgameRecord(String commanderName) {
+        return endgameRecords == null ? 0 : endgameRecords.getOrDefault(commanderName, 0);
+    }
+
+    void recordEndgame(String commanderName, int bosses) {
+        if (bosses <= getEndgameRecord(commanderName)) return;
+        if (endgameRecords == null) endgameRecords = new HashMap<>();
+        endgameRecords.put(commanderName, bosses);
         save();
     }
 

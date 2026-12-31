@@ -176,14 +176,15 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
 
     if (standardOpponent && type != null) {
       // Rogue Planeswalker: say what kind of opponent this is, next to its life
-      String typeKey = switch (type) {
+      boolean duel = node.getRival() != null;
+      String typeKey = duel ? "lblRogueStdTowerKindDuel" : switch (type) {
         case ELITE -> "lblRogueStdTypeElite";
         case BOSS -> "lblRogueStdTypeBoss";
         default -> "lblRogueStdTypeNormal";
       };
       JLabel lblType = new JLabel(Localizer.getInstance().getMessage(typeKey));
       lblType.setFont(FSkin.getRelativeBoldFont(12).getBaseFont());
-      Color typeColor = type == RoguePlaneboundType.BOSS ? new Color(235, 90, 80)
+      Color typeColor = duel ? new Color(255, 111, 156) : type == RoguePlaneboundType.BOSS ? new Color(235, 90, 80)
           : type == RoguePlaneboundType.ELITE ? new Color(240, 200, 70)
           : FSkin.getColor(FSkin.Colors.CLR_TEXT).getColor();
       lblType.setForeground(typeColor);
@@ -212,7 +213,7 @@ public class NodePlaneboundPanel extends NodePanel implements ImageFetcher.Callb
     List<String> relics;
     try {
       colors = forge.gamemodes.rogue.RogueStandard.deckColors(RogueConfig.loadPlaneboundDeck(node.getRoguePlanebound()));
-      relics = RogueConfig.loadPlaneboundRelics(node.getRoguePlanebound());
+      relics = forge.gamemodes.rogue.RogueEndgame.relicsOf(node);
     } catch (RuntimeException e) {
       Logger.warn(e, "Could not load the preview of {}", node.getRoguePlanebound().planeboundName());
       return;

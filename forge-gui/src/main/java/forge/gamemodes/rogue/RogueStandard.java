@@ -609,6 +609,9 @@ public final class RogueStandard {
 
     /** The map header's "Act 1 - Battle 2 of 9" text, or "Act 1 · Floor 3 of 12" on a tower. */
     public static String progressText(RogueRun run) {
+        if (RogueEndgame.isOn(run)) {
+            return message("lblRogueStdProgressEndgame", run.getPath().getEndgameFight());
+        }
         int towerRow = nextTowerRow(run);
         if (towerRow >= 0) {
             forge.gamemodes.rogue.path.RoguePath path = run.getPath();
@@ -721,13 +724,16 @@ public final class RogueStandard {
         String character = characterName(run);
         lines.add(won ? new RogueSummaryLine(FSkinProp.IMG_SPECIAL_TROPHY, message("lblRogueStdRunEndWon", character))
             : new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SWORD,
-                message("lblRogueStdRunEndLost", character, displayName(defeatedBy == null ? "" : defeatedBy))));
+                message(RogueEndgame.isOn(run) ? "lblRogueStdRunEndLostEndgame" : "lblRogueStdRunEndLost", character,
+                    displayName(defeatedBy == null ? "" : defeatedBy))));
 
         int battles = 0;
         int elites = 0;
         int bosses = 0;
-        if (run.getPath() != null) {
-            for (forge.gamemodes.rogue.path.RoguePathNode node : run.getPath().getNodes()) {
+        // in the endgame, the climb is the tower behind it, and its bosses have a line of their own
+        forge.gamemodes.rogue.path.RoguePath climb = run.getTrail() != null ? run.getTrail() : run.getPath();
+        if (climb != null) {
+            for (forge.gamemodes.rogue.path.RoguePathNode node : climb.getNodes()) {
                 if (node instanceof forge.gamemodes.rogue.path.NodePlanebound battle && battle.isCompleted()) {
                     battles++;
                     if (battle.getPlaneboundType() == RoguePlaneboundType.ELITE) elites++;
@@ -735,7 +741,12 @@ public final class RogueStandard {
                 }
             }
         }
-        boolean tower = run.getPath() != null && run.getPath().isTower();
+        boolean tower = climb != null && climb.isTower();
+        if (RogueEndgame.isOn(run)) {
+            lines.add(new RogueSummaryLine(FSkinProp.IMG_SPECIAL_TROPHY, message("lblRogueStdEndgameBosses", run.getEndgameWins()),
+                message("lblRogueStdEndgameRecord", Math.max(run.getEndgameWins(),
+                    RogueMetaProgress.getInstance().getEndgameRecord(run.getStartingCommanderName())))));
+        }
         lines.add(new RogueSummaryLine(FSkinProp.ICO_QUEST_BIG_SHIELD,
             tower ? message("lblRogueStdRunEndBattlesTower", battles) : message("lblRogueStdRunEndBattles", battles, BATTLES),
             message("lblRogueStdRunEndBattlesDetail", elites, bosses)));

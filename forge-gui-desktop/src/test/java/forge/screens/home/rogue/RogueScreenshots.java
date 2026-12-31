@@ -122,6 +122,12 @@ public final class RogueScreenshots {
         sleep(5000);
         captureDialogs("06-ao-abrir-o-mapa");
         shot("07-mapa");
+        if (Arrays.asList(args).contains("--desafios")) {
+            edt(() -> invoke(VSubmenuRogueMap.SINGLETON_INSTANCE, "showChallenges", new Class<?>[0]));
+            sleep(1000);
+            shot("07a-desafios");
+            System.exit(0);
+        }
         if (RogueBrand.isDirect()) {
             // the standalone version's home screen, now with the run in progress
             later(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUEHUB));
@@ -174,6 +180,46 @@ public final class RogueScreenshots {
                 shot("07m-resultado-do-duelo");
                 System.exit(0);
             }
+        }
+
+        if (Arrays.asList(args).contains("--endgame")) {
+            // the final boss concedes, then the player goes on: the question, the endgame's map and its first boss
+            forge.gamemodes.rogue.RogueMetaProgress.getInstance().markAllTutorialsSeen();
+            RoguePathNode last = run.getPath().getNodesInRow(run.getPath().getMaxRow()).get(0);
+            run.setCurrentNodeIndex(run.getPath().getNodes().indexOf(last));
+            run.getCurrentDeck().getMain().add(run.getCurrentDeck().getMain().toFlatList().stream()
+                .filter(c -> c.getRules().getType().isBasicLand()).findFirst().orElseThrow(), 15);
+            later(flow::enter);
+            sleep(20000);
+            captureDialogs("20-antes-do-chefe-final");
+            forge.game.Game game = run.getHostedMatch().getGame();
+            for (forge.game.player.Player p : game.getPlayers()) {
+                if (p.getController().isAI()) {
+                    p.concede();
+                }
+            }
+            game.getAction().checkGameOverCondition();
+            forge.gamemodes.match.DrawOfferCoordinator.releaseInputQueues(game);
+            sleep(8000);
+            captureDialogs("21-depois-do-chefe-final");
+            sleep(3000);
+            shot("22-resultado");
+            press(RogueStandard.message("lblRogueStdEndgameWhatNow"));
+            sleep(4000);
+            shot("23-e-agora");
+            press(RogueStandard.message("lblRogueStdEndgameFace"));
+            sleep(5000);
+            shot("24-mapa-do-endgame");
+            // leave the duels behind: a click on the shop
+            NodePanel shop = VSubmenuRogueMap.SINGLETON_INSTANCE.getPathVisualizer().getNodePanels()
+                .get(run.getPath().getNodes().indexOf(run.getPath().getNodesInRow(1).get(0)));
+            for (int id : new int[] {java.awt.event.MouseEvent.MOUSE_PRESSED, java.awt.event.MouseEvent.MOUSE_RELEASED, java.awt.event.MouseEvent.MOUSE_CLICKED}) {
+                later(() -> shop.dispatchEvent(new java.awt.event.MouseEvent(shop, id, System.currentTimeMillis(), 0, 40, 40, 1, false,
+                    java.awt.event.MouseEvent.BUTTON1)));
+            }
+            sleep(1500);
+            shot("25-loja-escolhida-no-endgame");
+            System.exit(0);
         }
 
         if (Arrays.asList(args).contains("--torre") && run.getPath().isTower()) {
@@ -301,6 +347,30 @@ public final class RogueScreenshots {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** Presses the button on screen with this text. */
+    private static void press(String text) throws Exception {
+        List<javax.swing.AbstractButton> found = new ArrayList<>();
+        edt(() -> {
+            for (Window w : Window.getWindows()) {
+                if (w.isShowing()) {
+                    collectButtons(w, text, found);
+                }
+            }
+        });
+        System.out.println("PRESS " + text + ": " + found.size());
+        later(found.get(found.size() - 1)::doClick);
+    }
+
+    private static void collectButtons(java.awt.Container c, String text, List<javax.swing.AbstractButton> found) {
+        for (java.awt.Component child : c.getComponents()) {
+            if (child instanceof javax.swing.AbstractButton b && child.isShowing() && text.equals(b.getText())) {
+                found.add(b);
+            } else if (child instanceof java.awt.Container inner) {
+                collectButtons(inner, text, found);
+            }
+        }
+    }
 
     private static void modal(String name, Runnable open) throws Exception {
         later(() -> {

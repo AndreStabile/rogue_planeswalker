@@ -500,8 +500,9 @@ html[data-form="portrait"] {
   /* A question about cards is laid out over the board, with no sheet. The question is at the top, then where the cards are and the fold button.
      Then come the cards, as large as the space allows (fit.ts). A zone is answered from the dock. A dialog leaves the dock nothing to answer, so it is answered from a bar along the bottom. */
   :is(#dialog-layer .backdrop.on-board, .reveal-back.on-board, #match #zones.asking:not(.minimised)) { inset: 0 0 var(--dock-h, 110px) 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
-    padding: 14px 12px 0; box-sizing: border-box; background: var(--scrim-board); backdrop-filter: blur(4px) saturate(.8); }
-  :is(#dialog-layer .backdrop.on-board, .reveal-back.on-board) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+    padding: 14px 12px var(--answer-bar, 0px); box-sizing: border-box; background: var(--scrim-board); backdrop-filter: blur(4px) saturate(.8); }
+  /* The answer bar covers the bottom, so nothing is laid out under it */
+  :is(#dialog-layer .backdrop.on-board, .reveal-back.on-board) { --answer-bar: calc(60px + env(safe-area-inset-bottom)); }
   /* Each box is only as tall as its content, because the cards are sized to fit the space left around it. It has no rise-in animation, because that would move the answer bar too. */
   :is(#dialog-layer .backdrop.on-board > .dialog, .reveal-back.on-board .reveal-panel.bare, #match #zones.asking .zone-shelf, #match #zones.asking .zone-panel) { flex: 0 1 auto; min-height: 0; max-height: none; width: auto; margin: 0; padding: 0;
     display: flex; flex-direction: column; gap: 10px; border: 0; border-radius: 0; overflow: visible; animation: none; }
@@ -515,7 +516,6 @@ html[data-form="portrait"] {
   .reveal-back.on-board header .zone-who { flex: 1; width: auto; min-width: 0; }
   :is(.backdrop.on-board .options:not(.ordered), .reveal-back.on-board .cards, #zones.asking .cards) { flex: 0 1 auto; min-height: 0; max-height: none; max-width: none; min-width: 0; overflow-y: auto;
     display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 12px; padding: 22px 12px 14px; }
-  .backdrop.on-board .dist-row { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
   #zones.asking .zone-count { display: none; }
   /* The zone chips are avatars with a badge in a row that scrolls sideways, because the line under them names the player shown. The names stay for screen readers. */
   .zone-chips { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
@@ -549,11 +549,16 @@ html[data-form="portrait"] {
   .lib-rest b { font-size: 13px; }
   /* A touch screen has no drag, so the line about dragging is hidden */
   .manipulate .hint { display: none; }
-  /* The attacker and its pile are a row of their own, and the arrow is left out, so the targets keep their size */
+  /* The attacker is a small upright card with its pile beside it, above the targets. It stays there while the targets scroll */
+  .dialog .dist-row { flex-direction: column; gap: 14px; padding: 0; }
   .dialog .dist-arrow { display: none; }
-  .dialog .dist-source { flex-basis: 100%; width: auto; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 14px; }
-  .dialog .dist-source > :first-child { width: calc(var(--card-w) * var(--fit, 1) * .7); }
+  .dialog .dist-source { --fit: .64; flex: none; width: auto; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 14px; }
+  .dialog .dist-source .card { transform: none; }
   .dialog .dist-pile { min-width: 110px; }
+  .dialog .dist-targets { gap: 12px; }
+  .dialog .dist-targets.scrolls { max-width: var(--targets-w); scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 8px calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, transparent, #000 8px calc(100% - 26px), transparent); }
+  .dialog .dist-targets .dist-target { gap: 14px; }
+  .dialog .dist-targets .dist-note { margin-top: -8px; }
   .reveal-panel .cards .section:first-child:not(:has(~ .section)) { display: none; }
   /* The toss and the question of who goes first stop above the dock, which keeps the prompt's message */
   #coin-toss { inset: 0 0 var(--dock-h, 45px) 0; }

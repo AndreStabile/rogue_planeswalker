@@ -111,9 +111,11 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
       .fontStyle(Font.BOLD)
       .build();
 
-  /** Rogue Planeswalker: how many challenges and duels the run can work for, each one in the tooltip. */
+  /** Rogue Planeswalker: how many challenges and duels the run can work for. A click opens the list. */
   private final FLabel lblChallenges = new FLabel.Builder()
       .text("")
+      .hoverable()
+      .cmdClick(this::showChallenges)
       .fontSize(14)
       .fontStyle(Font.BOLD)
       .build();
@@ -123,14 +125,35 @@ public enum VSubmenuRogueMap implements IVSubmenu<CSubmenuRogueMap> {
         ? forge.gamemodes.rogue.RogueDuels.active() : List.of();
     lblChallenges.setVisible(!rivals.isEmpty());
     lblChallenges.setText(localizer.getMessage("lblRogueStdChallengesCount", rivals.size()));
-    StringBuilder tooltip = new StringBuilder("<html><div style='width:320px'>");
+    StringBuilder list = new StringBuilder("<html><div style='width:360px'>");
     for (forge.gamemodes.rogue.RogueDuels.Rival rival : rivals) {
       String who = forge.gamemodes.rogue.RogueFaces.shortName(rival.name());
-      tooltip.append("<b>").append(rival.state() == forge.gamemodes.rogue.RogueDuels.State.DUEL
+      list.append("<b>").append(rival.state() == forge.gamemodes.rogue.RogueDuels.State.DUEL
               ? localizer.getMessage("lblRogueStdTowerKindDuel") + ": " + who : who).append("</b><br>")
           .append(forge.gamemodes.rogue.RogueDuels.mapLine(rival, run)).append("<br><br>");
     }
-    lblChallenges.setToolTipText(tooltip.append("</div></html>").toString());
+    challenges = list.append("</div></html>").toString();
+  }
+
+  /** What the list of challenges says, for the map as it is now. */
+  private String challenges = "";
+
+  /** The list under its label: every locked planeswalker is in it, so it scrolls. */
+  private void showChallenges() {
+    javax.swing.JLabel text = NeoLook.label("", NeoLook.font(15), NeoLook.TITLE);
+    text.setText(challenges);
+    text.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 4, 16));
+    FScrollPane scroll = new FScrollPane(text, false, javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+        javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+    scroll.getVerticalScrollBar().setUnitIncrement(24);
+    java.awt.Dimension size = text.getPreferredSize();
+    int room = Math.max(200, javax.swing.SwingUtilities.getWindowAncestor(lblChallenges).getHeight() * 6 / 10);
+    scroll.setPreferredSize(new java.awt.Dimension(size.width + 24, Math.min(size.height + 8, room)));
+    javax.swing.JPopupMenu popup = new javax.swing.JPopupMenu();
+    popup.setBackground(NeoLook.BG_DEEP);
+    popup.setBorder(javax.swing.BorderFactory.createLineBorder(NeoLook.ACCENT));
+    popup.add(scroll);
+    popup.show(lblChallenges, 0, lblChallenges.getHeight() + 4);
   }
 
   private final FLabel lblDescension = new FLabel.Builder()

@@ -8,6 +8,7 @@ import forge.gamemodes.rogue.RogueCommanderDeckGenerator;
 import forge.gamemodes.rogue.RogueStandard;
 import forge.gamemodes.rogue.RogueSummaryLine;
 import forge.gamemodes.rogue.RogueDuels;
+import forge.gamemodes.rogue.RogueEndgame;
 import forge.gamemodes.rogue.RogueFaces;
 import forge.gamemodes.rogue.RogueConfig;
 import forge.gamemodes.rogue.RogueDeck;
@@ -124,6 +125,15 @@ public final class RogueFlow {
             return false;
         }
 
+        // The endgame's duels, and the shop or the rest after them, are chosen freely
+        if (currentRun.getPath().isEndgame()) {
+            if (!currentRun.getPath().getVisibleNodesInCurrentRow(currentNode.getRowIndex(), pathContext()).contains(nodeIndex)) {
+                return false;
+            }
+            currentRun.setCurrentNodeIndex(nodeIndex);
+            return true;
+        }
+
         // Only allow selecting nodes in the current row
         if (clickedNode.getRowIndex() != currentNode.getRowIndex()) {
             return false;
@@ -168,14 +178,18 @@ public final class RogueFlow {
         forge.gamemodes.rogue.RoguePlanebound planebound = battle.getRoguePlanebound();
         java.util.List<String> colors = forge.gamemodes.rogue.RogueStandard.deckColors(
             forge.gamemodes.rogue.RogueConfig.loadPlaneboundDeck(planebound));
-        java.util.List<String> relics = forge.gamemodes.rogue.RogueConfig.loadPlaneboundRelics(planebound);
+        java.util.List<String> relics = RogueEndgame.relicsOf(battle);
+        String line = forge.gamemodes.rogue.RogueStandard.opponentPreviewLine(planebound.planeboundName(), colors, relics);
         return new String[] {
-            forge.gamemodes.rogue.RogueStandard.opponentPreviewLine(planebound.planeboundName(), colors, relics),
+            battle.getRival() == null ? line : line + ". " + forge.gamemodes.rogue.RogueStandard.message("lblRogueStdDuelOptional"),
             forge.gamemodes.rogue.RogueStandard.opponentPreview(colors, relics)
         };
     }
 
     public String enterText() {
+        if (RogueEndgame.awaitsChoice(currentRun)) {
+            return Localizer.getInstance().getMessage("lblRogueStdEndgameWhatNow");
+        }
         RoguePathNode node = currentRun.getCurrentNode();
         if (node == null) {
             return Localizer.getInstance().getMessage("lblRogueNoNodeAvailable");
@@ -224,7 +238,8 @@ public final class RogueFlow {
     /** 0 when the current node is not a plane or a match is on. */
     public int rerollsLeft() {
         if (currentRun == null || currentRun.getHostedMatch() != null
-            || !(currentRun.getCurrentNode() instanceof NodePlanebound battle) || battle.getRival() != null) {
+            || !(currentRun.getCurrentNode() instanceof NodePlanebound battle) || battle.getRival() != null
+            || RogueEndgame.isOn(currentRun)) {
             return 0;
         }
         return pathContext().remainingPlaneboundRerolls;
@@ -281,6 +296,10 @@ public final class RogueFlow {
 
     public void enter() {
         pendingBattle = null;
+        if (RogueEndgame.awaitsChoice(currentRun)) {
+            leaveBoss(null);
+            return;
+        }
         enterNode();
         if (pendingBattle != null) {
             nodePlaneboundHelper.handlePlaneboundNode(pendingBattle, currentRun);
@@ -372,6 +391,10 @@ public final class RogueFlow {
 
     public String resultTitle(RogueWinLoseController controller) {
         Localizer localizer = Localizer.getInstance();
+        if (RogueEndgame.isOn(currentRun)) {
+            return localizer.getMessage(controller.hasWonMatch() && !controller.hasFailedRun() && !currentRun.isRunWon()
+                ? "lblRogueBattleWon" : currentRun.isRunWon() || controller.hasFailedRun() ? "lblRogueStdEndgameOver" : "lblRogueBattleLost");
+        }
         if (currentRun != null && currentRun.getEndlessLevel() > 0 && currentRun.isRunWon()) {
             return localizer.getMessage("lblRogueRunWon");
         }
@@ -401,6 +424,10 @@ public final class RogueFlow {
             }
         }
 
+        if (offersEnding(controller) && RogueEndgame.awaitsChoice(currentRun)) {
+            leaveBoss(endless ? RogueEndgame.Ending.NEXT_BOSS : null);
+            return;
+        }
         if (offersEnding(controller)) {
             if (endless) {
                 goEndless();
@@ -417,6 +444,32 @@ public final class RogueFlow {
         } else {
             // Continue run - return to map
             decisions.mapChanged(currentRun);
+        }
+    }
+
+    /** After the final boss or a boss of the endgame: the next one, or the end of a won run. Without an answer, the player is asked. */
+    private void leaveBoss(RogueEndgame.Ending answered) {
+        RogueEndgame.Ending ending = answered != null ? answered : decisions.chooseEnding(RogueEndgame.offer(currentRun));
+        if (ending == RogueEndgame.Ending.NEXT_BOSS) {
+            RogueEndgame.begin(currentRun);
+            RogueIO.saveRun(currentRun);
+            decisions.mapChanged(currentRun);
+            return;
+        }
+        if (ending == null) {
+            // not answered: the run waits on its map
+            decisions.mapChanged(currentRun);
+            return;
+        }
+        endWonRun();
+        currentRun = null;
+        decisions.runEnded(ending);
+    }
+
+    private void endWonRun() {
+        if (RogueWinLoseController.finalizeRunVictory(currentRun, null)) {
+            decisions.showResult(ResultKind.SPARK, Localizer.getInstance().getMessage("lblRogueSparkReward"),
+                Localizer.getInstance().getMessage("lblRogueSparkWon"), List.of());
         }
     }
 
@@ -456,8 +509,14 @@ public final class RogueFlow {
             RogueStats.fireOnSideNodeCompleted(currentRun, progress);
         }
         // Last node — treat as win
-        if (currentRun.getCurrentNodeIndex() >= currentRun.getPath().getNodeCount() - 1) {
-            devWinRun();
+        if (currentRun.isRunComplete()) {
+            if (RogueEndgame.awaitsChoice(currentRun)) {
+                RogueEndgame.bossBeaten(currentRun, node);
+                RogueIO.saveRun(currentRun);
+                leaveBoss(null);
+            } else {
+                devWinRun();
+            }
             return;
         }
 
@@ -506,6 +565,13 @@ public final class RogueFlow {
         }
 
         currentRun.getRunTimer().stop();
+        if (RogueEndgame.isTrailWon(currentRun)) {
+            // the run was won before it went on
+            endWonRun();
+            currentRun = null;
+            decisions.runEnded();
+            return;
+        }
         RogueMetaProgress.getInstance().addRunHistoryEntry(
             RogueRunHistoryEntry.fromRun(currentRun, "ABANDONED", ""));
         RogueIO.deleteRun(currentRun);
@@ -678,7 +744,11 @@ public final class RogueFlow {
 
     private void abandonPreviousRuns(List<RogueRun> runsToAbandon, RogueRun newRun, RogueMetaProgress progress) {
         for (RogueRun run : runsToAbandon) {
-            progress.addRunHistoryEntry(RogueRunHistoryEntry.fromRun(run, "ABANDONED", ""));
+            if (RogueEndgame.isTrailWon(run)) {
+                RogueWinLoseController.finalizeRunVictory(run, null);
+            } else {
+                progress.addRunHistoryEntry(RogueRunHistoryEntry.fromRun(run, "ABANDONED", ""));
+            }
         }
 
         for (RogueRun old : RogueIO.loadAllRuns()) {

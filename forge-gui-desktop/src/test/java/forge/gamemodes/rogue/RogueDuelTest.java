@@ -81,12 +81,13 @@ public class RogueDuelTest extends AITest {
     }
 
     @Test
-    public void threeChallengesAreOpenAtATime() {
-        assertEquals(names(State.OPEN), List.of("Elspeth", "Kaito", "Ral"));
+    public void everyChallengeIsOpenFromTheStart() {
+        assertEquals(names(State.OPEN).size(), 47);
         assertEquals(names(State.DUEL), List.of());
         assertTrue(character("Elspeth").getUnlockDescription().startsWith("Challenge: Win with 7 or more"), character("Elspeth").getUnlockDescription());
         challengeDone("Kaito");
-        assertEquals(names(State.OPEN), List.of("Elspeth", "Ral", "Quintorius"));
+        assertEquals(names(State.OPEN).size(), 46);
+        assertFalse(names(State.OPEN).contains("Kaito"));
         assertEquals(names(State.DUEL), List.of("Kaito"));
         assertFalse(character("Kaito").isUnlocked(), "the challenge alone must not free the planeswalker");
     }
@@ -173,6 +174,63 @@ public class RogueDuelTest extends AITest {
         }
     }
 
+    /** With many challenges done, up to three duels in each act, on floors of their own, and no way through the act needs one. */
+    @Test
+    public void severalDuelsOfAnActCanAllBeWalkedPast() {
+        List<List<String>> plain = new ArrayList<>();
+        for (long seed = 1; seed <= 300; seed++) plain.add(stops(run("Ajani", seed).getPath()));
+        List<Rival> done = RogueDuels.locked().subList(0, 12);
+        done.forEach(r -> RogueMetaProgress.getInstance().recordChallengeDone(r.name()));
+        int placed = 0;
+        for (long seed = 1; seed <= 300; seed++) {
+            RoguePath path = run("Ajani", seed).getPath();
+            assertEquals(stops(path), plain.get((int) seed - 1), "seed " + seed + ": a duel changed another stop");
+            List<NodePlanebound> duels = duelsOf(path);
+            placed += duels.size();
+            assertEquals(duels.stream().map(NodePlanebound::getRival).distinct().count(), duels.size(), "seed " + seed);
+            assertEquals(duels.stream().map(RoguePathNode::getRowIndex).distinct().count(), duels.size(), "seed " + seed + ": two on a floor");
+            for (int act = 0; act < 3; act++) {
+                int thisAct = act;
+                long here = duels.stream().filter(d -> path.actOfRow(d.getRowIndex()) == thisAct).count();
+                assertTrue(here >= 1 && here <= 3, "seed " + seed + ": " + here + " duels in act " + act);
+            }
+            for (RoguePathNode node : path.getNodes()) {
+                List<RoguePathNode> next = path.getReachableNodes(node);
+                assertTrue(next.isEmpty() || next.stream().anyMatch(n -> RogueDuels.rivalOf(n) == null), "seed " + seed + ": only a duel ahead");
+                if (duels.stream().noneMatch(d -> d.getRowIndex() == node.getRowIndex() || d.getRowIndex() == node.getRowIndex() + 1)) {
+                    continue; // where every way meets, the trails cross without duels too
+                }
+                for (RoguePathNode a : path.getNodesInRow(node.getRowIndex())) {
+                    for (RoguePathNode b : path.getReachableNodes(a)) {
+                        for (RoguePathNode c : next) {
+                            assertTrue((a.getColumnIndex() - node.getColumnIndex()) * (b.getColumnIndex() - c.getColumnIndex()) >= 0,
+                                "seed " + seed + ": trails cross");
+                        }
+                    }
+                }
+            }
+            for (NodePlanebound duel : duels) {
+                assertTrue(path.getNodesInRow(duel.getRowIndex() - 1).stream().anyMatch(n -> RogueDuels.rivalOf(n) == null
+                    && path.getReachableNodes(n).contains(duel)), "seed " + seed + ": a duel hangs on another");
+            }
+        }
+        assertTrue(placed > 300 * 7, "few duels found a place: " + placed);
+    }
+
+    /** One battle may do several challenges. */
+    @Test
+    public void aRunDoesAnyNumberOfChallenges() {
+        RogueRun run = run("Garruk", 4);
+        run.addCardsStolen(100);
+        run.addGold(5000);
+        List<Rival> done = RogueDuels.stopDone(run);
+        assertTrue(done.size() >= 2, done.toString());
+        assertEquals(names(State.DUEL).size(), done.size());
+        assertEquals(RogueDuels.announce(run, done).size(), done.size() > 3 ? 1 : done.size());
+        assertEquals(RogueDuels.announce(run, RogueDuels.locked().subList(0, 4)).size(), 1);
+        assertEquals(RogueDuels.active().subList(0, done.size()).stream().map(Rival::state).distinct().toList(), List.of(State.DUEL));
+    }
+
     @Test
     public void aRivalWalkedPastComesBackInTheNextAct() {
         challengeDone("Elspeth");
@@ -202,9 +260,7 @@ public class RogueDuelTest extends AITest {
 
     @Test
     public void theRunsOwnChallengesAreReadAfterAStop() {
-        for (String who : List.of("Elspeth", "Kaito", "Ral", "Quintorius", "Kaya")) challengeDone(who);
-        // Oko 7 stolen cards, Ashiok, Tezzeret
-        assertEquals(names(State.OPEN), List.of("Oko", "Ashiok", "Tezzeret"));
+        // Oko asks for 7 stolen cards
         RogueRun run = run("Garruk", 4);
         run.addCardsStolen(6);
         assertTrue(RogueDuels.stopDone(run).isEmpty());
@@ -319,6 +375,25 @@ public class RogueDuelTest extends AITest {
         assertFalse(met("AttackEveryTurn$ 3 2", tally), "a turn without an attack");
         hero.addSpellCountered();
         assertEquals(tally.count(Kind.SpellsCountered), 1);
+    }
+
+    /** The duel is at the end of the map's list, after the final boss: beating the boss still ends the run. */
+    @Test
+    public void theFinalBossEndsARunWithDuelsOnTheMap() {
+        challengeDone("Kaito");
+        RogueRun run = run("Chandra", 5);
+        assertFalse(duels(run).isEmpty());
+        RoguePathNode boss = run.getPath().getNodesInRow(run.getPath().getMaxRow()).get(0);
+        run.setCurrentNodeIndex(run.getPath().getNodes().indexOf(boss));
+        assertFalse(run.isRunComplete(), "the final boss still stands");
+        boss.setCompleted(true);
+        assertTrue(run.isRunComplete(), "beating the final boss ends the run");
+        run.nextNode();
+        assertSame(run.getCurrentNode(), boss, "nothing comes after the final boss");
+        // and a duel, the last of the list, does not end it
+        run.setCurrentNodeIndex(run.getPath().getNodes().indexOf(duels(run).get(duels(run).size() - 1)));
+        run.getCurrentNode().setCompleted(true);
+        assertFalse(run.isRunComplete(), "a duel on the way does not end the run");
     }
 
     @Test

@@ -28,6 +28,8 @@ public class RogueRunHistoryEntry {
     private Deck deckSnapshot;
     private int descensionLevel;                   // 0 = not used; XStream defaults to 0 for old saves
     private int endlessLevel;
+    private boolean endgame;                       // Rogue Planeswalker: the run was won, and went on against more bosses
+    private int endgameWins;
     private List<EffectSnapshot> activeEffects;    // null for old saves
     private long runTimeMillis;                    // XStream defaults to 0 for old saves
 
@@ -45,6 +47,8 @@ public class RogueRunHistoryEntry {
 
         entry.descensionLevel = run.getDescensionLevel();
         entry.endlessLevel = run.getEndlessLevel();
+        entry.endgame = RogueEndgame.isOn(run);
+        entry.endgameWins = run.getEndgameWins();
 
         // Capture active permanent effects from run snapshot using the same display style as the map header
         entry.activeEffects = new ArrayList<>();
@@ -61,12 +65,14 @@ public class RogueRunHistoryEntry {
 
     private static List<String> capturePath(RogueRun run) {
         List<String> pathLabels = new ArrayList<>();
-        RoguePath path = run.getPath();
+        // in the endgame, the climb is the tower behind it
+        boolean climbed = run.getTrail() != null;
+        RoguePath path = climbed ? run.getTrail() : run.getPath();
         if (path == null) {
             return pathLabels;
         }
 
-        RoguePathNode currentNode = run.getCurrentNode();
+        RoguePathNode currentNode = climbed ? null : run.getCurrentNode();
         for (RoguePathNode node : path.getNodes()) {
             if (!node.isCompleted() && node != currentNode) {
                 continue;
@@ -91,7 +97,7 @@ public class RogueRunHistoryEntry {
 
     /** The outcome as History shows it. An Endless run was won before it went Endless, so its defeat shows as a victory. */
     public String getShownOutcome() {
-        return endlessLevel > 0 && "DEFEAT".equals(outcome) ? "VICTORY" : outcome;
+        return (endlessLevel > 0 || endgame) && "DEFEAT".equals(outcome) ? "VICTORY" : outcome;
     }
 
     /** Who was beaten for a victory or who won a defeat, or empty when neither is known. */
@@ -101,10 +107,13 @@ public class RogueRunHistoryEntry {
             case "DEFEAT" -> "lblRogueHistoryDefeatedBy";
             default -> null;
         };
-        if (key == null || bossOrDefeatedBy == null || bossOrDefeatedBy.isEmpty()) {
-            return "";
+        String detail = key == null || bossOrDefeatedBy == null || bossOrDefeatedBy.isEmpty() ? ""
+            : Localizer.getInstance().getMessage(key, bossOrDefeatedBy);
+        if (!endgame) {
+            return detail;
         }
-        return Localizer.getInstance().getMessage(key, bossOrDefeatedBy);
+        String bosses = Localizer.getInstance().getMessage("lblRogueStdEndgameBosses", endgameWins);
+        return detail.isEmpty() ? bosses : bosses + " · " + detail;
     }
 
     // Getters
@@ -117,6 +126,7 @@ public class RogueRunHistoryEntry {
     public Deck getDeckSnapshot() { return deckSnapshot; }
     public int getDescensionLevel() { return descensionLevel; }
     public int getEndlessLevel() { return endlessLevel; }
+    public int getEndgameWins() { return endgameWins; }
     public long getRunTimeMillis() { return runTimeMillis; }
     public String getFormattedRunTime() { return TextHelper.formatHoursMinutesSeconds(runTimeMillis); }
     public List<EffectSnapshot> getActiveEffects() {

@@ -682,7 +682,7 @@ public final class WebRogue implements IHasForgeLog {
         // The menu, with its choice of characters, is a click away from a run in progress, so they go with every update
         for (final RogueDeck deck : roster) {
             if (!deck.isUnlocked()) {
-                locked.add(locked(deck, states.getOrDefault(deck.getCommanderCardName(), RogueDuels.State.CLOSED)));
+                locked.add(locked(deck, states.getOrDefault(deck.getCommanderCardName(), RogueDuels.State.OPEN)));
             }
         }
         return new RogueState(hub, characters, locked, run == null ? null : runView(run), busy, meta(progress), banner);
@@ -696,7 +696,7 @@ public final class WebRogue implements IHasForgeLog {
         final String unlock = deck.getUnlockDescription();
         return new RogueLocked(RogueFaces.shortName(name), RogueStandard.displayName(name), ArtCards.colors(deck.getColors()),
                 card == null ? "" : card.getImageKey(false), art == null ? null : art[0], art == null ? null : ArtCards.credit(art),
-                ArtCards.focus(name), unlock == null ? "" : unlock, state.name().toLowerCase(Locale.ROOT));
+                ArtCards.focus(name), deck.getStory(), deck.getMotive(), unlock == null ? "" : unlock, state.name().toLowerCase(Locale.ROOT));
     }
 
     private static RogueCharacter character(final int index, final RogueDeck deck, final RogueMetaProgress progress, final String[] artCard) {
@@ -718,7 +718,7 @@ public final class WebRogue implements IHasForgeLog {
         final int runs = progress.getRunsStartedWithCommander(name);
         final int wins = progress.getRunsWonWithCommander(name);
         if (RogueOwnPath.isPlaceholder(deck)) {
-            return new RogueFighter(RogueFaces.battleName(name), deck.getDescription(), "", null, 0, 0, 0, 0, null, null, null, runs, wins);
+            return new RogueFighter(RogueFaces.battleName(name), deck.getStory(), deck.getMotive(), deck.getDescription(), "", null, 0, 0, 0, 0, null, null, null, runs, wins);
         }
         int creatures = 0;
         int spells = 0;
@@ -742,7 +742,7 @@ public final class WebRogue implements IHasForgeLog {
         final String[] relic = RogueStandard.relicNameAndText(deck.getStartingRelic());
         final ChestEffect relicEffect = deck.getStartingRelic() == null ? null : ChestEffect.fromId(deck.getStartingRelic());
         final PaperCard relicCard = relicEffect == null ? null : RogueStandard.relicCard(relicEffect);
-        return new RogueFighter(RogueFaces.shortName(name), deck.getDescription(), ArtCards.colors(deck.getColors()), deck.getThemeDescription(),
+        return new RogueFighter(RogueFaces.shortName(name), deck.getStory(), deck.getMotive(), deck.getDescription(), ArtCards.colors(deck.getColors()), deck.getThemeDescription(),
                 creatures, spells, lands, cards == 0 ? 0 : Math.round(cost * 10f / cards),
                 relic == null ? null : relic[0], relic == null ? null : relic[1],
                 relicCard == null ? null : relicCard.getImageKey(false), runs, wins);
@@ -757,7 +757,8 @@ public final class WebRogue implements IHasForgeLog {
         final Set<AetherEffect> active = progress.getActiveAetherEffects();
         final List<RogueAetherworkView> works = new ArrayList<>();
         for (final AetherEffect effect : AetherEffect.values()) {
-            if (!effect.appliesInStandard()) {
+            // a work that needs a higher Aether level cannot be raised yet, so it is not offered, as on desktop
+            if (!effect.appliesInStandard() || !effect.isAccessibleAt(level)) {
                 continue;
             }
             final int rank = progress.getAetherEffectRank(effect);
@@ -794,7 +795,8 @@ public final class WebRogue implements IHasForgeLog {
             };
             final PaperCard card = RogueFaces.card(entry.getCommanderName());
             history.add(new RogueHistoryEntry(RogueStandard.displayName(entry.getCommanderName()), card == null ? null : card.getImageKey(false),
-                    outcome, entry.getOutcomeDetail(), entry.getTimestamp(), entry.getFormattedRunTime(), entry.getPath().size()));
+                    outcome, entry.getOutcomeDetail(), entry.getTimestamp(), entry.getFormattedRunTime(),
+                    entry.getPath().size() + entry.getEndgameWins()));
         }
         return new RogueMeta(RogueStart.tabsUnlocked(progress), progress.getTotalEchoes(), progress.getTotalSparks(), level,
                 AetherUpgrade.getMaxLevel(), next, progress.getActiveAetherEffectSlots(), progress.getActiveAetherEffectCount(), works,
@@ -809,7 +811,7 @@ public final class WebRogue implements IHasForgeLog {
             nodes.add(nodeView(run, path, i));
         }
         List<Integer> selectable = List.of();
-        if (current != null && path.getNodesInRow(current.getRowIndex()).size() > 1) {
+        if (current != null && (path.isEndgame() || path.getNodesInRow(current.getRowIndex()).size() > 1)) {
             selectable = path.getVisibleNodesInCurrentRow(current.getRowIndex(), flow.pathContext());
         }
         final List<String> relics = new ArrayList<>();
@@ -870,7 +872,7 @@ public final class WebRogue implements IHasForgeLog {
             }
             life = battle.getPlaneboundLife(path.getDifficultyBattle(node.getRowIndex()));
             // the tower shows only the kind of battle and its life (André, 26/12/2026)
-            if (!hidden && battle.getRoguePlanebound() != null && RogueStandard.mapShowsOpponents(run)) {
+            if (!hidden && battle.getRival() == null && battle.getRoguePlanebound() != null && RogueStandard.mapShowsOpponents(run)) {
                 final String opponent = battle.getRoguePlanebound().planeboundName();
                 name = RogueStandard.displayName(opponent);
                 colors = opponentColors(battle.getRoguePlanebound());

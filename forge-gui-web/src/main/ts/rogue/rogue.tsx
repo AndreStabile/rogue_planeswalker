@@ -20,6 +20,9 @@ type Tab = 'home' | 'codex' | 'aether' | 'history';
 // run since the page opened, and it is kept outside the page because a battle takes the page away
 let climbing = false;
 
+// Set by the answer to what comes after a won run: the choice of character opens once the server has ended the run
+let anotherCharacter = false;
+
 /** A battle belongs to the run, so the page shows the run's map when the battle ends. */
 export function enterRun(): void {
   climbing = true;
@@ -44,6 +47,13 @@ export function Rogue({ model, actions }: { model: Model; actions: Actions }) {
       show(true);
     }
   }, [saved?.id]);
+  useEffect(() => {
+    if (state && !saved && anotherCharacter) {
+      anotherCharacter = false;
+      show(false);
+      setChoosing(true);
+    }
+  }, [state, saved?.id]);
   const run = inRun && !choosing ? saved : null;
   useEffect(() => { if (!choosing) setOwnPath(false); }, [choosing]);
   const home = () => { changeUi(u => { u.menuChoice = null; }); show(false); actions.rogueLeave(); };
@@ -118,6 +128,10 @@ function Hub({ state, newRun, resume }: { state: RogueState; newRun: () => void;
           <button class="primary rogue-cta" onClick={go}>{t(run ? 'lblRogueHubContinue' : 'lblRogueHubNewRun')}</button>
         </div>
       </div>
+      <section class="rogue-tower-story">
+        <h2>{t('lblRogueStdTowerTitle')}</h2>
+        <p>{t('lblRogueStdTowerStory')}</p>
+      </section>
     </div>
   );
 }
@@ -568,19 +582,22 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
     rows.set(node.row, list);
   }
   const rowCount = Math.max(0, ...run.nodes.map(n => n.row)) + 1;
+  // One round of the endgame, the duels, the shop or the rest, and the boss: few stops, so they are drawn large
+  const few = rowCount <= 3;
+  const rowHeight = few ? 162 : ROW_HEIGHT;
   const place = new Map<number, { x: number; y: number }>();
   for (const [row, list] of rows) {
     list.sort((a, b) => a.column - b.column);
-    list.forEach((node, i) => place.set(node.index, { x: (i + 0.5) / list.length * 100, y: row * ROW_HEIGHT + ROW_HEIGHT / 2 }));
+    list.forEach((node, i) => place.set(node.index, { x: (i + 0.5) / list.length * 100, y: row * rowHeight + rowHeight / 2 }));
   }
   const current = run.nodes[run.current];
-  const height = rowCount * ROW_HEIGHT;
+  const height = rowCount * rowHeight;
   // The map opens on the current row
   useEffect(() => {
     document.querySelector('.rogue-node.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [run.current]);
   return (
-    <div class="rogue-map" style={{ height: `${height}px` }}>
+    <div class={few ? `rogue-map few${Math.max(...[...rows.values()].map(r => r.length)) > 2 ? ' three' : ''}` : 'rogue-map'} style={{ height: `${height}px` }}>
       <svg class="rogue-lines" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none">
         {run.nodes.flatMap(node => node.next.map(to => {
           const a = place.get(node.index);
@@ -601,7 +618,8 @@ function RogueMap({ run, select }: { run: RogueRunView; select: (index: number) 
             {node.cardKey && !node.hidden
               ? <span class="rogue-node-art" style={{ backgroundImage: `url("${artUrl(node.cardKey)}")` }} />
               : <span class="rogue-node-icon">{node.hidden ? '?' : ICONS[node.kind] ?? '•'}</span>}
-            <span class="rogue-node-name">{node.hidden ? '???' : node.name || t(KIND_NAMES[node.kind] ?? 'lblWebRogueBattle')}</span>
+            {node.kind === 'duel' && <span class="rogue-duel-mark">{t('lblRogueStdTowerKindDuel')}</span>}
+            <span class="rogue-node-name">{node.hidden ? '???' : few && node.kind === 'shop' ? t('lblRogueStdShop') : few && node.kind === 'sanctum' ? t('lblRogueStdTowerKindRest') : node.name || t(KIND_NAMES[node.kind] ?? 'lblWebRogueBattle')}</span>
             {node.colors.length > 0 && (
               <span class="rogue-node-colors" title={t('lblWebRogueOpponentColors')}>
                 {node.colors.map(c => <Pip key={c} letter={c} />)}
@@ -764,6 +782,7 @@ export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actio
   if (ask.freed) {
     return <Freed title={ask.title} text={ask.text ?? ''} character={ask.freed} button={ask.skip ?? ''} close={() => answer([], false, true)} />;
   }
+  if (ask.kind === 'ending') return <Ending ask={ask} answer={i => { anotherCharacter = i === 1; answer([i]); }} />;
   return (
     <div class="rogue-ask-back">
       <div class={`rogue-ask ${ask.kind}`} role="dialog" aria-label={ask.title}>
@@ -783,6 +802,28 @@ export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actio
               {shop ? t('lblWebRogueBuy', spent) : t('lblWebRogueConfirm')}
             </button>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** After the final boss and each boss of the endgame (André, 30/12/2026): the next boss, another run or the menu, in the options' order. */
+function Ending({ ask, answer }: { ask: RogueAsk; answer: (index: number) => void }) {
+  const [boss, another, menu] = ask.options;
+  return (
+    <div class="rogue-ask-back">
+      <div class="rogue-ask ending" role="dialog" aria-label={ask.title}>
+        <h2>{ask.title}</h2>
+        <p class="rogue-ask-text">{ask.text}</p>
+        <div class="rogue-ending-boss" data-image={boss.cardKey ?? undefined}
+          style={boss.cardKey ? { backgroundImage: `linear-gradient(#0000 35%, #05070ce0 85%), url("${artUrl(boss.cardKey)}")` } : undefined}>
+          <strong>{boss.text}</strong>
+        </div>
+        <div class="rogue-ask-buttons">
+          <button onClick={() => answer(2)}>{menu.label}</button>
+          <button onClick={() => answer(1)}>{another.label}</button>
+          <button class="primary" onClick={() => answer(0)}>{boss.label}</button>
         </div>
       </div>
     </div>

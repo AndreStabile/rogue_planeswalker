@@ -126,7 +126,7 @@ public class RogueWinLoseController {
         }
 
         // Check if this was the last node (run completed)
-        boolean isLastNode = currentRun.getCurrentNodeIndex() >= currentRun.getPath().getNodeCount() - 1;
+        boolean isLastNode = currentRun.isRunComplete() && !RogueEndgame.isOn(currentRun);
         applyVictoryLifeChanges(isLastNode);
 
         // Get current node for rewards (applies to ALL nodes including Boss)
@@ -157,7 +157,8 @@ public class RogueWinLoseController {
                     + rewardCtx.goldRewardAdjustment);
             }
             echoReward = currentRun.isStandard()
-                ? RogueStandard.echoReward(planeboundNode.getPlaneboundType(), currentRun.getEndlessLevel())
+                ? RogueStandard.echoReward(planeboundNode.getPlaneboundType(), RogueEndgame.isOn(currentRun)
+                    ? RogueEndgame.echoLoop(currentRun.getPath().getEndgameFight()) : currentRun.getEndlessLevel())
                 : planeboundNode.getEchoReward();
 
             // Gold is run-specific (spent at Bazaar during the run)
@@ -176,6 +177,10 @@ public class RogueWinLoseController {
             showStandardSummary(planeboundNode, vigorBefore, vigorAfterBattle, goldReward, echoReward);
         }
 
+        if (RogueEndgame.isOn(currentRun) && currentRun.isRunComplete()) {
+            handleEndgameVictory(planeboundNode, rewardCtx);
+            return;
+        }
         if (currentRun.isRunComplete()) {
             handleTrailVictory(echoReward);
             return;
@@ -321,6 +326,25 @@ public class RogueWinLoseController {
             progress.unlockEndlessMode();
         }
         view.getBtnContinue().setText(localizer.getMessage("lblRogueCompleteRun"));
+        if (currentRun.isStandard()) {
+            // the player chooses what comes next, now or after closing the game
+            RogueIO.saveRun(currentRun);
+        }
+    }
+
+    /** Rogue Planeswalker's endgame: the boss counts, one of its cards is offered, and the player chooses again what comes next. */
+    private void handleEndgameVictory(NodePlanebound node, MatchRewardContext rewardCtx) {
+        RogueEndgame.bossBeaten(currentRun, node);
+        showLostCarryCards();
+        if (node != null && !rewardCtx.skipRewards) {
+            awardStandardSteal(true);
+            challengesDone.clear();
+            challengesDone.addAll(RogueDuels.stopDone(currentRun));
+            showDuelLines(RogueDuels.announce(currentRun, challengesDone));
+        }
+        recordMatchStats(RogueMetaProgress.getInstance(), true);
+        RogueCommanderAchievements.getInstance().evaluateRunAchievements(currentRun);
+        RogueIO.saveRun(currentRun);
     }
 
     public static boolean finalizeRunVictory(RogueRun run, String defeatedBy) {
@@ -332,7 +356,7 @@ public class RogueWinLoseController {
 
         // Record run history - find boss name from last NodePlanebound (BOSS type)
         String bossName = "";
-        for (RoguePathNode node : run.getPath().getNodes()) {
+        for (RoguePathNode node : (run.getTrail() != null ? run.getTrail() : run.getPath()).getNodes()) {
             if (node instanceof NodePlanebound pb && pb.getPlaneboundType() == RoguePlaneboundType.BOSS) {
                 bossName = pb.getRoguePlanebound().planeboundName();
             }
@@ -449,7 +473,7 @@ public class RogueWinLoseController {
         if (run == null) {
             return false;
         }
-        if (run.getEndlessLevel() > 0) {
+        if (run.getEndlessLevel() > 0 || RogueEndgame.isOn(run)) {
             return finalizeRunVictory(run, defeatedBy != null ? defeatedBy : "");
         }
         run.setRunFailed(true);

@@ -425,19 +425,21 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
         : 240;
     int targetCarousel = Math.max(48, Math.min(COMMANDER_CAROUSEL_HEIGHT,
         budget - (expanded ? targetCustom : 0)));
-    applyResponsiveSizes(targetCarousel, targetCustom, compact);
+    // what the carousel leaves free goes to the description, which holds the character's story
+    int spare = budget - targetCarousel - (expanded ? targetCustom : 0);
+    applyResponsiveSizes(targetCarousel, targetCustom, compact, compact ? 0 : Math.max(0, Math.min(90, spare)));
     pnlDetails.revalidate();
     display.revalidate();
     display.repaintSelf();
   }
 
   private int measureHeightBudget(VHomeUI.PnlDisplay display, int availableHeight, boolean compact) {
-    applyResponsiveSizes(COMMANDER_CAROUSEL_HEIGHT, 240, compact);
+    applyResponsiveSizes(COMMANDER_CAROUSEL_HEIGHT, 240, compact, 0);
     int fixedHeight = display.getPreferredSize().height - COMMANDER_CAROUSEL_HEIGHT;
     return availableHeight - fixedHeight;
   }
 
-  private void applyResponsiveSizes(int targetCarousel, int targetCustom, boolean compact) {
+  private void applyResponsiveSizes(int targetCarousel, int targetCustom, boolean compact, int extraDescription) {
     int outerGap = compact ? 0 : 15;
     int rowGap = compact ? 0 : 10;
     MigLayout displayLayout = (MigLayout) VHomeUI.SINGLETON_INSTANCE.getPnlDisplay().getLayout();
@@ -452,7 +454,7 @@ public enum VSubmenuRogueStart implements IVSubmenu<CSubmenuRogueStart> {
     MigLayout detailsLayout = (MigLayout) pnlDetails.getLayout();
     String rowTop = ", gaptop " + rowGap + "px";
     String hiddenRowTop = rowTop + ", hidemode 3";
-    int descriptionHeight = compact ? 24 : 72;
+    int descriptionHeight = compact ? 24 : 72 + extraDescription;
     int themeHeight = compact ? 24 : 40;
 
     detailsLayout.setComponentConstraints(descriptionHeader,

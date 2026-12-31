@@ -9,6 +9,7 @@ import forge.gamemodes.rogue.BazaarPricing;
 import forge.gamemodes.rogue.CardRewardHelper;
 import forge.gamemodes.rogue.CodexHelper;
 import forge.gamemodes.rogue.RogueCustomDeckGenerator;
+import forge.gamemodes.rogue.RogueEndgame;
 import forge.gamemodes.rogue.RogueEvent;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.RogueTutorial;
@@ -168,6 +169,17 @@ public interface RogueDecisions extends CardRewardHelper.RewardDialog {
     /** Returns once the match has started. It is the last thing a flow does. */
     void startMatch(RogueMatch match) throws Exception;
     void mapChanged(RogueRun run);
+    /**
+     * Rogue Planeswalker: what comes after the final boss, and after each boss of the endgame. The run is saved, so a client that
+     * closes meanwhile is asked again when the player goes back to the run. Null leaves the question for later.
+     */
+    default RogueEndgame.Ending chooseEnding(RogueEndgame.Offer offer) {
+        return RogueEndgame.Ending.MENU;
+    }
+    /** The run is over, and the player asked for the menu, or for the choice of another character. */
+    default void runEnded(RogueEndgame.Ending ending) {
+        runEnded();
+    }
     void runStarted(RogueRun run);
     void runEnded();
 }

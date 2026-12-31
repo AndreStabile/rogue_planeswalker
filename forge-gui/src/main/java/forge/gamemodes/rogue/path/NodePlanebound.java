@@ -24,6 +24,8 @@ public class NodePlanebound extends RoguePathNode {
     private boolean revealed;
     /** Rogue Planeswalker: the locked planeswalker who waits here for a duel, by the name of its card. */
     private String rival;
+    /** Rogue Planeswalker's endgame: the relics of this opponent, null for the ones of its deck. */
+    private java.util.ArrayList<String> relics;
 
     public NodePlanebound() {
         super();
@@ -104,6 +106,15 @@ public class NodePlanebound extends RoguePathNode {
 
     public void setRival(String rival) {
         this.rival = rival;
+    }
+
+    /** The relics the opponent brings here instead of its own, or null (the endgame's bosses have more). */
+    public java.util.List<String> getRelics() {
+        return relics;
+    }
+
+    public void setRelics(java.util.List<String> relics) {
+        this.relics = relics == null ? null : new java.util.ArrayList<>(relics);
     }
 
     public boolean isRevealed() {

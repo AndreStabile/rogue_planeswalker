@@ -1,6 +1,7 @@
 package forge.screens.home.rogue;
 
 import forge.gamemodes.match.HostedMatch;
+import forge.gamemodes.rogue.RogueEndgame;
 import forge.gamemodes.rogue.RogueEvent;
 import forge.gamemodes.rogue.RogueRun;
 import forge.gamemodes.rogue.RogueTutorial;
@@ -350,6 +351,29 @@ class DesktopRogueDecisions implements RogueDecisions {
         FThreads.invokeInEdtAndWait(() -> {
             CHomeUI.SINGLETON_INSTANCE.itemClick(EDocID.HOME_ROGUEMAP);
         });
+    }
+
+    @Override
+    public RogueEndgame.Ending chooseEnding(RogueEndgame.Offer offer) {
+        Localizer localizer = Localizer.getInstance();
+        int chosen = callOnEdt(() -> FOptionPane.showOptionDialog(
+            offer.story() + "\n\n" + localizer.getMessage("lblRogueStdEndgameFace") + ": " + offer.text(),
+            localizer.getMessage("lblRogueStdEndgameTitle"), null,
+            List.of(localizer.getMessage("lblRogueStdEndgameFace"), localizer.getMessage("lblRogueStdEndgameNewRun"),
+                localizer.getMessage("lblRogueStdEndgameMenu")), 0));
+        return switch (chosen) {
+            case 0 -> RogueEndgame.Ending.NEXT_BOSS;
+            case 1 -> RogueEndgame.Ending.NEW_RUN;
+            case 2 -> RogueEndgame.Ending.MENU;
+            // closed without an answer: the run is saved as it is, and the map asks again
+            default -> null;
+        };
+    }
+
+    @Override
+    public void runEnded(RogueEndgame.Ending ending) {
+        FThreads.invokeInEdtAndWait(() -> CHomeUI.SINGLETON_INSTANCE.itemClick(
+            ending == RogueEndgame.Ending.NEW_RUN ? EDocID.HOME_ROGUESTART : EDocID.HOME_ROGUEHUB));
     }
 
     @Override

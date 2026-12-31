@@ -116,13 +116,18 @@ html[data-motion="reduced"] :is(.backdrop, .backdrop > *, .dialog, .card-menu, .
 .dialog .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 /* Damage or counters split between targets. The cards get space around them. The amount left to assign is next to the buttons that need it to reach zero. */
 .dialog:has(.dist-row) { padding: 20px 24px; gap: 20px; }
-.dialog .dist-row { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; align-items: flex-start; padding: 4px 8px; }
+.dialog .dist-row { display: flex; gap: 26px; justify-content: center; align-items: center; padding: 4px 8px; }
+/* The targets wrap into rows beside the card dealing the damage. questionparts.tsx sizes them so nothing leaves the screen, and past three rows only they scroll */
+.dialog .dist-targets { flex: 0 1 auto; min-width: 0; box-sizing: content-box; max-width: var(--targets-w, none); max-height: var(--targets-h, none); display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; align-items: flex-start; }
+.dialog .dist-targets.scrolls { overflow: hidden auto; overscroll-behavior: contain; max-width: calc(var(--targets-w) + 18px); padding: 8px 0; scrollbar-width: auto; scrollbar-color: #e0b64a #000a; }
 /* The cards are large enough to read, because the split depends on what each card is */
 html:not([data-form="portrait"]) .dialog .dist-row { --fit: 1.5; }
 .dialog .dist-left { display: flex; align-items: center; gap: 12px; margin-right: auto; color: var(--accent-2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* The card dealing the damage leads the row, and an arrow points from it to the targets. Under it is the amount still to assign, which each + takes from */
 .dialog .dist-source { pointer-events: none; }
 .dialog .dist-source > :first-child { pointer-events: auto; }
+/* A tapped attacker is wider than its place */
+html:not([data-form="portrait"]) .dialog .dist-source:has(.card.tapped) { margin-inline: calc(var(--card-w) * var(--fit, 1) * .15); }
 .dialog .dist-arrow { align-self: center; flex: none; width: 56px; height: 24px; margin: 0 -8px; fill: none; stroke: var(--damage); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .dialog .dist-pile { margin: 0; min-width: 100%; box-sizing: border-box; display: grid; justify-items: center; gap: 2px; padding: 6px 10px 8px; border-radius: 12px; background: #0b0e14b3; border: 1px solid var(--line-bright); color: var(--muted); font-size: 12px; text-align: center; }
 .dialog .dist-pile b { font-size: 26px; line-height: 1; color: var(--damage); font-variant-numeric: tabular-nums; }
@@ -134,10 +139,11 @@ html:not([data-form="portrait"]) .dialog .dist-row { --fit: 1.5; }
 .dialog .dist-left.done { color: var(--muted); font-weight: 400; }
 /* Space under each card for a tab on its bottom edge, such as Blocking, above its steppers */
 .dialog .dist-target { width: calc(var(--card-w) * var(--fit, 1)); display: grid; justify-items: center; gap: 22px; }
+.dialog .dist-targets .dist-target { flex: none; width: var(--target-w, calc(var(--card-w) * var(--fit, 1))); }
 /* A player is shown in a frame the same size as the cards next to it, with the full name, so every count lines up */
-.dialog .dist-row .player-option { box-sizing: border-box; width: 100%; height: calc(var(--card-h) * var(--fit, 1)); }
-html:not([data-form="portrait"]) .dialog .dist-row .po-avatar { width: 78px; height: 78px; }
-.dialog .dist-row .po-name { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.2; }
+.dialog .dist-row .player-option { box-sizing: border-box; width: calc(var(--card-w) * var(--fit, 1)); height: calc(var(--card-h) * var(--fit, 1)); }
+.dialog .dist-row .po-avatar { width: min(78px, 42px * var(--fit, 1)); height: min(78px, 42px * var(--fit, 1)); }
+.dialog .dist-row .po-name { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.15; font-size: clamp(11px, 9.5px * var(--fit, 1), 14px); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .dialog .dist-note { margin: -14px 0 0; min-height: 17px; color: var(--muted); font-size: 12px; }
 .dialog .dist-note.lethal { color: var(--accent-2); font-weight: 650; }
 .dialog .dist-note.lethal::before { content: '✓ '; }

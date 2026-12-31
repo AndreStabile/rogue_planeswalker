@@ -228,6 +228,20 @@ public class RogueDeck {
         return standard ? localizedStandardText("lblRogueStdDesc_", description) : description;
     }
 
+    /** Who the character is and what it lived through, from Magic's story (André, 30/12/2026). Null for a character without one. */
+    public String getStory() {
+        return storyText("lblRogueStdLore_");
+    }
+
+    /** Why this character climbs the tower, as told by someone who watched it. Null for a character without one. */
+    public String getMotive() {
+        return storyText("lblRogueStdMotive_");
+    }
+
+    private String storyText(String prefix) {
+        return standard || RogueOwnPath.isPlaceholder(this) ? localizedStandardText(prefix, null) : null;
+    }
+
     /** Rogue Standard characters have their texts in the language files (English and Portuguese). */
     private String localizedStandardText(String prefix, String fallback) {
         String name = getCommanderCardName();

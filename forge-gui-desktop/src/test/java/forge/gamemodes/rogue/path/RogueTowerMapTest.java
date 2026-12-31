@@ -98,8 +98,10 @@ public class RogueTowerMapTest extends AITest {
                             assertEquals(type, RoguePlaneboundType.NORMAL, where);
                         } else if (floor == RoguePathGenerator.TOWER_TREASURE_FLOOR) {
                             assertTrue(node instanceof NodeChest, where);
-                        } else if (floor == RoguePathGenerator.TOWER_REST_FLOOR) {
-                            assertTrue(node instanceof NodeSanctum, where);
+                        } else if (floor == RoguePathGenerator.TOWER_CHOICE_FLOOR) {
+                            assertEquals(nodes.size(), 2, where + ": a shop or a rest");
+                            assertTrue(nodes.get(0) instanceof NodeBazaar && nodes.get(1) instanceof NodeSanctum, where);
+                            assertEquals(path.getReachableNodes(node), path.getNodesInRow(row + 1), where + ": taking one leads to the boss");
                         } else if (floor == FLOORS - 1) {
                             assertEquals(nodes.size(), 1, where + ": one boss");
                             assertEquals(type, RoguePlaneboundType.BOSS, where);
@@ -113,8 +115,9 @@ public class RogueTowerMapTest extends AITest {
                                     assertFalse(node instanceof NodeBazaar, where + ": no shop this low in act 1");
                                 }
                             }
-                            if (floor == RoguePathGenerator.TOWER_REST_FLOOR - 1) {
-                                assertFalse(node instanceof NodeSanctum, where + ": no rest right before the rest floor");
+                            if (floor == RoguePathGenerator.TOWER_CHOICE_FLOOR - 1) {
+                                assertFalse(node instanceof NodeSanctum || node instanceof NodeBazaar, where + ": nobody gets both in a row");
+                                assertEquals(path.getReachableNodes(node), path.getNodesInRow(row + 1), where + ": every climb has the choice");
                             }
                         }
                         if (node instanceof NodeEvent event) {
@@ -152,10 +155,13 @@ public class RogueTowerMapTest extends AITest {
                     List<RoguePathNode> next = path.getReachableNodes(node);
                     assertFalse(next.isEmpty(), "seed " + seed + " row " + row + " col " + node.getColumnIndex() + " leads nowhere");
                     for (RoguePathNode to : next) {
-                        assertTrue(path.floorOfRow(row) >= RoguePathGenerator.TOWER_REST_FLOOR || Math.abs(to.getColumnIndex() - node.getColumnIndex()) <= 1,
+                        assertTrue(path.floorOfRow(row) >= RoguePathGenerator.TOWER_CHOICE_FLOOR - 1 || Math.abs(to.getColumnIndex() - node.getColumnIndex()) <= 1,
                             "seed " + seed + " row " + row + ": a climb moves at most one place a floor");
                         edges.add(new int[] {node.getColumnIndex(), to.getColumnIndex()});
                     }
+                }
+                if (path.floorOfRow(row) == RoguePathGenerator.TOWER_CHOICE_FLOOR - 1) {
+                    continue; // every climb leads to both the shop and the rest
                 }
                 for (int[] a : edges) {
                     for (int[] b : edges) {
@@ -188,14 +194,11 @@ public class RogueTowerMapTest extends AITest {
             RoguePath path = newRun(seed).getPath();
             for (RoguePathNode node : path.getNodes()) {
                 String kind = kindOf(node);
-                if (!kind.equals("REST") && !kind.equals("SHOP") && !kind.equals("ELITE")
-                    || path.floorOfRow(node.getRowIndex()) == RoguePathGenerator.TOWER_REST_FLOOR) {
+                if (!kind.equals("REST") && !kind.equals("SHOP") && !kind.equals("ELITE")) {
                     continue;
                 }
                 for (RoguePathNode next : path.getReachableNodes(node)) {
-                    if (path.floorOfRow(next.getRowIndex()) != RoguePathGenerator.TOWER_REST_FLOOR) {
-                        assertFalse(kindOf(next).equals(kind), "seed " + seed + ": " + kind + " twice in a row at row " + next.getRowIndex());
-                    }
+                    assertFalse(kindOf(next).equals(kind), "seed " + seed + ": " + kind + " twice in a row at row " + next.getRowIndex());
                 }
             }
         }
@@ -225,7 +228,7 @@ public class RogueTowerMapTest extends AITest {
                     assertEquals(battle.getRoguePlanebound().minRow() / RoguePathGenerator.STANDARD_BATTLES_PER_ACT,
                         path.actOfRow(node.getRowIndex()), battle.getRoguePlanebound().planeboundName());
                 }
-                if (floor == 0 || floor == RoguePathGenerator.TOWER_TREASURE_FLOOR || floor >= RoguePathGenerator.TOWER_REST_FLOOR) {
+                if (floor == 0 || floor == RoguePathGenerator.TOWER_TREASURE_FLOOR || floor >= RoguePathGenerator.TOWER_CHOICE_FLOOR) {
                     continue;
                 }
                 drawn++;

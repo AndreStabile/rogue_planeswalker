@@ -13,6 +13,8 @@ import { isLocal, type Model } from '../model';
 import type { RequestOption, PlayerView, TrackedObject } from '../protocol';
 import { cutFor } from './stickers';
 import { fitCards, type CardFit } from './fit';
+import { splitRows } from './splitrows';
+import { isPortrait } from '../form';
 
 export type Answer = (value: unknown) => void;
 
@@ -28,6 +30,49 @@ export function useCardFit(row: RefObject<HTMLElement>, count: number, how: Card
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [count]);
+}
+
+/** The width kept for the scrollbar beside the targets of a split. */
+const SCROLLBAR = 18;
+
+/** Sizes the cards of a split so that the card dealing the damage, every target and the answers stay on the screen. Targets that do not fit scroll by themselves. */
+export function useSplitFit(row: RefObject<HTMLElement>, count: number, notes: boolean): void {
+  useLayoutEffect(() => {
+    const el = row.current;
+    const back = el?.closest<HTMLElement>('.backdrop.on-board');
+    const box = el?.closest<HTMLElement>('.dialog');
+    const targets = el?.querySelector<HTMLElement>('.dist-targets');
+    if (!el || !back || !box || !targets) return;
+    // What the box holds besides this row. An answer bar fixed to the screen's edge is in the backdrop's padding instead
+    const others = () => [...box.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c !== el && getComputedStyle(c).position !== 'absolute');
+    const fit = () => {
+      const px = (of: HTMLElement, ...names: string[]) => names.reduce((sum, name) => sum + (parseFloat(getComputedStyle(of).getPropertyValue(name)) || 0), 0);
+      const source = el.querySelector<HTMLElement>('.dist-source');
+      const phone = isPortrait();
+      const around = others().reduce((sum, c) => sum + c.offsetHeight + px(box, 'row-gap'), 0) + px(box, 'padding-top', 'padding-bottom')
+        + px(back, 'padding-top', 'padding-bottom') + px(el, 'padding-top', 'padding-bottom') + px(targets, 'padding-top', 'padding-bottom');
+      const width = back.clientWidth - px(back, 'padding-left', 'padding-right') - px(box, 'padding-left', 'padding-right')
+        - px(el, 'padding-left', 'padding-right') - px(targets, 'padding-left', 'padding-right');
+      const height = back.clientHeight - around - (phone && source ? source.offsetHeight + px(el, 'row-gap') : 0);
+      const gap = px(targets, 'column-gap');
+      const how = phone ? { most: 180, least: 64, scrolled: 80, target: 104, gap, below: notes ? 81 : 58 }
+        // The attacker is tapped, so it is wider than its place, and an arrow follows it
+        : { most: 202, least: 96, scrolled: 96, target: 112, gap, below: notes ? 88 : 62, beside: (card: number) => (source ? card * 1.3 + 40 + 2 * gap + SCROLLBAR : SCROLLBAR) };
+      const { card, columns, height: shown, scrolls } = splitRows(count, width, height, how);
+      const target = Math.max(card, how.target);
+      el.style.setProperty('--fit', (card / px(el, '--card-w')).toFixed(3));
+      el.style.setProperty('--target-w', `${target}px`);
+      el.style.setProperty('--targets-w', `${columns * (target + gap) - gap}px`);
+      // A phone shows no scrollbar, so the next row peeks out at the bottom instead
+      el.style.setProperty('--targets-h', scrolls ? `${Math.floor(phone ? height : shown)}px` : 'none');
+      targets.classList.toggle('scrolls', scrolls);
+    };
+    fit();
+    // Turning a phone changes the backdrop's padding and the title after the window's size, so they are watched instead of the window
+    const watch = new ResizeObserver(fit);
+    for (const part of [back, ...others()]) watch.observe(part);
+    return () => watch.disconnect();
+  }, [count, notes]);
 }
 
 /** The open question's current answer, which the OK key sends. give is null while the answer is not complete. */

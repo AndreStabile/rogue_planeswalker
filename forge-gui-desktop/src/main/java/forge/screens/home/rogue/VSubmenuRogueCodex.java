@@ -647,7 +647,9 @@ public enum VSubmenuRogueCodex implements IVSubmenu<CSubmenuRogueCodex> {
     panel.add(new FLabel.Builder().text(localizer.getMessage("lblRogueCommanderRunCount", progress.getRunsStartedWithCommander(commanderName))).fontSize(13).build());
     panel.add(new FLabel.Builder().text(localizer.getMessage("lblRogueCommanderWins", progress.getRunsWonWithCommander(commanderName))).fontSize(13).build());
     panel.add(new FLabel.Builder().text(localizer.getMessage("lblRogueMaxDescension", progress.getMaxDescensionWon(commanderName))).fontSize(13).build());
-    panel.add(new FLabel.Builder().text(localizer.getMessage("lblRogueMaxEndless", progress.getMaxEndlessCompleted(commanderName))).fontSize(13).build());
+    panel.add(new FLabel.Builder().text(selectedCommander.isStandard()
+        ? localizer.getMessage("lblRogueStdEndgameRecord", progress.getEndgameRecord(commanderName))
+        : localizer.getMessage("lblRogueMaxEndless", progress.getMaxEndlessCompleted(commanderName))).fontSize(13).build());
     panel.add(new FLabel.Builder().text(localizer.getMessage("lblRogueSeenCards", countSeenCards(rewardEntries), rewardEntries.size())).fontSize(13).build());
     panel.add(new FLabel.Builder().text(localizer.getMessage("lblRogueAcquiredCards", countAcquiredCards(rewardEntries), rewardEntries.size())).fontSize(13).build());
     return panel;

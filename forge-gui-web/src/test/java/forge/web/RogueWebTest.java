@@ -139,6 +139,8 @@ public class RogueWebTest extends WebHubTest {
     @Test(timeOut = 180_000)
     public void theAetherIsRaisedBetweenRuns() throws Exception {
         final RogueMetaProgress progress = RogueMetaProgress.getInstance();
+        // The progress stays on disk between test runs, and each one raises a rank
+        progress.reset();
         // An abandoned run does not count as finished, so the Aether is opened as the desktop dev menu opens it
         progress.applyDevUnlocks(false, true, false, false, false, false);
         progress.addEchoes(50);
@@ -146,6 +148,7 @@ public class RogueWebTest extends WebHubTest {
         final JsonObject home = host.awaitMatching("rogue", s -> !hasRun(s) && s.getAsJsonObject("meta").get("open").getAsBoolean(),
                 "the Aether did not open once a run counts as finished");
         final JsonObject meta = home.getAsJsonObject("meta");
+        Assert.assertThrows(AssertionError.class, () -> work(home, "fatebender")); // it needs a higher Aether level
         JsonObject cheapest = null;
         for (final JsonElement e : meta.getAsJsonArray("works")) {
             final JsonObject work = e.getAsJsonObject();
