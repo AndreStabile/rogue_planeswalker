@@ -960,7 +960,11 @@ public enum FSkinProp {
             if (k.length > 2 && k[2].equals("monocolored")) {
                 return IMG_ABILITY_HEXPROOF_C;
             }
-            return switch (MagicColor.Color.fromName(k[1])) {
+            MagicColor.Color color = MagicColor.Color.fromName(k[1]);
+            if (color == null) { // from a card type or a kind of ability, such as Elenda's "hexproof from instants"
+                return IMG_ABILITY_HEXPROOF;
+            }
+            return switch (color) {
                 case WHITE -> IMG_ABILITY_HEXPROOF_W;
                 case BLUE -> IMG_ABILITY_HEXPROOF_U;
                 case BLACK -> IMG_ABILITY_HEXPROOF_B;
