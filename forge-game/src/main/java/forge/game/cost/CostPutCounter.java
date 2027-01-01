@@ -28,6 +28,8 @@ import forge.game.replacement.ReplacementType;
 import forge.game.spellability.SpellAbility;
 import forge.game.zone.ZoneType;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.util.List;
 
 /**
@@ -41,7 +43,14 @@ public class CostPutCounter extends CostPartWithList {
     // Put Counter doesn't really have a "Valid" portion of the cost
     private final CounterType counter;
 
-    private final GameEntityCounterTable counterTable = new GameEntityCounterTable();
+    // transient: only used while the cost is paid. A player in the browser is asked about an optional cost over the network,
+    // and a table that cannot be sent would lose the question, so the spell could never be cast
+    private transient GameEntityCounterTable counterTable = new GameEntityCounterTable();
+
+    private void readObject(final ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        counterTable = new GameEntityCounterTable();
+    }
 
     public final CounterType getCounter() {
         return this.counter;
