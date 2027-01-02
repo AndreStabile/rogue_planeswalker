@@ -42,7 +42,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.swing.BorderFactory;
@@ -89,6 +88,10 @@ final class RogueDeckBuilder {
       NeoLook.Button.Kind.SEGMENT);
   private final NeoLook.Button sortCost = new NeoLook.Button(RogueStandard.message("lblRogueStdDeckSortCost"),
       NeoLook.Button.Kind.SEGMENT);
+  private final NeoLook.Button sortRecent = new NeoLook.Button(RogueStandard.message("lblRogueStdBuilderSortRecent"),
+      NeoLook.Button.Kind.SEGMENT);
+  /** What the search reads on each card, by name: it is asked for every card at every key. */
+  private final Map<String, String> searchTexts = new HashMap<>();
   private final NeoLook.Button showAll = new NeoLook.Button(RogueStandard.message("lblRogueStdBuilderAll"),
       NeoLook.Button.Kind.SEGMENT);
   private final NeoLook.Button showOut = new NeoLook.Button(RogueStandard.message("lblRogueStdBuilderOut"),
@@ -231,6 +234,7 @@ final class RogueDeckBuilder {
     segs.setOpaque(false);
     segs.add(sortName);
     segs.add(sortCost);
+    segs.add(sortRecent);
     segs.add(Box.createHorizontalStrut(10));
     segs.add(showAll);
     segs.add(showOut);
@@ -256,8 +260,12 @@ final class RogueDeckBuilder {
     panel.add(top, BorderLayout.NORTH);
 
     sortName.setOn(true);
-    sortName.addActionListener(e -> { sortName.setOn(true); sortCost.setOn(false); catalogue.rebuild(); });
-    sortCost.addActionListener(e -> { sortCost.setOn(true); sortName.setOn(false); catalogue.rebuild(); });
+    for (NeoLook.Button chosen : List.of(sortName, sortCost, sortRecent)) {
+      chosen.addActionListener(e -> {
+        for (NeoLook.Button b : List.of(sortName, sortCost, sortRecent)) b.setOn(b == chosen);
+        catalogue.rebuild();
+      });
+    }
     showAll.setOn(true);
     showAll.addActionListener(e -> { showAll.setOn(true); showOut.setOn(false); catalogue.rebuild(); });
     showOut.addActionListener(e -> { showOut.setOn(true); showAll.setOn(false); catalogue.rebuild(); });
@@ -589,7 +597,7 @@ final class RogueDeckBuilder {
       for (Map.Entry<PaperCard, Integer> e : kept) {
         owned.add(e.getKey());
       }
-      String text = search.getText().trim().toLowerCase(Locale.ROOT);
+      String text = RogueDeckView.fold(search.getText());
       Set<Character> colors = new LinkedHashSet<>();
       colorFilters.forEach((ch, b) -> { if (b.isOn()) colors.add(ch); });
       boolean outOnly = showOut.isOn();
@@ -601,7 +609,10 @@ final class RogueDeckBuilder {
           list.add(new Entry(card, inDeck, total));
         }
       }
-      Comparator<Entry> order = sortCost.isOn()
+      if (sortRecent.isOn()) RogueCollection.noteCards(run);
+      Comparator<Entry> order = sortRecent.isOn()
+          ? Comparator.comparingInt((Entry e) -> -RogueCollection.recency(run, e.card())).thenComparing(e -> e.card().getName())
+          : sortCost.isOn()
           ? Comparator.comparingInt((Entry e) -> e.card().getRules().getManaCost().getCMC()).thenComparing(e -> e.card().getName())
           : Comparator.comparing((Entry e) -> e.card().getName());
       list.sort(order);
@@ -629,9 +640,7 @@ final class RogueDeckBuilder {
 
     private boolean matches(PaperCard card, String text, Set<Character> colors) {
       if (!text.isEmpty()) {
-        String rules = card.getRules().getOracleText() == null ? "" : card.getRules().getOracleText();
-        String hay = (card.getName() + " " + card.getRules().getType() + " " + rules).toLowerCase(Locale.ROOT);
-        if (!hay.contains(text)) return false;
+        if (!searchTexts.computeIfAbsent(card.getName(), n -> RogueDeckView.searchText(card)).contains(text)) return false;
       }
       if (!colors.isEmpty()) {
         String cc = RogueDeckView.colorsOf(card);

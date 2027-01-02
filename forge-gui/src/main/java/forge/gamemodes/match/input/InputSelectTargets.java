@@ -138,13 +138,21 @@ public final class InputSelectTargets extends InputSyncronizedBase {
             sb.append(TextUtil.concatNoSpace("\n(", String.valueOf(maxTargets - targeted), " more can be targeted)"));
         }
 
+        if (!mandatory && getController().mayDeclineTrigger(sa)) {
+            sb.append("\n").append(Localizer.getInstance().getMessage("lblMayDeclineTrigger"));
+        }
+
         String name = sa.getHostCard().getTranslatedName();
         String message = TextUtil.fastReplace(TextUtil.fastReplace(sb.toString(),
                 "CARDNAME", name), "(Targeting ERROR)", "");
         message = TextUtil.fastReplace(message, "NICKNAME", Lang.getInstance().getNickName(name));
         showMessage(message, sa.getView());
 
-        if (divisionValues != null && !divisionValues.isEmpty() && sa.getMinTargets() == 0 && sa.getTargets().size() == 0) {
+        if (!mandatory && getController().mayDeclineTrigger(sa)) {
+            // "you may": the second button says no to the whole ability
+            getController().getGui().updateButtons(getOwner(), Localizer.getInstance().getMessage("lblOK"),
+                    Localizer.getInstance().getMessage("lblDoNotUseTrigger"), sa.isMinTargetChosen(), true, sa.isMinTargetChosen());
+        } else if (divisionValues != null && !divisionValues.isEmpty() && sa.getMinTargets() == 0 && sa.getTargets().size() == 0) {
             // extra logic for Divided with min targets = 0, should only work if num targets are 0 too
             getController().getGui().updateButtons(getOwner(), true, true, false);
         } else if (!sa.isMinTargetChosen() || (numTargets != null && targets.size() != numTargets) || (divisionValues != null && !divisionValues.isEmpty())) {

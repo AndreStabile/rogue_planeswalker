@@ -291,6 +291,7 @@ html[data-form="portrait"] {
   .menu-tabs .on { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent-2); }
   .menu-body { min-height: 0; overflow-y: auto; padding: 0 12px; display: flex; flex-direction: column; gap: 6px; }
   .menu-body > :is(#log, #match-chat) { flex: 1; min-height: 0; }
+  .menu-body > #log-tools .log-tool { font-size: 14px; padding: 8px 14px; }
   .menu-row { display: flex; align-items: center; gap: 10px; min-height: 48px; text-align: left; }
   .menu-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .menu-row img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }

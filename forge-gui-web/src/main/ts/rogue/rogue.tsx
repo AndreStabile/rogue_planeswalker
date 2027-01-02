@@ -437,7 +437,7 @@ const CURVE_LABELS = ['0', '1', '2', '3', '4', '5', '6', '7+'];
 function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Actions; close: () => void }) {
   const short = deck.size < deck.minimum;
   const [byType, setByType] = useState(() => localStorage.getItem(SORT_KEY) === 'type');
-  const [byCost, setByCost] = useState(false);
+  const [order, setOrder] = useState<'name' | 'cost' | 'recent'>('name');
   const [onlyOut, setOnlyOut] = useState(false);
   const [search, setSearch] = useState('');
   const [colours, setColours] = useState<ReadonlySet<string>>(new Set());
@@ -448,13 +448,13 @@ function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Ac
   const kept = new Map(deck.collection.map(c => [c.key, c.count]));
   const canTakeOut = (card: RogueDeckCard) => card.basic || deck.free || deck.credits > 0;
   const canPutIn = (card: RogueDeckCard) => card.basic || (kept.get(card.key) ?? 0) > 0;
-  const needle = search.trim().toLowerCase();
+  const needle = fold(search).trim();
   const shown = catalogue(deck)
     .filter(o => !onlyOut || o.total > o.inDeck)
-    .filter(o => !needle || o.card.name.toLowerCase().includes(needle) || o.card.type.toLowerCase().includes(needle))
+    .filter(o => !needle || o.card.text.includes(needle))
     .filter(o => colours.size === 0 || [...o.card.colors].some(c => colours.has(c)))
     .sort((a, b) => (a.card.basic ? 1 : 0) - (b.card.basic ? 1 : 0)
-      || (byCost ? a.card.cmc - b.card.cmc : 0) || a.card.name.localeCompare(b.card.name));
+      || (order === 'cost' ? a.card.cmc - b.card.cmc : order === 'recent' ? b.card.recent - a.card.recent : 0) || a.card.name.localeCompare(b.card.name));
   const highest = Math.max(1, ...deck.curve);
   const spells = deck.curve.reduce((n, c) => n + c, 0);
   return (
@@ -477,8 +477,9 @@ function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Ac
             <div class="rogue-neo-bar">
               <span class="rogue-neo-caption">{t('lblRogueStdBuilderCollection')}</span>
               <span class="rogue-neo-segs">
-                <button class={byCost ? '' : 'on'} onClick={() => setByCost(false)}>{t('lblRogueStdBuilderSortName')}</button>
-                <button class={byCost ? 'on' : ''} onClick={() => setByCost(true)}>{t('lblRogueStdDeckSortCost')}</button>
+                <button class={order === 'name' ? 'on' : ''} onClick={() => setOrder('name')}>{t('lblRogueStdBuilderSortName')}</button>
+                <button class={order === 'cost' ? 'on' : ''} onClick={() => setOrder('cost')}>{t('lblRogueStdDeckSortCost')}</button>
+                <button class={order === 'recent' ? 'on' : ''} onClick={() => setOrder('recent')}>{t('lblRogueStdBuilderSortRecent')}</button>
               </span>
               <span class="rogue-neo-segs">
                 <button class={onlyOut ? '' : 'on'} onClick={() => setOnlyOut(false)}>{t('lblRogueStdBuilderAll')}</button>

@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Observable;
 import java.util.Set;
 
+import forge.game.spellability.StackText;
+
 /**
  * <p>
  * GameLog class.
@@ -64,8 +66,12 @@ public class GameLog extends Observable implements Serializable {
     }
 
     void add(GameLogEntry entry) {
+        // a card's number tells players nothing
+        final String message = StackText.withoutIds(entry.message());
+        final GameLogEntry shown = message == null || message.equals(entry.message()) ? entry
+                : new GameLogEntry(entry.type(), message, entry.sourceCard());
         synchronized (log) {
-            log.add(entry);
+            log.add(shown);
         }
         this.setChanged();
         this.notifyObservers();
@@ -93,6 +99,20 @@ public class GameLog extends Observable implements Serializable {
         }
         this.setChanged();
         this.notifyObservers();
+    }
+
+    /** The entries of these types as plain text, oldest first, with a blank line before each turn. */
+    public String asText(final Set<GameLogEntryType> types) {
+        final StringBuilder text = new StringBuilder();
+        for (final GameLogEntry entry : snapshot()) {
+            if (types.contains(entry.type())) {
+                if (entry.type() == GameLogEntryType.TURN && text.length() > 0) {
+                    text.append('\n');
+                }
+                text.append(entry.message()).append('\n');
+            }
+        }
+        return text.toString();
     }
 
     /** All entries in chronological (insertion) order — note {@link #getLogEntries} returns newest-first. */

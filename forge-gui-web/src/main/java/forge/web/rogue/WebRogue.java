@@ -357,10 +357,10 @@ public final class WebRogue implements IHasForgeLog {
         }
         final List<RogueDeckCard> list = new ArrayList<>();
         for (final PaperCard printing : forge.gamemodes.rogue.RogueDeckView.printingsOf(card)) {
-            final RogueDeckCard view = deckCard(printing, printing.equals(card) ? run.getCurrentDeck().getMain().count(card) : 0);
+            final RogueDeckCard view = deckCard(run, printing, printing.equals(card) ? run.getCurrentDeck().getMain().count(card) : 0);
             list.add(new RogueDeckCard(view.key(), printing.getEdition() + " " + printing.getCollectorNumber(), view.cardKey(),
                     view.type(), view.cmc(), view.count(), view.basic(), view.costGroup(), view.typeGroup(), view.typeOrder(), 0,
-                    view.pips(), view.colors()));
+                    view.pips(), view.colors(), "", view.recent()));
         }
         tell(new forge.web.protocol.ToBrowser.RoguePrintings(key, list));
     }
@@ -409,9 +409,10 @@ public final class WebRogue implements IHasForgeLog {
             return new RogueDeckView(cards, basics, 0, 0, run.getRemovalCredits(), false, false, null, "", "", List.of(), false,
                     List.of(), "");
         }
+        RogueCollection.noteCards(run);
         final CardPool main = run.getCurrentDeck().getMain();
         for (final Map.Entry<PaperCard, Integer> entry : main) {
-            cards.add(deckCard(entry.getKey(), entry.getValue()));
+            cards.add(deckCard(run, entry.getKey(), entry.getValue()));
         }
         // dearest first and lands last, as NeoForge's Ascent deck view shows them
         final List<PaperCard> order = forge.gamemodes.rogue.RogueDeckView.sorted(run.getCurrentDeck(), false);
@@ -426,7 +427,7 @@ public final class WebRogue implements IHasForgeLog {
                         inDeck += entry.getValue();
                     }
                 }
-                basics.add(deckCard(land, inDeck));
+                basics.add(deckCard(run, land, inDeck));
             }
         }
         final int battle = run.getCurrentBattleNumber();
@@ -472,7 +473,7 @@ public final class WebRogue implements IHasForgeLog {
         kept.getMain().addAll(RogueCollection.cards(run));
         final List<PaperCard> order = forge.gamemodes.rogue.RogueDeckView.sorted(kept, false);
         for (final Map.Entry<PaperCard, Integer> entry : RogueCollection.cards(run)) {
-            list.add(deckCard(entry.getKey(), entry.getValue()));
+            list.add(deckCard(run, entry.getKey(), entry.getValue()));
         }
         list.sort(java.util.Comparator.comparingInt(c -> indexOfKey(order, c.key())));
         return list;
@@ -487,13 +488,14 @@ public final class WebRogue implements IHasForgeLog {
         return order.size();
     }
 
-    private static RogueDeckCard deckCard(final PaperCard card, final int count) {
+    private static RogueDeckCard deckCard(final RogueRun run, final PaperCard card, final int count) {
         final forge.gamemodes.rogue.RogueDeckView.Group group = forge.gamemodes.rogue.RogueDeckView.groupOf(card);
         return new RogueDeckCard(deckKey(card), card.getName(), card.getImageKey(false), card.getRules().getType().toString(),
                 card.getRules().getManaCost().getCMC(), count, card.getRules().getType().isBasicLand(),
                 forge.gamemodes.rogue.RogueDeckView.header(card, false), forge.gamemodes.rogue.RogueDeckView.groupName(group),
                 group.ordinal(), forge.gamemodes.rogue.RogueDeckView.printingsOf(card).size(),
-                forge.gamemodes.rogue.RogueDeckView.pips(card), forge.gamemodes.rogue.RogueDeckView.colorsOf(card));
+                forge.gamemodes.rogue.RogueDeckView.pips(card), forge.gamemodes.rogue.RogueDeckView.colorsOf(card),
+                forge.gamemodes.rogue.RogueDeckView.searchText(card), RogueCollection.recency(run, card));
     }
 
     /** Buys the next Aether upgrade, as the desktop Aether page does. Only between runs, where that page is. */

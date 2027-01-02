@@ -143,6 +143,8 @@ public class RogueRun {
     private transient int[] standardMatchStats = {0, 0, 99};
     // Rogue Planeswalker challenges: cards taken from beaten decks, the Dark Pact until the next boss, and the battle's counter
     private int cardsStolen;
+    // The names of the run's cards in the order they came, one per copy (RogueCollection.noteCards); null in older saves
+    private List<String> cardArrivals;
     private boolean pactAccepted;
     private transient RogueBattleTally battleTally;
 
@@ -271,6 +273,14 @@ public class RogueRun {
         getRunTimer().stop();
         clampCurrentLifeToMax();
         return this;
+    }
+
+    /** The run's card names in the order they came, one per copy, oldest first. Only RogueCollection changes it. */
+    List<String> cardArrivals() {
+        if (cardArrivals == null) {
+            cardArrivals = new ArrayList<>();
+        }
+        return cardArrivals;
     }
 
     // Match result tracking

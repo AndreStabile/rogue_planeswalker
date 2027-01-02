@@ -16,7 +16,7 @@ const SOURCE = /^(.+?) \((\d+)\) - (.*)$/;
 const BARE_SOURCE = /^(.+?) \((\d+)\)$/;
 // The engine adds its own notes in square brackets, such as the trigger an ability belongs to
 const BRACKETED = /\s*\[[^\]]*\]/g;
-const CARD_ID = / \(\d+\)/g;
+export const CARD_ID = / \(\d+\)/g;
 
 /** Splits the engine's text into the source card's name and the instruction on its last line. Ids and bracketed notes are removed. */
 export function splitQuestion(text: string): Asked {

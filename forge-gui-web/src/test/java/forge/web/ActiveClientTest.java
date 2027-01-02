@@ -109,7 +109,7 @@ public class ActiveClientTest {
     }
 
     // Answers the pre-game prompts with OK, then waits at the first priority prompt and returns that turn's number
-    private static int keepAndHoldPriority(final WebGuiGame gui, final TestBrowser browser) throws InterruptedException {
+    static int keepAndHoldPriority(final WebGuiGame gui, final TestBrowser browser) throws InterruptedException {
         for (int i = 0; i < 6000 && !(browser.turn() > 0 && okEnabled(browser) && atPriority(browser)); i++) {
             if (browser.turn() == 0 && okEnabled(browser)) {
                 // A press sent before the host registers the input is dropped, so press again if no new prompt follows

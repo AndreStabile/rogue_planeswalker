@@ -94,7 +94,7 @@ public class SpellAbilityStackInstance implements IIdentifiable, IHasCardView {
 
     // A bit of SA shared abilities to restrict conflicts
     public final String getStackDescription() {
-        return stackDescription.replaceAll("\\\\r\\\\n", "").replaceAll("\\.\u2022", ";").replaceAll("\u2022", "");
+        return StackText.withoutIds(stackDescription.replaceAll("\\\\r\\\\n", "").replaceAll("\\.\u2022", ";").replaceAll("\u2022", ""));
     }
 
     public final Card getSourceCard() {

@@ -37,6 +37,7 @@ public final class Options implements IHasForgeLog {
             Map.entry("interruptReveal", FPref.YIELD_INTERRUPT_ON_REVEAL),
             Map.entry("suppressAfterYield", FPref.YIELD_SUPPRESS_AFTER_END),
             Map.entry("suppressOwnTurn", FPref.YIELD_SUPPRESS_ON_OWN_TURN),
+            Map.entry("holdMainPhases", FPref.YIELD_NEVER_SKIP_MAIN_PHASES),
             Map.entry("autoPassNoActions", FPref.YIELD_AUTO_PASS_NO_ACTIONS));
     /** When each yield suggestion is offered again after it is declined, by its DeclineScope name. */
     private static final Map<String, FPref> SCOPE_PREFS = Map.of(
@@ -64,6 +65,7 @@ public final class Options implements IHasForgeLog {
                 DeclineScope.fromPref(player.get(FPref.YIELD_DECLINE_SCOPE_NO_ACTIONS)),
                 player.getBoolean(FPref.YIELD_SUPPRESS_AFTER_END),
                 player.getBoolean(FPref.YIELD_SUPPRESS_ON_OWN_TURN),
+                player.getBoolean(FPref.YIELD_NEVER_SKIP_MAIN_PHASES),
                 ForgeConstants.AUTO_DECISION_PER_CARD.equals(player.get(FPref.UI_AUTO_DECISION_MODE)) ? "card" : "ability",
                 GameLogVerbosity.fromString(player.get(FPref.DEV_LOG_ENTRY_TYPE)),
                 player.getBoolean(FPref.DEV_MODE_ENABLED),

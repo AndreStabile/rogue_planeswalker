@@ -31,9 +31,10 @@ export function MenuSheet({ model }: { model: Model }) {
     const el = tab === 'log' ? byId('log') : tab === 'chat' ? byId('match-chat') : null;
     const home = el?.parentElement;
     if (!el || !home || !body.current) return;
-    body.current.append(el);
+    const tools = tab === 'log' ? byId('log-tools') : null;
+    body.current.append(el, ...(tools ? [tools] : []));
     if (tab === 'log') el.scrollTop = el.scrollHeight;
-    return () => { home.append(el); };
+    return () => { home.append(el, ...(tools ? [tools] : [])); };
   }, [tab]);
   // The on-screen keyboard covers the bottom of the screen. While the chat tab is open, the sheet ends at the top of the keyboard
   useLayoutEffect(() => {

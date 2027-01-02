@@ -98,7 +98,8 @@ public class GameLogFormatter extends IGameEventVisitor.Base<GameLogEntry> {
         String messageForLog;
 
         if (event.targetDescription() != null) {
-            messageForLog = localizer.getMessage("lblLogPlayerActionObjectWitchTarget", player, action, object, event.targetDescription());
+            messageForLog = localizer.getMessage("lblLogPlayerActionObjectWitchTarget", player, action, object,
+                    event.targetDescription().replaceAll("^\\[(.*)\\]$", "$1"));
         } else {
             messageForLog = localizer.getMessage("lblLogPlayerActionObject", player, action, object);
         }
