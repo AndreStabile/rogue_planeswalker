@@ -320,7 +320,7 @@ function renderSeat(root: HTMLElement, model: Model, player: PlayerView | undefi
         <div class="player-id">
         <div class="avatar"><img class="portrait" alt="" draggable="false"><span class="initial"></span><span class="skull-mark">${SKULL}</span><span class="ai-badge">${ROBOT_ICON}</span><span class="cmdr-arc" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/></svg></span><span class="cmdr-chip" hidden>${SWORDS}<b></b></span><span class="life"></span></div>
         <div class="name"><span class="who"></span><span class="role-tag" hidden></span></div>
-        <button class="hand-fan" hidden><span class="backs"><i></i><i></i><i></i></span><span class="hand-count"></span></button>
+        <button class="hand-fan" hidden><span class="backs"><i></i><i></i><i></i></span><span class="hand-count"></span><span class="hand-known" hidden></span></button>
         </div>
         <button class="zones-pill"></button>
         <div class="zone-tiles"></div>
@@ -472,10 +472,19 @@ function renderHandFan(el: HTMLElement, model: Model, player: PlayerView): void 
   el.hidden = false;
   el.dataset.count = String(Math.min(count, 3));
   q(el, '.hand-count').textContent = String(count);
+  // The opponent's cards that you have seen and that are still in the hand (KnownHand)
+  const own = isLocal(model, player);
+  const seen = own ? 0 : zone(model, player, 'Hand').filter(c => model.visible.has(c.$key)).length;
+  const known = q(el, '.hand-known');
+  known.hidden = !seen;
+  if (known.dataset.count !== String(seen)) {
+    known.dataset.count = String(seen);
+    known.innerHTML = `${iconSvg(ICONS.eye)}<b>${seen}</b>`;
+  }
   // Your own hand is also shown along the bottom, but a big hand is easier to read in a window
   el.title = isLocal(model, player)
     ? t(count === 1 ? 'lblWebBoardOwnHandOneCard' : 'lblWebBoardOwnHandCards', count)
-    : t(count === 1 ? 'lblWebBoardHandOneCard' : 'lblWebBoardHandCards', count);
+    : t(count === 1 ? 'lblWebBoardHandOneCard' : 'lblWebBoardHandCards', count) + (seen ? `. ${t('lblWebBoardHandKnown', seen)}` : '');
 }
 
 // Small shapes drift down on a graveyard tile and circle on an exile tile, so the two piles are easy to tell apart
@@ -514,7 +523,18 @@ function renderZonesPill(root: HTMLElement, model: Model, player: PlayerView): v
     q(span, 'b').textContent = String(zone(model, player, span.dataset.zone as ZoneType).length);
   }
   // Your own hand is shown along the bottom, so only another player's hand is counted here
-  q(pill, '[data-zone="Hand"]').hidden = isLocal(model, player);
+  const hand = q(pill, '[data-zone="Hand"]');
+  hand.hidden = isLocal(model, player);
+  // The cards of it that you have already seen, as on the fan that a phone has no room for
+  const seen = hand.hidden ? 0 : zone(model, player, 'Hand').filter(c => model.visible.has(c.$key)).length;
+  let known = hand.querySelector<HTMLElement>('.pill-known');
+  if (!known) {
+    known = make('i', 'pill-known');
+    known.innerHTML = `${iconSvg(ICONS.eye)}<em></em>`;
+    hand.append(known);
+  }
+  known.hidden = !seen;
+  q(known, 'em').textContent = String(seen);
   const tiles = q(root, '.zone-tiles');
   // Lit when a commander in its tiles can be cast. Marked when it has more tiles than the pill shows
   pill.classList.toggle('lit', !!tiles.querySelector('.zone-tile.selectable, .zone-tile[data-cast="yes"]'));

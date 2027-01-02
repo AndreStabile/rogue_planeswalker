@@ -30,6 +30,7 @@ import { behindItsBoard, passingFor } from './match/pauserules';
 import { createPacer } from './match/pacer';
 import { setVersion } from './links';
 import { goBack } from './header';
+import { pressBack } from './back';
 import { applyAudioSettings, playMusic, playSound } from './audio';
 import { rememberStops, restoreStops } from './match/stopmemory';
 import { byId, isTyping, relayout, saveText } from './dom';
@@ -179,6 +180,11 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   runKey(command);
 });
+
+// The Android app calls this for its Back button, and goes to the background when it returns false
+(window as unknown as { pressBack: () => boolean }).pressBack = () => pressBack(
+  keyCommand({ key: 'Escape', code: 27, ctrl: false, shift: false, alt: false, meta: false, typing: false }, model, ui, boundKeys(), shortcutKeys()),
+  runKey, goBack);
 
 function runKey(command: KeyCommand): void {
   switch (command) {

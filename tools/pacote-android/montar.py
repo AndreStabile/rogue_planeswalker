@@ -33,7 +33,8 @@ MIN_API = "26"
 # Bibliotecas de outros modos do Forge, ou so de computador, que a versao web em um celular nunca chama
 LEFT_OUT = ("forge/web/console/", "META-INF/native", "META-INF/maven/", "META-INF/versions/", "META-INF/proguard/", "META-INF/com.android",
             "META-INF/INDEX.LIST", "META-INF/MANIFEST.MF", "OSGI-INF/", "module-info.class", "net/jpountz/util/darwin/", "net/jpountz/util/linux/",
-            "net/jpountz/util/windows/", "about", "javax/annotation/")
+            "net/jpountz/util/windows/", "about", "javax/annotation/",
+            "com/twelvemonkeys/", "META-INF/services/javax.imageio.")
 
 
 def run(*command) -> None:

@@ -260,7 +260,7 @@ export function Freed({ title, text, character, button, close }: { title: string
           )}
           <p class="fight-start">{meaning}</p>
           <div class="fight-go">
-            <button class="primary rogue-cta" ref={go} onClick={close}>{button}</button>
+            <button class="primary rogue-cta" ref={go} data-back onClick={close}>{button}</button>
             <span>{count}</span>
           </div>
         </div>

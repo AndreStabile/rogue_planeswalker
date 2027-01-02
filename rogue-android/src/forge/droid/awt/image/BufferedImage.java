@@ -25,6 +25,10 @@ public class BufferedImage extends Image implements RenderedImage {
         return bitmap;
     }
 
+    public ColorModel getColorModel() {
+        return new ColorModel(bitmap.hasAlpha());
+    }
+
     public int getWidth() {
         return bitmap.getWidth();
     }

@@ -22,6 +22,7 @@ import type { CardStateView, CardView, PlayerView, PromptButton, ZoneType } from
 import { t, tCap, type TextKey } from '../text';
 import { Select } from '../select';
 import { manaValue } from './gamerules';
+import { hiddenInExile, remaining, renderRest, showsRest } from './rest';
 
 // One open zone. It is either a zone the game asks to show or a pile the player opened by clicking
 interface Panel {
@@ -168,7 +169,7 @@ function createPanel(): HTMLElement {
     + '<input class="zone-find" type="search">'
     + '<span class="zone-sort"></span>'
     + '<button class="zone-fold"></button></header>'
-    + '<div class="cards"></div>'
+    + '<div class="cards"></div><div class="rest-list" hidden></div>'
     + '<footer><span class="zone-hint"></span><button class="zone-done primary"></button>'
     + '<button class="zone-answer ok primary"><span class="label"></span><kbd>Space</kbd></button></footer>';
   const find = q<HTMLInputElement>(el, '.zone-find');
@@ -182,16 +183,22 @@ function createPanel(): HTMLElement {
 /** chips are the keys of the zones shown together for one question, and chosen is the one drawn. Both are empty for a single zone. */
 function updatePanel(el: HTMLElement, model: Model, actions: Actions, p: Panel, select: CardClick, chips: string[], chosen: string | null): void {
   const player = model.objects.get(p.player);
-  const cards = shown(model, listed(model, player, p.zone));
+  const all = shown(model, listed(model, player, p.zone));
+  // Your own library opened to look at lists what is left in it. Its cards lie face down in their real order, which tells nothing
+  const rest = showsRest(model, player, p.zone, p.forced);
+  const cards = rest ? all.filter(c => model.visible.has(c.$key)) : all;
+  el.classList.toggle('rest', rest);
   const among = p.forced && chips.length > 1;
   renderChips(q(el, '.zone-chips'), model, among ? chips : [], chosen);
   // Among several zones the chip already shows the avatar, so the line names the player in words
   q(el, '.zone-who').textContent = `${among && player && isLocal(model, player) ? tCap('lblYou') : player?.Name ?? ''} \u00b7 ${zoneTitle(p.zone)}`;
-  q(el, '.zone-count').textContent = t(cards.length === 1 ? 'lblWebOneCard' : 'lblWebNCards', cards.length);
+  q(el, '.zone-count').textContent = t(all.length === 1 ? 'lblWebOneCard' : 'lblWebNCards', all.length);
   const find = q<HTMLInputElement>(el, '.zone-find');
   if (find.value !== ui.zoneSearch) {
     find.value = ui.zoneSearch;
   }
+  find.hidden = rest;
+  q(el, '.zone-sort').hidden = rest;
   find.oninput = () => changeUi(u => { u.zoneSearch = find.value; });
   // A search orders the zone by how well each name matches, so the sort is disabled until the search is cleared
   render(h(Select<ZoneSort>, { label: t('lblSort'), value: ui.zoneSort, disabled: !!normalize(ui.zoneSearch),
@@ -221,7 +228,8 @@ function updatePanel(el: HTMLElement, model: Model, actions: Actions, p: Panel, 
   // A zone the game shows has the prompt's question and its OK button. It leaves out the other button, which is the way out of priority
   const prompt = p.forced ? model.prompt : null;
   const question = p.forced ? prompt?.message || t('lblWebZoneWaitingOnYou') : '';
-  q(el, '.zone-hint').textContent = question;
+  const away = rest ? hiddenInExile(model, player).length : 0;
+  q(el, '.zone-hint').textContent = rest ? t('lblWebZoneRestHint') + (away ? ` ${t('lblWebZoneRestExiled', away)}` : '') : question;
   // On the board the question is one line: the source card, then the question, as in a dialog
   const asked = splitQuestion(question);
   const source = sourceName(model, asked, prompt?.card);
@@ -230,6 +238,10 @@ function updatePanel(el: HTMLElement, model: Model, actions: Actions, p: Panel, 
   setSymbolText(q(el, '.zone-ask .ask-text'), asked.ask);
   answer(q(el, '.zone-answer.ok'), prompt?.ok, () => actions.ok());
   q(el, '.zone-answer.ok kbd').textContent = keyName(boundKeys().ok);
+  const list = q(el, '.rest-list');
+  list.hidden = !rest;
+  renderRest(list, rest && player ? remaining(model, player) : []);
+  q(el, '.cards').hidden = rest && !cards.length;
   reconcile(q(el, '.cards'), cards, c => c.$key, () => createCard(select), (c, card) => {
     updateCard(c, model, card);
     markPicked(c, asking && c.classList.contains('highlighted'));
@@ -310,7 +322,9 @@ function shown(model: Model, cards: CardView[]): CardView[] {
   if (normalize(ui.zoneSearch)) {
     return rankByName(cards.map(name), ui.zoneSearch).map(i => cards[i]);
   }
-  const kept = [...cards];
+  // In an opponent's hand the cards already seen come first, before the backs
+  const hand = cards[0]?.Zone === 'Hand';
+  const kept = hand ? [...cards.filter(c => model.visible.has(c.$key)), ...cards.filter(c => !model.visible.has(c.$key))] : [...cards];
   if (ui.zoneSort === 'name') {
     return kept.sort((a, b) => name(a).localeCompare(name(b)));
   }

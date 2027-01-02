@@ -1,7 +1,7 @@
 """Lista as Art Cards (Art Series) dos sets recentes de Magic para o banner da tela principal.
 
 Gera forge-gui/res/rogue/ui/brand/art-cards.txt, uma Art Card por linha:
-    set|número|nome|artista|endereço da imagem (frente, tamanho "large")|giro
+    set|número|nome|artista|endereço da imagem (frente, tamanho "display", WebP)|giro
 O jogo sorteia uma a cada abertura e baixa a imagem do Scryfall na primeira vez.
 
 Giro: a maioria das Art Cards traz a arte deitada (paisagem impressa de lado na carta). Para saber
@@ -85,12 +85,12 @@ def turn_of(card_json):
     if not found or not found.get("data"):
         return None
     regular = found["data"][0]
-    crop_url = (regular.get("image_uris") or regular["card_faces"][0]["image_uris"])["art_crop"]
+    crop_url = (regular.get("image_uris") or regular["card_faces"][0]["image_uris"])["art"]
     for f in regular.get("card_faces") or []:
         if f.get("illustration_id") == ill and f.get("image_uris"):
-            crop_url = f["image_uris"]["art_crop"]
+            crop_url = f["image_uris"]["art"]
     crop = get(crop_url, as_json=False)
-    small = get(face["image_uris"]["small"], as_json=False)
+    small = get(face["image_uris"]["thumb"], as_json=False)
     if not crop or not small:
         return None
     scores = match(Image.open(io.BytesIO(small)), Image.open(io.BytesIO(crop)))
@@ -109,7 +109,7 @@ def main():
             page = get(url)
             for card in page["data"]:
                 face = (card.get("card_faces") or [card])[0]
-                image = (face.get("image_uris") or {}).get("large")
+                image = (face.get("image_uris") or {}).get("display")
                 turn = turn_of(card) if image else None
                 if turn is None or turn == 0:  # só as de arte deitada (André, 20/12)
                     left_out += 1

@@ -140,7 +140,7 @@ function Hub({ state, newRun, resume }: { state: RogueState; newRun: () => void;
 function Tabs({ tab, open, pick }: { tab: Tab; open: boolean; pick: (tab: Tab) => void }) {
   const item = (id: Tab, label: string) => (
     <button type="button" role="tab" aria-selected={tab === id} class={tab === id ? 'on' : ''} disabled={id !== 'home' && !open}
-      title={id !== 'home' && !open ? t('lblRogueHubLocked') : undefined} onClick={() => pick(id)}>{label}</button>
+      title={id !== 'home' && !open ? t('lblRogueHubLocked') : undefined} data-back={id === 'home' && tab !== 'home' ? '' : undefined} onClick={() => pick(id)}>{label}</button>
   );
   return (
     <div class="rogue-tabs" role="tablist">
@@ -327,7 +327,7 @@ function ThemePicker({ actions, start, themes, back }: { actions: Actions; start
         <span class={chosen ? 'chosen' : ''}>{chosen
           ? <>{chosen.label} · {t('lblRogueStdPathCards', chosen.cards)} · <Pips colors={chosen.deckColors} /></>
           : t('lblRogueStdPathNoTheme')}</span>
-        <button onClick={back}>{t('lblRogueStdPathBack')}</button>
+        <button data-back onClick={back}>{t('lblRogueStdPathBack')}</button>
         <button class="primary" disabled={!chosen} onClick={() => chosen && start(chosen.id, colors)}>{t('lblRogueStdPathStart')}</button>
       </div>
     </div>
@@ -362,7 +362,7 @@ function RunPage({ run, actions, printings, clearPrintings }: {
         {abandoning
           ? <span class="rogue-confirm">{t('lblRogueAbandonRunConfirm')}
               <button class="danger" onClick={() => { setAbandoning(false); actions.rogueAbandon(); }}>{t('lblRogueAbandonRun')}</button>
-              <button onClick={() => setAbandoning(false)}>{t('lblCancel')}</button></span>
+              <button data-back onClick={() => setAbandoning(false)}>{t('lblCancel')}</button></span>
           : <button onClick={() => setAbandoning(true)}>{t('lblRogueAbandonRun')}</button>}
       </div>
       {run.deck.problem && <p class="rogue-deck-problem">{run.deck.problem}</p>}
@@ -404,7 +404,7 @@ function ArtPicker({ printings, actions, close }: { printings: RoguePrintings; a
           ))}
         </div>
         <div class="rogue-ask-buttons">
-          <button onClick={close}>{t('lblCancel')}</button>
+          <button data-back onClick={close}>{t('lblCancel')}</button>
         </div>
       </div>
     </div>
@@ -566,7 +566,7 @@ function DeckEditor({ deck, actions, close }: { deck: RogueDeckView; actions: Ac
           <button title={t('lblRogueStdBuilderCompleteHint')} disabled={!deck.editable || !short}
             onClick={() => actions.rogueDeckComplete()}>{t('lblRogueStdBuilderComplete')}</button>
           <button disabled={!deck.canUndo} onClick={() => actions.rogueDeckUndo()}>{t('lblRogueStdBuilderUndo')}</button>
-          <button class="primary" onClick={close}>{t('lblRogueStdBuilderDone')}</button>
+          <button class="primary" data-back onClick={close}>{t('lblRogueStdBuilderDone')}</button>
         </footer>
       </div>
     </div>
@@ -644,9 +644,10 @@ const TOWER_ICONS_ONLY = 0.6;
 
 /** The locked planeswalkers the run can work for, behind a chip of the status line: each one's challenge, or its duel on the map. */
 function Challenges({ run }: { run: RogueRunView }) {
+  const [open, setOpen] = useState(false);
   return (
-    <details class="rogue-challenges">
-      <summary class={run.challenges.some(c => c.duel) ? 'rogue-chip duel' : 'rogue-chip'}>{t('lblRogueStdChallengesCount', run.challenges.length)}</summary>
+    <details class="rogue-challenges" onToggle={e => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary data-back={open ? '' : undefined} class={run.challenges.some(c => c.duel) ? 'rogue-chip duel' : 'rogue-chip'}>{t('lblRogueStdChallengesCount', run.challenges.length)}</summary>
       <ul>
         {run.challenges.map(c => (
           <li key={c.who} class={c.duel ? 'duel' : ''}>
@@ -796,7 +797,7 @@ export function RogueAskDialog({ ask, actions }: { ask: RogueAsk; actions: Actio
         </div>
         <div class="rogue-ask-buttons">
           {ask.reroll && <button disabled={!ask.rerollEnabled} onClick={() => answer([], true)}>{ask.reroll}</button>}
-          {ask.skip && <button class={info ? 'primary' : ''} onClick={() => answer([], false, true)}>{ask.skip}</button>}
+          {ask.skip && <button class={info ? 'primary' : ''} data-back={info ? '' : undefined} onClick={() => answer([], false, true)}>{ask.skip}</button>}
           {!single && !info && (
             <button class="primary" disabled={!ready} onClick={() => answer(picked)}>
               {shop ? t('lblWebRogueBuy', spent) : t('lblWebRogueConfirm')}
