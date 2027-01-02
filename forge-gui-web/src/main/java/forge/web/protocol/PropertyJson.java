@@ -52,7 +52,14 @@ public final class PropertyJson {
         final JsonObject out = new JsonObject();
         final int ownerId = DeltaPacket.getIdFromDeltaKey(deltaKey);
         for (final Map.Entry<TrackableProperty, Object> e : props.entrySet()) {
-            final JsonElement v = encodeValue(e.getKey(), e.getValue(), ownerId);
+            final JsonElement v;
+            try {
+                v = encodeValue(e.getKey(), e.getValue(), ownerId);
+            } catch (final RuntimeException ex) {
+                // One detail of one card must not cost the page the whole packet: the first one holds both hands and libraries
+                onSkip.accept(e.getKey().name() + " (" + ex + ")");
+                continue;
+            }
             if (v == null) {
                 onSkip.accept(e.getKey().name());
             } else {
