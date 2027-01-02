@@ -146,10 +146,8 @@ public class InputProxy implements Observer {
 
     public final boolean selectAbility(final SpellAbility sa) {
         final Input inp = getInput();
-        if (inp != null) {
-            if (sa != null) {
-                return inp.selectAbility(sa);
-            }
+        if (inp != null && sa != null) {
+            return inp.selectAbility(sa);
         }
         return false;
     }
