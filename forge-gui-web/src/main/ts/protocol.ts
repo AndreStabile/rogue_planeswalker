@@ -10,7 +10,7 @@ export type TrackedObject = TrackedProps & { $key: number };
 // Each view is picked from TrackedProps, so a property Forge renames or retypes breaks the build here
 type View<K extends keyof TrackedProps> = Pick<TrackedProps, K> & { $key: number };
 
-export type CardView = View<'CurrentState' | 'Owner' | 'Controller' | 'Tapped' | 'Sickness' | 'Attacking' | 'Blocking'
+export type CardView = View<'CurrentState' | 'AlternateState' | 'Owner' | 'Controller' | 'Tapped' | 'Sickness' | 'Attacking' | 'Blocking'
   | 'PhasedOut' | 'Detained' | 'Token' | 'Cloned' | 'Damage' | 'IsRingBearer' | 'Counters' | 'EntityAttachedTo' | 'Zone'
   | 'ShieldCount' | 'MustBlockCards' | 'BlockAdditional' | 'BlockAny'
   | 'ClassLevel' | 'CurrentRoom' | 'RingLevel' | 'Sprocket' | 'AttractionLights' | 'Intensity' | 'PlayerMayLook'

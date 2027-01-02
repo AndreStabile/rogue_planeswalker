@@ -11,7 +11,7 @@ export function Backdrop({ layer = 'backdrop', cls, dismiss, children, ...rest }
   layer?: string; cls?: string; dismiss?: () => void; children: ComponentChildren;
 } & Omit<JSX.HTMLAttributes<HTMLDivElement>, 'class' | 'onMouseDown'>) {
   return (
-    <div {...rest} class={cls ? `${layer} ${cls}` : layer} onMouseDown={dismiss && (e => { if (e.target === e.currentTarget) dismiss(); })}>
+    <div {...rest} class={cls ? `${layer} ${cls}` : layer} data-dismiss={dismiss && ''} onMouseDown={dismiss && (e => { if (e.target === e.currentTarget) dismiss(); })}>
       {children}
     </div>
   );

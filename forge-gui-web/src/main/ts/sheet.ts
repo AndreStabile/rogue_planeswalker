@@ -75,6 +75,13 @@ export function sheet(id: string, isOpen: boolean, close: () => void): void {
   }
 }
 
+/** Closes the sheet on top. The next draw removes its history entry. Returns false with no sheet open. */
+export function closeTopSheet(): boolean {
+  const close = [...open.values()].pop();
+  close?.();
+  return !!close;
+}
+
 const SWIPE_PX = 60;
 
 /** A swipe down from a sheet's handle closes it. Lower down, the same swipe scrolls the sheet's content. */

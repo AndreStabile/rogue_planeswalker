@@ -304,6 +304,12 @@ html[data-form="portrait"] {
   #match #zones .zone-shelf { max-height: 86%; width: 100%; }
   #match #zones .zone-panel { width: 100%; max-width: none; border-radius: 16px 16px 0 0; border-width: 1px 0 0; box-sizing: border-box; }
   .zone-panel .cards { --fit: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+  .rest-list { --fit: 1; padding: 0 12px 14px; }
+  .rest-group h4 { top: 0; margin: 0 -12px; padding: 10px 12px 8px; }
+  .rest-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .card.rest { width: 100%; height: auto; aspect-ratio: 63 / 88; }
+  .zones-pill .pill-known { display: inline-flex; align-items: center; gap: 2px; color: var(--accent-2); font-size: 12px; }
+  .zones-pill .pill-known svg { width: 13px; height: 13px; stroke: currentColor; }
   .zone-panel :is(header, footer) { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   /* The Show board button and the search share the second line */
   .zone-panel .zone-fold { order: 8; }

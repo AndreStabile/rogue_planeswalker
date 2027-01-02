@@ -465,6 +465,9 @@ html[data-motion="reduced"] .zone-tile[data-zone="Exile"] { animation: none; }
 .hand-fan[data-count="2"] .backs i:nth-child(1) { transform: rotate(-8deg); }
 .hand-fan[data-count="2"] .backs i:nth-child(2) { transform: rotate(8deg); }
 .hand-fan .hand-count { font-size: 14px; font-weight: 700; }
+/* How many of the opponent's cards you have already seen, and can look at again */
+.hand-known { display: inline-flex; align-items: center; gap: 3px; margin-left: 3px; padding: 1px 6px 1px 4px; border: 1px solid color-mix(in srgb, var(--accent-2) 60%, transparent); border-radius: 999px; background: #0008; color: var(--accent-2); font-size: 12px; line-height: 16px; }
+.hand-known svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .player-counters { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .player-counter { font-size: 12px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--accent-2); border-radius: 10px; padding: 0 8px; }
 .player-counters:empty, .emblems:empty { display: none; }
@@ -738,6 +741,14 @@ html:not([data-form="portrait"]) #zones.asking:not(.minimised) { padding-block: 
 /* The panel has the same shape for every zone: five cards across, scrolled. It does not grow with its contents. */
 /* The cards are bigger than on the board, because reading them is why the panel is open */
 .zone-panel .cards { --fit: 1.45; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 16px 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; justify-items: center; align-content: start; }
+/* What is left in your library: small cards under the name of their type, in no order of the library's (rest.ts) */
+.rest-list { --fit: 1.05; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 6px 18px 18px; }
+.zone-panel.rest .cards { flex: none; padding-bottom: 4px; }
+.rest-group h4 { position: sticky; top: -6px; z-index: 3; margin: 0 -18px; padding: 10px 18px 8px; background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+.rest-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.card.rest { cursor: default; overflow: visible; }
+.card.rest > img { border-radius: inherit; }
+.rest-count { position: absolute; right: -6px; top: -6px; z-index: 2; min-width: 24px; padding: 0 6px; box-sizing: border-box; border: 1px solid var(--accent-2); border-radius: 999px; background: #0c0906; color: #fff; font-size: 13.5px; font-weight: 800; line-height: 22px; text-align: center; }
 /* A reveal opens in the same window as a zone, over the same dimmed board */
 .reveal-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--scrim-deep); }
 .reveal-panel { max-height: 88vh; }

@@ -148,6 +148,8 @@ public class WebGuiGame extends NetworkGuiGame {
     private final ExecutorService dispatch = Executors.newSingleThreadExecutor(
             new ThreadFactoryBuilder().setNameFormat("WebClient").setDaemon(true).build());
     private volatile boolean seesAll;
+    /** What this player has seen of the opponents' hands. */
+    private final KnownHand knownHand = new KnownHand();
     /** Every card key the browser was sent in this game. The visible list is chosen from these. */
     private final Set<Integer> cardKeys = new LinkedHashSet<>();
     private List<Integer> localPlayerKeys = List.of();
@@ -210,7 +212,7 @@ public class WebGuiGame extends NetworkGuiGame {
 
     @Override
     public boolean mayView(final CardView c) {
-        return seesAll || super.mayView(c);
+        return seesAll || super.mayView(c) || knownHand.knows(c);
     }
 
     /** Sends the whole board again, so a change in which cards this seat may see reaches the browser. */
@@ -412,6 +414,10 @@ public class WebGuiGame extends NetworkGuiGame {
             final CardView card = tracker.getObj(TrackableTypes.CardViewType, DeltaPacket.getIdFromDeltaKey(key));
             if (card != null && (mayView(card) || playable.contains(card.getId()))) {
                 visible.add(key);
+                // Dev mode's "see every card" ends when it is switched off, so what it shows is not remembered
+                if (!seesAll && card.getZone() == ZoneType.Hand) {
+                    knownHand.note(card);
+                }
             }
         }
         return visible;
@@ -431,6 +437,7 @@ public class WebGuiGame extends NetworkGuiGame {
         localPlayerKeys = keys;
         // Each game has a new player controller, which starts with "see every card" off
         seesAll = false;
+        knownHand.clear();
         final JsonObject state = fullState();
         if (state != null) {
             send(state);
@@ -462,6 +469,7 @@ public class WebGuiGame extends NetworkGuiGame {
             }
         }
         final GameView gv = getGameView();
+        knownHand.receive(event, gv == null ? null : gv.getTracker());
         final Record forwarded = BrowserEvents.forwarded(event, gv == null ? null : gv.getTracker());
         if (forwarded != null) {
             events.add(forwarded);
@@ -697,6 +705,7 @@ public class WebGuiGame extends NetworkGuiGame {
 
     @Override
     public void showRevealedCards(final Iterable<CardView> cards) {
+        cards.forEach(knownHand::note);
         // The host sends every reveal here. Only an opponent's hand is opened. Other reveals also come as a reveal dialog
         final List<PlayerZoneUpdate> hands = new ArrayList<>();
         for (final PlayerZoneUpdate update : getZonesHolding(cards)) {
@@ -796,6 +805,7 @@ public class WebGuiGame extends NetworkGuiGame {
         if (reveal == null) {
             return;
         }
+        reveal.getCards().forEach(knownHand::note);
         final String prefix = reveal.getMessagePrefix() == null ? "" : reveal.getMessagePrefix();
         getChoices(prefix, -1, -1, new ArrayList<>(reveal.getCards()), null, null);
     }

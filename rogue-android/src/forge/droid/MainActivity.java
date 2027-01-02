@@ -238,10 +238,22 @@ public final class MainActivity extends Activity implements GameStart.Watcher {
         }
     }
 
-    /** Back leaves the game as it is, as the home button does, so that a battle is never lost by a slip. */
+    /**
+     * Back closes what is open on the page: a zoomed card, a zone, a menu. With nothing to close it leaves the game as it is,
+     * as the home button does, so that a battle is never lost by a slip.
+     */
     @Override
     public void onBackPressed() {
-        moveTaskToBack(true);
+        if (page == null || loading.getVisibility() == View.VISIBLE) {
+            moveTaskToBack(true);
+            return;
+        }
+        page.evaluateJavascript("!!(window.pressBack && pressBack())", closed -> {
+            Log.i("Rogue", "Back closed something: " + closed);
+            if (!"true".equals(closed)) {
+                moveTaskToBack(true);
+            }
+        });
     }
 
     @Override

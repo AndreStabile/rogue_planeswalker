@@ -10,7 +10,7 @@ async function open() {
     const [device] = await _android.devices();
     device.setDefaultTimeout(60000);
     const view = await device.webView({ pkg: PACKAGE });
-    return { page: await view.page(), shot: name => device.screenshot({ path: `${folder}/${name}.png` }), close: () => device.close() };
+    return { page: await view.page(), press: key => device.shell(`input keyevent ${key}`), shot: name => device.screenshot({ path: `${folder}/${name}.png` }), close: () => device.close() };
   }
   const [width, height] = size.split('x').map(Number);
   const browser = await chromium.launch();
@@ -21,7 +21,7 @@ async function open() {
 }
 
 (async () => {
-  const { page, shot, close } = await open();
+  const { page, shot, press, close } = await open();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(target === 'android' ? 30000 : 10000);
@@ -60,7 +60,20 @@ async function open() {
   await shot('4-deck');
   const pips = await page.evaluate(() => [...document.querySelectorAll('.rogue-page img')].filter(i => i.complete && !i.naturalWidth).length);
   console.log('imagens quebradas no editor:', pips);
-  await page.getByRole('button', { name: /^(Pronto|Done)$/ }).click();
+  // O botao voltar do Android fecha o editor e deixa o jogo na tela. No navegador, a pagina e chamada direto
+  const back = async () => {
+    if (target === 'android') await press(4);
+    else await page.evaluate(() => window.pressBack());
+    await page.waitForTimeout(1500);
+  };
+  await back();
+  if (await page.locator('.rogue-neo').count()) throw new Error('o botao voltar nao fechou o editor de deck');
+  if (await page.evaluate(() => document.hidden)) throw new Error('o botao voltar saiu do jogo em vez de so fechar o editor');
+  await back();
+  if (!await page.locator('.rogue-banner').count()) throw new Error('o botao voltar nao foi do mapa para o menu');
+  await shot('4-voltar-ao-menu');
+  await page.locator('.rogue-go .rogue-cta').click();
+  await page.waitForSelector('.rogue-tower-card.pickable');
   await page.waitForTimeout(800);
   // O mapa e reduzido com o zoom do CSS, e o Playwright erra a posicao dele nos navegadores de antes do Chrome 128
   await page.locator('.rogue-tower-card.pickable').first().evaluate(card => card.click());
@@ -82,6 +95,17 @@ async function open() {
   console.log('reliquia:', relics.join(' '));
   const battle = await page.locator('#match .avatar').first().isVisible();
   console.log('batalha aberta:', battle);
+  if (battle) {
+    // A lista do que resta no grimorio abre pela pilha, e o voltar a fecha sem sair da batalha
+    await page.evaluate(() => document.querySelector('#me .zone-tile[data-zone="Library"]').click());
+    await page.waitForSelector('.rest-group .card.rest', { state: 'attached' });
+    await page.waitForTimeout(2500);
+    await shot('6-grimorio');
+    await back();
+    if (await page.locator('.zone-panel').count()) throw new Error('o botao voltar nao fechou o grimorio');
+    if (await page.evaluate(() => document.hidden)) throw new Error('o botao voltar saiu da batalha');
+    console.log('voltar: ok');
+  }
   console.log('erros da pagina:', errors.length, errors.join(' | '));
   await close();
   process.exit(errors.length || !battle ? 1 : 0);
