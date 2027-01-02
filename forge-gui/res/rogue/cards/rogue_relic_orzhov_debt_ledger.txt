@@ -1,6 +1,6 @@
 Name:Rogue Relic - Orzhov Debt Ledger
 ManaCost:no cost
 Types:Trait
-T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.nonToken+YouCtrl | TriggerZones$ Command | ActivationLimit$ 1 | Execute$ TrigDraw | TriggerDescription$ Once each turn, whenever a nontoken creature you control dies, draw a card.
+T:Mode$ ChangesZone | Origin$ Battlefield | Destination$ Graveyard | ValidCard$ Creature.!token+YouCtrl | TriggerZones$ Command | ActivationLimit$ 1 | Execute$ TrigDraw | TriggerDescription$ Once each turn, whenever a nontoken creature you control dies, draw a card.
 SVar:TrigDraw:DB$ Draw | Defined$ You | NumCards$ 1
 Oracle:Once each turn, whenever a nontoken creature you control dies, draw a card.
