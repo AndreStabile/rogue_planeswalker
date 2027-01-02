@@ -60,6 +60,7 @@ public class YieldController {
             FPref.YIELD_INTERRUPT_ON_MASS_REMOVAL,
             FPref.YIELD_AUTO_PASS_NO_ACTIONS,
             FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS,
+            FPref.YIELD_NEVER_SKIP_MAIN_PHASES,
             FPref.YIELD_SKIP_PHASE_DELAY,
             FPref.YIELD_SKIP_RESOLVE_DELAY,
             FPref.YIELD_SUPPRESS_ON_OWN_TURN,
@@ -651,8 +652,17 @@ public class YieldController {
     /** Per-tick predicate (distinct from one-shot yields). Used by mayAutoPass. */
     public boolean isAutoPassingNoActions(PlayerView player) {
         if (!getBoolPref(FPref.YIELD_AUTO_PASS_NO_ACTIONS)) return false;
-        if (autoPassInterrupted) return false;
+        if (autoPassInterrupted || holdsMainPhase(player)) return false;
         return player != null && !player.hasAvailableActions();
+    }
+
+    /** Auto-pass waits for the player in both of their main phases, for the cards it wrongly thinks cannot be played.
+     *  "End turn" and the other yields still skip them. From SafeActions of NeoForge 1.0.88 (GPLv3). */
+    private boolean holdsMainPhase(PlayerView player) {
+        if (player == null || !getBoolPref(FPref.YIELD_NEVER_SKIP_MAIN_PHASES)) return false;
+        GameView gv = owner != null && owner.getGui() != null ? owner.getGui().getGameView() : null;
+        return gv != null && gv.getPhase() != null && gv.getPhase().isMain() && player.equals(gv.getPlayerTurn())
+                && (gv.getStack() == null || gv.getStack().isEmpty());
     }
 
     private static boolean isBeingAttacked(CombatView combatView, PlayerView player) {

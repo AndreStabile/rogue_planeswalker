@@ -1,16 +1,20 @@
 package forge.gamemodes.rogue;
 
 import forge.card.CardType;
+import forge.card.ICardFace;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.item.PaperCard;
 import forge.model.FModel;
+import forge.util.CardTranslation;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -51,6 +55,52 @@ public final class RogueDeckView {
         if (type.isArtifact()) return Group.ARTIFACTS;
         if (type.isEnchantment()) return Group.ENCHANTMENTS;
         return Group.OTHER;
+    }
+
+    /** Everything a search in the deck editor reads on a card, in English and in the game's language: its name, type and
+     *  rules text, both faces, folded as {@link #fold} folds what the player types. */
+    public static String searchText(PaperCard card) {
+        StringBuilder text = new StringBuilder(card.getName());
+        for (ICardFace face : card.getRules().getAllFaces()) {
+            text.append(' ').append(face.getName()).append(' ').append(face.getType()).append(' ').append(face.getOracleText())
+                .append(' ').append(CardTranslation.getTranslatedName(face.getName()))
+                .append(' ').append(CardTranslation.getTranslatedType(face.getName(), ""))
+                .append(' ').append(CardTranslation.getTranslatedOracle(face.getName()));
+        }
+        // The rules text writes its line breaks as the two characters \\n
+        String found = fold(text.toString().replace("\\n", " "));
+        if (!"pt-BR".equals(CardTranslation.getLanguageSelected())) {
+            return found;
+        }
+        StringBuilder both = new StringBuilder(found);
+        PORTUGUESE.forEach((english, portuguese) -> {
+            if (Pattern.compile("\\b" + english).matcher(found).find()) {
+                both.append(' ').append(fold(portuguese));
+            }
+        });
+        return both.toString();
+    }
+
+    /** The newest cards have no Portuguese text yet, so the words a player looks for are found through the English ones. */
+    private static final Map<String, String> PORTUGUESE = Map.ofEntries(
+        Map.entry("flying", "voar"), Map.entry("haste", "ímpeto"), Map.entry("trample", "atropelar"),
+        Map.entry("deathtouch", "toque mortífero"), Map.entry("lifelink", "vínculo com a vida"),
+        Map.entry("vigilance", "vigilância"), Map.entry("reach", "alcance"), Map.entry("menace", "ameaçar"),
+        Map.entry("first strike", "iniciativa"), Map.entry("double strike", "golpe duplo"),
+        Map.entry("hexproof", "resistência a magia"), Map.entry("indestructible", "indestrutível"),
+        Map.entry("flash", "lampejo"), Map.entry("ward", "salvaguarda"), Map.entry("defender", "defensor"),
+        Map.entry("scry", "vidência"), Map.entry("token", "ficha"), Map.entry("counter", "marcador"),
+        Map.entry("graveyard", "cemitério"), Map.entry("library", "grimório"), Map.entry("destroy", "destruir destrua"),
+        Map.entry("exile", "exilar exile"), Map.entry("sacrifice", "sacrificar sacrifique"),
+        Map.entry("discard", "descartar descarte"), Map.entry("draw", "comprar compre"), Map.entry("damage", "dano"),
+        Map.entry("creature", "criatura"), Map.entry("artifact", "artefato"), Map.entry("enchantment", "encantamento"),
+        Map.entry("instant", "mágica instantânea"), Map.entry("sorcery", "feitiço"), Map.entry("land", "terreno"),
+        Map.entry("legendary", "lendária lendário"), Map.entry("equipment", "equipamento"));
+
+    /** Lower case without accents, so that "cemiterio" finds "Cemitério". */
+    public static String fold(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").replaceAll("\\s+", " ")
+            .toLowerCase(java.util.Locale.ROOT).trim();
     }
 
     public static String groupName(Group group) {

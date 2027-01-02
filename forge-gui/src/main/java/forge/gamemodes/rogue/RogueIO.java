@@ -211,6 +211,7 @@ public class RogueIO {
     public static void saveRun(final RogueRun rd) {
         try {
             rd.getRunTimer().checkpoint();
+            RogueCollection.noteCards(rd);
             final XStream xStream = RogueIO.getSerializer(false);
             RogueIO.savePacked(xStream, rd, getRogueFile(rd));
         } catch (final Exception ex) {

@@ -2733,6 +2733,20 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return keptMarks;
     }
 
+    /**
+     * Whether the ability being given targets is a trigger that says "you may" to this player. Forge asks for the answer
+     * when it resolves (CR 603.5), but a player who already knows it is no should not have to pick a target first:
+     * declining there leaves the trigger off the stack, which has the same result.
+     */
+    public boolean mayDeclineTrigger(final SpellAbility ability) {
+        final SpellAbility root = ability.getRootAbility();
+        if (root == null || !root.isOptionalTrigger() || root.getTrigger() == null) {
+            return false;
+        }
+        return root instanceof WrappedAbility wrapped ? player.equals(wrapped.getDecider())
+                : "You".equals(root.getTrigger().getParam("OptionalDecider"));
+    }
+
     private boolean chooseTargetsForStep(final SpellAbility currentAbility) {
         final TargetSelection select = new TargetSelection(this, currentAbility);
         boolean canFilterMustTarget = true;

@@ -94,7 +94,7 @@ public class TargetSelection {
         }
 
         final List<ZoneType> zones = tgt.getZone();
-        boolean mandatory = isMandatory() && !optional;
+        boolean mandatory = isMandatory() && !optional && !controller.mayDeclineTrigger(ability);
 
         if (zones.size() == 1 && zones.get(0) == ZoneType.Stack) {
             // If Zone is Stack, the choices are handled slightly differently.

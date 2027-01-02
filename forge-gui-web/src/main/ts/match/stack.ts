@@ -412,7 +412,8 @@ function updateItem(el: HTMLElement, model: Model, item: StackItemView): void {
   q(el, '.frame').textContent = state.Name ?? '';
   q(el, '.who').textContent = deref(model, item.ActivatingPlayer)?.Name ?? '';
   // A spell's image shows what it does. An ability needs its text
-  q(el, '.desc').textContent = item.Ability || !src ? (item.Description ?? '') : '';
+  // The engine's text ends with its targets, which have their own line here
+  q(el, '.desc').textContent = item.Ability || !src ? (item.Description ?? '').replace(/ \u2192 [^\u2192]*$/, '') : '';
   const targets = stackTargets(model, item).map(t => t.Name ?? stateOf(model, t).Name ?? '?');
   q(el, '.targets').textContent = targets.length ? `→ ${targets.join(', ')}` : '';
 }

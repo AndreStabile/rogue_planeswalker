@@ -75,6 +75,23 @@ export function saveText(text: string | Blob, fileName: string, type: string): v
   URL.revokeObjectURL(link.href);
 }
 
+/** Puts text on the clipboard. A page without the clipboard API, such as one on a plain network address, selects it in a hidden field instead. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.style.cssText = 'position: fixed; opacity: 0;';
+    document.body.append(field);
+    field.select();
+    const done = document.execCommand('copy');
+    field.remove();
+    return done;
+  }
+}
+
 /**
  * Calls away for every press outside the elements matching inside, so a hand-built panel can close itself. hooks.ts's
  * useDismiss does the same for a component. It listens on pointerdown, or on click if the press must first act on what it hits.

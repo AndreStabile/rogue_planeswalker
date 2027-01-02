@@ -1212,7 +1212,7 @@ public final class CMatchUI
     @Override
     public void showPromptMessage(PlayerView playerView, String message, CardView card) {
         cancelAwaitNextInput();
-        cPrompt.setMessage(message, card);
+        cPrompt.setMessage(forge.game.spellability.StackText.withoutIds(message), card);
         notePromptMessage(message);
     }
 

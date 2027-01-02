@@ -5,6 +5,12 @@ import forge.deck.Deck;
 import forge.deck.DeckSection;
 import forge.item.PaperCard;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * The cards a Rogue Planeswalker run has won but left out of its deck (André, 26/12/2026, after the Quest deck
  * editor of NeoForge): a card taken out of the deck is kept here and can go back in, both for free. Basic lands are
@@ -47,6 +53,45 @@ public final class RogueCollection {
         if (active(run) && n > 0 && !basic(card)) {
             cards(run).remove(card, Math.min(n, cards(run).count(card)));
         }
+    }
+
+    /**
+     * Brings the order the run's cards came in up to date: the copies gained since the last time go to the end, and the
+     * ones the run no longer has leave from the start. The run is saved after each step, which calls this, so cards won
+     * together stay together. It counts the deck and the collection, so moving a card between them changes nothing.
+     */
+    public static void noteCards(RogueRun run) {
+        if (!active(run)) {
+            return;
+        }
+        Map<String, Integer> owned = new LinkedHashMap<>();
+        for (CardPool pool : List.of(run.getCurrentDeck().getMain(), cards(run))) {
+            for (Map.Entry<PaperCard, Integer> e : pool) {
+                if (!basic(e.getKey())) {
+                    owned.merge(e.getKey().getName(), e.getValue(), Integer::sum);
+                }
+            }
+        }
+        List<String> arrivals = run.cardArrivals();
+        Map<String, Integer> surplus = new HashMap<>();
+        for (String name : arrivals) {
+            surplus.merge(name, 1, Integer::sum);
+        }
+        for (Map.Entry<String, Integer> e : owned.entrySet()) {
+            int known = surplus.getOrDefault(e.getKey(), 0);
+            surplus.put(e.getKey(), known - e.getValue());
+        }
+        arrivals.removeIf(name -> surplus.merge(name, -1, Integer::sum) >= 0);
+        for (Map.Entry<String, Integer> e : owned.entrySet()) {
+            for (int have = Collections.frequency(arrivals, e.getKey()); have < e.getValue(); have++) {
+                arrivals.add(e.getKey());
+            }
+        }
+    }
+
+    /** How recently the run got this card: the higher, the later its last copy came. -1 for a card it has not noted. */
+    public static int recency(RogueRun run, PaperCard card) {
+        return run.cardArrivals().lastIndexOf(card.getName());
     }
 
     /** How many cards the collection holds. */

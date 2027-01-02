@@ -25,6 +25,7 @@ import forge.game.spellability.AbilitySub;
 import forge.game.spellability.AlternativeCost;
 import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityRestriction;
+import forge.game.spellability.StackText;
 import forge.game.spellability.TargetChoices;
 import forge.game.spellability.TargetRestrictions;
 
@@ -188,21 +189,25 @@ public class WrappedAbility extends Ability {
             sb.append(" (").append(regtrig.getTriggerRemembered()).append(")");
         }
 
+        final String causes = StackText.causes(regtrig.getImportantStackObjects(this), getHostCard());
+        if (!causes.isEmpty()) {
+            sb.append(" (").append(causes).append(")");
+        }
+        final String amount = StackText.amountLabel(this, sb.toString());
+        if (!amount.isEmpty()) {
+            sb.append(" \u00b7 ").append(amount);
+        }
+
         // prevent text growing too long when SA target other in a chain and also potential StackOverflow
         if (withTargets) {
             List<TargetChoices> allTargets = sa.getAllTargetChoices();
             if (!allTargets.isEmpty() && !ApiType.Charm.equals(sa.getApi())) {
-                sb.append(" (Targeting: ");
-                sb.append(allTargets);
-                sb.append(")");
+                final String targets = allTargets.stream().filter(t -> !t.isEmpty())
+                        .map(t -> t.toString().replace("[", "").replace("]", "")).collect(java.util.stream.Collectors.joining(", "));
+                if (!targets.isEmpty()) {
+                    sb.append(" \u2192 ").append(targets);
+                }
             }
-        }
-
-        String important = regtrig.getImportantStackObjects(this);
-        if (!important.isEmpty()) {
-            sb.append(" [");
-            sb.append(important);
-            sb.append("]");
         }
 
         return sb.toString();

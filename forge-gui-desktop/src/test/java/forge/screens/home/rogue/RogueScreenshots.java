@@ -259,6 +259,8 @@ public final class RogueScreenshots {
                 later(() -> CSubmenuRogueMap.SINGLETON_INSTANCE.editDeck());
                 sleep(6000);
                 shot("07g-editor-com-colecao");
+                click(RogueStandard.message("lblRogueStdBuilderSortRecent"));
+                shot("07g2-editor-recentes");
                 // the zoom of a card in the collection and of one in the deck's list
                 Robot mouse = new Robot();
                 mouse.mouseMove(110, 330);
@@ -323,6 +325,30 @@ public final class RogueScreenshots {
                 // what Forge does when the player moves a divider: save the match layout as it is
                 edt(() -> forge.gui.framework.SLayoutIO.saveLayout(null));
                 sleep(2000);
+            }
+            if (Arrays.asList(args).contains("--registro")) {
+                // the match menu's log items, and the auto-pass settings
+                for (forge.game.player.Player p : run.getHostedMatch().getGame().getPlayers()) {
+                    if (p.getController() instanceof forge.player.PlayerControllerHuman human) {
+                        forge.screens.match.CMatchUI ui = (forge.screens.match.CMatchUI) human.getGui();
+                        // keeps the opening hand, the first entry of the log
+                        edt(human::selectButtonOk);
+                        sleep(4000);
+                        edt(() -> {
+                            for (java.awt.Component item : new forge.screens.match.menus.GameMenu(ui).getMenu().getMenuComponents()) {
+                                if (item instanceof javax.swing.JMenuItem entry) {
+                                    System.out.println("MENU " + entry.getText());
+                                    if (forge.util.Localizer.getInstance().getMessage("lblCopyGameLog").equals(entry.getText())) {
+                                        entry.doClick();
+                                    }
+                                }
+                            }
+                        });
+                        System.out.println("LOG " + java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
+                            .getData(java.awt.datatransfer.DataFlavor.stringFlavor));
+                        modal("15b-passe-automatico", () -> new forge.screens.match.VYieldSettings(ui).showDialog());
+                    }
+                }
             }
             boolean lose = Arrays.asList(args).contains("--derrota");
             if (lose || Arrays.asList(args).contains("--resultado")) {
@@ -505,7 +531,7 @@ public final class RogueScreenshots {
 
     private static javax.swing.AbstractButton findButton(java.awt.Container c, String name) {
         for (java.awt.Component child : c.getComponents()) {
-            if (child instanceof javax.swing.AbstractButton && name.equals(child.getName())) {
+            if (child instanceof javax.swing.AbstractButton b && (name.equals(b.getName()) || name.equals(b.getText()))) {
                 return (javax.swing.AbstractButton) child;
             }
             if (child instanceof java.awt.Container) {

@@ -58,7 +58,11 @@ public class InputPassPriority extends InputSyncronizedBase {
     /** Constant <code>serialVersionUID=-581477682214137181L</code>. */
     private static final long serialVersionUID = -581477682214137181L;
 
-    private List<SpellAbility> chosenSa;
+    /**
+     * What the player chose, or null for a pass. Showing the prompt must never reset it: a repeated action can be chosen
+     * on another thread while the UI thread still draws the prompt, and a reset then turned the choice into a pass.
+     */
+    private volatile List<SpellAbility> chosenSa;
 
     private SuggestionType pendingSuggestion = null;
     private String pendingSuggestionMessage = null;
@@ -152,7 +156,6 @@ public class InputPassPriority extends InputSyncronizedBase {
             fullMessage += "\n" + loc.getMessage("lblYieldSuggestionDeclineHint");
         }
         showMessage(fullMessage);
-        chosenSa = null;
         getController().getGui().updateButtons(getOwner(),
                 loc.getMessage("lblAccept"),
                 loc.getMessage("lblDecline"),
@@ -171,7 +174,6 @@ public class InputPassPriority extends InputSyncronizedBase {
 
         showSelection();
         showMessage(getTurnPhasePriorityMessage(getController().getGame()));
-        chosenSa = null;
         Localizer localizer = Localizer.getInstance();
         /*if (getController().canUndoLastAction()) { //allow undoing with cancel button if can undo last action
             getController().getGui().updateButtons(getOwner(), localizer.getMessage("lblOK"), localizer.getMessage("lblUndo") + " (" + getController().getGame().getStack().getUndoStackSize() + ")", true, true, true);

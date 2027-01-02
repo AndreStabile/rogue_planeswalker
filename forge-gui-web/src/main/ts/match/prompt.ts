@@ -15,7 +15,7 @@ import { boundKeys, shortcutKeys } from '../settings';
 import { isPortrait } from '../form';
 import { notePick } from './overlay';
 import { declaringBlocks } from './combatdrag';
-import { sourceName, splitQuestion } from './asking';
+import { CARD_ID, sourceName, splitQuestion } from './asking';
 import type { CardView, PlayerView, PromptButton, Ref } from '../protocol';
 import { t } from '../text';
 import { ICONS, iconSvg } from '../icons';
@@ -251,7 +251,7 @@ function drawPrompt(model: Model, actions: Actions): void {
   // A pick of several cards shows how many are picked, because OK is not enabled until enough are
   q(root, '.step').textContent = !p.priority && !p.paying && p.selectableMin > 1 ? `${step} · ${t('lblWebPromptPickedOf', p.highlighted.length, p.selectableMin)}` : step;
   // The host's line breaks are kept, because each line is a separate part: the source, what it does, what to do
-  const body = (heading ? lines.slice(1) : lines).map(line => line.trim()).filter(line => line).join('\n');
+  const body = (heading ? lines.slice(1) : lines).map(line => line.trim()).filter(line => line).join('\n').replace(CARD_ID, '');
   setSymbolText(q(root, '.message'), body || (p.priority && p.ok.enabled ? priorityLine(model, p.ok.label) : ''));
   renderPromptCard(q<HTMLImageElement>(root, '.prompt-card'), model, p.card);
   // Who goes first is answered on the board, under the coin (firstplayer.ts), and a desktop's opening hand and discards in their panel (opening.ts). The prompt keeps only its message

@@ -143,4 +143,76 @@ public class RogueCollectionTest extends AITest {
             }
         }
     }
+
+    /** "Recent" in the deck editor (from NeoForge 1.0.88): the last cards to come are the most recent, also after a save. */
+    @Test
+    public void theLastCardsToComeAreTheMostRecent() {
+        RogueRun run = newRun();
+        RogueCollection.noteCards(run);
+        CardPool main = run.getCurrentDeck().getMain();
+        PaperCard owned = aSpell(run);
+        PaperCard shock = forge.model.FModel.getMagicDb().getCommonCards().getCard("Shock");
+        PaperCard bears = forge.model.FModel.getMagicDb().getCommonCards().getCard("Grizzly Bears");
+        assertEquals(RogueCollection.recency(run, shock), -1);
+
+        main.add(shock, 1);
+        RogueCollection.noteCards(run);
+        RogueCollection.cards(run).add(bears, 1);
+        RogueCollection.noteCards(run);
+        assertTrue(RogueCollection.recency(run, shock) > RogueCollection.recency(run, owned));
+        assertTrue(RogueCollection.recency(run, bears) > RogueCollection.recency(run, shock), "a card in the collection counts too");
+
+        // Moving a card between the deck and the collection is not getting it again
+        main.remove(shock, 1);
+        RogueCollection.cards(run).add(shock, 1);
+        RogueCollection.noteCards(run);
+        assertTrue(RogueCollection.recency(run, bears) > RogueCollection.recency(run, shock), "a moved card became recent");
+
+        // Another copy of an old card is
+        main.add(owned, 1);
+        RogueCollection.noteCards(run);
+        assertTrue(RogueCollection.recency(run, owned) > RogueCollection.recency(run, bears));
+
+        int wanted = RogueCollection.recency(run, owned);
+        run.setName("recent-" + System.nanoTime());
+        RogueIO.saveRun(run);
+        java.io.File saved = RogueIO.getRogueFile(run);
+        try {
+            RogueRun back = RogueIO.loadRun(saved);
+            assertEquals(RogueCollection.recency(back, owned), wanted);
+            assertEquals(RogueCollection.recency(back, bears), RogueCollection.recency(run, bears));
+        } finally {
+            saved.delete();
+        }
+    }
+
+    /** The editor's search reads the rules text too, without minding capitals or accents. */
+    @Test
+    public void theSearchReadsTheRulesText() {
+        PaperCard serra = forge.model.FModel.getMagicDb().getCommonCards().getCard("Serra Angel");
+        String text = RogueDeckView.searchText(serra);
+        for (String typed : List.of("Serra", "ANGEL", "flying", "vigilance")) {
+            assertTrue(text.contains(RogueDeckView.fold(typed)), typed + " not in " + text);
+        }
+        assertEquals(RogueDeckView.fold(" Cemitério "), "cemiterio");
+        // Both faces
+        PaperCard delver = forge.model.FModel.getMagicDb().getCommonCards().getCard("Delver of Secrets");
+        assertTrue(RogueDeckView.searchText(delver).contains("insectile aberration"));
+    }
+
+    /** In Portuguese, a card whose text nobody has translated yet is still found by the Portuguese rules words. */
+    @Test
+    public void portugueseWordsFindCardsWithoutATranslation() {
+        forge.util.CardTranslation.preloadTranslation("pt-BR", forge.localinstance.properties.ForgeConstants.LANG_DIR);
+        try {
+            PaperCard hex = forge.model.FModel.getMagicDb().getCommonCards().getCard("Requiting Hex");
+            String text = RogueDeckView.searchText(hex);
+            for (String typed : List.of("criatura", "Destrua", "mágica instantânea", "destroy target")) {
+                assertTrue(text.contains(RogueDeckView.fold(typed)), typed + " not in " + text);
+            }
+            assertFalse(text.contains("cemiterio"), text);
+        } finally {
+            forge.util.CardTranslation.preloadTranslation("en-US", forge.localinstance.properties.ForgeConstants.LANG_DIR);
+        }
+    }
 }

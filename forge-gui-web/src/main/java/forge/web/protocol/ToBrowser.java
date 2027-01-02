@@ -481,7 +481,7 @@ public final class ToBrowser {
     /** The Forge preferences the options dialog shares with the desktop client. */
     public record ServerSettings(boolean interruptAttackers, boolean interruptOpponentSpell, boolean interruptTargeting,
             boolean interruptTriggers, boolean interruptMassRemoval, boolean interruptReveal,
-            DeclineScope suggestStackYield, DeclineScope suggestNoActions, boolean suppressAfterYield, boolean suppressOwnTurn,
+            DeclineScope suggestStackYield, DeclineScope suggestNoActions, boolean suppressAfterYield, boolean suppressOwnTurn, boolean holdMainPhases,
             String autoYieldMode, GameLogVerbosity logDetail, boolean devMode,
             String highlightColor, int soundVolume, int musicVolume, String soundSet, List<String> soundSets,
             boolean filteredHands, MulliganRule mulliganRule, List<MulliganRule> mulliganRules,
@@ -754,7 +754,7 @@ public final class ToBrowser {
      *  printings counts the arts the card can change to. */
     public record RogueDeckCard(String key, String name, String cardKey, String type, int cmc, int count, boolean basic,
                                 String costGroup, String typeGroup, int typeOrder, int printings, List<String> pips,
-                                String colors) {
+                                String colors, String text, int recent) {
     }
 
     /** Rogue Planeswalker, "make my own path": a theme a deck can be built from. kind is tribe, mechanic or style; cards

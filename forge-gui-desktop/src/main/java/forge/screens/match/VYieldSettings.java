@@ -72,6 +72,7 @@ public class VYieldSettings extends FDialog {
         y = addCheckbox(x, y, w, localizer.getMessage("lblInterruptOnTriggers"), FPref.YIELD_INTERRUPT_ON_TRIGGERS, prefs);
         y = addCheckbox(x, y, w, localizer.getMessage("lblInterruptOnReveal"), FPref.YIELD_INTERRUPT_ON_REVEAL, prefs);
         y = addCheckbox(x, y, w, localizer.getMessage("lblAutoPassRespectsInterrupts"), FPref.YIELD_AUTO_PASS_RESPECTS_INTERRUPTS, prefs);
+        y = addCheckbox(x, y, w, localizer.getMessage("lblNeverSkipMainPhases"), FPref.YIELD_NEVER_SKIP_MAIN_PHASES, prefs);
 
         y += SECTION_GAP;
         JSeparator sep = new JSeparator();

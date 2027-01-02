@@ -2,15 +2,50 @@
 
 import { imageUrl, setSymbolText } from '../images';
 import { hoverable } from '../preview';
-import { byId, make } from '../dom';
+import { byId, copyText, make, saveText } from '../dom';
+import { buildVersion } from '../links';
+import { t } from '../text';
 import type { LogMessage } from '../protocol';
 
 const MAX_ENTRIES = 400;
 
+/** Every entry of this game as plain text, also the ones the panel has dropped: what the copy and save buttons give. */
+let lines: string[] = [];
+
 // Whether the log stays scrolled to the newest entry. It is false while the player has scrolled back
 let stick = true;
 
+/** The whole log of this game as text, headed by the build and the time, so that it says by itself which game it came from. */
+export function logText(): string {
+  return `Rogue Planeswalker ${buildVersion() ?? ''}`.trim() + `\n${new Date().toLocaleString(document.documentElement.lang || undefined)}\n\n${lines.join('\n')}\n`;
+}
+
+/** The buttons under the log. The Android app shows no downloads, so there only the copy button is offered. */
+function initLogTools(): void {
+  const tools = byId('log-tools');
+  const copy = make('button', 'log-tool');
+  const save = make('button', 'log-tool');
+  const labels = () => {
+    copy.textContent = t('lblCopyGameLog');
+    save.textContent = t('lblSaveGameLog');
+  };
+  labels();
+  copy.onclick = () => {
+    void copyText(logText()).then(done => {
+      copy.textContent = t(done ? 'lblGameLogCopied' : 'lblGameLogNotCopied');
+      setTimeout(labels, 2000);
+    });
+  };
+  save.onclick = () => {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
+    saveText(logText(), `rogue-planeswalker-${stamp}.txt`, 'text/plain');
+  };
+  tools.append(copy);
+  if (!/; wv\)/.test(navigator.userAgent)) tools.append(save);
+}
+
 export function initLog(): void {
+  initLogTools();
   const log = byId('log');
   // Only the player's own scrolling counts. A thumbnail loading or old entries being removed also scrolls the log
   let handled = 0;
@@ -66,6 +101,7 @@ export function appendLog(msg: LogMessage, tints: readonly { name: string; colou
   const root = byId('log');
   if (msg.full) {
     root.replaceChildren();
+    lines = [];
     stick = true;
   }
   for (const { entry, imageKey } of msg.entries) {
@@ -86,6 +122,8 @@ export function appendLog(msg: LogMessage, tints: readonly { name: string; colou
     }
     const text = document.createElement('span');
     setSymbolText(text, entry.message);
+    if (entry.type === 'TURN' && lines.length) lines.push('');
+    lines.push(entry.message);
     tintNames(text, tints);
     el.append(text);
     root.append(el);

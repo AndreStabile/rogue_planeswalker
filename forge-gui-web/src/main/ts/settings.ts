@@ -153,6 +153,10 @@ export const SETTINGS: SettingDef[] = [
     type: 'slider', min: 0, max: 3000, step: 250, unit: 'seconds', def: 1000,
   },
   {
+    section: t('GamePlay'), key: 'holdMainPhases', label: t('lblNeverSkipMainPhases'), hint: t('lblNeverSkipMainPhasesHint'),
+    type: 'toggle', server: true, def: false,
+  },
+  {
     section: t('GamePlay'), key: 'logDetail', label: t('cbpGameLogEntryType'), type: 'choice', server: true,
     options: [['LOW', t('lblWebOptionsLow')], ['MEDIUM', t('lblMedium')], ['HIGH', t('lblWebOptionsHigh')]], def: 'MEDIUM',
   },

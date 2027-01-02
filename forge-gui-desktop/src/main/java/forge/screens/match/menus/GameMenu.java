@@ -46,6 +46,8 @@ public final class GameMenu {
         menu.add(repeatItem);
         menu.addSeparator();
         menu.add(getMenuItem_ViewDeckList());
+        menu.add(getMenuItem_CopyLog());
+        menu.add(getMenuItem_SaveLog());
         menu.addSeparator();
         menu.add(getMenuItem_AutoYieldsAndTriggers());
         menu.add(getMenuItem_YieldSettings());
@@ -115,6 +117,34 @@ public final class GameMenu {
         setAcceleratorFromPref(menuItem, FPref.SHORTCUT_MACRO_REPEAT_ACTIONS);
         menuItem.addActionListener(e -> matchUI.getGameController().macros().repeatRememberedActions());
         return menuItem;
+    }
+
+    private SkinnedMenuItem getMenuItem_CopyLog() {
+        final SkinnedMenuItem menuItem = new SkinnedMenuItem(Localizer.getInstance().getMessage("lblCopyGameLog"));
+        menuItem.addActionListener(e -> java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
+                .setContents(new java.awt.datatransfer.StringSelection(logText()), null));
+        return menuItem;
+    }
+
+    private SkinnedMenuItem getMenuItem_SaveLog() {
+        final SkinnedMenuItem menuItem = new SkinnedMenuItem(Localizer.getInstance().getMessage("lblSaveGameLog"));
+        menuItem.addActionListener(e -> {
+            final String stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+            final java.io.File file = forge.gui.GuiBase.getInterface().getSaveFile(new java.io.File("rogue-planeswalker-" + stamp + ".txt"));
+            if (file != null) {
+                forge.util.FileUtil.writeFile(file, logText());
+            }
+        });
+        return menuItem;
+    }
+
+    /** The whole log of the current game, oldest entry first. */
+    private String logText() {
+        final forge.game.GameView game = matchUI.getGameView();
+        return game == null || game.getGameLog() == null ? "" : game.getGameLog().asText(
+                forge.game.GameLogVerbosity.fromString(prefs.getPref(FPref.DEV_LOG_ENTRY_TYPE)) == forge.game.GameLogVerbosity.CUSTOM
+                        ? prefs.getCustomLogTypes()
+                        : forge.game.GameLogVerbosity.fromString(prefs.getPref(FPref.DEV_LOG_ENTRY_TYPE)).getIncludedTypes());
     }
 
     private SkinnedMenuItem getMenuItem_ViewDeckList() {
