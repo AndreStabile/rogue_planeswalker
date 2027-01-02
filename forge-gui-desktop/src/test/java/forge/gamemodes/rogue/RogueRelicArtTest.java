@@ -28,7 +28,7 @@ public class RogueRelicArtTest extends AITest {
             relics++;
             RogueRelicArt.Entry entry = RogueRelicArt.entry(relic.getId());
             assertNotNull(entry, relic.getId() + " has no art");
-            assertTrue(entry.url().startsWith("https://cards.scryfall.io/art_crop/"), entry.url());
+            assertTrue(entry.url().startsWith("https://cards.scryfall.io/art/"), entry.url());
             assertFalse(entry.artist().isBlank(), relic.getId());
             assertFalse(entry.artCard().isBlank(), relic.getId());
         }

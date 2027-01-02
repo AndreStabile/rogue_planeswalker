@@ -27,11 +27,11 @@ import static org.testng.Assert.*;
 public class RogueArtCardsTest extends AITest {
 
     private static final String SAMPLE = "# comment\n"
-            + "atdm|1|Ugin, Eye of the Storms|Joshua Raphael|https://cards.scryfall.io/large/front/a.jpg\n"
-            + "atdm|2|Descendant of Storms|Lie Setiawan|https://cards.scryfall.io/large/front/b.jpg\n"
+            + "atdm|1|Ugin, Eye of the Storms|Joshua Raphael|https://cards.scryfall.io/display/front/a.webp\n"
+            + "atdm|2|Descendant of Storms|Lie Setiawan|https://cards.scryfall.io/display/front/b.webp\n"
             + "broken line\n"
-            + "adsk|10★|Plains|Someone|https://cards.scryfall.io/large/front/c.jpg|270\n"
-            + "adsk|11|Odd Turn|Someone|https://cards.scryfall.io/large/front/d.jpg|45\n";
+            + "adsk|10★|Plains|Someone|https://cards.scryfall.io/display/front/c.webp|270\n"
+            + "adsk|11|Odd Turn|Someone|https://cards.scryfall.io/display/front/d.webp|45\n";
 
     @Test
     public void theListIsRead() throws Exception {
@@ -55,7 +55,7 @@ public class RogueArtCardsTest extends AITest {
         Set<String> files = new HashSet<>();
         Set<String> sets = new HashSet<>();
         for (RogueArtCards.Entry e : list) {
-            assertTrue(e.url.startsWith("https://cards.scryfall.io/large/front/"), e.toString());
+            assertTrue(e.url.startsWith("https://cards.scryfall.io/display/front/"), e.toString());
             assertTrue(e.set.startsWith("a"), "an Art Series set: " + e);
             assertFalse(e.name.isEmpty() || e.artist.isEmpty(), "name and artist for the credit: " + e);
             assertTrue(files.add(e.fileName()), "one cache file per card: " + e);
@@ -162,7 +162,7 @@ public class RogueArtCardsTest extends AITest {
             // The first five show an Art Series card, the 47 to be freed a card's illustration without its frame
             boolean first = deck.getUnlockOrder() == 0;
             assertEquals(art.entry.set.startsWith("a"), first, "an Art Series card: " + art.entry);
-            assertTrue(art.entry.url.startsWith("https://cards.scryfall.io/" + (first ? "large" : "art_crop") + "/front/"), art.entry.toString());
+            assertTrue(art.entry.url.startsWith("https://cards.scryfall.io/" + (first ? "display" : "art") + "/front/"), art.entry.toString());
             checked++;
         }
         assertEquals(checked, 52, "a planeswalker lost its deck");
@@ -192,10 +192,10 @@ public class RogueArtCardsTest extends AITest {
     }
 
     @Test
-    public void theSharperPngIsAskedForEveryScryfallLargeJpg() {
-        assertEquals(RogueArtCards.hiRes("https://cards.scryfall.io/large/front/c/f/cf51.jpg?1783914999"),
+    public void theSharperPngIsAskedForEveryScryfallDisplayWebp() {
+        assertEquals(RogueArtCards.hiRes("https://cards.scryfall.io/display/front/c/f/cf51.webp?1783914999"),
                 "https://cards.scryfall.io/png/front/c/f/cf51.png");
-        assertNull(RogueArtCards.hiRes("https://example.com/large/front/a.jpg"), "only Scryfall's addresses");
+        assertNull(RogueArtCards.hiRes("https://example.com/display/front/a.webp"), "only Scryfall's addresses");
         assertNull(RogueArtCards.hiRes("https://cards.scryfall.io/png/front/a.png"), "already a PNG");
     }
 

@@ -36,7 +36,7 @@ final class ArtCards {
             for (final String[] p : rows("character-art.txt", 6)) {
                 if (p[5].startsWith("https://")) {
                     characters.put(p[0], new String[] {p[5], p[3], p[4]});
-                    if (p.length > 7 && p[5].contains("/art_crop/")) {
+                    if (p.length > 7 && p[5].contains("/art/")) {
                         focuses.put(p[0], Math.round(100 * Float.parseFloat(p[7].trim())));
                     }
                 }
@@ -59,7 +59,7 @@ final class ArtCards {
 
     /** The line under the character: an Art Card says so, a card's own art names only the card. */
     static String credit(final String[] art) {
-        return Localizer.getInstance().getMessage(art[0].contains("/art_crop/") ? "lblRogueCardArtCredit" : "lblRogueHubArtCredit", art[1], art[2]);
+        return Localizer.getInstance().getMessage(art[0].contains("/art/") ? "lblRogueCardArtCredit" : "lblRogueHubArtCredit", art[1], art[2]);
     }
 
     /** Where the planeswalker stands in its picture, in percent from the left edge, or null when the list does not say. */

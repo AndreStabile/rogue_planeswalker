@@ -245,7 +245,7 @@ public final class RogueFreedDialog {
       if (image != null && art != null) {
         g2.setFont(NeoLook.font(11));
         g2.setColor(NeoLook.CAPTION);
-        String credit = RogueStandard.message(art.entry.url.contains("/art_crop/") ? "lblRogueCardArtCredit" : "lblRogueHubArtCredit",
+        String credit = RogueStandard.message(art.entry.url.contains("/art/") ? "lblRogueCardArtCredit" : "lblRogueHubArtCredit",
             art.entry.name, art.entry.artist);
         g2.drawString(NeoLook.fit(credit, g2.getFontMetrics(), w - 48), 26, h - 12);
       }

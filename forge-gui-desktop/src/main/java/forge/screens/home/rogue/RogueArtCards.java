@@ -60,7 +60,7 @@ public final class RogueArtCards {
 
     /**
      * The cached image's file name, safe on every system. It holds the sharper PNG when Scryfall has a
-     * full-colour one, else the large JPG; Java reads either by its content.
+     * full-colour one, else the smaller WebP; Java reads either by its content.
      */
     public String fileName() {
       return (set + "-" + number).replaceAll("[^A-Za-z0-9._-]", "_") + "-hd.img";
@@ -331,22 +331,22 @@ public final class RogueArtCards {
     if (hiRes != null && download(hiRes, part, target) && !isPalettePng(target)) {
       return true;
     }
-    // some sets only have a 64-colour PNG, which bands: the large JPG looks better
+    // some sets only have a 64-colour PNG, which bands: the smaller WebP looks better
     return download(e.url, part, target);
   }
 
-  /** The PNG address of a Scryfall "large" JPG, or null. */
+  /** The PNG address of a Scryfall "display" WebP, or null. */
   static String hiRes(String url) {
-    if (url == null || !url.startsWith("https://cards.scryfall.io/large/")) {
+    if (url == null || !url.startsWith("https://cards.scryfall.io/display/")) {
       return null;
     }
     int q = url.indexOf('?');
     String path = q < 0 ? url : url.substring(0, q);
-    if (!path.endsWith(".jpg")) {
+    if (!path.endsWith(".webp")) {
       return null;
     }
-    return "https://cards.scryfall.io/png/" + path.substring("https://cards.scryfall.io/large/".length(),
-        path.length() - 4) + ".png";
+    return "https://cards.scryfall.io/png/" + path.substring("https://cards.scryfall.io/display/".length(),
+        path.length() - 5) + ".png";
   }
 
   /** True for a PNG that stores a colour palette instead of full colour (byte 25 of the header is 3). */

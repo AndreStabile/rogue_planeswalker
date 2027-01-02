@@ -1,33 +1,33 @@
 # Art Card oficial de cada planeswalker, mostrado na tela "Planeswalker liberado!" depois de vencer o duelo (pedido do André, 28/12/2026).
 # Quem não está aqui não tem Art Card próprio, só tem em preto e branco ou com a arte deitada: a tela usa a ilustração de character-art.txt.
 # carta do personagem|set|número|nome da Art Card|artista|imagem|giro anti-horário|altura do recorte quando a tela é larga (0 em cima, 1 embaixo)
-Arlinn Kord|amid|1|Arlinn, the Pack's Hope|Anna Steinbauer|https://cards.scryfall.io/large/front/c/2/c2a8ed69-ef18-444b-9fa8-bf8fa6d19c49.jpg|0|0.05
-Ashiok, Wicked Manipulator|awoe|10|Ashiok, Wicked Manipulator|Raymond Swanland|https://cards.scryfall.io/large/front/c/e/ced64d36-9466-471e-8d51-9d1de1b7d65c.jpg|0|0.1
-Basri, Tomorrow's Champion|adft|9|Basri, Tomorrow's Champion|Justyna Dura|https://cards.scryfall.io/large/front/1/7/17b1b8a6-c6ea-456a-9000-2dede1278116.jpg|0|0.3
-Dihada, Binder of Wills|amh2|54|Geyadrone Dihada|Ekaterina Burmak|https://cards.scryfall.io/large/front/3/7/373f9fad-d0f1-436c-9054-7eb908f95ef8.jpg|0|0.03
-Elspeth, Storm Slayer|atdm|49|Elspeth, Storm Slayer|Ekaterina Burmak|https://cards.scryfall.io/large/front/1/a/1ad6fc6f-c6f5-4343-949f-b7470bfb5255.jpg|0|0.12
-Grist, the Hunger Tide|amh2|56|Grist, the Hunger Tide|Victor Adame Minguez|https://cards.scryfall.io/large/front/5/2/528a4f19-adff-466e-bcb7-9f505bcf1547.jpg|0|0.1
-Jaya, Fiery Negotiator|admu|34|Jaya, Fiery Negotiator|Marta Nael|https://cards.scryfall.io/large/front/6/8/6846641f-504f-4922-815d-9d89f35a650d.jpg|0|0
-Kaito, Bane of Nightmares|aone|48|Kaito, Dancing Shadow|Daarken|https://cards.scryfall.io/large/front/2/3/23253411-26e4-49ff-b5bf-8a446c01c801.jpg|0|0.28
-Karn, Argent Defender|admu|1|Karn, Living Legacy|Chris Rahn|https://cards.scryfall.io/large/front/f/e/fe2cdfa5-6712-42e0-a165-045d4e9773cc.jpg|0|0.03
-Kasmina, Enigma Sage|astx|29|Kasmina, Enigma Sage|Tyler Jacobson|https://cards.scryfall.io/large/front/8/e/8eaecd5d-d460-4065-bb0c-017055f53633.jpg|0|0.05
-Kaya, Spirits' Justice|aone|49|Kaya, Intangible Slayer|Marta Nael|https://cards.scryfall.io/large/front/5/b/5b86e452-4510-44fe-ad28-a1385c83d1b6.jpg|0|0.03
-Kiora, the Rising Tide|afdn|30|Kiora, the Rising Tide|Magali Villeneuve|https://cards.scryfall.io/large/front/c/2/c29ca408-56f6-4289-8880-444736ffea8a.jpg|0|0.3
-Koth, the Geomancer|aone|31|Koth, Fire of Resistance|Eric Wilkerson|https://cards.scryfall.io/large/front/5/5/555bcc67-cc74-4f84-b00b-170480cce839.jpg|0|0.1
-Nahiri, Heir of the Ancients|aznr|3|Nahiri, Heir of the Ancients|Anna Steinbauer|https://cards.scryfall.io/large/front/7/0/70367e3e-638e-42aa-9433-c9c408de4213.jpg|0|0.05
-Nissa, Who Shakes the World|aznr|5|Nissa of Shadowed Boughs|Yongjae Choi|https://cards.scryfall.io/large/front/6/e/6efd7a6b-4814-42e6-b0b4-a1e427419352.jpg|0|0.1
-Ob Nixilis Reignited|asnc|31|Ob Nixilis, the Adversary|Yongjae Choi|https://cards.scryfall.io/large/front/c/6/c605c13a-fda8-48c3-afa2-28e1f755357e.jpg|0|0.03
-Oko, the Ringleader|aotj|29|Oko, the Ringleader|Magali Villeneuve|https://cards.scryfall.io/large/front/9/0/9019c2a8-da11-4fd9-8420-40f438cadf4a.jpg|0|0.05
-Quintorius Kand|alci|37|Quintorius Kand|Zoltan Boros|https://cards.scryfall.io/large/front/e/2/e257773a-f349-469c-a968-acfeff0d2d24.jpg|0|0
-Ral, Crackling Wit|asos|27|Ral Zarek, Guest Lecturer|Qistina Khalidah|https://cards.scryfall.io/large/front/b/5/b5f5660f-aa5e-4ce0-876b-3ef29380fb34.jpg|0|0.03
-Rowan, Scion of War|awoe|59|Rowan, Scion of War|Abigail Larson|https://cards.scryfall.io/large/front/7/7/7732a94a-3d3f-451d-afa7-a287e673277f.jpg|0|0.03
-Saheeli, the Sun's Brilliance|alci|52|Saheeli, the Sun's Brilliance|Richard Luong|https://cards.scryfall.io/large/front/1/f/1f17ce5d-de07-479a-b697-e6e82cd0addd.jpg|0|0.2
-Sorin, Imperious Bloodlord|amh3|52|Sorin of House Markov|Livia Prima|https://cards.scryfall.io/large/front/4/8/489f43f9-a821-401b-a1d9-c4716b21dbdb.jpg|0|0.1
-Tamiyo, Inquisitive Student|aneo|76|Tamiyo, Compleated Sage|Terada Katsuya|https://cards.scryfall.io/large/front/2/0/20dd2628-0a36-4320-8fa2-77a4dbee9728.jpg|0|0.1
-Teferi, Time Raveler|amid|10|Teferi, Who Slows the Sunset|Heonhwa|https://cards.scryfall.io/large/front/e/5/e566f4cf-510f-455c-a5c4-90a70a64a96d.jpg|0|0.05
-Tezzeret, Cruel Captain|aeoe|1|Tezzeret, Cruel Captain|Chris Rahn|https://cards.scryfall.io/large/front/7/4/74033489-819a-42ee-ad38-5a3ecb71690d.jpg|0|0.05
-Tibalt, Rakish Instigator|akhm|67|Tibalt, Cosmic Impostor|Yongjae Choi|https://cards.scryfall.io/large/front/2/8/2887c457-77bc-4c9f-84de-6a52e560ed31.jpg|0|0.12
-Tyvar, the Pummeler|akhm|53|Tyvar Kell|Chris Rallis|https://cards.scryfall.io/large/front/3/1/3112c834-a4f0-453d-bd7a-c692c7124fb4.jpg|0|0.03
-Ugin, Eye of the Storms|atdm|1|Ugin, Eye of the Storms|Joshua Raphael|https://cards.scryfall.io/large/front/4/3/43256d36-862f-424e-b479-77f66c7a9af1.jpg|0|0.15
-Vivien Reid|asnc|22|Vivien on the Hunt|Jake Murray|https://cards.scryfall.io/large/front/1/5/15c710c9-86d6-4dc4-acf1-a291a6289784.jpg|0|0.1
-Wrenn and Seven|amid|9|Wrenn and Seven|Heonhwa|https://cards.scryfall.io/large/front/d/2/d2afba31-80c5-4207-8f07-5714b619afff.jpg|0|0.15
+Arlinn Kord|amid|1|Arlinn, the Pack's Hope|Anna Steinbauer|https://cards.scryfall.io/display/front/c/2/c2a8ed69-ef18-444b-9fa8-bf8fa6d19c49.webp|0|0.05
+Ashiok, Wicked Manipulator|awoe|10|Ashiok, Wicked Manipulator|Raymond Swanland|https://cards.scryfall.io/display/front/c/e/ced64d36-9466-471e-8d51-9d1de1b7d65c.webp|0|0.1
+Basri, Tomorrow's Champion|adft|9|Basri, Tomorrow's Champion|Justyna Dura|https://cards.scryfall.io/display/front/1/7/17b1b8a6-c6ea-456a-9000-2dede1278116.webp|0|0.3
+Dihada, Binder of Wills|amh2|54|Geyadrone Dihada|Ekaterina Burmak|https://cards.scryfall.io/display/front/3/7/373f9fad-d0f1-436c-9054-7eb908f95ef8.webp|0|0.03
+Elspeth, Storm Slayer|atdm|49|Elspeth, Storm Slayer|Ekaterina Burmak|https://cards.scryfall.io/display/front/1/a/1ad6fc6f-c6f5-4343-949f-b7470bfb5255.webp|0|0.12
+Grist, the Hunger Tide|amh2|56|Grist, the Hunger Tide|Victor Adame Minguez|https://cards.scryfall.io/display/front/5/2/528a4f19-adff-466e-bcb7-9f505bcf1547.webp|0|0.1
+Jaya, Fiery Negotiator|admu|34|Jaya, Fiery Negotiator|Marta Nael|https://cards.scryfall.io/display/front/6/8/6846641f-504f-4922-815d-9d89f35a650d.webp|0|0
+Kaito, Bane of Nightmares|aone|48|Kaito, Dancing Shadow|Daarken|https://cards.scryfall.io/display/front/2/3/23253411-26e4-49ff-b5bf-8a446c01c801.webp|0|0.28
+Karn, Argent Defender|admu|1|Karn, Living Legacy|Chris Rahn|https://cards.scryfall.io/display/front/f/e/fe2cdfa5-6712-42e0-a165-045d4e9773cc.webp|0|0.03
+Kasmina, Enigma Sage|astx|29|Kasmina, Enigma Sage|Tyler Jacobson|https://cards.scryfall.io/display/front/8/e/8eaecd5d-d460-4065-bb0c-017055f53633.webp|0|0.05
+Kaya, Spirits' Justice|aone|49|Kaya, Intangible Slayer|Marta Nael|https://cards.scryfall.io/display/front/5/b/5b86e452-4510-44fe-ad28-a1385c83d1b6.webp|0|0.03
+Kiora, the Rising Tide|afdn|30|Kiora, the Rising Tide|Magali Villeneuve|https://cards.scryfall.io/display/front/c/2/c29ca408-56f6-4289-8880-444736ffea8a.webp|0|0.3
+Koth, the Geomancer|aone|31|Koth, Fire of Resistance|Eric Wilkerson|https://cards.scryfall.io/display/front/5/5/555bcc67-cc74-4f84-b00b-170480cce839.webp|0|0.1
+Nahiri, Heir of the Ancients|aznr|3|Nahiri, Heir of the Ancients|Anna Steinbauer|https://cards.scryfall.io/display/front/7/0/70367e3e-638e-42aa-9433-c9c408de4213.webp|0|0.05
+Nissa, Who Shakes the World|aznr|5|Nissa of Shadowed Boughs|Yongjae Choi|https://cards.scryfall.io/display/front/6/e/6efd7a6b-4814-42e6-b0b4-a1e427419352.webp|0|0.1
+Ob Nixilis Reignited|asnc|31|Ob Nixilis, the Adversary|Yongjae Choi|https://cards.scryfall.io/display/front/c/6/c605c13a-fda8-48c3-afa2-28e1f755357e.webp|0|0.03
+Oko, the Ringleader|aotj|29|Oko, the Ringleader|Magali Villeneuve|https://cards.scryfall.io/display/front/9/0/9019c2a8-da11-4fd9-8420-40f438cadf4a.webp|0|0.05
+Quintorius Kand|alci|37|Quintorius Kand|Zoltan Boros|https://cards.scryfall.io/display/front/e/2/e257773a-f349-469c-a968-acfeff0d2d24.webp|0|0
+Ral, Crackling Wit|asos|27|Ral Zarek, Guest Lecturer|Qistina Khalidah|https://cards.scryfall.io/display/front/b/5/b5f5660f-aa5e-4ce0-876b-3ef29380fb34.webp|0|0.03
+Rowan, Scion of War|awoe|59|Rowan, Scion of War|Abigail Larson|https://cards.scryfall.io/display/front/7/7/7732a94a-3d3f-451d-afa7-a287e673277f.webp|0|0.03
+Saheeli, the Sun's Brilliance|alci|52|Saheeli, the Sun's Brilliance|Richard Luong|https://cards.scryfall.io/display/front/1/f/1f17ce5d-de07-479a-b697-e6e82cd0addd.webp|0|0.2
+Sorin, Imperious Bloodlord|amh3|52|Sorin of House Markov|Livia Prima|https://cards.scryfall.io/display/front/4/8/489f43f9-a821-401b-a1d9-c4716b21dbdb.webp|0|0.1
+Tamiyo, Inquisitive Student|aneo|76|Tamiyo, Compleated Sage|Terada Katsuya|https://cards.scryfall.io/display/front/2/0/20dd2628-0a36-4320-8fa2-77a4dbee9728.webp|0|0.1
+Teferi, Time Raveler|amid|10|Teferi, Who Slows the Sunset|Heonhwa|https://cards.scryfall.io/display/front/e/5/e566f4cf-510f-455c-a5c4-90a70a64a96d.webp|0|0.05
+Tezzeret, Cruel Captain|aeoe|1|Tezzeret, Cruel Captain|Chris Rahn|https://cards.scryfall.io/display/front/7/4/74033489-819a-42ee-ad38-5a3ecb71690d.webp|0|0.05
+Tibalt, Rakish Instigator|akhm|67|Tibalt, Cosmic Impostor|Yongjae Choi|https://cards.scryfall.io/display/front/2/8/2887c457-77bc-4c9f-84de-6a52e560ed31.webp|0|0.12
+Tyvar, the Pummeler|akhm|53|Tyvar Kell|Chris Rallis|https://cards.scryfall.io/display/front/3/1/3112c834-a4f0-453d-bd7a-c692c7124fb4.webp|0|0.03
+Ugin, Eye of the Storms|atdm|1|Ugin, Eye of the Storms|Joshua Raphael|https://cards.scryfall.io/display/front/4/3/43256d36-862f-424e-b479-77f66c7a9af1.webp|0|0.15
+Vivien Reid|asnc|22|Vivien on the Hunt|Jake Murray|https://cards.scryfall.io/display/front/1/5/15c710c9-86d6-4dc4-acf1-a291a6289784.webp|0|0.1
+Wrenn and Seven|amid|9|Wrenn and Seven|Heonhwa|https://cards.scryfall.io/display/front/d/2/d2afba31-80c5-4207-8f07-5714b619afff.webp|0|0.15
